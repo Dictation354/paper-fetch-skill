@@ -24,7 +24,7 @@ from ..extraction.html.signals import (
     html_failure_message,
     matched_access_gate_patterns,
 )
-from ..models import classify_article_content, filtered_body_sections
+from ..models.quality import classify_article_content, filtered_body_sections
 from ..models.schema import Section
 from ..publisher_identity import normalize_doi
 from ..reason_codes import (
@@ -794,20 +794,6 @@ def assess_html_fulltext_availability(
     )
 
 
-@dataclass(frozen=True)
-class HtmlQualityAssessor:
-    provider: str | None = None
-
-    def assess(
-        self,
-        markdown_text: str,
-        metadata: Mapping[str, Any] | None,
-        **kwargs: Any,
-    ) -> FulltextAvailabilityDiagnostics:
-        kwargs.setdefault("provider", self.provider)
-        return assess_html_fulltext_availability(markdown_text, metadata, **kwargs)
-
-
 def assess_plain_text_fulltext_availability(
     markdown_text: str,
     metadata: Mapping[str, Any] | None,
@@ -945,7 +931,6 @@ __all__ = [
     "HtmlContainerEvidence",
     "HtmlContainerScope",
     "HtmlContainerSelectionPolicy",
-    "HtmlQualityAssessor",
     "StructuredBodyAnalysis",
     "assess_html_fulltext_availability",
     "assess_plain_text_fulltext_availability",

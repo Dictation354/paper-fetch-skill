@@ -11,7 +11,7 @@ from paper_fetch.extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
 )
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 
 
 @pytest.mark.parametrize("identity", ["note-Z73", "custom.figure.241"])
@@ -271,7 +271,7 @@ def test_author_math_markers_do_not_enter_names():
 
 
 def test_footnote_controls_keep_source_superscript_after_repeated_normalization():
-    from paper_fetch.providers._tandf_html import _normalize_tandf_reference_controls
+    from paper_fetch.providers._tandf_dom import _normalize_tandf_reference_controls
 
     source = BeautifulSoup(
         '<p>Value<a data-label="footnote" href="#note-41"><span class="off-screen">Footnote</span><sup>41</sup></a></p>',

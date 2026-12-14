@@ -15,7 +15,7 @@ from ..markdown.images import render_markdown_image
 from ..models import Section, SemanticLosses
 from ..models.markdown import normalize_markdown_text
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from .atypon_browser_workflow.formulas import (
@@ -358,9 +358,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     if payload["abstract_text"]:
         metadata["abstract"] = payload["abstract_text"]
     container_tag = "main" if article.find_parent("main") else article.name
-    diagnostics = HtmlQualityAssessor("science").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         metadata,
+        provider="science",
         title=title,
         final_url=source_url,
         html_text=html_text,

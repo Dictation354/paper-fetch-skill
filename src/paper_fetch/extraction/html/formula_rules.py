@@ -76,14 +76,6 @@ TEX_SCRIPT_TYPES = frozenset(
     }
 )
 FORMULA_SCRIPT_TYPES = MATHML_SCRIPT_TYPES | TEX_SCRIPT_TYPES
-SILVERCHAIR_FIGURE_CLASS_TOKENS = frozenset(
-    {
-        "fig",
-        "fig-section",
-        "js-fig-section",
-        "graphic-wrap",
-    }
-)
 
 
 def display_formula_identity_tokens_for_profile(

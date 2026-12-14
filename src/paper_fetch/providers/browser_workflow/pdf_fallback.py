@@ -14,7 +14,7 @@ from .._pdf_common import (
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
 )
-from .._pdf_fallback import PdfRequestContext
+from .._pdf_request import PdfRequestContext
 from .._registry import provider_bundle
 from ..base import ProviderContent, RawFulltextPayload
 from .fetchers import _choose_browser_seed_url

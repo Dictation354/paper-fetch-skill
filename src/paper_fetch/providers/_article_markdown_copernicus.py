@@ -23,10 +23,8 @@ from ._article_markdown_common import (
     iter_descendants,
     xml_local_name,
 )
-from ._article_markdown_jats import (
-    JatsExtraction,
-    parse_jats_xml,
-)
+from ._article_markdown_jats import parse_jats_xml
+from ._jats_body import JatsExtraction
 
 CopernicusExtraction = JatsExtraction
 

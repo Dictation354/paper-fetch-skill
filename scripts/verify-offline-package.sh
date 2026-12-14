@@ -760,7 +760,7 @@ assert any(marker.parent.name.startswith("chromium-") for marker in markers)
 assert not list(cache.glob("chromium_headless_shell-*"))
 for marker in markers:
     print(marker, marker.stat().st_mtime_ns)
-if selected_backend({}, provider="ams") == "byparr":
+if selected_backend(provider="ams") == "byparr":
     from invisible_core.download import cache_dir_for_seal, engine_status
 
     assert engine_status()[0], engine_status()

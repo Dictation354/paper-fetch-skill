@@ -59,7 +59,7 @@ class ProviderWaterfallState:
 
 
 WarningFactory = Callable[[ProviderFailure, ProviderWaterfallState], str | None]
-StepRunner = Callable[..., RawFulltextPayload]
+StepRunner = Callable[[ProviderWaterfallState], RawFulltextPayload]
 FinalFailureFactory = Callable[[ProviderWaterfallState], ProviderFailure]
 StepCondition = Callable[[ProviderWaterfallState], bool]
 
@@ -78,38 +78,11 @@ class WaterfallStep:
     route_name: str | None = None
 
 
-ProviderWaterfallStep = WaterfallStep
-
-
-def _run_step(
-    step: WaterfallStep,
-    state: ProviderWaterfallState,
-    doi: str | None,
-    metadata: Mapping[str, Any] | None,
-    *,
-    context: Any = None,
-    client: Any = None,
-    invoke_with_request: bool = False,
-) -> RawFulltextPayload:
-    if not invoke_with_request or doi is None:
-        return step.run(state)
-    if client is not None:
-        return step.run(client, doi, metadata or {}, context=context)
-    return step.run(doi, metadata or {}, context=context)
-
-
 def _append_unique_text(target: list[str], values: list[str] | tuple[str, ...]) -> None:
     for value in values:
         normalized = str(value or "").strip()
         if normalized and normalized not in target:
             target.append(normalized)
-
-
-def _combined_trace(
-    markers: list[TraceEvent],
-    payload_trace: list[TraceEvent],
-) -> list[TraceEvent]:
-    return merge_trace(markers, payload_trace)
 
 
 def _failure_with_event(
@@ -205,9 +178,7 @@ def run_provider_waterfall(
     doi: str | None = None,
     metadata: Mapping[str, Any] | None = None,
     *,
-    context: Any = None,
     client: Any = None,
-    invoke_with_request: bool = False,
     initial_warnings: list[str] | tuple[str, ...] | None = None,
     initial_events: list[TraceEvent] | tuple[TraceEvent, ...] | None = None,
     final_failure_factory: FinalFailureFactory | None = None,
@@ -226,15 +197,7 @@ def run_provider_waterfall(
         span_id = attempt_id
         route_name = step.route_name or step.label
         try:
-            payload = _run_step(
-                step,
-                state,
-                doi,
-                metadata,
-                context=context,
-                client=client,
-                invoke_with_request=invoke_with_request,
-            )
+            payload = step.run(state)
             if client is not None and doi is not None:
                 payload = client.validate_raw_payload_identity(
                     doi, metadata or {}, payload
@@ -309,7 +272,7 @@ def run_provider_waterfall(
             event for _label, failure in state.failures for event in failure.trace
         ]
         payload.trace = (
-            _combined_trace(
+            merge_trace(
                 events,
                 merge_trace(prior_failure_trace, payload.trace),
             )

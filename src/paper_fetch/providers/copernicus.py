@@ -40,12 +40,8 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..http.transport import request_timeout_limit
-from ..models import (
-    AssetProfile,
-    SourceKind,
-    article_from_markdown,
-    metadata_only_article,
-)
+from ..models import AssetProfile, SourceKind
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..provider_catalog import (
     compile_route_execution_policy_for_kind,
@@ -92,6 +88,7 @@ from ._article_markdown_copernicus import (
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._pdf_common import (
+    PdfFetchFailure,
     default_pdf_headers,
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
@@ -99,12 +96,13 @@ from ._pdf_common import (
     pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
+from ._pdf_fallback import PdfFallbackStrategy
+from ._pdf_http import fetch_pdf_over_http
 from ._registry import ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from .base import (
@@ -705,7 +703,7 @@ class CopernicusClient(ProviderClient):
             )
 
         steps = [
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="xml",
                 route_name="xml",
                 run=run_xml,
@@ -716,7 +714,7 @@ class CopernicusClient(ProviderClient):
                     f"Copernicus XML route was not usable ({failure.message}); attempting PDF fallback."
                 ),
             ),
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="pdf",
                 route_name="direct_pdf",
                 run=run_pdf,
@@ -727,7 +725,7 @@ class CopernicusClient(ProviderClient):
                     f"Copernicus PDF fallback was not usable ({failure.message})."
                 ),
             ),
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="retained_xml",
                 route_name="xml",
                 condition=lambda _state: bool(partial_xml),

@@ -16,10 +16,7 @@ APP_NAME = "paper-fetch"
 DEFAULT_USER_CONFIG_DIR = user_config_path(APP_NAME, appauthor=False)
 DEFAULT_USER_ENV_FILE = DEFAULT_USER_CONFIG_DIR / ".env"
 DEFAULT_USER_DATA_DIR = user_data_path(APP_NAME, appauthor=False)
-DEFAULT_XDG_DATA_HOME = DEFAULT_USER_DATA_DIR.parent
-DEFAULT_CACHE_DOWNLOAD_DIR = DEFAULT_USER_DATA_DIR / "downloads"
 DEFAULT_CLI_DOWNLOAD_DIR = Path("live-downloads")
-DEFAULT_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 DEFAULT_USER_AGENT = f"paper-fetch-skill/{__version__}"
 DEFAULT_PUBLISHER_USER_AGENT = (
@@ -68,7 +65,7 @@ def load_env_file(path: Path) -> dict[str, str]:
     }
 
 
-def normalize_env_file_path(value: str | os.PathLike[str] | None) -> Path | None:
+def normalize_optional_path(value: str | os.PathLike[str] | None) -> Path | None:
     text = str(value or "").strip()
     if not text:
         return None
@@ -96,8 +93,8 @@ def resolve_runtime_env(
     """Resolve runtime env and retain the winning source for each key."""
 
     process_env = dict(_active_env(base_env))
-    explicit_env_file = normalize_env_file_path(env_file)
-    configured_env_file = normalize_env_file_path(process_env.get(ENV_FILE_ENV_VAR))
+    explicit_env_file = normalize_optional_path(env_file)
+    configured_env_file = normalize_optional_path(process_env.get(ENV_FILE_ENV_VAR))
 
     candidates: list[tuple[Path, str]] = []
 

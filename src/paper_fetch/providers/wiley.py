@@ -8,6 +8,7 @@ import time
 import urllib.parse
 from collections.abc import Mapping
 from dataclasses import replace
+from pathlib import Path
 from typing import Any, cast
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -51,11 +52,12 @@ from ._pdf_common import (
     pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy, fetch_pdf_over_http
+from ._pdf_fallback import PdfFallbackStrategy
+from ._pdf_http import fetch_pdf_over_http
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from ._waterfall import (
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from ._wiley_asset_policy import (
@@ -283,6 +285,238 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
             ],
         )
 
+    def _fetch_html(
+        self,
+        doi: str,
+        metadata: Mapping[str, Any],
+        context: RuntimeContext,
+        runtime_config: BrowserRuntimeConfig | None,
+        timeout_key: tuple[Path, str] | None,
+    ) -> BrowserWorkflowBootstrapResult:
+        timeouts = (
+            context.batch_providers.wiley_navigation_timeouts
+            if context.batch_providers
+            else None
+        )
+        result = self.deps.bootstrap_browser_workflow(
+            self,
+            doi,
+            metadata,
+            allow_runtime_failure=True,
+            context=context,
+            deps=self.deps,
+            **(
+                {"runtime_config": runtime_config} if runtime_config is not None else {}
+            ),
+        )
+        if (
+            timeout_key is not None
+            and timeouts is not None
+            and result.html_payload is None
+            and _first_candidate_timed_out(result)
+        ):
+            timeouts[timeout_key] = time.monotonic() + _NAVIGATION_TIMEOUT_TTL_SECONDS
+        return result
+
+    def _fetch_tdm_pdf(
+        self,
+        bootstrap: BrowserWorkflowBootstrapResult,
+        metadata: Mapping[str, Any],
+        context: RuntimeContext,
+    ) -> RawFulltextPayload:
+        if not self.tdm_client_token:
+            raise ProviderFailure(
+                NOT_CONFIGURED,
+                f"Wiley TDM API PDF fallback is not configured because {WILEY_TDM_CLIENT_TOKEN_ENV_VAR} is missing.",
+                missing_env=[WILEY_TDM_CLIENT_TOKEN_ENV_VAR],
+            )
+
+        api_url = self._tdm_api_url(bootstrap.normalized_doi)
+        try:
+            effective_asset_profile = pdf_asset_profile_from_context(context)
+            pdf_result = _fetch_wiley_tdm_pdf_result(
+                self.transport,
+                api_url=api_url,
+                headers=self._tdm_api_headers(),
+                artifact_dir=(bootstrap.runtime.artifact_dir / "pdf_api_fallback")
+                if bootstrap.runtime is not None
+                else None,
+                asset_profile=effective_asset_profile,
+                asset_output_dir=pdf_asset_output_dir(
+                    context,
+                    asset_profile=effective_asset_profile,
+                    doi=bootstrap.normalized_doi,
+                ),
+                expected_identity={
+                    "doi": bootstrap.normalized_doi,
+                    "title": metadata.get("title"),
+                },
+                context=context,
+            )
+        except PdfFetchFailure as exc:
+            propagate_paywall(exc)
+            raise ProviderFailure(
+                NO_RESULT,
+                exc.message,
+                diagnostics=FailureDiagnostics(
+                    route="pdf_api",
+                    stage="download",
+                    http_status=exc.details.get("status"),
+                    error_category=exc.kind,
+                    retryable=True,
+                    details=exc.details,
+                ),
+            ) from exc
+
+        return RawFulltextPayload(
+            provider=self.name,
+            content=ProviderContent(
+                route_kind=PDF_FALLBACK,
+                source_url=pdf_result.final_url,
+                content_type=PDF_MIME_TYPE,
+                body=pdf_result.pdf_bytes,
+                markdown_text=pdf_result.markdown_text,
+                diagnostics={
+                    PDF_FALLBACK: pdf_fetch_result_timings(pdf_result),
+                    **(
+                        {"html_failure": dict(bootstrap.html_failure_diagnostics)}
+                        if bootstrap.html_failure_diagnostics
+                        else {}
+                    ),
+                },
+                html_failure_reason=bootstrap.html_failure_reason,
+                html_failure_message=bootstrap.html_failure_message,
+                suggested_filename=pdf_result.suggested_filename,
+                extracted_assets=pdf_fetch_result_assets(pdf_result),
+                needs_local_copy=True,
+            ),
+            warnings=pdf_fetch_result_warnings(pdf_result),
+            trace=(
+                [
+                    trace_event(
+                        "fulltext",
+                        f"{self.name}_html",
+                        "fail",
+                        code=bootstrap.html_failure_reason,
+                        message=bootstrap.html_failure_message,
+                    )
+                ]
+                if bootstrap.html_failure_reason
+                else []
+            ),
+        )
+
+    def _fetch_browser_pdf(
+        self,
+        bootstrap: BrowserWorkflowBootstrapResult,
+        metadata: Mapping[str, Any],
+        context: RuntimeContext,
+    ) -> RawFulltextPayload:
+        if bootstrap.runtime is None:
+            raise ProviderFailure(
+                NOT_CONFIGURED,
+                bootstrap.runtime_failure.message
+                if bootstrap.runtime_failure is not None
+                else "Wiley browser runtime is not configured.",
+                missing_env=bootstrap.runtime_failure.missing_env
+                if bootstrap.runtime_failure is not None
+                else [],
+            )
+        try:
+            return self.deps.fetch_seeded_browser_pdf_payload(
+                provider=self.name,
+                doi=bootstrap.normalized_doi,
+                expected_title=metadata.get("title"),
+                runtime=bootstrap.runtime,
+                pdf_candidates=bootstrap.pdf_candidates,
+                html_candidates=bootstrap.html_candidates,
+                landing_page_url=bootstrap.landing_page_url,
+                user_agent=self.user_agent,
+                browser_context_seed=bootstrap.browser_context_seed,
+                html_failure_reason=bootstrap.html_failure_reason,
+                html_failure_message=bootstrap.html_failure_message,
+                html_failure_diagnostics=bootstrap.html_failure_diagnostics,
+                warnings=[],
+                success_events=[],
+                success_warning=(
+                    "Full text was extracted from the Wiley publisher PDF/ePDF fallback after the HTML path was not usable."
+                ),
+                artifact_subdir="browser_pdf_fallback",
+                context=context,
+                deps=self.deps,
+            )
+        except PdfFetchFailure as exc:
+            propagate_paywall(exc)
+            raise ProviderFailure(
+                NO_RESULT,
+                exc.message,
+                trace=[
+                    trace_event(
+                        "fulltext",
+                        "wiley_pdf_transport",
+                        "fail",
+                        code=exc.kind,
+                        message=exc.message,
+                    )
+                ],
+            ) from exc
+
+    def _final_failure(
+        self, bootstrap: BrowserWorkflowBootstrapResult, state: ProviderWaterfallState
+    ) -> ProviderFailure:
+        api_failure = state.failure("pdf_api")
+        browser_failure = state.failure("browser_pdf")
+        failure_parts = [
+            f"HTML failure: {bootstrap.html_failure_message or 'wiley HTML route failed.'}"
+        ]
+        if browser_failure is not None:
+            failure_parts.append(
+                f"Wiley browser PDF failure: {browser_failure.message}"
+            )
+        elif bootstrap.runtime is None and bootstrap.runtime_failure is not None:
+            failure_parts.append(
+                f"Wiley browser PDF failure: {bootstrap.runtime_failure.message}"
+            )
+        if api_failure is not None:
+            failure_parts.append(f"Wiley API PDF failure: {api_failure.message}")
+
+        missing_env: list[str] = []
+        if bootstrap.runtime is None and bootstrap.runtime_failure is not None:
+            missing_env.extend(bootstrap.runtime_failure.missing_env)
+        if (
+            bootstrap.runtime is None
+            and not self.tdm_client_token
+            and WILEY_TDM_CLIENT_TOKEN_ENV_VAR not in missing_env
+        ):
+            missing_env.append(WILEY_TDM_CLIENT_TOKEN_ENV_VAR)
+
+        return ProviderFailure(
+            NOT_CONFIGURED
+            if bootstrap.runtime is None and not self.tdm_client_token
+            else self._html_failure_code(bootstrap.html_failure_reason),
+            f"{self.name} full text could not be retrieved. " + " ".join(failure_parts),
+            missing_env=missing_env,
+            warnings=state.warnings,
+            trace=(
+                [
+                    *(state.events or []),
+                    *(
+                        [
+                            trace_event(
+                                "fulltext",
+                                f"{self.name}_html",
+                                "fail",
+                                code=bootstrap.html_failure_reason,
+                                message=bootstrap.html_failure_message,
+                            )
+                        ]
+                        if bootstrap.html_failure_reason
+                        else []
+                    ),
+                ]
+            ),
+        )
+
     def fetch_raw_fulltext(
         self,
         doi: str,
@@ -318,31 +552,6 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                     timeout_key = (profile_path(runtime_config), host)
                     tdm_first = timeouts.get(timeout_key, 0.0) > time.monotonic()
 
-        def fetch_html() -> BrowserWorkflowBootstrapResult:
-            result = self.deps.bootstrap_browser_workflow(
-                self,
-                doi,
-                metadata,
-                allow_runtime_failure=True,
-                context=context,
-                deps=self.deps,
-                **(
-                    {"runtime_config": runtime_config}
-                    if runtime_config is not None
-                    else {}
-                ),
-            )
-            if (
-                timeout_key is not None
-                and timeouts is not None
-                and result.html_payload is None
-                and _first_candidate_timed_out(result)
-            ):
-                timeouts[timeout_key] = (
-                    time.monotonic() + _NAVIGATION_TIMEOUT_TTL_SECONDS
-                )
-            return result
-
         bootstrap = (
             BrowserWorkflowBootstrapResult(
                 normalized_doi=normalized_doi,
@@ -352,7 +561,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 pdf_candidates=[],
             )
             if tdm_first
-            else fetch_html()
+            else self._fetch_html(doi, metadata, context, runtime_config, timeout_key)
         )
         if bootstrap.html_payload is not None:
             return bootstrap.html_payload
@@ -373,139 +582,6 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
             initial_warnings.append(
                 f"Wiley browser PDF/ePDF fallback was not attempted because {bootstrap.runtime_failure.message}"
             )
-
-        def run_tdm_api(_state: ProviderWaterfallState) -> RawFulltextPayload:
-            if not self.tdm_client_token:
-                raise ProviderFailure(
-                    NOT_CONFIGURED,
-                    f"Wiley TDM API PDF fallback is not configured because {WILEY_TDM_CLIENT_TOKEN_ENV_VAR} is missing.",
-                    missing_env=[WILEY_TDM_CLIENT_TOKEN_ENV_VAR],
-                )
-
-            api_url = self._tdm_api_url(bootstrap.normalized_doi)
-            try:
-                effective_asset_profile = pdf_asset_profile_from_context(context)
-                pdf_result = _fetch_wiley_tdm_pdf_result(
-                    self.transport,
-                    api_url=api_url,
-                    headers=self._tdm_api_headers(),
-                    artifact_dir=(bootstrap.runtime.artifact_dir / "pdf_api_fallback")
-                    if bootstrap.runtime is not None
-                    else None,
-                    asset_profile=effective_asset_profile,
-                    asset_output_dir=pdf_asset_output_dir(
-                        context,
-                        asset_profile=effective_asset_profile,
-                        doi=bootstrap.normalized_doi,
-                    ),
-                    expected_identity={
-                        "doi": bootstrap.normalized_doi,
-                        "title": metadata.get("title"),
-                    },
-                    context=context,
-                )
-            except PdfFetchFailure as exc:
-                propagate_paywall(exc)
-                raise ProviderFailure(
-                    NO_RESULT,
-                    exc.message,
-                    diagnostics=FailureDiagnostics(
-                        route="pdf_api",
-                        stage="download",
-                        http_status=exc.details.get("status"),
-                        error_category=exc.kind,
-                        retryable=True,
-                        details=exc.details,
-                    ),
-                ) from exc
-
-            return RawFulltextPayload(
-                provider=self.name,
-                content=ProviderContent(
-                    route_kind=PDF_FALLBACK,
-                    source_url=pdf_result.final_url,
-                    content_type=PDF_MIME_TYPE,
-                    body=pdf_result.pdf_bytes,
-                    markdown_text=pdf_result.markdown_text,
-                    diagnostics={
-                        PDF_FALLBACK: pdf_fetch_result_timings(pdf_result),
-                        **(
-                            {"html_failure": dict(bootstrap.html_failure_diagnostics)}
-                            if bootstrap.html_failure_diagnostics
-                            else {}
-                        ),
-                    },
-                    html_failure_reason=bootstrap.html_failure_reason,
-                    html_failure_message=bootstrap.html_failure_message,
-                    suggested_filename=pdf_result.suggested_filename,
-                    extracted_assets=pdf_fetch_result_assets(pdf_result),
-                    needs_local_copy=True,
-                ),
-                warnings=pdf_fetch_result_warnings(pdf_result),
-                trace=(
-                    [
-                        trace_event(
-                            "fulltext",
-                            f"{self.name}_html",
-                            "fail",
-                            code=bootstrap.html_failure_reason,
-                            message=bootstrap.html_failure_message,
-                        )
-                    ]
-                    if bootstrap.html_failure_reason
-                    else []
-                ),
-            )
-
-        def run_browser_pdf(_state: ProviderWaterfallState) -> RawFulltextPayload:
-            if bootstrap.runtime is None:
-                raise ProviderFailure(
-                    NOT_CONFIGURED,
-                    bootstrap.runtime_failure.message
-                    if bootstrap.runtime_failure is not None
-                    else "Wiley browser runtime is not configured.",
-                    missing_env=bootstrap.runtime_failure.missing_env
-                    if bootstrap.runtime_failure is not None
-                    else [],
-                )
-            try:
-                return self.deps.fetch_seeded_browser_pdf_payload(
-                    provider=self.name,
-                    doi=bootstrap.normalized_doi,
-                    expected_title=metadata.get("title"),
-                    runtime=bootstrap.runtime,
-                    pdf_candidates=bootstrap.pdf_candidates,
-                    html_candidates=bootstrap.html_candidates,
-                    landing_page_url=bootstrap.landing_page_url,
-                    user_agent=self.user_agent,
-                    browser_context_seed=bootstrap.browser_context_seed,
-                    html_failure_reason=bootstrap.html_failure_reason,
-                    html_failure_message=bootstrap.html_failure_message,
-                    html_failure_diagnostics=bootstrap.html_failure_diagnostics,
-                    warnings=[],
-                    success_events=[],
-                    success_warning=(
-                        "Full text was extracted from the Wiley publisher PDF/ePDF fallback after the HTML path was not usable."
-                    ),
-                    artifact_subdir="browser_pdf_fallback",
-                    context=context,
-                    deps=self.deps,
-                )
-            except PdfFetchFailure as exc:
-                propagate_paywall(exc)
-                raise ProviderFailure(
-                    NO_RESULT,
-                    exc.message,
-                    trace=[
-                        trace_event(
-                            "fulltext",
-                            "wiley_pdf_transport",
-                            "fail",
-                            code=exc.kind,
-                            message=exc.message,
-                        )
-                    ],
-                ) from exc
 
         def browser_failure_warning(
             failure: ProviderFailure, _state: ProviderWaterfallState
@@ -530,74 +606,11 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 f"Wiley TDM API PDF fallback was not usable ({failure.message}){suffix}"
             )
 
-        def final_failure(state: ProviderWaterfallState) -> ProviderFailure:
-            api_failure = next(
-                (failure for label, failure in state.failures if label == "pdf_api"),
-                None,
-            )
-            browser_failure = next(
-                (
-                    failure
-                    for label, failure in state.failures
-                    if label == "browser_pdf"
-                ),
-                None,
-            )
-            failure_parts = [
-                f"HTML failure: {bootstrap.html_failure_message or 'wiley HTML route failed.'}"
-            ]
-            if browser_failure is not None:
-                failure_parts.append(
-                    f"Wiley browser PDF failure: {browser_failure.message}"
-                )
-            elif bootstrap.runtime is None and bootstrap.runtime_failure is not None:
-                failure_parts.append(
-                    f"Wiley browser PDF failure: {bootstrap.runtime_failure.message}"
-                )
-            if api_failure is not None:
-                failure_parts.append(f"Wiley API PDF failure: {api_failure.message}")
-
-            missing_env: list[str] = []
-            if bootstrap.runtime is None and bootstrap.runtime_failure is not None:
-                missing_env.extend(bootstrap.runtime_failure.missing_env)
-            if (
-                bootstrap.runtime is None
-                and not self.tdm_client_token
-                and WILEY_TDM_CLIENT_TOKEN_ENV_VAR not in missing_env
-            ):
-                missing_env.append(WILEY_TDM_CLIENT_TOKEN_ENV_VAR)
-
-            return ProviderFailure(
-                NOT_CONFIGURED
-                if bootstrap.runtime is None and not self.tdm_client_token
-                else self._html_failure_code(bootstrap.html_failure_reason),
-                f"{self.name} full text could not be retrieved. "
-                + " ".join(failure_parts),
-                missing_env=missing_env,
-                warnings=state.warnings,
-                trace=(
-                    [
-                        *(state.events or []),
-                        *(
-                            [
-                                trace_event(
-                                    "fulltext",
-                                    f"{self.name}_html",
-                                    "fail",
-                                    code=bootstrap.html_failure_reason,
-                                    message=bootstrap.html_failure_message,
-                                )
-                            ]
-                            if bootstrap.html_failure_reason
-                            else [] or []
-                        ),
-                    ]
-                ),
-            )
-
         def run_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
             nonlocal bootstrap
-            bootstrap = fetch_html()
+            bootstrap = self._fetch_html(
+                doi, metadata, context, runtime_config, timeout_key
+            )
             if bootstrap.html_payload is not None:
                 return bootstrap.html_payload
             raise ProviderFailure(
@@ -615,10 +628,10 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 ],
             )
 
-        browser_step = ProviderWaterfallStep(
+        browser_step = WaterfallStep(
             label="browser_pdf",
             route_name="browser_pdf",
-            run=run_browser_pdf,
+            run=lambda _: self._fetch_browser_pdf(bootstrap, metadata, context),
             failure_event=fulltext_event(self.name, "fail", route="pdf_browser"),
             success_events=(
                 fulltext_event(self.name, "ok", route="pdf_browser"),
@@ -627,10 +640,10 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
             failure_warning=browser_failure_warning,
             condition=lambda _state: bootstrap.runtime is not None,
         )
-        api_step = ProviderWaterfallStep(
+        api_step = WaterfallStep(
             label="pdf_api",
             route_name="tdm_pdf",
-            run=run_tdm_api,
+            run=lambda _: self._fetch_tdm_pdf(bootstrap, metadata, context),
             failure_event=fulltext_event(self.name, "fail", route="pdf_api"),
             success_events=(
                 fulltext_event(self.name, "ok", route="pdf_api"),
@@ -647,7 +660,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
         if tdm_first:
             steps = [
                 api_step,
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="html",
                     route_name="browser_html",
                     run=run_html,
@@ -665,7 +678,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
         # Recover only source-confirmed public material when every permitted PDF
         # route has failed. The waterfall keeps failure traces and validates DOI.
         steps.append(
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="retained_html",
                 route_name="browser_html",
                 condition=lambda _state: bootstrap.partial_html_payload is not None,
@@ -678,13 +691,12 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
             steps,
             doi=doi,
             metadata=metadata,
-            context=context,
             client=self,
             initial_warnings=initial_warnings,
             initial_events=[]
             if tdm_first
             else [fulltext_event(self.name, "fail", route="html")],
-            final_failure_factory=final_failure,
+            final_failure_factory=lambda state: self._final_failure(bootstrap, state),
         )
 
 

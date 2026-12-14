@@ -9,7 +9,7 @@ from unittest import mock
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import _mdpi_markdown, browser_runtime
 from paper_fetch.providers.mdpi import MdpiClient
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi

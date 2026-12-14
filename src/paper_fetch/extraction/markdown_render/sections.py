@@ -20,9 +20,10 @@ from ...markdown.math import protect_markdown_math, restore_markdown_math
 from ...markdown.math import (
     render_inline_latex_markdown as _render_inline_latex_markdown,
 )
-from ...models import Section, normalize_text
+from ...models import Section
 from ...models.render import render_section
 from ...models.sections import first_abstract_text
+from ...utils import normalize_text
 from ..html.html_tags import HTML_DROP_TAGS
 from ..html.inline import (
     InlineToken,

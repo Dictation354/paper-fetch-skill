@@ -59,15 +59,6 @@ BrowserPreflightStatus = Literal[
     "runtime_error",
     "cancelled",
 ]
-BROWSER_PREFLIGHT_STATUSES: tuple[BrowserPreflightStatus, ...] = (
-    "ready",
-    "challenge",
-    "auth_required",
-    "network_timeout",
-    "extraction_error",
-    "runtime_error",
-    "cancelled",
-)
 
 _CHALLENGE_REASON_CODES = frozenset(
     {
@@ -291,7 +282,7 @@ def static_browser_capabilities(
     package_states = packages if isinstance(packages, Mapping) else {}
     version_details = dependency_details.get("package_versions")
     versions = version_details if isinstance(version_details, Mapping) else {}
-    selected_backend = choose_backend(env, provider=provider_key)
+    selected_backend = choose_backend(provider=provider_key)
     if selected_backend == "byparr":
         from .browser_runtime_policy import package_versions
 
@@ -356,7 +347,7 @@ def static_browser_capabilities(
         "diagnostic_scope": "static_configuration_and_local_dependencies",
         "provider_context": provider_key,
         "selected_backend": selected_backend,
-        "provider_backends": {"ams": choose_backend(env, provider="ams")},
+        "provider_backends": {"ams": choose_backend(provider="ams")},
         "live_checked": False,
         "publisher_page_checked": False,
         "playwright": package_capability("playwright"),
@@ -428,7 +419,7 @@ def _failure_result(
                     diagnostic_payload.get("browser_runtime_trace")
                     or diagnostic_payload.get("trace")
                     or {}
-                ).get("backend", choose_backend({}, provider=provider)),
+                ).get("backend", choose_backend(provider=provider)),
                 details=diagnostic_payload,
             ),
         )

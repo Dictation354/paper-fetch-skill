@@ -18,7 +18,7 @@ def write_verified_ams_profile(path: Path) -> None:
         json.dumps(
             {
                 "provider": "ams",
-                "backend": selected_backend({}, provider="ams"),
+                "backend": selected_backend(provider="ams"),
                 "native_initialized": True,
                 "state_sha256": "a" * 64,
                 "auth": {

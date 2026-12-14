@@ -23,7 +23,7 @@ from paper_fetch.providers import _iop_html
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.iop import IopClient
-from paper_fetch.quality.html_availability import HtmlQualityAssessor
+from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from tests.support.iop_provider import (
@@ -324,9 +324,10 @@ def test_iop_rejects_radware_hcaptcha_html_challenge() -> None:
     )
     assert signals == ["cloudflare_challenge"]
 
-    diagnostics = HtmlQualityAssessor("iop").assess(
+    diagnostics = assess_html_fulltext_availability(
         "",
         {"doi": IOP_SAMPLE_DOI},
+        provider="iop",
         html_text=challenge_html,
         title="Radware Bot Manager Captcha",
         final_url=IOP_SAMPLE_LANDING,
@@ -340,9 +341,10 @@ def test_iop_rejects_radware_hcaptcha_html_challenge() -> None:
 def test_iop_accepts_loaded_article_body_with_residual_challenge_scripts() -> None:
     html = _iop_loaded_article_with_residual_challenge_html()
 
-    diagnostics = HtmlQualityAssessor("iop").assess(
+    diagnostics = assess_html_fulltext_availability(
         "",
         {"doi": IOP_SAMPLE_DOI, "title": IOP_SAMPLE_TITLE},
+        provider="iop",
         html_text=html,
         title=IOP_SAMPLE_TITLE,
         final_url=IOP_SAMPLE_LANDING,

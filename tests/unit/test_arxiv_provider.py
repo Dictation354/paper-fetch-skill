@@ -15,9 +15,10 @@ from paper_fetch.arxiv_id import (
 )
 from paper_fetch.extraction.html.assets.dom import preview_dimensions_are_acceptable
 from paper_fetch.providers import (
-    _arxiv_assets,
+    _arxiv_ancillary,
     _arxiv_authors,
     _arxiv_html,
+    _arxiv_source_assets,
 )
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.resolve.query import resolve_query
@@ -306,7 +307,7 @@ class ArxivProviderTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = _arxiv_assets.download_arxiv_source_figure_assets(
+            result = _arxiv_source_assets.download_arxiv_source_figure_assets(
                 transport,
                 arxiv_id=arxiv_id,
                 article_id=arxiv_id,
@@ -344,7 +345,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
     def _discover(self, arxiv_id, responses):
         transport = RecordingTransport(responses)
         with paper_fetch.RuntimeContext(env={}) as context:
-            fixed_id, result = _arxiv_assets.discover_arxiv_ancillary_assets(
+            fixed_id, result = _arxiv_ancillary.discover_arxiv_ancillary_assets(
                 transport, arxiv_id, user_agent="test", context=context
             )
         return fixed_id, result, transport

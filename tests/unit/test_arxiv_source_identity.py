@@ -3,8 +3,10 @@
 import pytest
 
 from paper_fetch.models import FetchEnvelope, Quality
-from paper_fetch.providers._arxiv_assets import (
+from paper_fetch.providers._arxiv_figures import (
     _match_source_figures_to_html_placeholders,
+)
+from paper_fetch.providers._arxiv_inline_images import (
     inline_arxiv_source_assets_in_markdown,
 )
 from paper_fetch.providers.arxiv import ArxivClient
@@ -110,7 +112,7 @@ def test_remote_body_reference_cannot_pass_strict_local_acceptance(discovered):
 
 
 def test_article_frontmatter_icons_do_not_enter_body_asset_denominator():
-    from paper_fetch.providers._arxiv_assets import reconcile_arxiv_body_assets
+    from paper_fetch.providers._arxiv_inline_images import reconcile_arxiv_body_assets
 
     icon = "https://arxiv.org/html/1234.56789v1/blog.png"
     image = "https://arxiv.org/html/1234.56789v1/body.png"
@@ -146,7 +148,8 @@ def test_generic_caption_subset_is_not_sufficient_source_identity():
 def test_localization_keeps_occurrence_label_through_file_rendering(
     tmp_path, alt, expected
 ):
-    from paper_fetch.models import RenderOptions, article_from_markdown
+    from paper_fetch.models import RenderOptions
+    from paper_fetch.models.builders import article_from_markdown
     from paper_fetch.models.markdown import iter_markdown_images
     from paper_fetch.models.render import rewrite_markdown_asset_links as bind_images
     from paper_fetch.workflow.rendering import rewrite_markdown_asset_links

@@ -8,7 +8,8 @@ import pytest
 
 from paper_fetch.http import HttpTransport
 from paper_fetch.http.url_policy import SafeRemoteUrlPolicy, ValidatedRemoteUrl
-from paper_fetch.providers.elsevier import ElsevierClient, _object_request_headers
+from paper_fetch.providers._elsevier_assets import _object_request_headers
+from paper_fetch.providers.elsevier import ElsevierClient
 from paper_fetch.runtime import RuntimeContext
 from tests.support.http_cache import FakeHTTPResponse
 

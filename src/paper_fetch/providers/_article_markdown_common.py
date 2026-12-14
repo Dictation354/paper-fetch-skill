@@ -37,9 +37,6 @@ if TYPE_CHECKING:
 
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 XLINK_TITLE = "{http://www.w3.org/1999/xlink}title"
-INLINE_SPLIT_SUBSCRIPT_PATTERN = re.compile(
-    r"\*(?P<base>[A-Za-zΑ-Ωα-ω]{1,8})\*\s*\n\s*(?:\*(?P<italic_sub>[A-Za-z0-9]+)\*|(?P<plain_sub>[A-Za-z0-9]{1,6}))"
-)
 
 __all__ = [
     "XLINK_HREF",

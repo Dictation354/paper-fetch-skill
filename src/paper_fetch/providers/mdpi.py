@@ -18,10 +18,10 @@ from ..utils import empty_asset_results, normalize_text
 from . import _mdpi_assets, _mdpi_authors, _mdpi_dom, _mdpi_markdown, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
 from ._mdpi_supplement_click import reveal_supplement
+from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, ProviderBundle, ProviderRenderPolicy
 from .base import RawFulltextPayload
 from .browser_runtime import BrowserHtmlReadiness
-from .browser_workflow.shared import extract_pdf_url_from_crossref
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["mdpi"]
 

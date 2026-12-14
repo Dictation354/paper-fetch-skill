@@ -17,7 +17,7 @@ from paper_fetch.provider_catalog import (
     provider_html_path_templates,
     provider_pdf_path_templates,
 )
-from paper_fetch.providers import _tandf_html
+from paper_fetch.providers import _tandf_html, _tandf_page, _tandf_tables
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     build_html_candidates,
     build_pdf_candidates,
@@ -145,7 +145,7 @@ def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
 
     assert isinstance(client, BrowserWorkflowClient)
     assert client.profile.name == "tandf"
-    assert client.article_source() == "tandf_html"
+    assert client._article_source_for_route(route_kind="html") == "tandf_html"
     assert client.provider_label() == "Taylor & Francis Online"
     assert client.route_order == (
         "article_html",
@@ -158,7 +158,7 @@ def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
         "Ada Lovelace",
         "Grace Hopper",
     ]
-    assert profile.prepare_browser_page is _tandf_html.prepare_browser_page
+    assert profile.prepare_browser_page is _tandf_page.prepare_browser_page
     assert profile.extract_asset_html_scopes is not None
     assert profile.scoped_asset_extractor is not None
     assert profile.extract_source_markdown is _tandf_html.extract_source_markdown
@@ -198,7 +198,7 @@ def test_tandf_browser_page_preparation_hydrates_official_csv_table() -> None:
         {"total": 1, "truncated": False, "tables": []},
     ]
 
-    result = _tandf_html.prepare_browser_page(page, timeout_ms=5_000)
+    result = _tandf_page.prepare_browser_page(page, timeout_ms=5_000)
 
     assert result == {
         "attempted": True,
@@ -253,7 +253,7 @@ def test_tandf_browser_page_preparation_uses_bounded_embedded_table_fallback() -
         [True],
     ]
 
-    result = _tandf_html.prepare_browser_page(page, timeout_ms=5_000)
+    result = _tandf_page.prepare_browser_page(page, timeout_ms=5_000)
 
     assert result["tables_hydrated"] == 1
     assert result["csv_tables_hydrated"] == 0
@@ -319,7 +319,7 @@ def test_tandf_batch_results_keep_input_order_and_failed_table_fallback() -> Non
         [True],
     ]
 
-    result = _tandf_html.prepare_browser_page(page, timeout_ms=5_000)
+    result = _tandf_page.prepare_browser_page(page, timeout_ms=5_000)
 
     assert result["table_fetch_concurrency"] == 2
     assert result["csv_tables_hydrated"] == 1
@@ -341,7 +341,7 @@ def test_tandf_table_preparation_obeys_exhausted_total_deadline() -> None:
     page = mock.Mock()
     page.locator.return_value = links
 
-    result = _tandf_html.prepare_browser_page(page, timeout_ms=0)
+    result = _tandf_page.prepare_browser_page(page, timeout_ms=0)
 
     assert result["table_controls"] == 24
     assert result["timed_out"] is True
@@ -376,7 +376,7 @@ def test_tandf_csv_tables_continue_beyond_first_batch() -> None:
     page.locator.return_value = links
 
     def evaluate(script, arguments):
-        if script == _tandf_html._TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT:
+        if script == _tandf_tables._TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT:
             return {
                 "results": [
                     {
@@ -389,15 +389,15 @@ def test_tandf_csv_tables_continue_beyond_first_batch() -> None:
                 "timedOut": False,
                 "concurrency": min(4, len(arguments["entries"])),
             }
-        if script == _tandf_html._TANDF_INJECT_TABLE_BATCH_SCRIPT:
+        if script == _tandf_tables._TANDF_INJECT_TABLE_BATCH_SCRIPT:
             return [True] * len(arguments)
-        if script == _tandf_html._TANDF_READ_EMBEDDED_TABLES_SCRIPT:
+        if script == _tandf_tables._TANDF_READ_EMBEDDED_TABLES_SCRIPT:
             return {"total": 0, "tables": []}
         raise AssertionError("unexpected page script")
 
     page.evaluate.side_effect = evaluate
 
-    result = _tandf_html.prepare_browser_page(page, timeout_ms=10_000)
+    result = _tandf_page.prepare_browser_page(page, timeout_ms=10_000)
 
     assert result["tables_hydrated"] == 25
     assert result["csv_tables_hydrated"] == 25
@@ -405,7 +405,7 @@ def test_tandf_csv_tables_continue_beyond_first_batch() -> None:
     batch_calls = [
         call
         for call in page.evaluate.call_args_list
-        if call.args[0] == _tandf_html._TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT
+        if call.args[0] == _tandf_tables._TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT
     ]
     assert [len(call.args[1]["entries"]) for call in batch_calls] == [24, 1]
     links.nth.assert_not_called()
@@ -413,7 +413,7 @@ def test_tandf_csv_tables_continue_beyond_first_batch() -> None:
     injections = [
         call
         for call in page.evaluate.call_args_list
-        if call.args[0] == _tandf_html._TANDF_INJECT_TABLE_BATCH_SCRIPT
+        if call.args[0] == _tandf_tables._TANDF_INJECT_TABLE_BATCH_SCRIPT
     ]
     assert [len(call.args[1]) for call in injections] == [24, 1]
 
@@ -425,7 +425,7 @@ def test_tandf_embedded_tables_continue_beyond_first_batch() -> None:
     page.locator.return_value = links
 
     def evaluate(script, arguments):
-        if script == _tandf_html._TANDF_READ_EMBEDDED_TABLES_SCRIPT:
+        if script == _tandf_tables._TANDF_READ_EMBEDDED_TABLES_SCRIPT:
             start = arguments["start"]
             stop = min(25, start + arguments["batchSize"])
             return {
@@ -439,13 +439,13 @@ def test_tandf_embedded_tables_continue_beyond_first_batch() -> None:
                     for index in range(start, stop)
                 ],
             }
-        if script == _tandf_html._TANDF_INJECT_TABLE_BATCH_SCRIPT:
+        if script == _tandf_tables._TANDF_INJECT_TABLE_BATCH_SCRIPT:
             return [True] * len(arguments)
         raise AssertionError("unexpected page script")
 
     page.evaluate.side_effect = evaluate
 
-    result = _tandf_html.prepare_browser_page(page, timeout_ms=10_000)
+    result = _tandf_page.prepare_browser_page(page, timeout_ms=10_000)
 
     assert result["embedded_tables"] == 25
     assert result["embedded_tables_hydrated"] == 25
@@ -454,13 +454,13 @@ def test_tandf_embedded_tables_continue_beyond_first_batch() -> None:
     embedded_calls = [
         call
         for call in page.evaluate.call_args_list
-        if call.args[0] == _tandf_html._TANDF_READ_EMBEDDED_TABLES_SCRIPT
+        if call.args[0] == _tandf_tables._TANDF_READ_EMBEDDED_TABLES_SCRIPT
     ]
     assert [call.args[1]["start"] for call in embedded_calls] == [0, 24]
     injections = [
         call
         for call in page.evaluate.call_args_list
-        if call.args[0] == _tandf_html._TANDF_INJECT_TABLE_BATCH_SCRIPT
+        if call.args[0] == _tandf_tables._TANDF_INJECT_TABLE_BATCH_SCRIPT
     ]
     assert [len(call.args[1]) for call in injections] == [24, 1]
 

@@ -9,7 +9,7 @@ from paper_fetch.extraction.html.formula_rules import (
     is_formula_container,
 )
 from paper_fetch.models import SemanticLosses
-from paper_fetch.providers import _tandf_html
+from paper_fetch.providers import _tandf_dom
 from paper_fetch.providers.atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,
     _normalize_inline_math_nodes,
@@ -65,5 +65,5 @@ def test_tandf_preserves_unique_hidden_math():
         '<div><span class="hidden" id="unique"><math><mi>x</mi></math></span><span class="hidden" id="M1"><math><mi>y</mi></math></span></div>',
         "lxml",
     )
-    _tandf_html.tandf_before_block_normalization(soup.div)
+    _tandf_dom.tandf_before_block_normalization(soup.div)
     assert len(soup.find_all("math")) == 2

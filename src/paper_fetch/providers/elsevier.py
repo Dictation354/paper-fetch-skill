@@ -18,9 +18,7 @@ from ..http import (
     HttpTransport,
     is_xml_content_type,
 )
-from ..metadata.types import ProviderMetadata
-from ..models import (
-    AssetProfile,
+from ..models.builders import (
     article_from_markdown,
     article_from_structure,
     metadata_only_article,
@@ -49,52 +47,17 @@ from ..utils import (
     normalize_text,
     sanitize_filename,
 )
-from . import _elsevier_html, browser_workflow
+from . import _elsevier_api, _elsevier_assets, _elsevier_html, browser_workflow
 from ._article_markdown_elsevier_document import build_article_structure
 from ._definitions import PROVIDER_DEFINITIONS
-from ._elsevier_api import (
-    _fetch_official_pdf_payload,
-    _fetch_official_pii_xml_payload,
-    _fetch_official_xml_payload,
-    _fetch_official_xml_payload_from_url,
-    _official_abstract_pii_url,
-    _official_abstract_url,
-    _official_article_pii_url,
-    _official_article_url,
-    _official_payload_is_usable,
-    fetch_metadata,
-)
-from ._elsevier_assets import ELSEVIER_ASSET_RETRY_POLICY as ELSEVIER_ASSET_RETRY_POLICY
-from ._elsevier_assets import _object_request_headers as _object_request_headers
-from ._elsevier_assets import build_elsevier_object_url as build_elsevier_object_url
 from ._elsevier_assets import (
-    download_elsevier_related_assets as download_elsevier_related_assets,
-)
-from ._elsevier_assets import (
-    download_related_assets,
-)
-from ._elsevier_assets import elsevier_asset_result_kind as elsevier_asset_result_kind
-from ._elsevier_assets import (
-    elsevier_asset_result_section as elsevier_asset_result_section,
-)
-from ._elsevier_assets import (
-    extract_elsevier_asset_references as extract_elsevier_asset_references,
-)
-from ._elsevier_assets import (
-    filter_elsevier_asset_references as filter_elsevier_asset_references,
+    extract_elsevier_asset_references,
 )
 from ._elsevier_navigation import finalize_markdown as _finalize_elsevier_markdown
 from ._elsevier_xml import (
-    elsevier_pii_candidates_from_metadata as elsevier_pii_candidates_from_metadata,
+    elsevier_pii_candidates_from_metadata,
+    elsevier_xml_root_from_payload,
 )
-from ._elsevier_xml import (
-    elsevier_xml_root_from_payload as elsevier_xml_root_from_payload,
-)
-from ._elsevier_xml import extract_elsevier_keywords as extract_elsevier_keywords
-from ._elsevier_xml import (
-    extract_elsevier_xml_identity as extract_elsevier_xml_identity,
-)
-from ._elsevier_xml import first_xml_child_text as first_xml_child_text
 from ._pdf_common import (
     PdfFetchFailure,
     pdf_asset_profile_from_context,
@@ -107,7 +70,7 @@ from ._registry import (
 )
 from ._waterfall import (
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from .base import (
@@ -147,6 +110,20 @@ ELSEVIER_BROWSER_PROFILE = browser_workflow.make_browser_profile(
 class ElsevierClient(browser_workflow.BrowserWorkflowClient):
     name = "elsevier"
     profile = ELSEVIER_BROWSER_PROFILE
+
+    _fetch_official_pdf_payload = _elsevier_api._fetch_official_pdf_payload
+    _fetch_official_pii_xml_payload = _elsevier_api._fetch_official_pii_xml_payload
+    _fetch_official_xml_payload = _elsevier_api._fetch_official_xml_payload
+    _fetch_official_xml_payload_from_url = (
+        _elsevier_api._fetch_official_xml_payload_from_url
+    )
+    _official_abstract_pii_url = _elsevier_api._official_abstract_pii_url
+    _official_abstract_url = _elsevier_api._official_abstract_url
+    _official_article_pii_url = _elsevier_api._official_article_pii_url
+    _official_article_url = _elsevier_api._official_article_url
+    _official_payload_is_usable = _elsevier_api._official_payload_is_usable
+    fetch_metadata = _elsevier_api.fetch_metadata
+    download_related_assets = _elsevier_assets.download_related_assets
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         super().__init__(transport, env)
@@ -240,78 +217,6 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",
             ),
-        )
-
-    def _official_article_url(self, doi: str) -> str:
-        return _official_article_url(self, doi)
-
-    def _official_article_pii_url(self, pii: str) -> str:
-        return _official_article_pii_url(self, pii)
-
-    def _official_abstract_url(self, doi: str) -> str:
-        return _official_abstract_url(self, doi)
-
-    def _official_abstract_pii_url(self, pii: str) -> str:
-        return _official_abstract_pii_url(self, pii)
-
-    def _fetch_official_xml_payload_from_url(
-        self,
-        url: str,
-        *,
-        reason: str,
-        trace_route: str,
-    ) -> RawFulltextPayload:
-        return _fetch_official_xml_payload_from_url(
-            self, url, reason=reason, trace_route=trace_route
-        )
-
-    def _fetch_official_xml_payload(self, doi: str) -> RawFulltextPayload:
-        return _fetch_official_xml_payload(self, doi)
-
-    def _fetch_official_pii_xml_payload(self, pii: str) -> RawFulltextPayload:
-        return _fetch_official_pii_xml_payload(self, pii)
-
-    def _fetch_official_pdf_payload(
-        self,
-        doi: str,
-        *,
-        asset_profile: AssetProfile = "none",
-        context: RuntimeContext | None = None,
-    ) -> RawFulltextPayload:
-        return _fetch_official_pdf_payload(
-            self, doi, asset_profile=asset_profile, context=context
-        )
-
-    def _official_payload_is_usable(
-        self,
-        metadata: Mapping[str, Any],
-        raw_payload: RawFulltextPayload,
-        *,
-        context: RuntimeContext | None = None,
-    ) -> bool:
-        return _official_payload_is_usable(self, metadata, raw_payload, context=context)
-
-    def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
-        return fetch_metadata(self, query)
-
-    def download_related_assets(
-        self,
-        doi: str,
-        metadata: Mapping[str, Any],
-        raw_payload: RawFulltextPayload,
-        output_dir: Path | None,
-        *,
-        asset_profile: AssetProfile = "all",
-        context: RuntimeContext | None = None,
-    ) -> dict[str, list[dict[str, Any]]]:
-        return download_related_assets(
-            self,
-            doi,
-            metadata,
-            raw_payload,
-            output_dir,
-            asset_profile=asset_profile,
-            context=context,
         )
 
     def fetch_raw_fulltext(
@@ -455,7 +360,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             )
 
         steps = [
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="xml",
                 condition=lambda _state: bool(self.api_key),
                 route_name="xml_api",
@@ -470,7 +375,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     IDENTITY_MISMATCH,
                 ),
             ),
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="pii_xml",
                 route_name="xml_api",
                 run=run_pii_xml,
@@ -488,7 +393,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     IDENTITY_MISMATCH,
                 ),
             ),
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="html",
                 route_name="browser_html",
                 run=run_html,
@@ -497,7 +402,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     f"Elsevier browser HTML was not usable ({failure.message}); attempting API PDF fallback."
                 ),
             ),
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="pdf",
                 condition=lambda _state: bool(self.api_key),
                 route_name="pdf_api",
@@ -516,7 +421,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     f"Elsevier API PDF was not usable ({failure.message}); attempting browser PDF fallback."
                 ),
             ),
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="browser_pdf",
                 route_name="browser_pdf",
                 condition=lambda _state: (
@@ -531,13 +436,13 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
         ]
         steps.extend(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="retained_xml",
                     route_name="xml_api",
                     condition=lambda _: retained_xml is not None,
                     run=lambda _: cast(RawFulltextPayload, retained_xml),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="retained_html",
                     route_name="browser_html",
                     condition=lambda _: retained_html is not None,
@@ -549,7 +454,6 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             steps,
             doi=normalized_doi,
             metadata=metadata,
-            context=context,
             client=self,
         )
         if is_xml_content_type(

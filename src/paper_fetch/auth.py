@@ -154,9 +154,7 @@ def verified_ams_auth_digest(env: Mapping[str, str]) -> str | None:
     try:
         path = ams_profile_path(env)
         data = _metadata(path)
-        if not profile_backend_matches(
-            data, path, selected_backend(env, provider="ams")
-        ):
+        if not profile_backend_matches(data, path, selected_backend(provider="ams")):
             return None
     except (OSError, BrowserRuntimeFailure):
         return None

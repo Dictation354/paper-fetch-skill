@@ -7,13 +7,12 @@ from collections.abc import Iterator
 from pathlib import Path
 from threading import Lock
 
-from ..arxiv_id import arxiv_base_id, arxiv_id_from_doi, canonical_arxiv_doi
 from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
     parse_manifest_record,
 )
-from ..publisher_identity import doi_matches_expected, normalize_doi
+from ..publisher_identity import normalize_doi
 from ..workflow.acceptance import (
     FetchAcceptanceReport,
     IdentityAcceptanceStatus,
@@ -25,6 +24,7 @@ from .lookup import (
     accepted_reading,
     original_acquisition_time,
     reading_candidates,
+    reading_dois,
 )
 from .receipts import reading_body_artifact, target_satisfied
 
@@ -43,12 +43,8 @@ class ArchiveIndex:
     def _keys(
         self, record: ManifestRecord
     ) -> Iterator[tuple[dict[str, set[Path]], str]]:
-        doi = normalize_doi(record.acceptance.identity.doi)
-        if doi:
+        for doi in reading_dois(normalize_doi(record.acceptance.identity.doi)):
             yield self._dois, doi
-            base = canonical_arxiv_doi(arxiv_base_id(arxiv_id_from_doi(doi)))
-            if base and base != doi and doi_matches_expected(base, doi):
-                yield self._dois, base
         for artifact in record.output_artifacts:
             if (
                 artifact.kind.startswith("primary_")
@@ -119,16 +115,7 @@ def _readings(
             yield record, path
         return
     for record, path in index.candidates(doi=doi):
-        identity = record.acceptance.identity
-        actual = normalize_doi(identity.doi)
-        if (
-            accepted_reading(record)
-            and doi_matches_expected(doi, actual)
-            and (
-                not identity.expected_doi
-                or doi_matches_expected(normalize_doi(identity.expected_doi), actual)
-            )
-        ):
+        if accepted_reading(record):
             yield record, path
 
 

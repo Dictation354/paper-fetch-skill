@@ -9,10 +9,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 
 from paper_fetch.http import RequestCancelledError
-from paper_fetch.providers._pdf_fallback import (
-    PdfRequestContext,
-    fetch_pdf_with_browser,
-)
+from paper_fetch.providers._pdf_browser import fetch_pdf_with_browser
+from paper_fetch.providers._pdf_request import PdfRequestContext
 from paper_fetch.providers.browser_runtime.api import (
     fetch_html_with_browser,
     load_runtime_config,

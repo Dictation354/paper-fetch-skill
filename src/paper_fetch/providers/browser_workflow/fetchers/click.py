@@ -222,88 +222,134 @@ def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
     return (visible if visible.count() else parent.locator(selector)).first, False
 
 
-def capture_browser_attachment(
-    fetcher,
-    file_url: str,
-    asset: Mapping[str, Any],
-    *,
-    article_session=None,
-    direct_target="",
-    deadline=None,
-):
-    page, context = (
-        (article_session.page, article_session.context)
-        if article_session is not None
-        else (fetcher._page, fetcher._context)
-    )
-    provider = getattr(fetcher._browser_config, "provider", "")
-    policy = browser_asset_policy(provider)
-    prefix = "supplement_direct" if direct_target else policy.supplement_failure_prefix
-    article_url = str(fetcher._current_seed().get("browser_final_url") or "")
-    if not article_url:
-        article_url = next(iter(fetcher._seed_urls()), "")
-    click_page_url = str(
-        asset.get("source_page_url") or asset.get("referer_url") or article_url
-    )
-    route: dict[str, Any] = {
-        "mode": "direct_url" if direct_target else "page_click",
-        "click_page_url": redact_url_for_cache(click_page_url),
-        "original_href": redact_url_for_cache(
-            str(asset.get("source_href") or file_url)
-        ),
-    }
-    if page is None or context is None:
-        fetcher._record_failure(file_url, reason=f"{prefix}_page_unavailable", **route)
-        return None
-    route["article_page_reused"] = article_session is not None
-    timings: dict[str, float] = {}
-    route["direct_timings_seconds" if direct_target else "click_timings_seconds"] = (
-        timings
-    )
-    phase_started = time.monotonic()
-    click_started: float | None = None
-    bytes_started: float | None = None
+def _request_root(request):
+    while request.redirected_from is not None:
+        request = request.redirected_from
+    return request
 
-    def record_elapsed(key: str, started: float | None) -> None:
+
+def _attachment_block_reason(target, headers, body, *, direct_inline):
+    reason = supplementary_response_block_reason(headers.get("content-type", ""), body)
+    if (
+        not reason
+        and (
+            direct_inline
+            or not urlsplit(target).path.lower().endswith((".html", ".htm"))
+        )
+        and (
+            "html" in headers.get("content-type", "").lower()
+            or body[:256].lstrip().lower().startswith((b"<!doctype html", b"<html"))
+        )
+    ):
+        reason = "unexpected_html"
+    return reason
+
+
+class _AttachmentCapture:
+    """One transfer owns the browser listeners, staging file and byte reservation."""
+
+    def __init__(
+        self, fetcher, file_url, asset, article_session, direct_target, deadline
+    ):
+        self.fetcher = fetcher
+        self.file_url = file_url
+        self.asset = asset
+        self.article_session = article_session
+        self.direct_target = direct_target
+        self.deadline = deadline
+        self.page, self.context = (
+            (self.article_session.page, self.article_session.context)
+            if self.article_session is not None
+            else (self.fetcher._page, self.fetcher._context)
+        )
+        provider = getattr(self.fetcher._browser_config, "provider", "")
+        self.policy = browser_asset_policy(provider)
+        self.prefix = (
+            "supplement_direct"
+            if self.direct_target
+            else self.policy.supplement_failure_prefix
+        )
+        article_url = str(self.fetcher._current_seed().get("browser_final_url") or "")
+        if not article_url:
+            article_url = next(iter(self.fetcher._seed_urls()), "")
+        self.click_page_url = str(
+            self.asset.get("source_page_url")
+            or self.asset.get("referer_url")
+            or article_url
+        )
+        self.route: dict[str, Any] = {
+            "mode": "direct_url" if self.direct_target else "page_click",
+            "click_page_url": redact_url_for_cache(self.click_page_url),
+            "original_href": redact_url_for_cache(
+                str(self.asset.get("source_href") or self.file_url)
+            ),
+        }
+        if self.page is None or self.context is None:
+            return
+        self.route["article_page_reused"] = self.article_session is not None
+        self.timings: dict[str, float] = {}
+        self.route[
+            "direct_timings_seconds" if self.direct_target else "click_timings_seconds"
+        ] = self.timings
+        self.phase_started = time.monotonic()
+        self.click_started: float | None = None
+        self.bytes_started: float | None = None
+
+        self.phase = "article_not_ready"
+        self.latest_response = None
+        self.response = None
+        self.pending_response = None
+        self.control_filename = ""
+        self.finished = set()
+        self.downloads = []
+        self.popups: list[Any] = []
+        self.listeners = []
+        self.armed = False
+        self.targets: set[str] = set()
+        self.redirect_targets: dict[str, set[Any]] = {}
+        self.matched_requests = set()
+        self.request_urls = set()
+
+        self.direct_page = None
+        self.navigation = None
+        self.cancellation_watch = None
+        self.staging_path = None
+        self.reservation = None
+        self.asset_request = browser_asset_request.get()
+        self.budget = (
+            self.asset_request.asset_budget
+            if self.asset_request
+            else getattr(self.fetcher._runtime_context, "asset_budget", None)
+        )
+        self.accepted = False
+
+    def record_elapsed(self, key: str, started: float | None) -> None:
         if started is None:
             return
-        timings.setdefault(key, round(time.monotonic() - started, 3))
+        self.timings.setdefault(key, round(time.monotonic() - started, 3))
 
-    def record_remaining() -> None:
-        runtime = fetcher._runtime_context
-        if deadline is None:
+    def record_remaining(self) -> None:
+        runtime = self.fetcher._runtime_context
+        if self.deadline is None:
             return
-        remaining = max(0, deadline - time.monotonic())
-        route[
+        remaining = max(0, self.deadline - time.monotonic())
+        self.route[
             "remaining_direct_budget_ms"
-            if direct_target
+            if self.direct_target
             else "remaining_click_budget_ms"
         ] = int(remaining * 1000)
         if runtime is not None:
             with contextlib.suppress(RequestCancelledError):
                 remaining_browser = runtime.browser_remaining_seconds()
                 if remaining_browser != float("inf"):
-                    route["remaining_browser_budget_ms"] = int(remaining_browser * 1000)
+                    self.route["remaining_browser_budget_ms"] = int(
+                        remaining_browser * 1000
+                    )
 
-    phase = "article_not_ready"
-    latest_response = None
-    response = None
-    pending_response = None
-    control_filename = ""
-    finished = set()
-    downloads = []
-    popups: list[Any] = []
-    listeners = []
-    armed = False
-    targets: set[str] = set()
-    redirect_targets: dict[str, set[Any]] = {}
-    matched_requests = set()
-    request_urls = set()
-
-    def matches_target(url):
-        if url in targets:
+    def matches_target(self, url):
+        if url in self.targets:
             return True
-        if not policy.supplement_ignore_tracking_query:
+        if not self.policy.supplement_ignore_tracking_query:
             return False
         # IEEE's existing media controls append tracking query parameters.
         # Match the full origin and file path, never a basename or MIME alone.
@@ -311,45 +357,41 @@ def capture_browser_attachment(
         return any(
             (parsed.scheme, parsed.netloc, parsed.path)
             == (expected.scheme, expected.netloc, expected.path)
-            for expected in map(urlsplit, targets)
+            for expected in map(urlsplit, self.targets)
         )
 
-    def remaining_ms():
-        runtime = fetcher._runtime_context
+    def remaining_ms(self):
+        runtime = self.fetcher._runtime_context
         if runtime is not None:
             runtime.raise_if_cancelled()
-        remaining = deadline - time.monotonic()
+        remaining = self.deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError("Supplementary attachment deadline exceeded.")
         return max(1, int(remaining * 1000))
 
-    def set_phase(value):
-        nonlocal phase
-        phase = value
+    def set_phase(self, value):
+        self.phase = value
 
-    def request_page(request):
+    def request_page(self, request):
         try:
             owner = request.frame.page
         except Exception:
             return None  # Popup navigation can precede frame creation.
-        if owner not in [page, *popups]:
-            capture_popup(owner)
+        if owner not in [self.page, *self.popups]:
+            self.capture_popup(owner)
         return owner
 
-    def owns_request(request):
-        return request_page(request) in [page, *popups]
+    def owns_request(self, request):
+        return self.request_page(request) in [self.page, *self.popups]
 
-    def request_root(request):
-        while request.redirected_from is not None:
-            request = request.redirected_from
-        return request
-
-    def clicked_url(url):
-        if control_filename:
-            return unquote(urlsplit(url).path.rsplit("/", 1)[-1]) == control_filename
-        if url in targets:
+    def clicked_url(self, url):
+        if self.control_filename:
+            return (
+                unquote(urlsplit(url).path.rsplit("/", 1)[-1]) == self.control_filename
+            )
+        if url in self.targets:
             return True
-        parameter = policy.supplement_added_query_parameter
+        parameter = self.policy.supplement_added_query_parameter
         if not parameter:
             return False
         actual = urlsplit(url)
@@ -360,47 +402,54 @@ def capture_browser_attachment(
         return any(
             actual._replace(query="") == expected._replace(query="")
             and remaining == parse_qsl(expected.query, keep_blank_values=True)
-            for expected in map(urlsplit, targets)
+            for expected in map(urlsplit, self.targets)
         )
 
-    def capture_request(request):
-        nonlocal latest_response, pending_response
-        if not armed:
+    def capture_request(self, request):
+        if not self.armed:
             return
-        root = request_root(request)
-        if root not in matched_requests and root is request:
-            clicked = clicked_url(request.url)
-            if not clicked and request.url not in redirect_targets:
+        root = _request_root(request)
+        if root not in self.matched_requests and root is request:
+            clicked = self.clicked_url(request.url)
+            if not clicked and request.url not in self.redirect_targets:
                 return
             # Register a candidate before opener() can dispatch nested events.
             # A known unrelated page can never contribute a response.
             if clicked:
-                matched_requests.add(root)
-            owner = request_page(request)
-            if owner is not None and owner not in [page, *popups]:
-                matched_requests.discard(root)
+                self.matched_requests.add(root)
+            owner = self.request_page(request)
+            if owner is not None and owner not in [self.page, *self.popups]:
+                self.matched_requests.discard(root)
                 return
-            redirect_owners = redirect_targets.get(request.url, set())
+            redirect_owners = self.redirect_targets.get(request.url, set())
             if (owner is not None and owner in redirect_owners) or (
                 None in redirect_owners and request.is_navigation_request()
             ):
-                matched_requests.add(root)
-        if root in matched_requests:
-            request_urls.add(request.url)
-            if direct_target:
+                self.matched_requests.add(root)
+        if root in self.matched_requests:
+            self.request_urls.add(request.url)
+            if self.direct_target:
                 # A reload can deliver a different status and headers at the
                 # exact same URL. Retire the previous request's metadata.
-                if latest_response is not None and latest_response.url == request.url:
-                    latest_response = None
-                if pending_response is not None and pending_response.url == request.url:
-                    pending_response = None
+                if (
+                    self.latest_response is not None
+                    and self.latest_response.url == request.url
+                ):
+                    self.latest_response = None
+                if (
+                    self.pending_response is not None
+                    and self.pending_response.url == request.url
+                ):
+                    self.pending_response = None
 
-    def capture_response(candidate):
-        nonlocal latest_response, pending_response
-        if not armed or request_root(candidate.request) not in matched_requests:
+    def capture_response(self, candidate):
+        if (
+            not self.armed
+            or _request_root(candidate.request) not in self.matched_requests
+        ):
             return
-        owner = request_page(candidate.request)
-        if owner is not None and owner not in [page, *popups]:
+        owner = self.request_page(candidate.request)
+        if owner is not None and owner not in [self.page, *self.popups]:
             return
         if 300 <= candidate.status < 400:
             location = candidate.headers.get("location")
@@ -411,275 +460,415 @@ def capture_browser_attachment(
                 owner is not None or candidate.request.is_navigation_request()
             ):
                 url = urldefrag(urljoin(candidate.url, location)).url
-                redirect_targets.setdefault(url, set()).add(owner)
+                self.redirect_targets.setdefault(url, set()).add(owner)
             return
         if owner is not None:
-            if direct_target and candidate.request.redirected_from is not None:
-                redirect_targets.setdefault(candidate.url, set()).add(owner)
-            if click_started is not None:
-                record_elapsed("click_to_response", click_started)
-            latest_response = candidate
-            pending_response = None
+            if self.direct_target and candidate.request.redirected_from is not None:
+                self.redirect_targets.setdefault(candidate.url, set()).add(owner)
+            if self.click_started is not None:
+                self.record_elapsed("click_to_response", self.click_started)
+            self.latest_response = candidate
+            self.pending_response = None
         elif candidate.request.is_navigation_request():
-            pending_response = candidate
+            self.pending_response = candidate
 
-    def capture_finished(request):
-        if armed and request_root(request) in matched_requests:
-            finished.add(request)
+    def capture_finished(self, request):
+        if self.armed and _request_root(request) in self.matched_requests:
+            self.finished.add(request)
 
-    def download_match(candidate):
+    def download_match(self, candidate):
         owner = candidate.page
-        if owner not in [page, *popups]:
+        if owner not in [self.page, *self.popups]:
             return False, ""
         url = candidate.url
         linked = (
-            clicked_url(url)
-            or url in request_urls
-            or owner in redirect_targets.get(url, ())
-            or (latest_response is not None and url == latest_response.url)
+            self.clicked_url(url)
+            or url in self.request_urls
+            or owner in self.redirect_targets.get(url, ())
+            or (self.latest_response is not None and url == self.latest_response.url)
         )
         # Chromium's HTML download handoff can expose only the final URL.
         filename = (
-            _verified_supplement_filename(target, url)
-            if policy.supplement_download_query_fallback
+            _verified_supplement_filename(self.target, url)
+            if self.policy.supplement_download_query_fallback
             else ""
         )
-        if control_filename and candidate.suggested_filename == control_filename:
-            return True, control_filename
+        if (
+            self.control_filename
+            and candidate.suggested_filename == self.control_filename
+        ):
+            return True, self.control_filename
         return linked, filename
 
-    def capture_download(candidate):
-        nonlocal latest_response
-        if armed and (any(download_match(candidate))):
-            downloads.append(candidate)
-            if pending_response is not None and pending_response.url == candidate.url:
-                latest_response = pending_response
-                record_elapsed("click_to_response", click_started)
+    def capture_download(self, candidate):
+        if self.armed and (any(self.download_match(candidate))):
+            self.downloads.append(candidate)
+            if (
+                self.pending_response is not None
+                and self.pending_response.url == candidate.url
+            ):
+                self.latest_response = self.pending_response
+                self.record_elapsed("click_to_response", self.click_started)
 
-    def listen(owner, event, callback):
+    def listen(self, owner, event, callback):
         owner.on(event, callback)
-        listeners.append((owner, event, callback))
+        self.listeners.append((owner, event, callback))
 
-    def capture_owned_popup(popup):
-        nonlocal latest_response
-        if armed and popup not in popups:
-            popups.append(popup)
-            listen(popup, "download", capture_download)
-            listen(popup, "popup", capture_owned_popup)
-            if pending_response is not None and owns_request(pending_response.request):
-                latest_response = pending_response
+    def capture_owned_popup(self, popup):
+        if self.armed and popup not in self.popups:
+            self.popups.append(popup)
+            self.listen(popup, "download", self.capture_download)
+            self.listen(popup, "popup", self.capture_owned_popup)
+            if self.pending_response is not None and self.owns_request(
+                self.pending_response.request
+            ):
+                self.latest_response = self.pending_response
 
-    def capture_popup(popup):
-        if armed and popup.opener() in [page, *popups]:
-            capture_owned_popup(popup)
+    def capture_popup(self, popup):
+        if self.armed and popup.opener() in [self.page, *self.popups]:
+            self.capture_owned_popup(popup)
 
-    def record_failure(reason, *, body=b"", **details):
-        record_remaining()
-        headers = _browser_response_headers(response)
-        fetcher._record_response_failure(
-            file_url,
-            status=_browser_response_status(response),
+    def record_failure(self, reason, *, body=b"", **details):
+        self.record_remaining()
+        headers = _browser_response_headers(self.response)
+        self.fetcher._record_response_failure(
+            self.file_url,
+            status=_browser_response_status(self.response),
             content_type=headers.get("content-type", ""),
-            final_url=str(response.url) if response is not None else str(page.url),
+            final_url=str(self.response.url)
+            if self.response is not None
+            else str(self.page.url),
             body=body,
             reason=reason,
         )
-        diagnostic = dict(fetcher.failure_for(file_url) or {})
+        diagnostic = dict(self.fetcher.failure_for(self.file_url) or {})
         diagnostic.pop("source_url", None)
-        fetcher._record_failure(file_url, **{**diagnostic, **route, **details})
-
-    def prepare_control():
-        nonlocal click_page_url, phase, phase_started, control_filename
-        route["source_page_reused"] = bool(
-            click_page_url
-            and urldefrag(str(page.url)).url == urldefrag(click_page_url).url
+        self.fetcher._record_failure(
+            self.file_url, **{**diagnostic, **self.route, **details}
         )
-        if click_page_url and not route["source_page_reused"]:
+
+    def prepare_control(self):
+        self.route["source_page_reused"] = bool(
+            self.click_page_url
+            and urldefrag(str(self.page.url)).url == urldefrag(self.click_page_url).url
+        )
+        if self.click_page_url and not self.route["source_page_reused"]:
             # A publisher's pending scripts must not prevent use of an already
             # rendered attachment control. Link/body readiness is checked below.
             navigate_page(
-                page, click_page_url, wait_until="commit", timeout=remaining_ms()
+                self.page,
+                self.click_page_url,
+                wait_until="commit",
+                timeout=self.remaining_ms(),
             )
-        record_elapsed("navigation", phase_started)
-        phase_started = time.monotonic()
-        click_page_url = str(page.url)
-        route["click_page_url"] = redact_url_for_cache(click_page_url)
-        urls = list(
-            dict.fromkeys(
-                urljoin(click_page_url, str(value))
-                for value in (
-                    asset.get("source_href"),
-                    asset.get("original_url"),
-                    file_url,
-                    asset.get("url"),
-                    asset.get("download_url"),
-                )
-                if value
-            )
-        )
-        if urldefrag(file_url).url == urldefrag(click_page_url).url and asset.get(
-            "filename_hint"
-        ):
-            control_filename = str(asset["filename_hint"])
-            scope = (
-                page.locator(policy.supplement_control_scope)
-                if policy.supplement_control_scope
-                else page
-            )
-            link = scope.get_by_role("button", name=control_filename, exact=True).or_(
-                scope.get_by_role("link", name=control_filename, exact=True)
-            )
-            filename_control = True
-        elif policy.supplement_link is not None:
-            link = policy.supplement_link(
-                page,
-                urls,
-                remaining_ms,
-                set_phase,
-                **(
-                    {"control_selector": asset["source_control_selector"]}
-                    if asset.get("source_control_selector")
-                    else {}
-                ),
-                **({"article_ready": True} if article_session is not None else {}),
-            )
-            filename_control = False
-        else:
-            phase = "link_missing"
-            link, filename_control = _page_link(page, urls, asset, policy, remaining_ms)
-        click_page_url = str(page.url)
-        route["click_page_url"] = redact_url_for_cache(click_page_url)
+        self.record_elapsed("navigation", self.phase_started)
+        self.phase_started = time.monotonic()
+        self.click_page_url = str(self.page.url)
+        self.route["click_page_url"] = redact_url_for_cache(self.click_page_url)
+        link, filename_control, urls = self._find_control()
+        self.click_page_url = str(self.page.url)
+        self.route["click_page_url"] = redact_url_for_cache(self.click_page_url)
         raw_href = link.get_attribute(
-            "href", timeout=remaining_ms()
-        ) or link.get_attribute("data-url", timeout=remaining_ms())
+            "href", timeout=self.remaining_ms()
+        ) or link.get_attribute("data-url", timeout=self.remaining_ms())
         if filename_control:
             if not raw_href or raw_href.startswith(("javascript:", "#")):
-                raw_href = file_url
-            route["attachment_label"] = link.inner_text(timeout=remaining_ms()) or str(
-                asset.get("doi") or asset.get("filename_hint") or ""
-            )
+                raw_href = self.file_url
+            self.route["attachment_label"] = link.inner_text(
+                timeout=self.remaining_ms()
+            ) or str(self.asset.get("doi") or self.asset.get("filename_hint") or "")
         if not raw_href:
             raise ValueError("Supplementary control has no target URL.")
-        target = urljoin(click_page_url, raw_href)
-        targets.update(
+        self.target = urljoin(self.click_page_url, raw_href)
+        self.targets.update(
             urls
-            if policy.supplement_ignore_tracking_query and filename_control
-            else [target]
+            if self.policy.supplement_ignore_tracking_query and filename_control
+            else [self.target]
         )
-        if target not in urls and not (
-            policy.supplement_ignore_tracking_query
+        if self.target not in urls and not (
+            self.policy.supplement_ignore_tracking_query
             and filename_control
-            and matches_target(target)
+            and self.matches_target(self.target)
         ):
             raise ValueError("Supplementary control target changed.")
         visible_link = link
         if (
-            policy.supplement_link is None
+            self.policy.supplement_link is None
             and not filename_control
-            and not policy.supplement_exact_href
+            and not self.policy.supplement_exact_href
         ):
             value = json.dumps(raw_href)
-            visible_link = page.locator(
+            visible_link = self.page.locator(
                 f"a[href={value}]:visible, a[data-url={value}]:visible, "
                 f"button[data-url={value}]:visible"
             ).first
-        if policy.supplement_reveal is not None:
-            policy.supplement_reveal(page, link, visible_link, remaining_ms)
+        if self.policy.supplement_reveal is not None:
+            self.policy.supplement_reveal(
+                self.page, link, visible_link, self.remaining_ms
+            )
         link = visible_link
-        if article_session is not None and not article_session.accepted_at(
-            click_page_url
+        if self.article_session is not None and not self.article_session.accepted_at(
+            self.click_page_url
         ):
             raise ArticlePageInvalidated()
-        record_elapsed("control_readiness", phase_started)
+        self.record_elapsed("control_readiness", self.phase_started)
         # Aliases are only used to verify the existing control's identity.
         # Capture exclusively its actual clicked URL and ensuing redirects.
-        targets.clear()
-        route.update(
+        self.targets.clear()
+        self.route.update(
             original_href=redact_url_for_cache(raw_href),
-            click_target_url=redact_url_for_cache(target),
+            click_target_url=redact_url_for_cache(self.target),
         )
-        return link, target
+        return link
 
-    direct_page = None
-    navigation = None
-    cancellation_watch = None
-    staging_path = None
-    reservation = None
-    request = browser_asset_request.get()
-    budget = (
-        request.asset_budget
-        if request
-        else getattr(fetcher._runtime_context, "asset_budget", None)
-    )
-    accepted = False
+    def _find_control(self):
+        urls = list(
+            dict.fromkeys(
+                urljoin(self.click_page_url, str(value))
+                for value in (
+                    self.asset.get("source_href"),
+                    self.asset.get("original_url"),
+                    self.file_url,
+                    self.asset.get("url"),
+                    self.asset.get("download_url"),
+                )
+                if value
+            )
+        )
+        if urldefrag(self.file_url).url == urldefrag(
+            self.click_page_url
+        ).url and self.asset.get("filename_hint"):
+            self.control_filename = str(self.asset["filename_hint"])
+            scope = (
+                self.page.locator(self.policy.supplement_control_scope)
+                if self.policy.supplement_control_scope
+                else self.page
+            )
+            link = scope.get_by_role(
+                "button", name=self.control_filename, exact=True
+            ).or_(scope.get_by_role("link", name=self.control_filename, exact=True))
+            filename_control = True
+        elif self.policy.supplement_link is not None:
+            link = self.policy.supplement_link(
+                self.page,
+                urls,
+                self.remaining_ms,
+                self.set_phase,
+                **(
+                    {"control_selector": self.asset["source_control_selector"]}
+                    if self.asset.get("source_control_selector")
+                    else {}
+                ),
+                **({"article_ready": True} if self.article_session is not None else {}),
+            )
+            filename_control = False
+        else:
+            self.phase = "link_missing"
+            link, filename_control = _page_link(
+                self.page, urls, self.asset, self.policy, self.remaining_ms
+            )
+        return link, filename_control, urls
 
-    async def interrupt_control_wait():
+    async def interrupt_control_wait(self):
         # A sync locator can auto-wait for the entire click deadline. Wake it
         # on its owning browser loop when the request is explicitly cancelled.
-        while not fetcher._runtime_context.cancelled:
+        while not self.fetcher._runtime_context.cancelled:
             await asyncio.sleep(0.05)
-        await page._impl_obj.close(False, "Request cancelled")
+        await self.page._impl_obj.close(False, "Request cancelled")
 
-    deadline_token = None
-    try:
-        if direct_target:
-            direct_page = context.new_page()
-            page = direct_page
-            target = direct_target
-            route["target_url"] = redact_url_for_cache(target)
-        if deadline is None:
-            deadline = time.monotonic() + SUPPLEMENT_ATTEMPT_SECONDS
-        deadline_token = attachment_deadline.set(deadline)
-        if not direct_target:
-            if fetcher._runtime_context is not None and isinstance(
-                getattr(page, "_loop", None), asyncio.AbstractEventLoop
-            ):
-                cancellation_watch = page._loop.create_task(interrupt_control_wait())
-            link, target = prepare_control()
-        targets.add(target)
+    def _activate(self, link):
+        self.targets.add(self.target)
         # Context listeners capture the popup's first response as well as
         # same-page navigation; install them before activating the link.
-        listen(context, "response", capture_response)
-        listen(context, "request", capture_request)
-        listen(context, "requestfinished", capture_finished)
-        listen(context, "page", capture_popup)
-        listen(page, "download", capture_download)
+        self.listen(self.context, "response", self.capture_response)
+        self.listen(self.context, "request", self.capture_request)
+        self.listen(self.context, "requestfinished", self.capture_finished)
+        self.listen(self.context, "page", self.capture_popup)
+        self.listen(self.page, "download", self.capture_download)
         # The owning page's popup event also identifies rel=noopener windows.
-        listen(page, "popup", capture_owned_popup)
-        armed = True
-        phase = "download_timeout"
-        click_started = time.monotonic()
-        if direct_target:
+        self.listen(self.page, "popup", self.capture_owned_popup)
+        self.armed = True
+        self.phase = "download_timeout"
+        self.click_started = time.monotonic()
+        if self.direct_target:
             # Drive navigation on the existing browser loop. The download can
             # finish even when the navigation promise never settles.
-            navigation = page._loop.create_task(
-                page._impl_obj.goto(
-                    target,
-                    remaining_ms(),
+            self.navigation = self.page._loop.create_task(
+                self.page._impl_obj.goto(
+                    self.target,
+                    self.remaining_ms(),
                     "commit",
-                    click_page_url or None,
+                    self.click_page_url or None,
                 )
             )
         else:
-            with managed_action(page, timeout_ms=remaining_ms()):
-                if policy.supplement_activate is not None:
-                    policy.supplement_activate(page, link, remaining_ms)
+            with managed_action(self.page, timeout_ms=self.remaining_ms()):
+                if self.policy.supplement_activate is not None:
+                    self.policy.supplement_activate(self.page, link, self.remaining_ms)
                 else:
                     # A trusted pointer action gives target=_blank its user activation;
                     # a synthetic DOM click can be silently blocked by the browser.
-                    link.click(no_wait_after=True, timeout=remaining_ms())
-            if cancellation_watch is not None:
-                cancellation_watch.cancel()
+                    link.click(no_wait_after=True, timeout=self.remaining_ms())
+            if self.cancellation_watch is not None:
+                self.cancellation_watch.cancel()
+
+    def _match_download(self):
+        download = None
+        verified_filename = ""
+        for item in self.downloads:
+            if self.response is not None and item.url != self.response.url:
+                continue
+            linked, filename = self.download_match(item)
+            if linked or (filename and download is None):
+                download, verified_filename = item, filename
+                if linked:
+                    break
+        return download, verified_filename
+
+    def _save_download(self, download, headers):
+        directory = (
+            self.asset_request.staging_dir
+            if self.asset_request
+            else self.fetcher._standalone_download_dir()
+        )
+        directory.mkdir(parents=True, exist_ok=True)
+        self.staging_path = unique_asset_staging_path(directory)
+        length = headers.get("content-length", "")
+        if self.asset_request is not None:
+            self.reservation = self.asset_request.asset_budget.reserve(
+                declared_bytes=int(length) if length.isdigit() else None
+            )
+            self.reservation.register_staging(self.staging_path)
+        call_browser_operation(
+            download,
+            "save_as",
+            str(self.staging_path),
+            deadline=self.deadline,
+            cancel_check=self.remaining_ms,
+        )
+        size = self.staging_path.stat().st_size
+        if self.reservation is not None:
+            self.reservation.consume(size)
+            self.reservation.reconcile_actual()
+        with self.staging_path.open("r+b") as stream:
+            body = stream.read(8192)
+            os.fsync(stream.fileno())
+        self.route["capture_event"] = "download"
+        return body, size
+
+    def _read_inline_response(self, headers, status):
+        self.route["capture_event"] = "inline_response"
+        mime_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if mime_type == "text/plain" and status == 200:
+            # Chromium can transcode a binary file served as text.
+            with refetch_browser_response(
+                self.context, self.response, timeout_ms=self.remaining_ms()
+            ) as refreshed:
+                headers = _browser_response_headers(refreshed)
+                body = call_browser_operation(
+                    refreshed,
+                    "body",
+                    deadline=self.deadline,
+                    cancel_check=self.remaining_ms,
+                )
+            self.route["bytes_transport"] = "browser_request"
+        else:
+            try:
+                body = call_browser_operation(
+                    self.response,
+                    "body",
+                    deadline=self.deadline,
+                    cancel_check=self.remaining_ms,
+                )
+            except Exception:
+                if self.direct_target and self.response is not self.latest_response:
+                    self.remaining_ms()
+                    return None
+                raise
+        return headers, body
+
+    def _accept_file(
+        self,
+        verified_filename,
+        final_url,
+        headers,
+        status,
+        body,
+        size,
+        reason,
+    ):
+        self.record_elapsed("read_bytes", self.bytes_started)
+        if (
+            reason
+            or not body
+            or (status is not None and (status >= 400 or status == 206))
+        ):
+            self.record_failure(
+                reason
+                or (
+                    "empty_response_body"
+                    if not body
+                    else f"{self.prefix}_download_failed"
+                ),
+                body=body,
+            )
+            return None
+        if (
+            self.asset_request is None
+            and self.budget is not None
+            and self.budget.max_bytes_per_asset is not None
+            and size > self.budget.max_bytes_per_asset
+        ):
+            self.record_failure("asset_bytes_per_asset_exceeded")
+            return None
+        length = headers.get("content-length", "")
+        if (
+            length.isdigit()
+            and headers.get("content-encoding", "identity") in ("", "identity")
+            and int(length) != size
+        ):
+            self.record_failure("incomplete_response_body")
+            return None
+        self.route["final_url"] = redact_url_for_cache(final_url)
+        self.fetcher._last_failure_by_url.pop(self.file_url, None)
+        result = AssetFetchResponse(
+            payload=AssetBinaryPayload(
+                body=body,
+                downloaded_bytes=size,
+                staging_path=self.staging_path,
+                reservation=self.reservation,
+            ),
+            filename_hint=verified_filename,
+            recovery_attempts=[
+                {"stage": self.route["mode"], "result": "accepted", **self.route}
+            ],
+            route_diagnostics=dict(self.route),
+            diagnostics={
+                "status_code": status,
+                "headers": headers,
+                "url": final_url,
+            },
+        )
+        if self.asset_request is not None and self.staging_path is None:
+            result = stage_browser_response(
+                SUPPLEMENTARY_KIND, result, request_context=self.asset_request
+            )
+            self.reservation = result.payload.reservation
+        self.remaining_ms()
+        self.accepted = True
+        return result
+
+    def _wait_for_response(self):
         while True:
-            remaining_ms()
-            response = latest_response
-            if navigation is not None and navigation.done():
-                error = navigation.exception()
-                navigation = None
+            self.remaining_ms()
+            self.response = self.latest_response
+            if self.navigation is not None and self.navigation.done():
+                error = self.navigation.exception()
+                self.navigation = None
                 if (
                     error
-                    and not downloads
-                    and response is None
+                    and not self.downloads
+                    and self.response is None
                     and not any(
                         token in str(error)
                         for token in (
@@ -690,280 +879,209 @@ def capture_browser_attachment(
                     )
                 ):
                     raise error
-            if response is None and pending_response is not None:
+            if self.response is None and self.pending_response is not None:
                 # A popup navigation request can lack a frame permanently.
                 # Its committed URL plus its already verified opener confirms
                 # ownership, including a challenge HTML response with no file.
                 if any(
-                    owner.url == pending_response.url and owner.url in request_urls
-                    for owner in [page, *popups]
+                    owner.url == self.pending_response.url
+                    and owner.url in self.request_urls
+                    for owner in [self.page, *self.popups]
                 ):
-                    response = latest_response = pending_response
-                    record_elapsed("click_to_response", click_started)
-            download = None
-            verified_filename = ""
-            for item in downloads:
-                if response is not None and item.url != response.url:
-                    continue
-                linked, filename = download_match(item)
-                if linked or (filename and download is None):
-                    download, verified_filename = item, filename
-                    if linked:
-                        break
+                    self.response = self.latest_response = self.pending_response
+                    self.record_elapsed("click_to_response", self.click_started)
+            download, verified_filename = self._match_download()
             # A download manager handoff need not finish the page request.
             # A local path or save_as() supplies the complete file; deadline/cancellation
             # and byte limits are checked before accepting it below.
             if download is not None or (
-                response is not None and response.request in finished
+                self.response is not None and self.response.request in self.finished
             ):
-                record_elapsed("click_to_response", click_started)
-                bytes_started = time.monotonic()
+                self.record_elapsed("click_to_response", self.click_started)
+                self.bytes_started = time.monotonic()
                 headers = (
-                    _browser_response_headers(response) if response is not None else {}
+                    _browser_response_headers(self.response)
+                    if self.response is not None
+                    else {}
                 )
                 status = (
-                    _browser_response_status(response) if response is not None else None
+                    _browser_response_status(self.response)
+                    if self.response is not None
+                    else None
                 )
                 if download is not None:
                     final_url = str(download.url)
-                    directory = (
-                        request.staging_dir
-                        if request
-                        else fetcher._standalone_download_dir()
-                    )
-                    directory.mkdir(parents=True, exist_ok=True)
-                    staging_path = unique_asset_staging_path(directory)
-                    length = headers.get("content-length", "")
-                    if request is not None:
-                        reservation = request.asset_budget.reserve(
-                            declared_bytes=int(length) if length.isdigit() else None
-                        )
-                        reservation.register_staging(staging_path)
-                    call_browser_operation(
-                        download,
-                        "save_as",
-                        str(staging_path),
-                        deadline=deadline,
-                        cancel_check=remaining_ms,
-                    )
-                    size = staging_path.stat().st_size
-                    if reservation is not None:
-                        reservation.consume(size)
-                        reservation.reconcile_actual()
-                    with staging_path.open("r+b") as stream:
-                        body = stream.read(8192)
-                        os.fsync(stream.fileno())
-                    route["capture_event"] = "download"
+                    body, size = self._save_download(download, headers)
                 else:
-                    assert response is not None
-                    final_url = str(response.url)
+                    assert self.response is not None
+                    final_url = str(self.response.url)
                     if "attachment" in headers.get("content-disposition", "").lower():
                         # Wait for the download event within the existing deadline.
-                        page.wait_for_timeout(min(50, remaining_ms()))
+                        self.page.wait_for_timeout(min(50, self.remaining_ms()))
                         continue
-                    route["capture_event"] = "inline_response"
-                    mime_type = (
-                        headers.get("content-type", "").split(";", 1)[0].strip().lower()
-                    )
-                    if mime_type == "text/plain" and status == 200:
-                        # Chromium can transcode a binary file served as text.
-                        with refetch_browser_response(
-                            context, response, timeout_ms=remaining_ms()
-                        ) as refreshed:
-                            headers = _browser_response_headers(refreshed)
-                            body = call_browser_operation(
-                                refreshed,
-                                "body",
-                                deadline=deadline,
-                                cancel_check=remaining_ms,
-                            )
-                        route["bytes_transport"] = "browser_request"
-                    else:
-                        try:
-                            body = call_browser_operation(
-                                response,
-                                "body",
-                                deadline=deadline,
-                                cancel_check=remaining_ms,
-                            )
-                        except Exception:
-                            if direct_target and response is not latest_response:
-                                remaining_ms()
-                                continue
-                            raise
-                remaining_ms()
+                    inline = self._read_inline_response(headers, status)
+                    if inline is None:
+                        continue
+                    headers, body = inline
+                    size = len(body)
+                self.remaining_ms()
                 if (
-                    direct_target
+                    self.direct_target
                     and download is None
-                    and response is not latest_response
+                    and self.response is not self.latest_response
                 ):
                     continue
-                record_remaining()
-                reason = supplementary_response_block_reason(
-                    headers.get("content-type", ""), body
+                self.record_remaining()
+                reason = _attachment_block_reason(
+                    self.target,
+                    headers,
+                    body,
+                    direct_inline=bool(self.direct_target and download is None),
                 )
                 if (
-                    not reason
-                    and (
-                        (direct_target and download is None)
-                        or not urlsplit(target).path.lower().endswith((".html", ".htm"))
-                    )
-                    and (
-                        "html" in headers.get("content-type", "").lower()
-                        or body[:256]
-                        .lstrip()
-                        .lower()
-                        .startswith((b"<!doctype html", b"<html"))
-                    )
-                ):
-                    reason = "unexpected_html"
-                if (
-                    direct_target
+                    self.direct_target
                     and download is None
                     and (reason or status in {401, 403, 404, 410})
                     and _direct_page_is_intermediate(status, headers, body)
                 ):
                     # Header/body calls pump the browser loop. Consume only
                     # this response, preserving a newer one at the same URL.
-                    if latest_response is response:
-                        latest_response = None
-                    if pending_response is response:
-                        pending_response = None
-                    bytes_started = None
+                    if self.latest_response is self.response:
+                        self.latest_response = None
+                    if self.pending_response is self.response:
+                        self.pending_response = None
+                    self.bytes_started = None
                     continue
-                record_elapsed("read_bytes", bytes_started)
-                if (
-                    reason
-                    or not body
-                    or (status is not None and (status >= 400 or status == 206))
-                ):
-                    record_failure(
-                        reason
-                        or (
-                            "empty_response_body"
-                            if not body
-                            else f"{prefix}_download_failed"
-                        ),
-                        body=body,
-                    )
-                    return None
-                if download is None:
-                    size = len(body)
-                if (
-                    request is None
-                    and budget is not None
-                    and budget.max_bytes_per_asset is not None
-                    and size > budget.max_bytes_per_asset
-                ):
-                    record_failure("asset_bytes_per_asset_exceeded")
-                    return None
-                length = headers.get("content-length", "")
-                if (
-                    length.isdigit()
-                    and headers.get("content-encoding", "identity") in ("", "identity")
-                    and int(length) != size
-                ):
-                    record_failure("incomplete_response_body")
-                    return None
-                route["final_url"] = redact_url_for_cache(final_url)
-                fetcher._last_failure_by_url.pop(file_url, None)
-                result = AssetFetchResponse(
-                    payload=AssetBinaryPayload(
-                        body=body,
-                        downloaded_bytes=size,
-                        staging_path=staging_path,
-                        reservation=reservation,
-                    ),
-                    filename_hint=verified_filename,
-                    recovery_attempts=[
-                        {"stage": route["mode"], "result": "accepted", **route}
-                    ],
-                    route_diagnostics=dict(route),
-                    diagnostics={
-                        "status_code": status,
-                        "headers": headers,
-                        "url": final_url,
-                    },
+                return self._accept_file(
+                    verified_filename,
+                    final_url,
+                    headers,
+                    status,
+                    body,
+                    size,
+                    reason,
                 )
-                if request is not None and staging_path is None:
-                    result = stage_browser_response(
-                        SUPPLEMENTARY_KIND, result, request_context=request
+            self.page.wait_for_timeout(min(50, self.remaining_ms()))
+
+    def run(self):
+        if self.page is None or self.context is None:
+            self.fetcher._record_failure(
+                self.file_url, reason=f"{self.prefix}_page_unavailable", **self.route
+            )
+            return None
+        deadline_token = None
+        try:
+            link = None
+            if self.direct_target:
+                self.direct_page = self.context.new_page()
+                self.page = self.direct_page
+                self.target = self.direct_target
+                self.route["target_url"] = redact_url_for_cache(self.target)
+            if self.deadline is None:
+                self.deadline = time.monotonic() + SUPPLEMENT_ATTEMPT_SECONDS
+            deadline_token = attachment_deadline.set(self.deadline)
+            if not self.direct_target:
+                if self.fetcher._runtime_context is not None and isinstance(
+                    getattr(self.page, "_loop", None), asyncio.AbstractEventLoop
+                ):
+                    self.cancellation_watch = self.page._loop.create_task(
+                        self.interrupt_control_wait()
                     )
-                    reservation = result.payload.reservation
-                remaining_ms()
-                accepted = True
-                return result
-            page.wait_for_timeout(min(50, remaining_ms()))
-    except (RequestCancelledError, AssetBudgetExceeded, ArticlePageInvalidated):
-        raise
-    except Exception as exc:
-        if fetcher._runtime_context is not None:
-            fetcher._runtime_context.raise_if_cancelled()
-        if (
-            not direct_target
-            and article_session is not None
-            and click_started is None
-            and not article_session.accepted_at(click_page_url)
-        ):
-            raise ArticlePageInvalidated() from exc
-        body = b""
-        timed_out = (
-            "timeout" in (type(exc).__name__ + str(getattr(exc, "kind", ""))).lower()
-        )
-        if not timed_out and response is None and not direct_target:
-            with contextlib.suppress(Exception):
-                body = page.content().encode()[:8192]
-        if bytes_started is not None:
-            record_elapsed("read_bytes", bytes_started)
-        if "navigation" not in timings:
-            record_elapsed("navigation", phase_started)
-        elif click_started is None:
-            record_elapsed("control_readiness", phase_started)
-        elif "click_to_response" not in timings:
-            record_elapsed("waiting_for_response", click_started)
-        record_remaining()
-        route["direct_timed_out" if direct_target else "click_timed_out"] = timed_out
-        block_reason = (
-            supplementary_response_block_reason("text/html", body) if body else None
-        )
-        record_failure(
-            block_reason or f"{prefix}_{phase}", body=body, error_message=str(exc)
-        )
-        return None
-    finally:
-        if deadline_token is not None:
-            attachment_deadline.reset(deadline_token)
-        armed = False
-        for task in (navigation, cancellation_watch):
+                link = self.prepare_control()
+            self._activate(link)
+            return self._wait_for_response()
+        except (RequestCancelledError, AssetBudgetExceeded, ArticlePageInvalidated):
+            raise
+        except Exception as exc:
+            if self.fetcher._runtime_context is not None:
+                self.fetcher._runtime_context.raise_if_cancelled()
+            if (
+                not self.direct_target
+                and self.article_session is not None
+                and self.click_started is None
+                and not self.article_session.accepted_at(self.click_page_url)
+            ):
+                raise ArticlePageInvalidated() from exc
+            body = b""
+            timed_out = (
+                "timeout"
+                in (type(exc).__name__ + str(getattr(exc, "kind", ""))).lower()
+            )
+            if not timed_out and self.response is None and not self.direct_target:
+                with contextlib.suppress(Exception):
+                    body = self.page.content().encode()[:8192]
+            if self.bytes_started is not None:
+                self.record_elapsed("read_bytes", self.bytes_started)
+            if "navigation" not in self.timings:
+                self.record_elapsed("navigation", self.phase_started)
+            elif self.click_started is None:
+                self.record_elapsed("control_readiness", self.phase_started)
+            elif "click_to_response" not in self.timings:
+                self.record_elapsed("waiting_for_response", self.click_started)
+            self.record_remaining()
+            self.route[
+                "direct_timed_out" if self.direct_target else "click_timed_out"
+            ] = timed_out
+            block_reason = (
+                supplementary_response_block_reason("text/html", body) if body else None
+            )
+            self.record_failure(
+                block_reason or f"{self.prefix}_{self.phase}",
+                body=body,
+                error_message=str(exc),
+            )
+            return None
+        finally:
+            if deadline_token is not None:
+                attachment_deadline.reset(deadline_token)
+            self._close()
+
+    def _close(self):
+        self.armed = False
+        for task in (self.navigation, self.cancellation_watch):
             if task is not None and not task.cancelled():
                 if task.done():
                     task.exception()
                 else:
                     task.cancel()
-        for owner, event, callback in reversed(listeners):
+        for owner, event, callback in reversed(self.listeners):
             with contextlib.suppress(Exception):
                 owner.remove_listener(event, callback)
-        for download in downloads:
+        for download in self.downloads:
             with contextlib.suppress(Exception):
                 download.cancel()
             with contextlib.suppress(Exception):
                 download.delete()
-        for popup in popups:
+        for popup in self.popups:
             with contextlib.suppress(Exception):
                 popup.close()
-        if direct_page is not None:
+        if self.direct_page is not None:
             with contextlib.suppress(Exception):
-                direct_page.close()
-        if not accepted:
-            if reservation is not None:
-                reservation.rollback()
-            elif staging_path is not None:
-                staging_path.unlink(missing_ok=True)
+                self.direct_page.close()
+        if not self.accepted:
+            if self.reservation is not None:
+                self.reservation.rollback()
+            elif self.staging_path is not None:
+                self.staging_path.unlink(missing_ok=True)
         # Keep the source directory for the next attachment. A changed
         # document must go through the original navigation and control checks.
         if (
-            not direct_target
-            and article_session is not None
-            and not article_session.is_at(click_page_url)
+            not self.direct_target
+            and self.article_session is not None
+            and not self.article_session.is_at(self.click_page_url)
         ):
-            article_session.invalidate_article()
+            self.article_session.invalidate_article()
+
+
+def capture_browser_attachment(
+    fetcher,
+    file_url: str,
+    asset: Mapping[str, Any],
+    *,
+    article_session=None,
+    direct_target="",
+    deadline=None,
+):
+    return _AttachmentCapture(
+        fetcher, file_url, asset, article_session, direct_target, deadline
+    ).run()

@@ -19,8 +19,9 @@ from ..manifest import (
     ManifestOutputArtifactSpec,
     ManifestRecord,
 )
-from ..models import TRUNCATION_WARNING, FetchEnvelope, RenderOptions
+from ..models import FetchEnvelope, RenderOptions
 from ..models.markdown import iter_markdown_images, source_image_matches
+from ..models.tokens import TRUNCATION_WARNING
 from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
 from ..targeted_assets import asset_urls, context_from_envelope
 from ..workflow.acceptance import IdentityAcceptanceStatus

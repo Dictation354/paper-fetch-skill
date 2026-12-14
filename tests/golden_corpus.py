@@ -15,12 +15,16 @@ from paper_fetch.extraction.html._metadata import (
 )
 from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
 from paper_fetch.http import HttpTransport
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import (
     _acs_html,
     _aip_html,
     _ams_authors,
     _arxiv_html,
+    _elsevier_xml,
+    _frontiers_assets,
+    _frontiers_routes,
+    _frontiers_xml,
     _ieee_html,
     _ieee_metadata,
     _iop_html,
@@ -53,12 +57,8 @@ from paper_fetch.providers import (
 from paper_fetch.providers import (
     copernicus as copernicus_provider,
 )
-from paper_fetch.providers import (
-    elsevier as elsevier_provider,
-)
-from paper_fetch.providers import (
-    frontiers as frontiers_provider,
-)
+from paper_fetch.providers import elsevier as elsevier_provider
+from paper_fetch.providers import frontiers as frontiers_provider
 from paper_fetch.providers import (
     iop as iop_provider,
 )
@@ -343,7 +343,7 @@ def _build_pdf_article(fixture: GoldenCorpusFixture, client_type):
 def _build_elsevier_article(fixture: GoldenCorpusFixture):
     metadata = _base_metadata(fixture)
     body = fixture.raw_path.read_bytes()
-    identity = elsevier_provider.extract_elsevier_xml_identity(body)
+    identity = _elsevier_xml.extract_elsevier_xml_identity(body)
     metadata = _merge_replay_source_metadata(
         metadata, dict(identity.get("identity_evidence") or {})
     )
@@ -1097,7 +1097,7 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
             ],
         )
 
-    extraction = frontiers_provider.parse_frontiers_xml(
+    extraction = _frontiers_xml.parse_frontiers_xml(
         body,
         source_url=fixture.source_url,
         base_metadata=metadata,
@@ -1107,7 +1107,7 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
     article_metadata = dict(extraction.metadata)
     article_metadata.setdefault("landing_page_url", fixture.landing_url)
     normalized_assets, replacements = (
-        frontiers_provider._normalize_frontiers_extracted_assets(
+        _frontiers_assets._normalize_frontiers_extracted_assets(
             extraction.assets,
             doi=fixture.doi,
             landing_url=fixture.landing_url,
@@ -1117,13 +1117,11 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
         fixture.doi, "acquisition/regression-2026-09-16/landing-response.bin"
     )
     if landing_capture.exists():
-        original_graphics = (
-            frontiers_provider._frontiers_original_graphics_from_landing(
-                landing_capture.read_text()
-            )
+        original_graphics = _frontiers_routes._frontiers_original_graphics_from_landing(
+            landing_capture.read_text()
         )
         normalized_assets, promoted = (
-            frontiers_provider._promote_frontiers_original_graphics(
+            _frontiers_assets._promote_frontiers_original_graphics(
                 normalized_assets, original_graphics=original_graphics
             )
         )
@@ -1148,11 +1146,11 @@ def _build_frontiers_article(fixture: GoldenCorpusFixture):
             source_url=fixture.source_url,
             content_type=fixture.content_type or "text/xml",
             body=body,
-            markdown_text=frontiers_provider._replace_markdown_urls(
+            markdown_text=_frontiers_xml._replace_markdown_urls(
                 extraction.markdown_text,
                 replacements,
             ),
-            body_sections=frontiers_provider._rewrite_section_links(
+            body_sections=_frontiers_assets._rewrite_section_links(
                 extraction.body_sections, replacements
             ),
             merged_metadata=article_metadata,

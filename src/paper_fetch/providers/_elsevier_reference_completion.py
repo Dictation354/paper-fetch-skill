@@ -278,7 +278,7 @@ def _crossref_client(context, budget):
 def complete_reference_dois(doi, payload, context):
     """Fill missing DOIs in accepted XML using Crossref bibliographic evidence."""
     from ..workflow.session_cache import CROSSREF_METADATA_KEY
-    from .elsevier import elsevier_xml_root_from_payload
+    from ._elsevier_xml import elsevier_xml_root_from_payload
 
     started = time.perf_counter()
     budget = _ReferenceBudget(context)

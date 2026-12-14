@@ -6,12 +6,12 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-import paper_fetch.providers.elsevier as elsevier_provider
 from paper_fetch.extraction import xml_formulas, xml_nodes
-from paper_fetch.models import article_from_structure
+from paper_fetch.models.builders import article_from_structure
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
+from paper_fetch.providers import _elsevier_assets, _elsevier_xml
 from paper_fetch.providers import (
     _elsevier_objects as elsevier_objects,
 )
@@ -103,12 +103,12 @@ class ElsevierMarkdownTests(unittest.TestCase):
         """
         context = RuntimeContext(env={})
 
-        root = elsevier_provider.elsevier_xml_root_from_payload(
+        root = _elsevier_xml.elsevier_xml_root_from_payload(
             xml_body,
             context=context,
             source_url="https://example.test/article",
         )
-        cached_root = elsevier_provider.elsevier_xml_root_from_payload(
+        cached_root = _elsevier_xml.elsevier_xml_root_from_payload(
             xml_body,
             context=context,
             source_url="https://example.test/article",
@@ -117,7 +117,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertIs(root, cached_root)
         assert root is not None
         before = ET.tostring(root)
-        references = elsevier_provider.extract_elsevier_asset_references(
+        references = _elsevier_assets.extract_elsevier_asset_references(
             xml_body,
             context=context,
             source_url="https://example.test/article",
@@ -434,7 +434,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 </full-text-retrieval-response>
 """
 
-        references = elsevier_provider.extract_elsevier_asset_references(xml_body)
+        references = _elsevier_assets.extract_elsevier_asset_references(xml_body)
         structure = elsevier_document.build_article_structure(
             provider="elsevier",
             metadata={"doi": "10.1016/formula-images", "title": "Formula images"},
@@ -504,7 +504,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 </full-text-retrieval-response>
 """
 
-        references = elsevier_provider.extract_elsevier_asset_references(xml_body)
+        references = _elsevier_assets.extract_elsevier_asset_references(xml_body)
 
         self.assertEqual(len(references), 1)
         self.assertEqual(references[0]["asset_type"], "appendix_image")
@@ -1046,7 +1046,7 @@ def test_elsevier_mathml_altimg_does_not_create_supplements_from_either_represen
     <object ref="si2" type="SUPPLEMENTARY">https://example.test/si2.pdf</object>
     <attachment><attachment-eid>1-s2.0-test-si2</attachment-eid><filename>si2.pdf</filename></attachment>
     </article>"""
-    refs = elsevier_provider.extract_elsevier_asset_references(xml)
+    refs = _elsevier_assets.extract_elsevier_asset_references(xml)
     assert len(refs) == 1
     assert refs[0]["source_ref"] == "si2"
     assert refs[0]["asset_type"] == "supplementary"

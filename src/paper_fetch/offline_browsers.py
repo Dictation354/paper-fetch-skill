@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 def preparation_targets(setup: Setup) -> dict[str, str]:
     targets = {"Chromium": "pnas"}
-    if selected_backend(setup.env, provider="ams") == "byparr":
+    if selected_backend(provider="ams") == "byparr":
         targets["Byparr"] = "ams"
     return targets
 

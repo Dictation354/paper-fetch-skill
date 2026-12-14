@@ -29,9 +29,12 @@ from paper_fetch.provider_catalog import (
     effective_route_asset_scope,
 )
 from paper_fetch.providers import (
-    _arxiv_assets,
+    _arxiv_source_assets,
     _pdf_browser,
+    _pdf_common,
     _pdf_fallback,
+    _pdf_http,
+    _pdf_request,
     _pdf_response,
 )
 from paper_fetch.providers.browser_runtime import api, html_fetcher, html_page
@@ -204,7 +207,7 @@ def test_retry_after_extends_existing_pacing_deadline(route) -> None:
         transport._wait_for_rate_slot(
             policy.cooldown_scope, policy.minimum_interval_seconds, None
         )
-        transport._set_cooldown(policy.cooldown_scope, 10.0)
+        transport._rate_gate.set_cooldown(policy.cooldown_scope, 10.0)
         transport._wait_for_rate_slot(
             policy.cooldown_scope, policy.minimum_interval_seconds, None
         )
@@ -242,7 +245,7 @@ def test_late_retry_after_keeps_queued_starts_serialized(route) -> None:
             futures = [executor.submit(worker) for _ in range(2)]
             entered.wait()
             clock.wait_until_sleeping_for(1.0)
-            transport._set_cooldown(policy.cooldown_scope, 10.0)
+            transport._rate_gate.set_cooldown(policy.cooldown_scope, 10.0)
 
             # Both the paced sleeper and the waiter behind its start gate have
             # released their host slots.  A response on this host can therefore
@@ -268,7 +271,7 @@ def test_rate_start_gate_propagates_cancellation_and_restores_host_slot() -> Non
         cache_capacity=0,
         options=HttpTransportOptions(cancel_check=cancelled.is_set),
     )
-    gate = transport._rate_start_gate_for("arxiv")
+    gate = transport._rate_gate.rate_start_gate_for("arxiv")
     semaphore = threading.BoundedSemaphore(1)
     gate.acquire()
     cancelled.set()
@@ -405,7 +408,7 @@ def test_pdf_direct_provider_compiles_non_authorizing_route_policy() -> None:
         "url": candidate,
         "body": b"%PDF-1.7",
     }
-    expected = _pdf_fallback.PdfFetchResult(
+    expected = _pdf_common.PdfFetchResult(
         source_url=candidate,
         final_url=candidate,
         pdf_bytes=b"%PDF-1.7",
@@ -417,10 +420,10 @@ def test_pdf_direct_provider_compiles_non_authorizing_route_policy() -> None:
         "pdf_fetch_result_from_bytes",
         return_value=expected,
     ):
-        result = _pdf_fallback.fetch_pdf_over_http(
+        result = _pdf_http.fetch_pdf_over_http(
             transport,
             [candidate],
-            request=_pdf_fallback.PdfRequestContext(provider_name="iop"),
+            request=_pdf_request.PdfRequestContext(provider_name="iop"),
         )
 
     assert result.pdf_bytes == expected.pdf_bytes
@@ -445,8 +448,8 @@ def test_pdf_browser_route_context_binds_timeout_and_provider_without_catalog_ho
     )
     monkeypatch.setattr(_pdf_browser.time, "monotonic", lambda: 12.0)
 
-    prepared = _pdf_fallback._prepare_pdf_browser_route_request(
-        _pdf_fallback.PdfRequestContext(),
+    prepared = _pdf_browser._prepare_pdf_browser_route_request(
+        _pdf_request.PdfRequestContext(),
         browser_config=config,
         provider_name=None,
     )
@@ -577,7 +580,7 @@ def test_arxiv_source_stream_consumes_compiled_route_policy(tmp_path) -> None:
         return {"status_code": 200, "url": source_url, "headers": {}}
 
     transport.stream_to_file.side_effect = stream
-    _arxiv_assets._stage_arxiv_source_archive(
+    _arxiv_source_assets._stage_arxiv_source_archive(
         transport,
         source_url,
         destination,

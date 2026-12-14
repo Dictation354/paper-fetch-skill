@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup
 from paper_fetch.extraction.html.signals import detect_html_block
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers._pdf_common import PdfFetchFailure
-from paper_fetch.providers._pdf_fallback import fetch_pdf_over_http
+from paper_fetch.providers._pdf_http import fetch_pdf_over_http
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.acquired_publisher_inputs import _record
 

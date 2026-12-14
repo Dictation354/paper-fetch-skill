@@ -2,17 +2,7 @@
 
 from __future__ import annotations
 
-_LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = """
-([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false]) => {
-  const normalizeUrl = (value) => {
-    if ((allowSmallFormula || requireTargetMatch) && !value) return '';
-    try {
-      return new URL(String(value || ''), document.baseURI).href;
-    } catch (error) {
-      return String(value || '');
-    }
-  };
-  const classifyCanvasError = (error) => {
+_CLASSIFY_CANVAS_ERROR = """  const classifyCanvasError = (error) => {
     const name = String((error && error.name) || '');
     const message = String((error && error.message) || error || '');
     const blob = `${name} ${message}`.toLowerCase();
@@ -32,7 +22,22 @@ _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = """
       error: name || message,
     };
   };
-  const normalizedTarget = normalizeUrl(targetUrl);
+"""
+
+_LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = (
+    """
+([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false]) => {
+  const normalizeUrl = (value) => {
+    if ((allowSmallFormula || requireTargetMatch) && !value) return '';
+    try {
+      return new URL(String(value || ''), document.baseURI).href;
+    } catch (error) {
+      return String(value || '');
+    }
+  };
+"""
+    + _CLASSIFY_CANVAS_ERROR
+    + """  const normalizedTarget = normalizeUrl(targetUrl);
   const loadedImages = Array.from(document.images || []).filter((image) =>
     image.complete
     && image.naturalWidth >= (allowSmallFormula ? 1 : minWidth)
@@ -114,9 +119,11 @@ _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = """
   }
 }
 """
+)
 
 
-_ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = """
+_ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = (
+    """
 ([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false]) => {
   const normalizeUrl = (value) => {
     if ((allowSmallFormula || requireTargetMatch) && !value) return '';
@@ -152,27 +159,9 @@ _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = """
     }
     return urls.filter(Boolean);
   };
-  const classifyCanvasError = (error) => {
-    const name = String((error && error.name) || '');
-    const message = String((error && error.message) || error || '');
-    const blob = `${name} ${message}`.toLowerCase();
-    if (
-      name === 'SecurityError'
-      || blob.includes('tainted')
-      || blob.includes('cross-origin')
-      || blob.includes('insecure operation')
-    ) {
-      return {
-        reason: 'canvas_tainted',
-        error: name || message,
-      };
-    }
-    return {
-      reason: 'canvas_serialization_failed',
-      error: name || message,
-    };
-  };
-  const normalizedTarget = normalizeUrl(targetUrl);
+"""
+    + _CLASSIFY_CANVAS_ERROR
+    + """  const normalizedTarget = normalizeUrl(targetUrl);
   const images = Array.from(document.images || []);
   const image = images.find((candidate) =>
     normalizedTarget && ((allowSmallFormula || requireTargetMatch)
@@ -279,3 +268,4 @@ _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = """
   }
 }
 """
+)

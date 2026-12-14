@@ -137,7 +137,7 @@ def preflight_selected_browser_or_skip(
     """Run one provider preflight per shared live profile before its first fetch."""
 
     require_local_browser_or_skip(testcase, env, provider=provider)
-    backend = selected_backend(env, provider=provider)
+    backend = selected_backend(provider=provider)
     normalized_doi = normalize_doi(doi or "")
     normalized_target = normalize_browser_url(target_url)
     cache_key: object = (provider, backend)

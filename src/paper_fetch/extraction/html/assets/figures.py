@@ -13,8 +13,7 @@ from bs4 import BeautifulSoup, Tag
 
 from ....http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, HttpTransport, RequestFailure
 from ....http.headers import header_value
-from ....models import normalize_text
-from ....utils import dedupe_normalized
+from ....utils import dedupe_normalized, normalize_text
 from .._metadata import parse_html_metadata
 from .._runtime import decode_html
 from ..formula_rules import (
@@ -717,18 +716,6 @@ def figure_download_candidates(
     return dedupe_normalized(candidates)
 
 
-def resolve_figure_download_url(
-    transport: HttpTransport,
-    *,
-    asset: Mapping[str, Any],
-    user_agent: str,
-) -> str:
-    candidates = figure_download_candidates(
-        transport, asset=asset, user_agent=user_agent
-    )
-    return candidates[0] if candidates else normalize_text(str(asset.get("url") or ""))
-
-
 __all__ = [
     "NOISY_IMAGE_ALT_TEXTS",
     "FigurePageFetcher",
@@ -736,5 +723,4 @@ __all__ = [
     "extract_figure_assets",
     "extract_full_size_figure_image_url",
     "figure_download_candidates",
-    "resolve_figure_download_url",
 ]

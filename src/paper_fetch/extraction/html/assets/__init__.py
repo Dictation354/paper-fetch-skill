@@ -1,135 +1,123 @@
-"""Canonical provider-neutral HTML asset extraction and download API."""
+"""Provider-neutral HTML asset extraction and download API."""
 
-from __future__ import annotations
-
-from . import (
-    _kind as _kind,
-)
-from . import (
-    dom as _dom,
-)
-from . import (
-    download as download,
-)
-from . import (
-    figures as _figures,
-)
-from . import (
-    formulas as _formulas,
-)
-from . import (
-    identity as _identity,
-)
-from . import (
-    supplementary as _supplementary,
-)
 from ._kind import (
-    FIGURE_KIND as FIGURE_KIND,
-)
-from ._kind import (
-    SUPPLEMENTARY_KIND as SUPPLEMENTARY_KIND,
-)
-from ._kind import (
-    AssetDownloadKind as AssetDownloadKind,
+    FIGURE_KIND,
+    SUPPLEMENTARY_KIND,
+    AssetDownloadKind,
 )
 from .dom import (
-    FULL_SIZE_IMAGE_ATTRS as FULL_SIZE_IMAGE_ATTRS,
-)
-from .dom import (
-    PREVIEW_IMAGE_ATTRS as PREVIEW_IMAGE_ATTRS,
-)
-from .dom import (
-    _soup_attr_url as _soup_attr_url,
-)
-from .dom import (
-    looks_like_full_size_asset_url as looks_like_full_size_asset_url,
-)
-from .dom import (
-    supplementary_response_block_reason as supplementary_response_block_reason,
+    ACCEPTABLE_PREVIEW_MIN_AREA,
+    ACCEPTABLE_PREVIEW_MIN_HEIGHT,
+    ACCEPTABLE_PREVIEW_MIN_WIDTH,
+    ACCEPTABLE_WIDE_PREVIEW_MIN_HEIGHT,
+    ACCEPTABLE_WIDE_PREVIEW_MIN_WIDTH,
+    FIGURE_PAGE_HINTS,
+    FULL_SIZE_IMAGE_ATTRS,
+    FULL_SIZE_URL_TOKENS,
+    PREVIEW_IMAGE_ATTRS,
+    PREVIEW_URL_TOKENS,
+    _collect_tag_attr_urls,
+    _response_dimensions,
+    _soup_attr_url,
+    looks_like_full_size_asset_url,
+    preview_dimensions_are_acceptable,
+    supplementary_response_block_reason,
 )
 from .download import (
-    AssetDownloadOptions as AssetDownloadOptions,
-)
-from .download import (
-    AssetFetchPolicy as AssetFetchPolicy,
-)
-from .download import (
-    browser_asset_recovery_allowed as browser_asset_recovery_allowed,
-)
-from .figures import (
-    FigurePageFetcher as FigurePageFetcher,
-)
-from .figures import (
-    clean_noisy_image_alt_text as clean_noisy_image_alt_text,
-)
-from .figures import (
-    extract_figure_assets as extract_figure_assets,
+    _CLOUDFLARE_CHALLENGE_TOKENS,
+    SUPPLEMENTARY_BLOCKING_BODY_TOKENS,
+    SUPPLEMENTARY_BLOCKING_TITLE_TOKENS,
+    AssetDownloadOptions,
+    AssetFetchPolicy,
+    AssetResolutionOptions,
+    FileDocumentFetcher,
+    ImageDocumentFetcher,
+    asset_work_key,
+    browser_asset_recovery_allowed,
+    download_assets,
+    resolve_asset_download,
+    save_asset_resolution,
 )
 from .figures import (
-    extract_full_size_figure_image_url as extract_full_size_figure_image_url,
+    NOISY_IMAGE_ALT_TEXTS,
+    FigurePageFetcher,
+    clean_noisy_image_alt_text,
+    extract_figure_assets,
+    extract_full_size_figure_image_url,
+    figure_download_candidates,
 )
-from .formulas import extract_formula_assets as extract_formula_assets
-from .identity import (
-    filter_assets_for_profile as filter_assets_for_profile,
-)
-from .identity import (
-    html_asset_identity_key as html_asset_identity_key,
-)
-from .identity import (
-    html_asset_is_supplementary as html_asset_is_supplementary,
+from .formulas import (
+    extract_formula_assets,
 )
 from .identity import (
-    merge_extracted_and_downloaded_assets as merge_extracted_and_downloaded_assets,
-)
-from .identity import (
-    split_body_and_supplementary_assets as split_body_and_supplementary_assets,
-)
-from .supplementary import (
-    GENERIC_SUPPLEMENTARY_FILE_SUFFIXES as GENERIC_SUPPLEMENTARY_FILE_SUFFIXES,
+    filter_assets_for_profile,
+    html_asset_identity_key,
+    html_asset_is_supplementary,
+    merge_extracted_and_downloaded_assets,
+    split_body_and_supplementary_assets,
 )
 from .supplementary import (
-    GENERIC_SUPPLEMENTARY_TEXT_TOKENS as GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-)
-from .supplementary import (
-    extract_html_assets as extract_html_assets,
-)
-from .supplementary import (
-    extract_scoped_html_assets as extract_scoped_html_assets,
-)
-from .supplementary import (
-    extract_supplementary_assets as extract_supplementary_assets,
-)
-from .supplementary import (
-    has_supplementary_file_suffix as has_supplementary_file_suffix,
-)
-from .supplementary import (
-    supplementary_file_suffixes as supplementary_file_suffixes,
-)
-from .supplementary import (
-    supplementary_text_tokens_for_profile as supplementary_text_tokens_for_profile,
+    GENERIC_SUPPLEMENTARY_FILE_SUFFIXES,
+    GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
+    extract_html_assets,
+    extract_scoped_html_assets,
+    extract_supplementary_assets,
+    has_supplementary_file_suffix,
+    supplementary_file_suffixes,
+    supplementary_text_tokens_for_profile,
 )
 
-_PUBLIC_MODULES = (
-    _dom,
-    _figures,
-    _formulas,
-    _supplementary,
-    _identity,
-    _kind,
-    download,
-)
-
-for _module in _PUBLIC_MODULES:
-    globals().update({name: getattr(_module, name) for name in _module.__all__})
-
-download_assets = download.download_assets
-
-
-__all__ = list(
-    dict.fromkeys(
-        [
-            *(name for module in _PUBLIC_MODULES for name in module.__all__),
-            "download_assets",
-        ]
-    )
-)
+__all__ = [
+    "ACCEPTABLE_PREVIEW_MIN_AREA",
+    "ACCEPTABLE_PREVIEW_MIN_HEIGHT",
+    "ACCEPTABLE_PREVIEW_MIN_WIDTH",
+    "ACCEPTABLE_WIDE_PREVIEW_MIN_HEIGHT",
+    "ACCEPTABLE_WIDE_PREVIEW_MIN_WIDTH",
+    "FIGURE_KIND",
+    "FIGURE_PAGE_HINTS",
+    "FULL_SIZE_IMAGE_ATTRS",
+    "FULL_SIZE_URL_TOKENS",
+    "GENERIC_SUPPLEMENTARY_FILE_SUFFIXES",
+    "GENERIC_SUPPLEMENTARY_TEXT_TOKENS",
+    "NOISY_IMAGE_ALT_TEXTS",
+    "PREVIEW_IMAGE_ATTRS",
+    "PREVIEW_URL_TOKENS",
+    "SUPPLEMENTARY_BLOCKING_BODY_TOKENS",
+    "SUPPLEMENTARY_BLOCKING_TITLE_TOKENS",
+    "SUPPLEMENTARY_KIND",
+    "_CLOUDFLARE_CHALLENGE_TOKENS",
+    "AssetDownloadKind",
+    "AssetDownloadOptions",
+    "AssetFetchPolicy",
+    "AssetResolutionOptions",
+    "FigurePageFetcher",
+    "FileDocumentFetcher",
+    "ImageDocumentFetcher",
+    "_collect_tag_attr_urls",
+    "_response_dimensions",
+    "_soup_attr_url",
+    "asset_work_key",
+    "browser_asset_recovery_allowed",
+    "clean_noisy_image_alt_text",
+    "download_assets",
+    "extract_figure_assets",
+    "extract_formula_assets",
+    "extract_full_size_figure_image_url",
+    "extract_html_assets",
+    "extract_scoped_html_assets",
+    "extract_supplementary_assets",
+    "figure_download_candidates",
+    "filter_assets_for_profile",
+    "has_supplementary_file_suffix",
+    "html_asset_identity_key",
+    "html_asset_is_supplementary",
+    "looks_like_full_size_asset_url",
+    "merge_extracted_and_downloaded_assets",
+    "preview_dimensions_are_acceptable",
+    "resolve_asset_download",
+    "save_asset_resolution",
+    "split_body_and_supplementary_assets",
+    "supplementary_file_suffixes",
+    "supplementary_response_block_reason",
+    "supplementary_text_tokens_for_profile",
+]

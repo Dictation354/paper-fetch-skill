@@ -33,7 +33,7 @@ from ..models.render import render_section
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import raise_for_paywall
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     availability_failure_message,
 )
 from ..quality.html_signals import DatalayerSchema, load_provider_datalayer
@@ -1007,12 +1007,13 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
         + "\n"
         + references_markdown
     )
-    diagnostics = HtmlQualityAssessor("elsevier").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         {
             **metadata,
             **({"abstract": abstract_sections[0]["text"]} if abstract_sections else {}),
         },
+        provider="elsevier",
         html_text=html_text,
         structure_dom=BeautifulSoup(str(container), choose_parser()),
         title=title,

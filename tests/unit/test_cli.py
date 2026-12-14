@@ -19,8 +19,10 @@ import pytest
 from paper_fetch import cli as paper_fetch_cli
 from paper_fetch import service as paper_fetch
 from paper_fetch.browser_preflight import BrowserPreflightResult
-from paper_fetch.cli import commands, fetch_runner, manifest_io, parser, subcommands
+from paper_fetch.cli import commands, fetch_runner, parser, subcommands
 from paper_fetch.config import DOWNLOAD_DIR_ENV_VAR
+from paper_fetch.delivery import batch, contracts
+from paper_fetch.delivery import manifest_io as delivery_io
 from paper_fetch.logging_utils import emit_structured_log
 from paper_fetch.models import ArticleModel, Asset, Metadata, RenderOptions
 from paper_fetch.providers.base import ProviderFailure
@@ -81,10 +83,10 @@ class CliTests(unittest.TestCase):
                 release_first.set()
             article = sample_article()
             article.doi = item.query
-            return fetch_runner.CliFetchOutcome(
+            return batch.CliFetchOutcome(
                 started_at=started_at,
                 completed_at=deps.clock(),
-                result=manifest_io.SingleFetchResult(build_envelope(article)),
+                result=delivery_io.SingleFetchResult(build_envelope(article)),
             )
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -92,7 +94,7 @@ class CliTests(unittest.TestCase):
             results_path = output_dir / "batch-results.jsonl"
             command = commands.BatchFetchCommand(
                 queries=("10.1000/first", "10.1000/second"),
-                options=commands.FetchExecutionOptions(
+                options=contracts.FetchExecutionOptions(
                     artifact_mode="markdown-assets",
                 ),
                 batch_concurrency=2,
@@ -1372,7 +1374,7 @@ class CliTests(unittest.TestCase):
             self.assertIn(str(figure_path), envelope.markdown)
             self.assertIn(str(supplement_path), envelope.markdown)
 
-            manifest_io.save_markdown_to_disk(
+            delivery_io.save_markdown_to_disk(
                 envelope,
                 output_dir=output_dir,
                 render=RenderOptions(asset_profile="all"),
@@ -1410,7 +1412,7 @@ class CliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir) / "downloads"
-            manifest_io.save_markdown_to_disk(
+            delivery_io.save_markdown_to_disk(
                 envelope,
                 output_dir=output_dir,
                 render=RenderOptions(),
@@ -2669,7 +2671,7 @@ class CliTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            manifest_io._formatted_output_filename(
+            delivery_io._formatted_output_filename(
                 build_envelope(article), output_format="markdown"
             ),
             "Panwar_et_al_2020_Imprints_of_evaporative_conditions_and_vegetation_"
@@ -2689,7 +2691,7 @@ class CliTests(unittest.TestCase):
         )
 
         self.assertEqual(
-            manifest_io._formatted_output_filename(
+            delivery_io._formatted_output_filename(
                 envelope,
                 output_format="both",
                 fallback_query="https://doi.org/10.1000/example",
@@ -2900,8 +2902,8 @@ class CliTests(unittest.TestCase):
 
     def test_compute_modes_covers_stdout_file_both_and_save_markdown(self) -> None:
         self.assertEqual(
-            commands.compute_output_modes(
-                commands.FetchOutputPlan(
+            contracts.compute_output_modes(
+                contracts.FetchOutputPlan(
                     output_format="markdown",
                     output="-",
                     save_markdown_to_disk=False,
@@ -2910,8 +2912,8 @@ class CliTests(unittest.TestCase):
             {"markdown"},
         )
         self.assertEqual(
-            commands.compute_output_modes(
-                commands.FetchOutputPlan(
+            contracts.compute_output_modes(
+                contracts.FetchOutputPlan(
                     output_format="markdown",
                     output="/tmp/out.md",
                     save_markdown_to_disk=False,
@@ -2920,8 +2922,8 @@ class CliTests(unittest.TestCase):
             {"article", "markdown"},
         )
         self.assertEqual(
-            commands.compute_output_modes(
-                commands.FetchOutputPlan(
+            contracts.compute_output_modes(
+                contracts.FetchOutputPlan(
                     output_format="markdown",
                     output="-",
                     save_markdown_to_disk=False,
@@ -2931,8 +2933,8 @@ class CliTests(unittest.TestCase):
             {"article", "markdown"},
         )
         self.assertEqual(
-            commands.compute_output_modes(
-                commands.FetchOutputPlan(
+            contracts.compute_output_modes(
+                contracts.FetchOutputPlan(
                     output_format="both",
                     output="-",
                     save_markdown_to_disk=False,
@@ -2941,8 +2943,8 @@ class CliTests(unittest.TestCase):
             {"article", "markdown"},
         )
         self.assertEqual(
-            commands.compute_output_modes(
-                commands.FetchOutputPlan(
+            contracts.compute_output_modes(
+                contracts.FetchOutputPlan(
                     output_format="json",
                     output="-",
                     save_markdown_to_disk=True,

@@ -13,7 +13,8 @@ from bs4 import BeautifulSoup
 
 from ..extraction.markdown_render.sections import render_clean_text_from_html
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
-from ..models import Section, SourceKind, article_from_markdown, metadata_only_article
+from ..models import Section, SourceKind
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
@@ -559,6 +560,7 @@ def build_ieee_article_model(
     downloaded_assets: list[Mapping[str, Any]] | None = None,
     asset_failures: list[Mapping[str, Any]] | None = None,
 ):
+    from . import _ieee_asset_identity
     from . import _ieee_html as ieee_html
 
     content = raw_payload.content
@@ -611,10 +613,10 @@ def build_ieee_article_model(
         [dict(item) for item in list(downloaded_assets or [])],
         merge_fields=(
             *ieee_html.IEEE_ASSET_URL_FIELDS,
-            *ieee_html.IEEE_DOWNLOAD_MERGE_FIELDS,
+            *_ieee_asset_identity.IEEE_DOWNLOAD_MERGE_FIELDS,
         ),
     )
-    assets = ieee_html.reconcile_ieee_downloaded_assets(
+    assets = _ieee_asset_identity.reconcile_ieee_downloaded_assets(
         extracted_assets,
         downloaded_asset_results,
     )

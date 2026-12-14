@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import contextlib
 import re
 import urllib.parse
 from collections.abc import Iterable
@@ -309,20 +308,6 @@ def build_output_path(
     base_name = format_paper_stem(authors, year, title, doi=doi)
     extension = extension_from_content_type(content_type, source_url)
     return output_dir / f"{base_name}{extension}"
-
-
-def save_payload(output_path: Path | None, body: bytes) -> str | None:
-    if output_path is None:
-        return None
-    tmp_path = output_path.with_suffix(output_path.suffix + ".part")
-    try:
-        tmp_path.write_bytes(body)
-        tmp_path.replace(output_path)
-    except Exception:
-        with contextlib.suppress(OSError):
-            tmp_path.unlink(missing_ok=True)
-        raise
-    return str(output_path)
 
 
 def empty_asset_results() -> dict[str, list[dict[str, Any]]]:

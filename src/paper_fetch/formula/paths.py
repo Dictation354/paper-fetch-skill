@@ -8,20 +8,13 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 from pathlib import Path
 
-from ..config import resolve_user_data_dir
+from ..config import normalize_optional_path, resolve_user_data_dir
 
 FORMULA_TOOLS_DIR_ENV_VAR = "PAPER_FETCH_FORMULA_TOOLS_DIR"
 TEXMATH_EXECUTABLE_NAMES = ("texmath", "texmath.exe")
 FORMULA_NODE_SCRIPT_NAME = "mathml_to_latex_cli.mjs"
 FORMULA_NODE_WORKER_SCRIPT_NAME = "mathml_to_latex_worker.mjs"
 BUNDLED_FORMULA_RESOURCES_PACKAGE = "paper_fetch.resources.formula"
-
-
-def normalize_optional_path(value: str | os.PathLike[str] | None) -> Path | None:
-    text = str(value or "").strip()
-    if not text:
-        return None
-    return Path(text).expanduser()
 
 
 def repo_root() -> Path | None:

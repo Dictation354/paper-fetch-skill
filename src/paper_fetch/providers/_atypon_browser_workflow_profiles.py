@@ -22,7 +22,6 @@ from . import _ams_assets, _ams_dom, _ams_markdown
 from .browser_workflow.shared import (
     build_browser_workflow_html_candidates,
     build_browser_workflow_pdf_candidates,
-    extract_pdf_url_from_crossref,
 )
 from .browser_workflow.shared import (
     preferred_html_candidate_from_landing_page as _preferred_html_candidate_from_landing_page,
@@ -37,7 +36,6 @@ __all__ = [
     "PublisherProfile",
     "build_html_candidates",
     "build_pdf_candidates",
-    "extract_pdf_url_from_crossref",
     "noise_profile_for_publisher",
     "preferred_html_candidate_from_landing_page",
     "publisher_profile",

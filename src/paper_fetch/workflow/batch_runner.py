@@ -2,22 +2,20 @@
 
 from __future__ import annotations
 
-import asyncio
-import contextlib
-import inspect
 import math
 import threading
 import time
 from collections import Counter
-from collections.abc import Awaitable, Callable, Hashable, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Hashable, Sequence
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextvars import copy_context
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Generic, TypeVar, cast
+from typing import Generic, TypeVar
 
 from ..http import RequestCancelledError
 from ..reason_codes import ERROR, RATE_LIMITED
+from .execution_slots import ExecutionSlots
 
 ItemT = TypeVar("ItemT")
 ResultT = TypeVar("ResultT")
@@ -25,7 +23,7 @@ LaneKey = Hashable
 
 MIN_BATCH_WORKERS = 1
 MAX_BATCH_WORKERS = 16
-DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS = 60.0
+_POLL_SECONDS = 0.05
 
 
 class BatchItemStatus(StrEnum):
@@ -47,7 +45,6 @@ class BatchFailure:
     retry_after_seconds: float | None = None
     rate_limited: bool = False
     cancelled: bool = False
-    details: object | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,31 +61,6 @@ class BatchItemResult(Generic[ItemT, ResultT]):
     submitted_at: float | None
     finished_at: float
 
-    @property
-    def was_submitted(self) -> bool:
-        return self.submitted_at is not None
-
-
-@dataclass(frozen=True, slots=True)
-class BatchCompletionEvent(Generic[ItemT, ResultT]):
-    """A terminal event in observation order, separate from ordered results."""
-
-    sequence: int
-    result: BatchItemResult[ItemT, ResultT]
-
-
-@dataclass(frozen=True, slots=True)
-class BatchLaneCooldown:
-    """Rate-limit state recorded for a provider/resource lane."""
-
-    lane_key: LaneKey
-    reason_code: str
-    source_index: int
-    retry_after_seconds: float | None
-    cooldown_seconds: float
-    limited_at: float
-    cooldown_until: float
-
 
 @dataclass(frozen=True, slots=True)
 class BatchCallbackFailure:
@@ -101,25 +73,16 @@ class BatchCallbackFailure:
 
 @dataclass(frozen=True, slots=True)
 class BatchRunResult(Generic[ItemT, ResultT]):
-    """Ordered terminal results plus independently ordered completion events."""
+    """Terminal results in input order and any delivery failures."""
 
     results: tuple[BatchItemResult[ItemT, ResultT], ...]
-    completion_events: tuple[BatchCompletionEvent[ItemT, ResultT], ...]
-    lane_cooldowns: Mapping[LaneKey, BatchLaneCooldown]
     callback_failures: tuple[BatchCallbackFailure, ...]
     stopped: bool
     cancelled: bool
 
-    @property
-    def aborted(self) -> bool:
-        return self.stopped or self.cancelled or bool(self.lane_cooldowns)
 
-
-LaneLimit = int | Mapping[LaneKey, int] | Callable[[LaneKey], int]
-CompletionCallback = Callable[
-    [BatchCompletionEvent[ItemT, ResultT]], Awaitable[None] | None
-]
-FailureClassifier = Callable[[Exception], BatchFailure]
+LaneLimit = Callable[[LaneKey], int]
+CompletionCallback = Callable[[BatchItemResult[ItemT, ResultT]], None]
 ResultClassifier = Callable[[ResultT], BatchFailure | None]
 CancelEscalationCallback = Callable[[], None]
 
@@ -134,7 +97,7 @@ def _validate_worker_limit(value: int, *, name: str) -> int:
     return value
 
 
-def _default_failure_classifier(error: Exception) -> BatchFailure:
+def _classify_error(error: Exception) -> BatchFailure:
     cancelled = isinstance(error, RequestCancelledError)
     reason_code = str(
         ("request_cancelled" if cancelled else None)
@@ -165,98 +128,6 @@ def _default_failure_classifier(error: Exception) -> BatchFailure:
     )
 
 
-def _cancellation_isolation_due(
-    *,
-    escalated: bool,
-    escalated_at: float | None,
-    clock: Callable[[], float],
-    poll_interval_seconds: float,
-) -> bool:
-    return bool(
-        escalated
-        and escalated_at is not None
-        and clock() - escalated_at >= poll_interval_seconds
-    )
-
-
-async def _isolate_pending_workers(
-    pending: dict[asyncio.Future[ResultT], tuple[int, LaneKey, float]],
-    lane_in_flight: Counter[LaneKey],
-    item_values: tuple[ItemT, ...],
-    *,
-    clock: Callable[[], float],
-    record_result: Callable[
-        [BatchItemResult[ItemT, ResultT]],
-        Awaitable[None],
-    ],
-) -> None:
-    isolated = list(pending.items())
-    pending.clear()
-    for future, (index, key, submitted_at) in isolated:
-        future.cancel()
-        lane_in_flight[key] -= 1
-        await record_result(
-            BatchItemResult(
-                index=index,
-                item=item_values[index],
-                lane_key=key,
-                status=BatchItemStatus.CANCELLED,
-                value=None,
-                failure=BatchFailure(
-                    reason_code="request_cancelled",
-                    message=(
-                        "Batch worker did not converge within the cancellation "
-                        "grace period and was isolated from further commits."
-                    ),
-                    cancelled=True,
-                ),
-                error=None,
-                submitted_at=submitted_at,
-                finished_at=clock(),
-            )
-        )
-
-
-async def _settle_pending_after_task_cancellation(
-    pending: Mapping[asyncio.Future[ResultT], object],
-    *,
-    grace_period_seconds: float,
-    escalation_callback: CancelEscalationCallback | None,
-    already_escalated: bool,
-) -> bool:
-    active_futures = tuple(pending)
-    remaining_futures: set[asyncio.Future[ResultT]] = set(active_futures)
-    if active_futures and grace_period_seconds > 0:
-        _done, remaining_futures = await asyncio.wait(
-            active_futures,
-            timeout=grace_period_seconds,
-        )
-    if not remaining_futures:
-        return True
-    if not already_escalated and escalation_callback is not None:
-        with contextlib.suppress(Exception):
-            escalation_callback()
-    for future in remaining_futures:
-        future.cancel()
-    return False
-
-
-def _effective_lane_limit(
-    configured: LaneLimit | None,
-    key: LaneKey,
-    *,
-    max_workers: int,
-) -> int:
-    if configured is None:
-        return max_workers
-    if isinstance(configured, int):
-        return configured
-    value = (
-        configured(key) if callable(configured) else configured.get(key, max_workers)
-    )
-    return _validate_worker_limit(value, name=f"lane limit for {key!r}")
-
-
 def _status_for_failure(failure: BatchFailure) -> BatchItemStatus:
     if failure.cancelled:
         return BatchItemStatus.CANCELLED
@@ -265,47 +136,53 @@ def _status_for_failure(failure: BatchFailure) -> BatchItemStatus:
     return BatchItemStatus.FAILED
 
 
-def _classify_result(
-    value: ResultT,
-    classifier: ResultClassifier[ResultT] | None,
-) -> tuple[BatchItemStatus, BatchFailure | None]:
-    if classifier is None:
-        return BatchItemStatus.SUCCEEDED, None
-    failure = classifier(value)
-    if failure is None:
-        return BatchItemStatus.SUCCEEDED, None
-    return _status_for_failure(failure), failure
-
-
-def _cooldown_duration(failure: BatchFailure, *, default_seconds: float) -> float:
-    retry_after = failure.retry_after_seconds
-    if retry_after is None or not math.isfinite(retry_after) or retry_after < 0:
-        return default_seconds
-    return retry_after
-
-
-def _record_lane_cooldown(
-    lane_cooldowns: dict[LaneKey, BatchLaneCooldown],
-    result: BatchItemResult[ItemT, ResultT],
-    *,
-    default_seconds: float,
-) -> None:
-    failure = result.failure
-    if failure is None or not failure.rate_limited:
-        return
-    duration = _cooldown_duration(failure, default_seconds=default_seconds)
-    candidate = BatchLaneCooldown(
-        lane_key=result.lane_key,
-        reason_code=failure.reason_code,
-        source_index=result.index,
-        retry_after_seconds=failure.retry_after_seconds,
-        cooldown_seconds=duration,
-        limited_at=result.finished_at,
-        cooldown_until=result.finished_at + duration,
+def _worker_result(
+    future: Future[ResultT],
+    item: ItemT,
+    index: int,
+    lane: LaneKey,
+    submitted_at: float,
+    classify: ResultClassifier[ResultT] | None,
+) -> BatchItemResult[ItemT, ResultT]:
+    finished_at = time.monotonic()
+    value = None
+    error = None
+    try:
+        value = future.result()
+        failure = classify(value) if classify else None
+    except Exception as exc:
+        error = exc
+        failure = _classify_error(exc)
+    return BatchItemResult(
+        index=index,
+        item=item,
+        lane_key=lane,
+        status=_status_for_failure(failure) if failure else BatchItemStatus.SUCCEEDED,
+        value=value,
+        failure=failure,
+        error=error,
+        submitted_at=submitted_at,
+        finished_at=finished_at,
     )
-    existing = lane_cooldowns.get(result.lane_key)
-    if existing is None or candidate.cooldown_until > existing.cooldown_until:
-        lane_cooldowns[result.lane_key] = candidate
+
+
+def _unscheduled_failure(cancelled: bool, blocked: BatchFailure | None) -> BatchFailure:
+    if cancelled:
+        return BatchFailure(
+            "request_cancelled",
+            "Item was not scheduled because the batch was cancelled.",
+            cancelled=True,
+        )
+    if blocked:
+        return BatchFailure(
+            blocked.reason_code,
+            "Item was not scheduled because its provider/resource lane was rate limited.",
+            retry_after_seconds=blocked.retry_after_seconds,
+            rate_limited=True,
+        )
+    return BatchFailure(
+        "batch_paused", "Item was not scheduled because the batch was paused."
+    )
 
 
 def run_batch(
@@ -319,24 +196,12 @@ def run_batch(
     cancel_event: threading.Event | None = None,
     pause_event: threading.Event | None = None,
     item_cancel_check: Callable[[ItemT], bool] | None = None,
-    clock: Callable[[], float] = time.monotonic,
-    failure_classifier: FailureClassifier = _default_failure_classifier,
     result_classifier: ResultClassifier[ResultT] | None = None,
-    default_rate_limit_cooldown_seconds: float = (DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS),
     cancel_grace_period_seconds: float = 10.0,
     cancel_escalation_callback: CancelEscalationCallback | None = None,
 ) -> BatchRunResult[ItemT, ResultT]:
     """Run workers with bounded concurrency, preserving input and completion order."""
     _validate_worker_limit(max_workers, name="max_workers")
-    if isinstance(lane_limits, int):
-        _validate_worker_limit(lane_limits, name="lane_limits")
-    if (
-        not math.isfinite(default_rate_limit_cooldown_seconds)
-        or default_rate_limit_cooldown_seconds < 0
-    ):
-        raise ValueError(
-            "default_rate_limit_cooldown_seconds must be a finite, non-negative number."
-        )
     if (
         not math.isfinite(cancel_grace_period_seconds)
         or cancel_grace_period_seconds < 0
@@ -347,321 +212,173 @@ def run_batch(
 
     cancel = cancel_event or threading.Event()
     pause = pause_event or threading.Event()
-    poll_interval = 0.05
 
-    async def schedule() -> BatchRunResult[ItemT, ResultT]:
-        item_values = tuple(items)
-        lane_keys = tuple(lane_key(item) if lane_key else None for item in item_values)
-        for key in lane_keys:
-            hash(key)
+    values = tuple(items)
+    lanes = tuple(lane_key(item) if lane_key else None for item in values)
+    remaining = list(range(len(values)))
+    results: dict[int, BatchItemResult[ItemT, ResultT]] = {}
+    pending: dict[Future[ResultT], tuple[int, float]] = {}
+    in_flight: Counter[LaneKey] = Counter()
+    blocked: dict[LaneKey, BatchFailure] = {}
+    callback_failures: list[BatchCallbackFailure] = []
+    slots = ExecutionSlots(max_workers)
+    cancel_started: float | None = None
+    escalated_at: float | None = None
 
-        total = len(item_values)
-        ordered_results: list[BatchItemResult[ItemT, ResultT] | None] = [None] * total
-        completion_events: list[BatchCompletionEvent[ItemT, ResultT]] = []
-        callback_failures: list[BatchCallbackFailure] = []
-        lane_cooldowns: dict[LaneKey, BatchLaneCooldown] = {}
-        lane_in_flight: Counter[LaneKey] = Counter()
-        remaining = list(range(total))
-        pending: dict[asyncio.Future[ResultT], tuple[int, LaneKey, float]] = {}
-        cancellation_observed = cancel.is_set()
-        cancellation_started_at = clock() if cancellation_observed else None
-        cancellation_escalated = False
-        cancellation_escalated_at: float | None = None
+    def record(result: BatchItemResult[ItemT, ResultT]) -> None:
+        results[result.index] = result
+        if completion_callback:
+            try:
+                completion_callback(result)
+            except Exception as exc:
+                callback_failures.append(
+                    BatchCallbackFailure("completion", result.index, str(exc))
+                )
 
-        loop = asyncio.get_running_loop()
-        from .execution_slots import ExecutionSlots
-
-        slots = ExecutionSlots(max_workers)
-        executor = ThreadPoolExecutor(
-            max_workers=max(1, total),
-            thread_name_prefix="paper-fetch-batch",
-        )
-        shutdown_wait = True
-
-        async def record_result(
-            result: BatchItemResult[ItemT, ResultT],
-        ) -> None:
-            ordered_results[result.index] = result
-            event = BatchCompletionEvent(
-                sequence=len(completion_events) + 1,
-                result=result,
+    def record_failure(
+        index: int,
+        status: BatchItemStatus,
+        failure: BatchFailure,
+        submitted_at: float | None = None,
+    ) -> None:
+        record(
+            BatchItemResult(
+                index=index,
+                item=values[index],
+                lane_key=lanes[index],
+                status=status,
+                value=None,
+                failure=failure,
+                error=None,
+                submitted_at=submitted_at,
+                finished_at=time.monotonic(),
             )
-            completion_events.append(event)
-            if completion_callback is None:
-                return
-            try:
-                callback_result = completion_callback(event)
-                if inspect.isawaitable(callback_result):
-                    await callback_result
-            except Exception as error:
-                callback_failures.append(
-                    BatchCallbackFailure(
-                        callback="completion",
-                        source_index=result.index,
-                        message=str(error),
-                    )
-                )
+        )
 
-        def cancellation_requested() -> bool:
-            nonlocal cancellation_observed, cancellation_started_at
-            if cancel.is_set():
-                cancellation_observed = True
-                if cancellation_started_at is None:
-                    cancellation_started_at = clock()
-            return cancellation_observed
-
-        def maybe_escalate_cancellation() -> None:
-            nonlocal cancellation_escalated, cancellation_escalated_at
-            if (
-                not cancellation_requested()
-                or cancellation_escalated
-                or not pending
-                or cancellation_started_at is None
-                or clock() - cancellation_started_at < cancel_grace_period_seconds
-            ):
-                return
-            cancellation_escalated = True
-            cancellation_escalated_at = clock()
-            callback = cancel_escalation_callback
-            if callback is None:
-                return
-            try:
-                callback()
-            except Exception as error:
-                callback_failures.append(
-                    BatchCallbackFailure(
-                        callback="cancel_escalation",
-                        source_index=-1,
-                        message=str(error),
-                    )
-                )
-
-        def find_eligible_position() -> int | None:
-            if cancellation_requested() or pause.is_set():
-                return None
-            for position, index in enumerate(remaining):
-                key = lane_keys[index]
-                if key in lane_cooldowns:
-                    continue
-                # Profile waiters yield a global slot and retain their lane slot.
-                if lane_limits is None or lane_in_flight[key] < _effective_lane_limit(
-                    lane_limits,
-                    key,
-                    max_workers=max_workers,
-                ):
-                    return position
-            return None
-
-        async def cancel_queued_items() -> None:
-            if item_cancel_check is None:
-                return
+    def dispatch() -> None:
+        if item_cancel_check:
             for index in remaining[:]:
-                if not item_cancel_check(item_values[index]):
-                    continue
-                remaining.remove(index)
-                await record_result(
-                    BatchItemResult(
-                        index=index,
-                        item=item_values[index],
-                        lane_key=lane_keys[index],
-                        status=BatchItemStatus.CANCELLED,
-                        value=None,
-                        failure=BatchFailure(
-                            reason_code="request_cancelled",
-                            message="Request cancelled while queued.",
+                if item_cancel_check(values[index]):
+                    remaining.remove(index)
+                    record_failure(
+                        index,
+                        BatchItemStatus.CANCELLED,
+                        BatchFailure(
+                            "request_cancelled",
+                            "Request cancelled while queued.",
                             cancelled=True,
                         ),
-                        error=None,
-                        submitted_at=None,
-                        finished_at=clock(),
                     )
+        for index in remaining[:]:
+            if (
+                cancel.is_set()
+                or pause.is_set()
+                or len(pending) - slots.waiting >= max_workers
+            ):
+                return
+            lane = lanes[index]
+            if lane in blocked:
+                continue
+            # A profile waiter gives up its global slot but retains its lane.
+            if lane_limits and in_flight[lane] >= _validate_worker_limit(
+                lane_limits(lane), name=f"lane limit for {lane!r}"
+            ):
+                continue
+            remaining.remove(index)
+            submitted_at = time.monotonic()
+            future = executor.submit(
+                copy_context().run, slots.run, worker, values[index]
+            )
+            pending[future] = index, submitted_at
+            in_flight[lane] += 1
+
+    def escalate() -> None:
+        nonlocal escalated_at
+        escalated_at = time.monotonic()
+        if cancel_escalation_callback:
+            try:
+                cancel_escalation_callback()
+            except Exception as exc:
+                callback_failures.append(
+                    BatchCallbackFailure("cancel_escalation", -1, str(exc))
                 )
 
-        def fill_available_slots() -> None:
-            while len(pending) - slots.waiting < max_workers:
-                position = find_eligible_position()
-                if position is None:
-                    return
-                index = remaining.pop(position)
-                key = lane_keys[index]
-                submitted_at = clock()
-                worker_context = copy_context()
-                future = loop.run_in_executor(
-                    executor,
-                    worker_context.run,
-                    slots.run,
-                    worker,
-                    item_values[index],
-                )
-                pending[future] = (index, key, submitted_at)
-                lane_in_flight[key] += 1
-
-        try:
-            await cancel_queued_items()
-            fill_available_slots()
-            while pending:
-                await cancel_queued_items()
-                cancellation_requested()
-                maybe_escalate_cancellation()
-                done, _ = await asyncio.wait(
-                    pending,
-                    timeout=poll_interval,
-                    return_when=asyncio.FIRST_COMPLETED,
-                )
-                if not done:
-                    fill_available_slots()
-                    if item_cancel_check is None and _cancellation_isolation_due(
-                        escalated=cancellation_escalated,
-                        escalated_at=cancellation_escalated_at,
-                        clock=clock,
-                        poll_interval_seconds=poll_interval,
-                    ):
-                        shutdown_wait = False
-                        await _isolate_pending_workers(
-                            pending,
-                            lane_in_flight,
-                            item_values,
-                            clock=clock,
-                            record_result=record_result,
-                        )
-                    continue
-
-                for future in done:
-                    index, key, submitted_at = pending.pop(future)
-                    lane_in_flight[key] -= 1
-                    finished_at = clock()
-                    value: ResultT | None = None
-                    failure: BatchFailure | None = None
-                    error: Exception | None = None
-                    try:
-                        value = future.result()
-                        status, failure = _classify_result(
-                            value,
-                            result_classifier,
-                        )
-                    except asyncio.CancelledError:
-                        status = BatchItemStatus.CANCELLED
-                        failure = BatchFailure(
-                            reason_code="request_cancelled",
-                            message="Batch worker was cancelled.",
+    # Waiters keep their thread and browser context. ExecutionSlots bounds active work.
+    executor = ThreadPoolExecutor(
+        max_workers=max(1, len(values)), thread_name_prefix="paper-fetch-batch"
+    )
+    isolated = False
+    try:
+        while True:
+            dispatch()
+            if not pending:
+                break
+            if cancel.is_set() and escalated_at is None:
+                now = time.monotonic()
+                if cancel_started is None:
+                    cancel_started = now
+                if now - cancel_started >= cancel_grace_period_seconds:
+                    escalate()
+            done, _ = wait(pending, timeout=_POLL_SECONDS, return_when=FIRST_COMPLETED)
+            if (
+                not done
+                and item_cancel_check is None
+                and escalated_at is not None
+                and time.monotonic() - escalated_at >= _POLL_SECONDS
+            ):
+                isolated = True
+                for future, (index, submitted_at) in pending.items():
+                    future.cancel()
+                    record_failure(
+                        index,
+                        BatchItemStatus.CANCELLED,
+                        BatchFailure(
+                            "request_cancelled",
+                            "Batch worker did not converge within the cancellation grace period and was isolated from further commits.",
                             cancelled=True,
-                        )
-                    except Exception as worker_error:
-                        error = worker_error
-                        failure = failure_classifier(worker_error)
-                        status = _status_for_failure(failure)
-
-                    result = BatchItemResult(
-                        index=index,
-                        item=item_values[index],
-                        lane_key=key,
-                        status=status,
-                        value=value,
-                        failure=failure,
-                        error=error,
-                        submitted_at=submitted_at,
-                        finished_at=finished_at,
+                        ),
+                        submitted_at,
                     )
-                    if (
-                        status is BatchItemStatus.CANCELLED
-                        and item_cancel_check is None
+                break
+            for future in done:
+                index, submitted_at = pending.pop(future)
+                key = lanes[index]
+                in_flight[key] -= 1
+                result = _worker_result(
+                    future, values[index], index, key, submitted_at, result_classifier
+                )
+                if (
+                    result.status is BatchItemStatus.CANCELLED
+                    and item_cancel_check is None
+                ):
+                    cancel.set()
+                failure = result.failure
+                if failure and failure.rate_limited:
+                    previous = blocked.get(key)
+                    if previous is None or (failure.retry_after_seconds or 0) > (
+                        previous.retry_after_seconds or 0
                     ):
-                        cancellation_observed = True
-                        cancel.set()
-                    _record_lane_cooldown(
-                        lane_cooldowns,
-                        result,
-                        default_seconds=default_rate_limit_cooldown_seconds,
-                    )
-                    await record_result(result)
+                        blocked[key] = failure
+                record(result)
+    except KeyboardInterrupt:
+        cancel.set()
+        if pending and wait(pending, timeout=cancel_grace_period_seconds).not_done:
+            isolated = True
+            if escalated_at is None:
+                escalate()
+        raise
+    finally:
+        executor.shutdown(wait=not isolated, cancel_futures=isolated)
 
-                if not cancellation_requested():
-                    await cancel_queued_items()
-                    fill_available_slots()
-        except asyncio.CancelledError:
-            cancel.set()
-            shutdown_wait = await _settle_pending_after_task_cancellation(
-                pending,
-                grace_period_seconds=cancel_grace_period_seconds,
-                escalation_callback=cancel_escalation_callback,
-                already_escalated=cancellation_escalated,
-            )
-            raise
-        finally:
-            executor.shutdown(
-                wait=shutdown_wait,
-                cancel_futures=not shutdown_wait,
-            )
-
-        cancellation_requested()
-        for index in remaining:
-            key = lane_keys[index]
-            cooldown = lane_cooldowns.get(key)
-            if cancellation_requested():
-                failure = BatchFailure(
-                    reason_code="request_cancelled",
-                    message="Item was not scheduled because the batch was cancelled.",
-                    cancelled=True,
-                )
-            elif cooldown is not None:
-                failure = BatchFailure(
-                    reason_code=cooldown.reason_code,
-                    message=(
-                        "Item was not scheduled because its provider/resource lane "
-                        "was rate limited."
-                    ),
-                    retry_after_seconds=cooldown.retry_after_seconds,
-                    rate_limited=True,
-                    details=cooldown,
-                )
-            else:
-                failure = BatchFailure(
-                    reason_code="batch_paused",
-                    message="Item was not scheduled because the batch was paused.",
-                )
-            await record_result(
-                BatchItemResult(
-                    index=index,
-                    item=item_values[index],
-                    lane_key=key,
-                    status=BatchItemStatus.NOT_SCHEDULED,
-                    value=None,
-                    failure=failure,
-                    error=None,
-                    submitted_at=None,
-                    finished_at=clock(),
-                )
-            )
-
-        if any(result is None for result in ordered_results):
-            raise RuntimeError("Batch runner failed to terminalize every input item.")
-
-        return BatchRunResult(
-            results=tuple(
-                cast(BatchItemResult[ItemT, ResultT], result)
-                for result in ordered_results
-            ),
-            completion_events=tuple(completion_events),
-            lane_cooldowns=dict(lane_cooldowns),
-            callback_failures=tuple(callback_failures),
-            stopped=pause.is_set(),
-            cancelled=cancellation_observed,
+    for index in remaining:
+        record_failure(
+            index,
+            BatchItemStatus.NOT_SCHEDULED,
+            _unscheduled_failure(cancel.is_set(), blocked.get(lanes[index])),
         )
-
-    return asyncio.run(schedule())
-
-
-__all__ = [
-    "DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS",
-    "MAX_BATCH_WORKERS",
-    "MIN_BATCH_WORKERS",
-    "BatchCallbackFailure",
-    "BatchCompletionEvent",
-    "BatchFailure",
-    "BatchItemResult",
-    "BatchItemStatus",
-    "BatchLaneCooldown",
-    "BatchRunResult",
-    "CancelEscalationCallback",
-    "run_batch",
-]
+    return BatchRunResult(
+        results=tuple(results[index] for index in range(len(values))),
+        callback_failures=tuple(callback_failures),
+        stopped=pause.is_set(),
+        cancelled=cancel.is_set(),
+    )

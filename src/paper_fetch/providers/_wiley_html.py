@@ -491,7 +491,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from ..models import SemanticLosses
     from ..models.schema import Section
     from ..quality.html_availability import (
-        HtmlQualityAssessor,
+        assess_html_fulltext_availability,
         html_container_evidence,
         require_source_html_fulltext,
     )
@@ -615,9 +615,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     quality_metadata = dict(metadata or {})
     if payload["abstract_text"]:
         quality_metadata["abstract"] = payload["abstract_text"]
-    diagnostics = HtmlQualityAssessor("wiley").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         quality_metadata,
+        provider="wiley",
         html_text=html_text,
         structure_dom=availability_dom,
         final_url=source_url,

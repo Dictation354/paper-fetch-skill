@@ -3,7 +3,12 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers import _pdf_candidates, _pdf_common, _pdf_fallback
+from paper_fetch.providers import (
+    _pdf_candidates,
+    _pdf_common,
+    _pdf_http,
+    _pdf_request,
+)
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._paper_fetch_support import RecordingTransport, build_pdf_bytes
 from tests.support.acquired_publisher_inputs import _record
@@ -95,10 +100,10 @@ def test_rejected_preview_continues_to_full_article():
             "miss",
         ),
     ):
-        result = _pdf_fallback.fetch_pdf_over_http(
+        result = _pdf_http.fetch_pdf_over_http(
             transport,
             [preview_url, full_url],
-            request=_pdf_fallback.PdfRequestContext(expected_identity={"doi": doi}),
+            request=_pdf_request.PdfRequestContext(expected_identity={"doi": doi}),
         )
     assert result.final_url == full_url
     assert [call["url"] for call in transport.calls] == [preview_url, full_url]
@@ -141,10 +146,10 @@ def test_wrong_aip_lecture_continues_to_real_same_article_pdf(with_title):
             "miss",
         ),
     ) as render:
-        result = _pdf_fallback.fetch_pdf_over_http(
+        result = _pdf_http.fetch_pdf_over_http(
             transport,
             [wrong_url, right_url],
-            request=_pdf_fallback.PdfRequestContext(
+            request=_pdf_request.PdfRequestContext(
                 expected_identity={
                     "doi": doi,
                     **({"title": metadata["title"]} if with_title else {}),

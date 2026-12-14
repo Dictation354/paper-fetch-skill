@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 from markdown_it import MarkdownIt
 
-from paper_fetch.models import FetchEnvelope, Quality, article_from_markdown
+from paper_fetch.models import FetchEnvelope, Quality
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers._acs_html import scoped_asset_extractor
 from paper_fetch.providers._arxiv_metadata import _merge_arxiv_metadata_layers
 from paper_fetch.providers._springer_markdown import extract_html_payload
@@ -213,7 +214,7 @@ def test_ieee_bad_gateway_reaches_existing_browser_pdf_route(monkeypatch, number
     from unittest.mock import Mock
 
     from paper_fetch.providers import _ieee_metadata, ieee
-    from paper_fetch.providers._pdf_fallback import PdfFetchFailure, PdfFetchResult
+    from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
 
     doi = "10.1109/example." + number
     url = "https://ieeexplore.ieee.org/document/" + number + "/"

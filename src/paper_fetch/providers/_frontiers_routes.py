@@ -35,10 +35,6 @@ FRONTIERS_CANONICAL_ARTICLE_PATTERN = re.compile(
     r"(?:/(?P<kind>full|xml|pdf|epub))?/?$",
     flags=re.IGNORECASE,
 )
-FRONTIERS_LEGACY_ARTICLE_PATTERN = re.compile(
-    r"^/articles/(?P<doi>10\.3389/[^/?#]+)(?:/(?P<kind>full|xml|pdf|epub))?/?$",
-    flags=re.IGNORECASE,
-)
 FRONTIERS_ARTICLE_ID_PATTERN = re.compile(
     r"^10\.3389/[^.]+\.\d{4}\.(?P<article_id>[^/?#]+)$"
 )
@@ -63,29 +59,6 @@ class FrontiersArticleRoutes:
     xml_url: str | None
     pdf_url: str
     discovery_reason: str = "metadata_canonical"
-
-
-def _response_body(response: Mapping[str, Any]) -> bytes:
-    body = response.get("body", b"")
-    if isinstance(body, bytes):
-        return body
-    if isinstance(body, bytearray):
-        return bytes(body)
-    if isinstance(body, str):
-        return body.encode("utf-8")
-    return b""
-
-
-def _looks_like_html(body: bytes, content_type: str) -> bool:
-    lowered_type = normalize_text(content_type).lower()
-    if "html" in lowered_type:
-        return True
-    prefix = body[:1024].lstrip().lower()
-    return (
-        prefix.startswith(b"<!doctype html")
-        or prefix.startswith(b"<html")
-        or b"<html" in prefix
-    )
 
 
 def _is_frontiers_url(value: str | None) -> bool:

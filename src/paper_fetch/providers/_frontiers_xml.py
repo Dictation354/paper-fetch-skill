@@ -13,6 +13,7 @@ from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     RequestFailure,
 )
+from ..http.body import looks_like_html, response_body_bytes
 from ..http.headers import header_value
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import (
@@ -27,17 +28,14 @@ from ..tracing import fulltext_event
 from ..utils import normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import XLINK_HREF, XLINK_TITLE, child_text
-from ._article_markdown_jats import (
-    JatsExtraction,
-    assess_jats_body_availability,
-    parse_jats_xml,
-)
+from ._article_markdown_jats import parse_jats_xml
 from ._frontiers_assets import (
     _attachment_targets,
     _normalize_frontiers_extracted_assets,
     _rewrite_section_links,
 )
-from ._frontiers_routes import FrontiersArticleRoutes, _looks_like_html, _response_body
+from ._frontiers_routes import FrontiersArticleRoutes
+from ._jats_body import JatsExtraction, assess_jats_body_availability
 from ._payloads import build_provider_payload
 from .base import (
     ProviderFailure,
@@ -129,12 +127,12 @@ def _fetch_xml_payload(
         response.get("headers") if isinstance(response.get("headers"), Mapping) else {}
     )
     content_type = header_value(headers, "content-type", "application/xml")
-    body = _response_body(response)
+    body = response_body_bytes(response)
     if not body:
         raise ProviderFailure(
             NO_RESULT, "Frontiers XML endpoint returned an empty body."
         )
-    if _looks_like_html(body, content_type):
+    if looks_like_html(body, content_type):
         raise ProviderFailure(
             NO_RESULT, "Frontiers XML endpoint returned HTML instead of JATS XML."
         )

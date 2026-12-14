@@ -42,20 +42,15 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
-from ..models import (
-    AssetProfile,
-    Section,
-    SourceKind,
-    article_from_markdown,
-    metadata_only_article,
-)
+from ..models import AssetProfile, Section, SourceKind
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import rewrite_markdown_asset_links
 from ..pdf_limits import pdf_max_bytes
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     availability_failure_message,
 )
 from ..reason_codes import ABSTRACT_ONLY, INSUFFICIENT_BODY, NO_RESULT, OK, PDF_FALLBACK
@@ -78,7 +73,7 @@ from ._registry import ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from .base import (
@@ -435,9 +430,10 @@ class OxfordAcademicClient(ProviderClient):
             asset_profile=asset_profile,
             metadata_already_merged=True,
         )
-        diagnostics = HtmlQualityAssessor(self.name).assess(
+        diagnostics = assess_html_fulltext_availability(
             extraction.markdown_text,
             extraction.metadata,
+            provider=self.name,
             html_text=attempt.html_text,
             structure_html_text=extraction.html_text,
             confirmed_body_sections=extraction.confirmed_body_sections,
@@ -715,7 +711,7 @@ class OxfordAcademicClient(ProviderClient):
 
         return run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="article_html",
                     route_name="direct_html",
                     run=run_article_html,
@@ -726,7 +722,7 @@ class OxfordAcademicClient(ProviderClient):
                         f"Oxford Academic HTML route was not usable ({failure.message}); attempting PDF fallback."
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="pdf_fallback",
                     route_name="direct_pdf",
                     run=run_pdf_fallback,
@@ -736,7 +732,7 @@ class OxfordAcademicClient(ProviderClient):
                     ),
                     continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="retained_html",
                     route_name="direct_html",
                     condition=lambda _state: bool(partial_html),
@@ -746,7 +742,6 @@ class OxfordAcademicClient(ProviderClient):
             ],
             doi=doi,
             metadata=metadata,
-            context=context,
             client=self,
             final_failure_factory=final_failure,
         )

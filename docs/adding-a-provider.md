@@ -16,7 +16,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 `RawFulltextPayload.content` 必须是 `ProviderContent`，构造器负责检查。组装后返回的 `ProviderFetchResult.content` 允许为空。最终结果由统一 acceptance 判定。route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
 
-catalog 只加载固定清单的静态定义并检查冲突。runtime bundle 在 provider 首次使用时加载和缓存，registry 隔离选中实现的导入或 client 构造失败；`provider_bundle()`、模块的 `PROVIDER_BUNDLE` 和原 client 导入入口继续可用。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
+静态目录统一校验名称、来源、顺序、身份、规则键和实现引用冲突。按需调用 `provider_bundle(name)` 加载并缓存实现，注册测试检查各工厂唯一性。直接引用 client 时从具体 provider 模块导入。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
 
 专属行为由提供方声明，共享流程负责应用策略。
 
@@ -35,7 +35,7 @@ catalog 只加载固定清单的静态定义并检查冲突。runtime bundle 在
 
 浏览器资产差异在 bundle 的 typed `BrowserAssetPolicy` 中声明，包括附件点击、figure page readiness/线程约束、provider 调度、retry identity 和 preview 标注；页面状态复核由 `BrowserPagePolicy` 回调承担。共享流程只消费能力与回调，不增加出版社名称分支。页面准备回调统一接受 `page`、`timeout_ms` 与可选 `cancel_check`。IOP 调度、Wiley 状态复核和 preview 标注、IEEE 多媒体控制查找均由各自 provider owner 实现。
 
-`ProviderClient.fetch_result()` 委托唯一组装函数，扩展现有 hooks 即可。仅实现 raw protocol 的兼容 provider 使用 `RawProviderAdapter`，不在 workflow 复制组装逻辑。下载中间状态使用 `AssetFetchResponse` / `AssetBinaryPayload`，只有公开资产和诊断扩展保持字典。
+`ProviderClient.fetch_result()` 委托唯一组装函数，扩展现有 hooks 即可。在 `fetch_raw_fulltext()` 中组织具体路线。多路线通过 `run_provider_waterfall()` 按顺序执行 `WaterfallStep.run(state)`。需要逐路线校验身份时传入 client、DOI 与 metadata。HTML 正文可用性直接调用 `assess_html_fulltext_availability()`。下载中间状态使用 `AssetFetchResponse` / `AssetBinaryPayload`，只有公开资产和诊断扩展保持字典。
 
 ## 行为测试
 

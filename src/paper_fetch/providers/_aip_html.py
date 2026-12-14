@@ -31,7 +31,7 @@ from ..models import Section, SemanticLosses
 from ..models.markdown import normalize_markdown_text
 from ..publisher_identity import DOI_CORE_PATTERN
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..reason_codes import OFFICIAL_FULL_SIZE_NOT_EXPOSED
@@ -496,9 +496,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     quality = dict(metadata or {})
     if payload["abstract_text"]:
         quality["abstract"] = payload["abstract_text"]
-    diagnostics = HtmlQualityAssessor("aip").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         quality,
+        provider="aip",
         title=title,
         final_url=source_url,
         html_text=html_text,

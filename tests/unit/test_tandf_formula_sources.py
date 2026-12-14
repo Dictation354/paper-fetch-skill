@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.models import SemanticLosses
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.providers import _tandf_dom
 from paper_fetch.providers import _tandf_html as tandf
 
 SOURCE = "https://www.tandfonline.com/doi/full/10.1080/example"
@@ -24,9 +25,9 @@ def _pair(content=CHTML, *, display=True, data=None):
 
 def _render(fragment):
     soup = BeautifulSoup(f"<article>{fragment}</article>", "lxml")
-    tandf.prepare_source_images(soup.article, SOURCE)
+    _tandf_dom.prepare_source_images(soup.article, SOURCE)
     losses = SemanticLosses()
-    tandf.tandf_before_block_normalization(soup.article)
+    _tandf_dom.tandf_before_block_normalization(soup.article)
     tandf._render_source_formulas(soup.article, losses)
     return soup.article.get_text(" ", strip=True), losses
 
@@ -117,17 +118,17 @@ def test_asset_hook_recovers_source_and_prepare_is_idempotent_and_scoped():
         f'<article>{_pair()}<img src="//:0" data-formula-source=\'{{"type":"image","src":"/unrelated.gif"}}\'></article>',
         "lxml",
     )
-    tandf.prepare_source_images(soup.article, SOURCE)
+    _tandf_dom.prepare_source_images(soup.article, SOURCE)
     original = str(soup.article)
-    tandf.prepare_source_images(soup.article, "")
+    _tandf_dom.prepare_source_images(soup.article, "")
     assert str(soup.article) == original
-    tandf.tandf_asset_body_container(soup.article)
+    _tandf_dom.tandf_asset_body_container(soup.article)
     assert [i["src"] for i in soup.select("img")] == [
         "https://www.tandfonline.com" + IMAGE,
         "//:0",
     ]
     raw = BeautifulSoup(f"<article>{_pair()}</article>", "lxml")
-    tandf.tandf_asset_body_container(raw.article)
+    _tandf_dom.tandf_asset_body_container(raw.article)
     assert raw.select_one("img")["src"] == IMAGE
 
 
@@ -139,13 +140,13 @@ def test_standalone_placeholder_is_consumed_before_repeated_normalization(conten
         f"{content}</span></article>",
         "lxml",
     )
-    tandf.prepare_source_images(soup.article, SOURCE)
+    _tandf_dom.prepare_source_images(soup.article, SOURCE)
     losses = SemanticLosses()
-    tandf.tandf_before_block_normalization(soup.article)
+    _tandf_dom.tandf_before_block_normalization(soup.article)
     tandf._render_source_formulas(soup.article, losses)
     before = str(soup.article)
     missing_before = losses.formula_missing_count
-    tandf.tandf_before_block_normalization(soup.article)
+    _tandf_dom.tandf_before_block_normalization(soup.article)
     tandf._render_source_formulas(soup.article, losses)
     assert str(soup.article) == before
     assert losses.formula_missing_count == missing_before
@@ -161,7 +162,7 @@ def test_equation_preview_only_removes_its_identical_paired_representation():
         f'<article>{primary}<p>{toggle}<span class="hidden" id="eq1">{primary}<i>Original note.</i>{different}</span></p></article>',
         "lxml",
     )
-    tandf._drop_tandf_formula_previews(soup.article)
+    _tandf_dom._drop_tandf_formula_previews(soup.article)
     assert soup.select_one("#eq1 i").get_text() == "Original note."
     assert [m.get_text() for m in soup.select("#eq1 math")] == ["y"]
     assert [m.get_text() for m in soup.select("math")] == ["x", "y"]

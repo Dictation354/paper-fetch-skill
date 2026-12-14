@@ -105,7 +105,6 @@ class StructuredBodyAnalysis:
     body_run_paragraph_count: int = 0
     body_run_char_count: int = 0
     body_paragraph_count: int = 0
-    body_candidate_text: str = ""
     access_gate_markers: list[str] = field(default_factory=list)
     provider_hard_negative_signals: list[str] = field(default_factory=list)
     provider_abstract_only_hints: list[str] = field(default_factory=list)
@@ -279,7 +278,6 @@ class _SectionStructureScanner:
         self.analysis = analysis
         self.state = SectionScanState(enabled_states=_ENABLED_SCAN_STATES)
         self._normalized_title = normalize_heading(title or "")
-        self._body_chunks: list[str] = []
 
     def record_gate_markers(self, text: str) -> None:
         if notice := standalone_access_notice(text):
@@ -306,7 +304,6 @@ class _SectionStructureScanner:
         if category != "body_paragraph":
             return
 
-        self._body_chunks.append(text)
         self.state.record_body_paragraph(text_len=len(normalize_text(text)))
         self.analysis.body_paragraph_count = self.state.body_paragraph_count
         self.analysis.body_run_paragraph_count = self.state.body_run_paragraph_count
@@ -315,7 +312,6 @@ class _SectionStructureScanner:
             self.analysis.post_abstract_body_run = True
 
     def finalize(self) -> StructuredBodyAnalysis:
-        self.analysis.body_candidate_text = "\n\n".join(self._body_chunks)
         self.analysis.access_gate_markers = dedupe_signals(
             self.analysis.access_gate_markers
         )

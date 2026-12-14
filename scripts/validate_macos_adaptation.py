@@ -287,7 +287,7 @@ def validate_contract(
     for key in ("system_chrome_required", "runtime_bundle_built_in"):
         if browser.get(key) is not False:
             errors.append(f"browser.{key} must be false")
-    expected_backend = policy.selected_backend({}, provider="pnas")
+    expected_backend = policy.selected_backend(provider="pnas")
     if browser.get("default_backend") != expected_backend:
         errors.append(f"browser.default_backend must be {expected_backend}")
     original_sys = policy.sys
@@ -300,7 +300,7 @@ def validate_contract(
         for machine in ("arm64", "aarch64", "x86_64"):
             policy.platform = SimpleNamespace(machine=lambda m=machine: m)
             darwin_engines.add(policy.engine_name())
-            darwin_ams_backends.add(policy.selected_backend({}, provider="ams"))
+            darwin_ams_backends.add(policy.selected_backend(provider="ams"))
             darwin_supported = darwin_supported and bool(policy.supported_platform())
     finally:
         policy.sys = original_sys

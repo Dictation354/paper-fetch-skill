@@ -18,12 +18,14 @@ from paper_fetch.providers._atypon_browser_workflow_profiles import (
     ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
     build_html_candidates,
     build_pdf_candidates,
-    extract_pdf_url_from_crossref,
     preferred_html_candidate_from_landing_page,
     publisher_profile,
     site_rule_for_publisher,
 )
-from paper_fetch.providers._pdf_candidates import extract_pdf_candidate_urls_from_html
+from paper_fetch.providers._pdf_candidates import (
+    extract_pdf_candidate_urls_from_html,
+    extract_pdf_url_from_crossref,
+)
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.ams import AmsClient
@@ -113,11 +115,11 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             with self.subTest(provider=name):
                 profile = publisher_profile(name)
                 if name == "elsevier":
-                    from paper_fetch.providers import _elsevier_html
+                    from paper_fetch.providers.browser_workflow import mathjax
 
                     self.assertIs(
                         profile.prepare_browser_page,
-                        _elsevier_html.prepare_browser_page,
+                        mathjax.prepare_browser_page,
                     )
                     continue
                 self.assertIsNotNone(profile.extract_source_markdown)
@@ -492,7 +494,9 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
 
         for client, article_source, label, markdown_publisher in cases:
             with self.subTest(provider=client.name):
-                self.assertEqual(client.article_source(), article_source)
+                self.assertEqual(
+                    client._article_source_for_route(route_kind="html"), article_source
+                )
                 self.assertEqual(client.provider_label(), label)
                 self.assertEqual(client.profile.markdown_publisher, markdown_publisher)
                 self.assertTrue(client.profile.shared_browser_image_fetcher)

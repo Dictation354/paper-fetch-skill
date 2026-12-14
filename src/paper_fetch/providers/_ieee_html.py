@@ -27,17 +27,8 @@ from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from ._ieee_asset_identity import (
-    IEEE_ASSET_RETRY_POLICY as IEEE_ASSET_RETRY_POLICY,
-)
-from ._ieee_asset_identity import (
     IEEE_ASSET_URL_FIELDS,
     _dedupe_ieee_assets_by_priority,
-)
-from ._ieee_asset_identity import (
-    IEEE_DOWNLOAD_MERGE_FIELDS as IEEE_DOWNLOAD_MERGE_FIELDS,
-)
-from ._ieee_asset_identity import (
-    reconcile_ieee_downloaded_assets as reconcile_ieee_downloaded_assets,
 )
 from ._ieee_block_page import _looks_like_ieee_block_page
 from ._ieee_metadata import IeeeLandingAttempt

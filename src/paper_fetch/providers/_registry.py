@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import importlib
-from collections.abc import Callable, Iterable, Iterator, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from threading import RLock
 from typing import TYPE_CHECKING, Any, Protocol
@@ -258,49 +258,6 @@ def validate_provider_identity_conflicts(
     raise ValueError(
         f"Provider {conflict_label}: {left.name} vs {right.name}: {details}."
     )
-
-
-def validate_provider_bundles(bundles: Iterable[ProviderBundle]) -> None:
-    """Validate fixed-catalog uniqueness and identity boundaries once."""
-
-    seen: dict[str, ProviderBundle] = {}
-    for bundle in bundles:
-        name = bundle.catalog.name.strip().lower()
-        if not name:
-            raise ValueError("Provider bundle catalog name is required.")
-        if name in seen:
-            raise ValueError(f"Provider bundle declared more than once: {name}")
-        if len(bundle.catalog.sources) != len(set(bundle.catalog.sources)):
-            raise ValueError(f"Provider source declared more than once: {name}")
-        for existing_name, existing in seen.items():
-            if existing.catalog.status_order == bundle.catalog.status_order:
-                raise ValueError(
-                    "Provider status_order conflict: "
-                    f"{name} and {existing_name} both use {bundle.catalog.status_order}."
-                )
-            if existing.client_factory is bundle.client_factory:
-                raise ValueError(
-                    "Provider client factory conflict: "
-                    f"{name} and {existing_name} both use "
-                    f"{bundle.client_factory!r}."
-                )
-            duplicate_sources = set(bundle.catalog.sources) & set(
-                existing.catalog.sources
-            )
-            if duplicate_sources:
-                raise ValueError(
-                    "Provider source conflict: "
-                    f"{name} and {existing_name} both declare "
-                    f"{', '.join(sorted(duplicate_sources))}."
-                )
-            validate_provider_identity_conflicts(bundle.catalog, existing.catalog)
-        seen[name] = bundle
-
-
-def iter_provider_bundles() -> Iterator[ProviderBundle]:
-    from ..provider_catalog import PROVIDER_BUNDLES
-
-    return iter(PROVIDER_BUNDLES)
 
 
 _BUNDLE_CACHE: dict[str, ProviderBundle] = {}

@@ -187,7 +187,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     from ..formula.validation import capture_formula_diagnostics
     from ..models import Section, SemanticLosses
     from ..quality.html_availability import (
-        HtmlQualityAssessor,
+        assess_html_fulltext_availability,
         require_source_html_fulltext,
     )
     from ._ams_dom import _normalize_ams_dom, take_ams_keywords
@@ -276,9 +276,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     meta = dict(metadata or {})
     if payload["abstract_text"]:
         meta["abstract"] = payload["abstract_text"]
-    diagnostics = HtmlQualityAssessor("ams").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         meta,
+        provider="ams",
         title=title,
         final_url=source_url,
         html_text=html_text,

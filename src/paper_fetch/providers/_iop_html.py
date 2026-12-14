@@ -36,7 +36,7 @@ from ..models import Section, SemanticLosses
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..quality.html_signals import TextMarkerRule, TextMarkerSignalSet
@@ -50,8 +50,6 @@ from .atypon_browser_workflow.formulas import (
     _normalize_inline_formula_image_nodes,
     _structured_latex_from_math_node,
 )
-
-IOP_NOISE_PROFILE = "iop"
 
 # SITE_UI_COPY_REGRESSION_MARKER: IOPScience article chrome selectors and labels.
 IOP_SITE_RULE_OVERRIDES: dict[str, object] = {
@@ -512,9 +510,10 @@ def _author_sections(soup: BeautifulSoup, source_url: str) -> list[Section]:
 def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     column = _reading_column(soup)
     if column is None:
-        diagnostics = HtmlQualityAssessor("iop").assess(
+        diagnostics = assess_html_fulltext_availability(
             "",
             metadata,
+            provider="iop",
             html_text=html_text,
             title=title,
             final_url=source_url,
@@ -584,9 +583,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         )
     if payload["abstract_text"]:
         meta["abstract"] = payload["abstract_text"]
-    diagnostics = HtmlQualityAssessor("iop").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         meta,
+        provider="iop",
         confirmed_body_sections=evidence,
         html_text=html_text,
         title=title,

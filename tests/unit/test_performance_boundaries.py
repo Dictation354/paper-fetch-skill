@@ -6,7 +6,10 @@ from bs4 import BeautifulSoup
 from paper_fetch.http import RequestCancelledError, RequestFailure
 from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.providers.browser_runtime import BrowserHtmlReadiness, html_fetcher
+from paper_fetch.providers.browser_runtime import (
+    BrowserHtmlReadiness,
+    html_page,
+)
 from paper_fetch.providers.browser_runtime import readiness as browser_readiness
 from paper_fetch.providers.browser_workflow.fetchers import readiness
 from paper_fetch.quality import access_boundary, html_availability
@@ -28,7 +31,7 @@ from tests.support.arxiv_browser_replay import abstract_html, replay_client
 def test_main_context_snapshot_invalid_result_uses_native_fallback(payload):
     page = mock.Mock(url="https://example.test")
     page.evaluate.return_value = payload
-    assert html_fetcher._main_context_html_snapshot(page) is None
+    assert html_page._main_context_html_snapshot(page) is None
 
 
 @pytest.mark.parametrize(
@@ -39,9 +42,9 @@ def test_main_context_snapshot_capture_error_preserves_cancellation(error):
     page.evaluate.side_effect = error
     if isinstance(error, RequestCancelledError):
         with pytest.raises(RequestCancelledError):
-            html_fetcher._main_context_html_snapshot(page)
+            html_page._main_context_html_snapshot(page)
     else:
-        assert html_fetcher._main_context_html_snapshot(page) is None
+        assert html_page._main_context_html_snapshot(page) is None
 
 
 def test_aip_terminal_readiness_records_block_instead_of_timeout():
@@ -339,13 +342,13 @@ def test_ieee_original_index_is_reused_invalidated_and_exact():
 
 
 def test_tandf_batch_application_preserves_per_item_failures():
-    from paper_fetch.providers import _tandf_html
+    from paper_fetch.providers import _tandf_tables
 
     page = mock.Mock()
     page.evaluate.return_value = [True, False, True]
     result = {"tables_hydrated": 0, "csv_tables_hydrated": 0, "table_failures": 0}
     payloads = [{"tableId": f"t{i}", "rows": [["Column"], [str(i)]]} for i in range(3)]
-    hydrated = _tandf_html._apply_tandf_table_batch(
+    hydrated = _tandf_tables._apply_tandf_table_batch(
         page, payloads, result, "csv_tables_hydrated"
     )
     assert hydrated == {"t0", "t2"}
@@ -355,7 +358,7 @@ def test_tandf_batch_application_preserves_per_item_failures():
         "table_failures": 1,
     }
     page.evaluate.assert_called_once_with(
-        _tandf_html._TANDF_INJECT_TABLE_BATCH_SCRIPT, payloads
+        _tandf_tables._TANDF_INJECT_TABLE_BATCH_SCRIPT, payloads
     )
 
 
@@ -370,8 +373,8 @@ def test_annualreviews_assets_reuse_the_cleaned_body(monkeypatch):
     cleanup = mock.Mock(wraps=annual._article_dom)
     monkeypatch.setattr(annual, "_article_dom", cleanup)
     monkeypatch.setattr(
-        annual.HtmlQualityAssessor,
-        "assess",
+        annual,
+        "assess_html_fulltext_availability",
         mock.Mock(return_value=mock.Mock(accepted=True, to_dict=lambda: {})),
     )
     _, extraction = annual.extract_markdown(

@@ -116,7 +116,7 @@ def test_acs_browser_client_profile_and_author_fallback() -> None:
 
     assert isinstance(client, BrowserWorkflowClient)
     assert client.profile.name == "acs"
-    assert client.article_source() == "acs"
+    assert client._article_source_for_route(route_kind="html") == "acs"
     assert client.provider_label() == "ACS"
     assert (
         client.html_candidates(

@@ -20,29 +20,19 @@ from ..browser_workflow.fetchers.context import (
 from .html_candidate import (
     _complete_full_html_candidate,
     _complete_lightweight_seed_candidate,
-)
-from .html_documents import _OwnedDocumentTracker as _OwnedDocumentTracker
-from .html_documents import (
-    _record_http_access_status_review as _record_http_access_status_review,
+    _HtmlCandidate,
 )
 from .html_documents import (
-    _reject_http_access_status_review as _reject_http_access_status_review,
-)
-from .html_page import _HTTP_ACCESS_STATUS_REVIEW_KEY as _HTTP_ACCESS_STATUS_REVIEW_KEY
-from .html_page import (
-    _MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT as _MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT,
+    _OwnedDocumentTracker,
 )
 from .html_page import (
-    _MAIN_CONTEXT_SNAPSHOT_PROVIDERS as _MAIN_CONTEXT_SNAPSHOT_PROVIDERS,
-)
-from .html_page import (
-    DEFAULT_BROWSER_HTML_FETCH_OPTIONS as DEFAULT_BROWSER_HTML_FETCH_OPTIONS,
-)
-from .html_page import DEFAULT_BROWSER_HTML_READINESS as DEFAULT_BROWSER_HTML_READINESS
-from .html_page import (
+    DEFAULT_BROWSER_HTML_FETCH_OPTIONS,
+    DEFAULT_BROWSER_HTML_READINESS,
     _active_browser_resource_types,
     _browser_html_deadline,
     _browser_route_timeout_ms,
+    _candidate_deadline_failure,
+    _candidate_failure_outcome,
     _cookie_delta,
     _ensure_browser_html_page,
     _install_page_route_filter,
@@ -51,17 +41,8 @@ from .html_page import (
     _safe_close,
     _safe_int,
     _seed_browser_html_context,
+    logger,
 )
-from .html_page import _browser_html_summary as _browser_html_summary
-from .html_page import _browser_page_failure_details as _browser_page_failure_details
-from .html_page import _build_session_context_seed as _build_session_context_seed
-from .html_page import _candidate_deadline_failure as _candidate_deadline_failure
-from .html_page import _candidate_failure_outcome as _candidate_failure_outcome
-from .html_page import _capture_browser_html as _capture_browser_html
-from .html_page import _lightweight_seed_rejection as _lightweight_seed_rejection
-from .html_page import _main_context_html_snapshot as _main_context_html_snapshot
-from .html_page import _prepare_provider_browser_page as _prepare_provider_browser_page
-from .html_page import logger as logger
 from .seed import (
     merge_browser_context_seeds,
 )
@@ -82,6 +63,100 @@ from .types import (
 
 if TYPE_CHECKING:
     from ...runtime import RuntimeContext
+
+
+def _shared_html_session(
+    options: BrowserHtmlFetchOptions,
+    publisher: str,
+    runtime_context: RuntimeContext | None,
+):
+    if options.retain_article_page:
+        shared_page_session = runtime_article_page_session(
+            runtime_context, publisher, create=True
+        )
+        if shared_page_session is not None:
+            shared_page_session.close()
+    else:
+        shared_page_session = (
+            _runtime_figure_page_session(runtime_context, create=True)
+            if options.reuse_runtime_page
+            else None
+        )
+    return shared_page_session
+
+
+def _record_candidate_failure(
+    exc: Exception,
+    publisher: str,
+    backend_name: str,
+    candidate_trace: dict[str, Any],
+    trace: dict[str, Any],
+    candidate_started: float,
+    last_failure: BrowserRuntimeFailure | None,
+) -> BrowserRuntimeFailure:
+    propagate_paywall(exc)
+    candidate_trace["duration_seconds"] = round(
+        time.monotonic() - candidate_started,
+        3,
+    )
+    candidate_trace["error"] = _bounded_diagnostic_text(exc) or exc.__class__.__name__
+    if isinstance(exc, BrowserRuntimeFailure):
+        candidate_failure = exc
+        candidate_failure.details.setdefault("browser_runtime_trace", trace)
+        if publisher == "wiley":
+            candidate_failure.details.setdefault("trace", trace)
+        candidate_failure.details.setdefault(
+            "stage",
+            "navigation",
+        )
+    else:
+        candidate_failure = BrowserRuntimeFailure(
+            f"{backend_name}_request_failed",
+            normalize_text(str(exc)) or f"{backend_name} page request failed.",
+            details={"trace": trace},
+        )
+    return _candidate_failure_outcome(
+        last_failure,
+        candidate_failure,
+        trace=trace,
+    )
+
+
+def _navigate_candidate(
+    page,
+    browser_context,
+    shared_page_session,
+    normalized_url,
+    candidate_timeout_ms,
+    backend_name,
+    trace,
+    candidate_trace,
+):
+    request_started = time.monotonic()
+    trace["navigation_count"] = int(trace.get("navigation_count") or 0) + 1
+    if shared_page_session is not None:
+        trace["runtime_page_navigation_count"] = shared_page_session.mark_navigation()
+    try:
+        response = _navigate_browser_page(
+            page,
+            url=normalized_url,
+            timeout_ms=candidate_timeout_ms,
+        )
+    except BrowserRuntimeFailure as exc:
+        if exc.kind == "scrapling_timeout" and exc.details.get("stage") == "navigation":
+            candidate_trace["navigation_timed_out"] = True
+            candidate_trace["navigation_response_status"] = exc.details.get(
+                "scrapling", {}
+            ).get("response_status")
+        raise
+    finally:
+        navigator = getattr(browser_context, "__dict__", {}).get(
+            "_paper_fetch_navigator"
+        )
+        if navigator is not None:
+            candidate_trace[backend_name] = dict(navigator.diagnostics)
+    candidate_trace["navigation_seconds"] = round(time.monotonic() - request_started, 3)
+    return response, request_started
 
 
 def fetch_browser_html(
@@ -169,22 +244,13 @@ def fetch_browser_html(
     page = None
     page_diagnostic_listeners: list[tuple[str, Callable[[Any], None]]] = []
     document_request_diagnostics: dict[int, tuple[dict[str, Any], float]] = {}
-    if options.retain_article_page:
-        shared_page_session = runtime_article_page_session(
-            runtime_context, publisher, create=True
-        )
-        if shared_page_session is not None:
-            shared_page_session.close()
-    else:
-        shared_page_session = (
-            _runtime_figure_page_session(runtime_context, create=True)
-            if options.reuse_runtime_page
-            else None
-        )
+    shared_page_session = _shared_html_session(options, publisher, runtime_context)
     route_handler = None
     retained_url = None
 
-    try:
+    def prepare_context() -> _OwnedDocumentTracker:
+        nonlocal manager, browser_context, page, overall_started, local_deadline
+        nonlocal page_diagnostic_listeners, document_request_diagnostics, route_handler
         if runtime_context is not None:
             runtime_context.raise_if_cancelled()
         launch_config = (
@@ -224,7 +290,7 @@ def fetch_browser_html(
             _seed_browser_html_context(
                 browser_context,
                 browser_context_seed=browser_context_seed,
-                candidate_url=candidate_urls[0] if candidate_urls else None,
+                candidate_url=candidate_urls[0],
                 trace=trace,
             )
         page = _ensure_browser_html_page(
@@ -251,7 +317,102 @@ def fetch_browser_html(
             empty_request=page_policy.empty_request,
             trace=trace,
         )
+        return owned_tracker
 
+    def execute_candidate(
+        normalized_url: str, candidate_timeout_ms: int
+    ) -> BrowserFetchedHtml | None:
+        nonlocal last_failure, latest_browser_context_seed, readiness_deadline
+        candidate_trace: dict[str, Any] = {
+            **diagnostic_url_payload(normalized_url),
+            "started_at": round(time.time(), 3),
+            "remaining_before_ms": candidate_timeout_ms,
+        }
+        trace["candidates"].append(candidate_trace)
+        candidate_started = time.monotonic()
+        owned_tracker.reset()
+        try:
+            logger.debug(
+                "browser_request backend=%s provider=%s action=request wait_seconds=%s url=%s",
+                backend_name,
+                publisher,
+                wait_seconds,
+                candidate_trace.get("url"),
+            )
+            response, request_started = _navigate_candidate(
+                page,
+                browser_context,
+                shared_page_session,
+                normalized_url,
+                candidate_timeout_ms,
+                backend_name,
+                trace,
+                candidate_trace,
+            )
+            candidate = _HtmlCandidate(
+                page=page,
+                browser_context=browser_context,
+                response=response,
+                normalized_url=normalized_url,
+                publisher=publisher,
+                configured_user_agent=configured_user_agent,
+                backend_name=backend_name,
+                started_at=candidate_started,
+                diagnostics=candidate_trace,
+                trace=trace,
+                document_request_diagnostics=document_request_diagnostics,
+                remaining_timeout_ms=remaining_timeout_ms,
+                config=config,
+                readiness=readiness,
+                supplementary_index=options.supplementary_index,
+                page_policy=page_policy,
+                runtime_context=runtime_context,
+            )
+            if options.lightweight_seed_only:
+                result, last_failure, latest_browser_context_seed = (
+                    _complete_lightweight_seed_candidate(
+                        candidate, last_failure, latest_browser_context_seed
+                    )
+                )
+            else:
+                (
+                    result,
+                    last_failure,
+                    latest_browser_context_seed,
+                    readiness_deadline,
+                ) = _complete_full_html_candidate(
+                    candidate,
+                    wait_seconds=wait_seconds,
+                    candidate_timeout_ms=candidate_timeout_ms,
+                    request_started=request_started,
+                    readiness_budget_seconds=options.readiness_budget_seconds,
+                    readiness_deadline=readiness_deadline,
+                    owned_tracker=owned_tracker,
+                    last_failure=last_failure,
+                    latest_browser_context_seed=latest_browser_context_seed,
+                )
+            return result
+        except RequestCancelledError:
+            candidate_trace["duration_seconds"] = round(
+                time.monotonic() - candidate_started,
+                3,
+            )
+            candidate_trace["error"] = "cancelled"
+            raise
+        except Exception as exc:
+            last_failure = _record_candidate_failure(
+                exc,
+                publisher,
+                backend_name,
+                candidate_trace,
+                trace,
+                candidate_started,
+                last_failure,
+            )
+            return None
+
+    try:
+        owned_tracker = prepare_context()
         for url in candidate_urls:
             if runtime_context is not None:
                 runtime_context.raise_if_cancelled()
@@ -267,145 +428,10 @@ def fetch_browser_html(
             if not normalized_url:
                 continue
 
-            candidate_trace: dict[str, Any] = {
-                **diagnostic_url_payload(normalized_url),
-                "started_at": round(time.time(), 3),
-                "remaining_before_ms": candidate_timeout_ms,
-            }
-            trace["candidates"].append(candidate_trace)
-            candidate_started = time.monotonic()
-            owned_tracker.reset()
-            try:
-                logger.debug(
-                    "browser_request backend=%s provider=%s action=request wait_seconds=%s url=%s",
-                    backend_name,
-                    publisher,
-                    wait_seconds,
-                    candidate_trace.get("url"),
-                )
-                request_started = time.monotonic()
-                trace["navigation_count"] = int(trace.get("navigation_count") or 0) + 1
-                if shared_page_session is not None:
-                    trace["runtime_page_navigation_count"] = (
-                        shared_page_session.mark_navigation()
-                    )
-                try:
-                    response = _navigate_browser_page(
-                        page,
-                        url=normalized_url,
-                        timeout_ms=candidate_timeout_ms,
-                    )
-                except BrowserRuntimeFailure as exc:
-                    if (
-                        exc.kind == "scrapling_timeout"
-                        and exc.details.get("stage") == "navigation"
-                    ):
-                        candidate_trace["navigation_timed_out"] = True
-                        candidate_trace["navigation_response_status"] = exc.details.get(
-                            "scrapling", {}
-                        ).get("response_status")
-                    raise
-                finally:
-                    navigator = getattr(browser_context, "__dict__", {}).get(
-                        "_paper_fetch_navigator"
-                    )
-                    if navigator is not None:
-                        candidate_trace[backend_name] = dict(navigator.diagnostics)
-                candidate_trace["navigation_seconds"] = round(
-                    time.monotonic() - request_started, 3
-                )
-                if options.lightweight_seed_only:
-                    result, last_failure, latest_browser_context_seed = (
-                        _complete_lightweight_seed_candidate(
-                            page=page,
-                            browser_context=browser_context,
-                            response=response,
-                            normalized_url=normalized_url,
-                            publisher=publisher,
-                            configured_user_agent=configured_user_agent,
-                            backend_name=backend_name,
-                            candidate_started=candidate_started,
-                            candidate_trace=candidate_trace,
-                            trace=trace,
-                            document_request_diagnostics=document_request_diagnostics,
-                            remaining_timeout_ms=remaining_timeout_ms,
-                            last_failure=last_failure,
-                            latest_browser_context_seed=latest_browser_context_seed,
-                        )
-                    )
-                else:
-                    (
-                        result,
-                        last_failure,
-                        latest_browser_context_seed,
-                        readiness_deadline,
-                    ) = _complete_full_html_candidate(
-                        page=page,
-                        browser_context=browser_context,
-                        response=response,
-                        normalized_url=normalized_url,
-                        publisher=publisher,
-                        config=config,
-                        readiness=readiness,
-                        wait_seconds=wait_seconds,
-                        candidate_timeout_ms=candidate_timeout_ms,
-                        request_started=request_started,
-                        candidate_started=candidate_started,
-                        supplementary_index=options.supplementary_index,
-                        readiness_budget_seconds=options.readiness_budget_seconds,
-                        readiness_deadline=readiness_deadline,
-                        page_policy=page_policy,
-                        owned_tracker=owned_tracker,
-                        configured_user_agent=configured_user_agent,
-                        backend_name=backend_name,
-                        runtime_context=runtime_context,
-                        candidate_trace=candidate_trace,
-                        trace=trace,
-                        document_request_diagnostics=document_request_diagnostics,
-                        remaining_timeout_ms=remaining_timeout_ms,
-                        last_failure=last_failure,
-                        latest_browser_context_seed=latest_browser_context_seed,
-                    )
-                if result is not None:
-                    retained_url = result.final_url
-                    return result
-            except RequestCancelledError:
-                candidate_trace["duration_seconds"] = round(
-                    time.monotonic() - candidate_started,
-                    3,
-                )
-                candidate_trace["error"] = "cancelled"
-                raise
-            except Exception as exc:
-                propagate_paywall(exc)
-                candidate_trace["duration_seconds"] = round(
-                    time.monotonic() - candidate_started,
-                    3,
-                )
-                candidate_trace["error"] = (
-                    _bounded_diagnostic_text(exc) or exc.__class__.__name__
-                )
-                if isinstance(exc, BrowserRuntimeFailure):
-                    candidate_failure = exc
-                    candidate_failure.details.setdefault("browser_runtime_trace", trace)
-                    if publisher == "wiley":
-                        candidate_failure.details.setdefault("trace", trace)
-                    candidate_failure.details.setdefault(
-                        "stage",
-                        "navigation",
-                    )
-                else:
-                    candidate_failure = BrowserRuntimeFailure(
-                        f"{backend_name}_request_failed",
-                        normalize_text(str(exc))
-                        or f"{backend_name} page request failed.",
-                        details={"trace": trace},
-                    )
-                last_failure = _candidate_failure_outcome(
-                    last_failure,
-                    candidate_failure,
-                    trace=trace,
-                )
+            result = execute_candidate(normalized_url, candidate_timeout_ms)
+            if result is not None:
+                retained_url = result.final_url
+                return result
     finally:
         trace["duration_seconds"] = round(time.monotonic() - overall_started, 3)
         trace["remaining_ms"] = remaining_timeout_ms()

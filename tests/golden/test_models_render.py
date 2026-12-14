@@ -2,9 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from paper_fetch.models import (
-    article_from_markdown,
-)
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import _springer_markdown
 from tests.golden_criteria import golden_criteria_asset
 

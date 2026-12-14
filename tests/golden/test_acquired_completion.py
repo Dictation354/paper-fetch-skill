@@ -8,7 +8,7 @@ import pymupdf
 import pytest
 
 from paper_fetch.models import RenderOptions
-from paper_fetch.providers._arxiv_assets import discover_arxiv_ancillary_assets
+from paper_fetch.providers._arxiv_ancillary import discover_arxiv_ancillary_assets
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload

@@ -35,7 +35,7 @@ from ..models import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     availability_failure_message,
 )
 from ..quality.html_signals import (
@@ -73,24 +73,22 @@ from ._payloads import (
 from ._payloads import (
     provider_failure_diagnostics as _provider_failure_diagnostics,
 )
+from ._pdf_browser import fetch_pdf_with_browser
 from ._pdf_common import (
+    PdfFetchFailure,
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import (
-    PdfFallbackStrategy,
-    PdfFetchFailure,
-    PdfRequestContext,
-    fetch_pdf_over_http,
-    fetch_pdf_with_browser,
-)
+from ._pdf_fallback import PdfFallbackStrategy
+from ._pdf_http import fetch_pdf_over_http
+from ._pdf_request import PdfRequestContext
 from ._registry import BrowserAssetPolicy, ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from .base import (
@@ -159,7 +157,7 @@ class IeeeClient(ProviderClient):
                         f"is {browser_status.status}."
                     ),
                     details={
-                        "backend": selected_backend(self.env, provider=self.name),
+                        "backend": selected_backend(provider=self.name),
                         "fallback_status": browser_status.status,
                         "fallback_available": browser_status.available,
                         "notes": list(browser_status.notes),
@@ -323,9 +321,10 @@ class IeeeClient(ProviderClient):
             metadata=landing_attempt.merged_metadata,
             context=context,
         )
-        diagnostics = HtmlQualityAssessor("ieee").assess(
+        diagnostics = assess_html_fulltext_availability(
             extraction.markdown_text,
             landing_attempt.merged_metadata,
+            provider="ieee",
             html_text=html_text,
             structure_html_text=extraction.html_text,
             title=str(landing_attempt.merged_metadata.get("title") or ""),
@@ -714,7 +713,7 @@ class IeeeClient(ProviderClient):
 
         payload = run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="html",
                     route_name="rest_html",
                     run=lambda _state: self._fetch_dynamic_html_payload(
@@ -731,7 +730,7 @@ class IeeeClient(ProviderClient):
                         )
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="browser_html",
                     run=run_browser_html,
                     condition=lambda state: _ieee_html_browser_recovery_allowed(
@@ -743,7 +742,7 @@ class IeeeClient(ProviderClient):
                         f"IEEE browser HTML fallback was not usable ({failure.message}); attempting PDF fallback."
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="pdf",
                     route_name="direct_pdf",
                     run=run_pdf,
@@ -753,7 +752,7 @@ class IeeeClient(ProviderClient):
                         f"IEEE PDF fallback was not usable ({failure.message})."
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="abstract",
                     route_name="direct_landing",
                     run=run_abstract,
@@ -762,7 +761,6 @@ class IeeeClient(ProviderClient):
             ],
             doi=landing_attempt.normalized_doi,
             metadata=metadata,
-            context=runtime_context,
             client=self,
             final_failure_factory=final_failure,
         )

@@ -14,7 +14,10 @@ from paper_fetch.providers import (
     _pdf_browser,
     _pdf_candidates,
     _pdf_common,
+    _pdf_diagnostics,
     _pdf_fallback,
+    _pdf_http,
+    _pdf_request,
     _pdf_response,
     browser_runtime,
 )
@@ -187,7 +190,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         )
         self.assertEqual(calls[0]["headers"], {"User-Agent": "UnitTest/1.0"})
         request = calls[0]["request"]
-        assert isinstance(request, _pdf_fallback.PdfRequestContext)
+        assert isinstance(request, _pdf_request.PdfRequestContext)
         self.assertEqual(request.timeout_seconds, 42)
         self.assertEqual(calls[0]["artifact_dir"], Path("artifacts/pdf"))
         self.assertNotIn("seed_urls", calls[0])
@@ -267,7 +270,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                             ),
                         ) as mocked_direct,
                     ):
-                        result = _pdf_fallback.fetch_pdf_with_browser(
+                        result = _pdf_browser.fetch_pdf_with_browser(
                             [pdf_url],
                             artifact_dir=Path(tmpdir),
                             browser_config=_browser_config(Path(tmpdir)),
@@ -302,7 +305,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                     ),
                 ),
             ):
-                result = _pdf_fallback.fetch_pdf_with_browser(
+                result = _pdf_browser.fetch_pdf_with_browser(
                     [pdf_url],
                     artifact_dir=Path(tmpdir),
                     seed_urls=[seed_url],
@@ -393,7 +396,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             "pdf_fetch_result_from_bytes",
             return_value=expected,
         ) as mocked_from_bytes:
-            result = _pdf_fallback._response_to_pdf_result(
+            result = _pdf_response._response_to_pdf_result(
                 FakeNavigationResponse(),
                 artifact_dir=Path("/tmp/pdf"),
                 source_url="https://example.org/doi/pdf/10.1146/example",
@@ -447,7 +450,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                     return_value=(manager, browser_context),
                 ),
             ):
-                result = _pdf_fallback.fetch_pdf_with_browser(
+                result = _pdf_browser.fetch_pdf_with_browser(
                     [pdf_url],
                     artifact_dir=Path(tmpdir),
                     seed_urls=[seed_url],
@@ -592,9 +595,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 suggested_filename="article.pdf",
             ),
         ):
-            result = _pdf_fallback.fetch_pdf_over_http(
-                transport, [first_url, second_url]
-            )
+            result = _pdf_http.fetch_pdf_over_http(transport, [first_url, second_url])
 
         self.assertEqual(result.source_url, second_url)
         self.assertEqual(len(transport.calls), 2)
@@ -640,10 +641,10 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 ),
             ),
         ):
-            _pdf_fallback.fetch_pdf_over_http(
+            _pdf_http.fetch_pdf_over_http(
                 transport,
                 [first_url, second_url],
-                request=_pdf_fallback.PdfRequestContext(timeout_seconds=10),
+                request=_pdf_request.PdfRequestContext(timeout_seconds=10),
             )
 
         self.assertEqual(len(transport.calls), 2)
@@ -675,10 +676,10 @@ class PdfFallbackHelperTests(unittest.TestCase):
             mock.patch.object(_pdf_browser.time, "monotonic", side_effect=monotonic),
             self.assertRaises(_pdf_common.PdfFetchFailure) as ctx,
         ):
-            _pdf_fallback.fetch_pdf_over_http(
+            _pdf_http.fetch_pdf_over_http(
                 transport,
                 [first_url, second_url],
-                request=_pdf_fallback.PdfRequestContext(timeout_seconds=2),
+                request=_pdf_request.PdfRequestContext(timeout_seconds=2),
             )
 
         self.assertEqual(ctx.exception.kind, "pdf_fallback_timeout")
@@ -707,7 +708,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(_pdf_common.PdfFetchFailure) as ctx:
-                _pdf_fallback.fetch_pdf_over_http(
+                _pdf_http.fetch_pdf_over_http(
                     transport,
                     [pdf_url],
                     artifact_dir=Path(tmpdir),
@@ -760,7 +761,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             with self.assertRaises(_pdf_common.PdfFetchFailure) as ctx:
-                _pdf_fallback.fetch_pdf_over_http(
+                _pdf_http.fetch_pdf_over_http(
                     transport,
                     [first_url, second_url],
                     artifact_dir=Path(tmpdir),
@@ -772,7 +773,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             self.assertIn("second failure", second_artifact.read_text())
             self.assertLessEqual(
                 len(list(Path(tmpdir).glob("pdf.failure.*.html"))),
-                _pdf_fallback.MAX_PDF_FAILURE_ARTIFACTS,
+                _pdf_diagnostics.MAX_PDF_FAILURE_ARTIFACTS,
             )
 
         diagnostics = json.dumps(ctx.exception.details)
@@ -820,9 +821,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 ),
             ],
         ):
-            result = _pdf_fallback.fetch_pdf_over_http(
-                transport, [first_url, second_url]
-            )
+            result = _pdf_http.fetch_pdf_over_http(transport, [first_url, second_url])
 
         self.assertEqual(result.source_url, second_url)
         self.assertEqual(len(transport.calls), 2)
@@ -902,10 +901,10 @@ class PdfFallbackHelperTests(unittest.TestCase):
             "_render_pdf_markdown_result_with_cache",
             return_value=(rendered, "miss"),
         ):
-            result = _pdf_fallback.fetch_pdf_over_http(
+            result = _pdf_http.fetch_pdf_over_http(
                 transport,
                 [wrong_url, right_url],
-                request=_pdf_fallback.PdfRequestContext(
+                request=_pdf_request.PdfRequestContext(
                     expected_identity={"doi": "10.1000/right"}
                 ),
             )
@@ -1433,9 +1432,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 ),
             ],
         ):
-            result = _pdf_fallback.fetch_pdf_over_http(
-                transport, [first_url, second_url]
-            )
+            result = _pdf_http.fetch_pdf_over_http(transport, [first_url, second_url])
 
         self.assertEqual(result.source_url, second_url)
         self.assertEqual(len(transport.calls), 2)
@@ -1462,7 +1459,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         with mock.patch.object(
             _pdf_response, "pdf_fetch_result_from_bytes", return_value=expected
         ):
-            result = _pdf_fallback.fetch_pdf_over_http(
+            result = _pdf_http.fetch_pdf_over_http(
                 transport,
                 [pdf_url],
                 browser_cookies=[
@@ -1486,33 +1483,33 @@ class PdfFallbackHelperTests(unittest.TestCase):
         self.assertEqual(transport.calls[0]["headers"]["Cookie"], "cf_clearance=token")
 
     def test_pdf_navigation_helpers_cover_empty_and_protocol_edges(self) -> None:
-        self.assertFalse(_pdf_fallback._same_origin(None, "https://example.org/a"))
+        self.assertFalse(_pdf_response._same_origin(None, "https://example.org/a"))
         self.assertTrue(
-            _pdf_fallback._same_origin(
+            _pdf_response._same_origin(
                 "http://example.org/a",
                 "http://example.org:80/b",
             )
         )
         self.assertTrue(
-            _pdf_fallback._same_origin(
+            _pdf_response._same_origin(
                 "ftp://example.org/a",
                 "ftp://example.org/b",
             )
         )
         self.assertIsNone(
-            _pdf_fallback._response_content_length({"content-length": "-1"})
+            _pdf_response._response_content_length({"content-length": "-1"})
         )
         self.assertEqual(
-            _pdf_fallback._browser_navigation_pdf_headers(
+            _pdf_response._browser_navigation_pdf_headers(
                 user_agent=None,
                 referer=None,
                 target_url="https://example.org/article.pdf",
             )["Sec-Fetch-Site"],
             "none",
         )
-        self.assertEqual(_pdf_fallback._browser_response_metadata(None), (None, {}))
+        self.assertEqual(_pdf_diagnostics._browser_response_metadata(None), (None, {}))
         self.assertEqual(
-            _pdf_fallback._browser_response_metadata(
+            _pdf_diagnostics._browser_response_metadata(
                 types.SimpleNamespace(status="invalid", headers=None)
             ),
             (None, {}),
@@ -1532,7 +1529,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             artifact_dir = Path(tmpdir)
             self.assertIsNone(
-                _pdf_fallback._response_to_pdf_result(
+                _pdf_response._response_to_pdf_result(
                     None,
                     artifact_dir=artifact_dir,
                     source_url="https://example.org/article.pdf",
@@ -1542,26 +1539,26 @@ class PdfFallbackHelperTests(unittest.TestCase):
             with (
                 mock.patch.object(_pdf_response, "pdf_max_bytes", return_value=4),
                 self.assertRaisesRegex(
-                    _pdf_fallback.PdfFetchFailure, "configured PDF limit"
+                    _pdf_common.PdfFetchFailure, "configured PDF limit"
                 ),
             ):
-                _pdf_fallback._response_to_pdf_result(
+                _pdf_response._response_to_pdf_result(
                     FakeResponse({"content-length": "5"}, b"unused"),
                     artifact_dir=artifact_dir,
                     source_url="https://example.org/article.pdf",
                     final_url="https://example.org/article.pdf",
                 )
             with self.assertRaisesRegex(
-                _pdf_fallback.PdfFetchFailure, "Failed to read PDF"
+                _pdf_common.PdfFetchFailure, "Failed to read PDF"
             ):
-                _pdf_fallback._response_to_pdf_result(
+                _pdf_response._response_to_pdf_result(
                     FakeResponse({}, RuntimeError("read failed")),
                     artifact_dir=artifact_dir,
                     source_url="https://example.org/article.pdf",
                     final_url="https://example.org/article.pdf",
                 )
             self.assertIsNone(
-                _pdf_fallback._response_to_pdf_result(
+                _pdf_response._response_to_pdf_result(
                     FakeResponse({}, "not bytes"),
                     artifact_dir=artifact_dir,
                     source_url="https://example.org/article.pdf",
@@ -1571,17 +1568,17 @@ class PdfFallbackHelperTests(unittest.TestCase):
             with (
                 mock.patch.object(_pdf_response, "pdf_max_bytes", return_value=4),
                 self.assertRaisesRegex(
-                    _pdf_fallback.PdfFetchFailure, "configured PDF limit"
+                    _pdf_common.PdfFetchFailure, "configured PDF limit"
                 ),
             ):
-                _pdf_fallback._response_to_pdf_result(
+                _pdf_response._response_to_pdf_result(
                     FakeResponse({}, b"12345"),
                     artifact_dir=artifact_dir,
                     source_url="https://example.org/article.pdf",
                     final_url="https://example.org/article.pdf",
                 )
             self.assertIsNone(
-                _pdf_fallback._response_to_pdf_result(
+                _pdf_response._response_to_pdf_result(
                     FakeResponse({"content-type": "text/html"}, b"<html></html>"),
                     artifact_dir=artifact_dir,
                     source_url="https://example.org/article.pdf",
@@ -1609,7 +1606,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             artifact_dir = Path(tmpdir)
             self.assertIsNone(
-                _pdf_fallback._refetch_pdf_with_browser_request(
+                _pdf_response._refetch_pdf_with_browser_request(
                     page,
                     artifact_dir=artifact_dir,
                     source_url=pdf_url,
@@ -1617,7 +1614,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 )
             )
             self.assertIsNone(
-                _pdf_fallback._refetch_pdf_with_browser_request(
+                _pdf_response._refetch_pdf_with_browser_request(
                     page,
                     artifact_dir=artifact_dir,
                     source_url=pdf_url,
@@ -1629,7 +1626,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 "pdf_fetch_result_from_bytes",
                 return_value=expected,
             ) as convert:
-                result = _pdf_fallback._refetch_pdf_with_browser_request(
+                result = _pdf_response._refetch_pdf_with_browser_request(
                     page,
                     artifact_dir=artifact_dir,
                     source_url=pdf_url,
@@ -1669,7 +1666,7 @@ def test_pdf_byte_transport_is_recorded_at_the_branch_that_obtains_bytes(
         body=lambda: b"%PDF-1.7 minimal",
         url="https://example.org/browser-final.pdf",
     )
-    _pdf_fallback._response_to_pdf_result(
+    _pdf_response._response_to_pdf_result(
         response,
         artifact_dir=tmp_path,
         source_url="https://example.org/source.pdf",
@@ -1685,7 +1682,7 @@ def test_pdf_byte_transport_is_recorded_at_the_branch_that_obtains_bytes(
         def save_as(self, path):
             Path(path).write_bytes(b"%PDF-1.7 minimal")
 
-    _pdf_fallback._download_to_pdf_result(
+    _pdf_browser._download_to_pdf_result(
         Download(),
         artifact_dir=tmp_path,
         source_url="https://example.org/source.pdf",

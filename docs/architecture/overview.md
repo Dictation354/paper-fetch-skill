@@ -59,11 +59,11 @@
 
 #### 增量 batch runner 与 provider lane
 
-批量任务统一调用 `paper_fetch.workflow.batch_runner.run_batch()`。内部事件循环调度工作线程，每篇依次执行身份解析、元数据与路由、全文获取和渲染。
+批量任务统一调用 `paper_fetch.workflow.batch_runner.run_batch()`。调度器使用同步线程池和 `concurrent.futures.wait`。身份解析完成后按论文分组，代表项执行元数据与路由、全文获取和渲染。等待 profile 时，工作线程保留所属 lane 的名额并让出全局执行名额，恢复后仍在原线程使用浏览器。
 
 - CLI 与 runner 共用批次并发范围 `1..16`。批量抓取按 provider 分配名额，实际并发篇数取批次设置与 provider 限额的较小值。没有必需浏览器路线的 provider 默认限 8 篇，含必需浏览器路线的 provider 默认限 1 篇，Wiley 显式限 1 篇。HTTP 同主机请求和单篇资产下载各自使用独立限额。runner 在每次完成后扫描未提交的输入，某个 lane 占满时可继续调度其他 lane。
-- lane key 由调用方在调度前提供。worker 通过结构化 failure/result classifier 报告既有 `rate_limited` reason code 和可选 `retry_after_seconds`；runner 不解析 warning 文案。观察到限流后，该 lane 在本次 run 内不提交新项，并用可注入的单调 clock 记录 `limited_at`、解析后的 cooldown 与 `cooldown_until`；其他 lane 继续运行。本模块不跨 run 学习或维护全局限流服务。
-- `BatchRunResult.results` 按输入顺序排列，每项只有一个终态。`completion_events` 和完成回调按观察顺序记录成功、失败、限流、取消和未调度项。同步或异步完成回调的异常写入 `callback_failures`，保留原终态。CLI 进度由 `RuntimeContext` 和 `FetchProgress` 报告。
+- lane 并发上限由调用方的函数给出，省略时只受全局执行名额限制。调度器从异常或结果分类函数取得结构化失败码和可选的 `retry_after_seconds`。观察到限流后，仅在本轮阻止该 lane 的新任务，未调度项保留对应失败码和重试时间。
+- 同步完成回调按观察顺序接收 `BatchItemResult`，每项只交付一次。`BatchRunResult.results` 按输入顺序排列。回调异常写入 `callback_failures` 并保留原终态。
 - 暂停阻止新派发。逐项取消由队列和在途请求分别处理。整批取消后在途任务通过 `RuntimeContext.cancel_check` 协作退出，超过宽限期时调度器调用一次取消升级回调。完成回调设置的取消事件在下一次派发前生效。
 
 `RuntimeContext` 显式提供 env、transport、clients、下载目录、取消与 artifact store，以及当前抓取的 parse/session cache。公共 service 入口未收到 context 时自行创建并关闭；内部 workflow 要求显式传入。所有权见 [Runtime / Artifact / Cache 边界](#8-runtime--artifact--cache-边界)。
@@ -183,9 +183,9 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 
 provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 调用 `FulltextProvider.fetch_result()` 时传入 `artifact_store=` 与 `context=`，context 继续传给 raw fulltext、abstract-only recovery、related assets 和 `to_article_model`，使同一次 fetch 内可 memo 派生 payload 并复用 runtime browser。需要原始 payload 用 `fetch_raw_fulltext()`，需要完整结果用 `fetch_result()`。`RawFulltextPayload` 不提供 `metadata` 兼容视图；route、markdown_text、warnings、trace、diagnostics 等结构化字段必须由 typed fields 传入。`ProviderContent` 唯一持有正文 URL、类型、字节、合并 metadata 与本地复制状态；raw payload 上的同名扩展兼容属性只是投影，不保存副本。
 
-`providers._result.assemble_provider_result()` 是 provider 结果的唯一组装 owner，复用 prepare、recovery、identity、artifact 与 finalize hooks。workflow 只选择 `fetch_result()` 能力；raw-only provider 经 `RawProviderAdapter` 接入同一事务，保留显式空资产参数、资产异常传播、PDF extracted assets 和原 warnings/trace 时序。主接口保留资产异常转 warning、provisional article 复用与 finalize。所有阶段使用同一个 context 和 artifact store，结束时恢复临时 asset profile 与 store。
+`ProviderClient.fetch_result()` 统一委托 `providers._result.assemble_provider_result()`。组装过程核验身份和访问权限，下载前记录 warnings 和 trace，在同一资产预算内处理下载。资产异常写入警告和 trace。正文对象未变且没有新增资产或失败记录时复用临时文章。完成后恢复请求原有的资产配置和存储。多路线 provider 按声明顺序调用 `WaterfallStep.run(state)`，保留各路线的条件、身份核验和失败记录。
 
-`BUILTIN_PROVIDER_DEFINITIONS` 中的 `ProviderDefinition` 与运行时 `ProviderBundle` 共享同一个不可变的 `ProviderSpec`。它在初始化时按 `sources` 补齐路由来源，并一次性确定路由顺序和默认策略。HTML 规则身份与实现引用由静态定义持有。catalog 导入只构造静态映射并验证 name、status order、source、身份、规则键和实现引用冲突，不加载 client、浏览器或提取实现。provider entry 从定义读取配置并继续导出 `PROVIDER_BUNDLE`；`provider_bundle()` 在首次使用时加锁加载、核对并缓存选中 bundle，client 工厂仍返回原 client 类型，导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider；显式全量 bundle 枚举仍可加载全部实现。顶层包的公开导出也按首次访问加载，保留 `__all__`、`dir()` 与类型提示。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
+`BUILTIN_PROVIDER_DEFINITIONS` 中的 `ProviderDefinition` 与运行时 `ProviderBundle` 共享同一个不可变的 `ProviderSpec`。它在初始化时按 `sources` 补齐路由来源，并一次性确定路由顺序和默认策略。HTML 规则身份与实现引用由静态定义持有。catalog 导入只构造静态映射并验证 name、status order、source、身份、规则键和实现引用冲突，不加载 client、浏览器或提取实现。provider entry 从定义读取配置并继续导出 `PROVIDER_BUNDLE`；`provider_bundle()` 在首次使用时加锁加载、核对并缓存选中 bundle，client 工厂仍返回原 client 类型，导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider。注册测试遍历 `PROVIDER_CATALOG` 并逐个调用 `provider_bundle(name)`，检查客户端工厂唯一性。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
 
 `compile_route_execution_policy()` 是 catalog 到 runtime 的唯一非授权执行策略边界。Catalog 合并并公开 exact/suffix/base、API/template/route host 供 routing 与诊断使用，但 `provider_request_policy()` 不把这些 host 或 catalog sensitive headers 自动接入 HTTP/PDF/body/supplementary allowlist；它投影 transport 实际读取的 timeout、transient/rate retry、QPS/minimum interval 与 rate-wait budget，并仅为 HTML/XML/PDF 正文 route 设置可选的 `body_access_provider`，供 HTTP 失败重试前检查同篇访问限制；资产与 metadata route 不启用该检查，也不从 cooldown 名称推断 provider。调用方显式提供的 `HttpRequestPolicy.allowed_hosts` / `SafeRemoteUrlPolicy.allowed_hosts` 仍逐跳 fail closed。minimum interval 通过每 scope 串行 start gate 执行；未显式提供 asset profile 时，compiled route 的 `asset_scope` 选择执行范围，acceptance owner 使用 compiled `acceptance_policy` 验证真实 representation。固定 catalog 的身份重叠直接拒绝，不保留未被内置 provider 使用的 priority/reason 豁免。
 
@@ -194,7 +194,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 `RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 管理 child 所有权、规范 DOI 分组、representative 结果复制及取消屏障；去重仅限当前批次，每个输入仍有终态。
 
 - `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context，不共享可变 DOM。
-- browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用受管 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
+- browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用平台对应的后端。Linux x86_64 和 Windows x86_64 上的 AMS 使用 Byparr，其他组合使用 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
 - 异步取消先设置 cooperative event 与 commit fence，再等待有界 grace；重复取消不会跳过等待。未调度、重复输入及已运行 child 都会幂等关闭。
 - `RuntimeContext.asset_budget` 是同篇所有二进制资产的共享边界；默认单文件与累计字节数均无上限，每图最多 64,000,000 像素，worker 还受 route cap 限制。HTTP/browser mapping 在获取边界转换为 `AssetFetchResponse`，其 `AssetBinaryPayload` 显式持有内存字节或暂存路径、字节数和 reservation；原始转换资源与 timing 通过类型字段传递。attempt/resolution 共用资源所有权，失败回滚原始与转换资源，发布成功才 commit；对外资产字典保持原格式。具体资产候选与调度见 [provider 指南](../providers.md#资产调度与资源边界)。
 - `ArtifactStore` / `DownloadPolicy` 管理 provider payload、Markdown、资产和诊断。所有 writer 使用目标 path lock、同目录唯一 staging、flush/fsync 与原子 replace。取消 fence 与最终 replace 在同一临界区线性化。`overwrite=false` 时相同字节幂等，不同字节冲突。显式 overwrite 允许原子替换。
@@ -261,6 +261,8 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 拿到最终 `ArticleModel` 后，workflow.rendering 构造 `FetchEnvelope`，对外结果含 `trace: list[TraceEvent]`。质量状态由 `Quality` 实例持有。有 article 时 `FetchEnvelope.quality` 与 `ArticleModel.quality` 引用同一实例，质量字段统一通过 quality 访问。随后 `ArtifactStore` 已处理 provider payload / HTML copy / asset 诊断。CLI adapter 决定是否写 Markdown、overwrite 和相对资源链接改写。delivery 管理逐篇 manifest、回执、章节和图片索引，并提供已交付结果的查找和续传。
 
 ## 数据契约与角色边界
+
+`paper_fetch.models` 与随包类型声明显式列出核心数据模型和必要类型。构造、质量判断、Markdown 处理、章节、token 估算与渲染分别从 `models.builders`、`models.quality`、`models.markdown`、`models.sections`、`models.tokens` 和 `models.render` 导入。最终公式诊断在抓取结束后采集，`models.quality` 仅更新新增 fallback 对应的标记、警告和置信度。
 
 ### `ResolvedQuery`
 

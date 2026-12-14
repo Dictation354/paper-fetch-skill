@@ -19,12 +19,13 @@ from ..extraction.markdown_render.sections import (
 )
 from ..models import Section
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..utils import normalize_text
 from ._mdpi_authors import extract_authors
-from ._mdpi_dom import _extract_title, _mdpi_image_url, article_dom
+from ._mdpi_dom import _extract_title, article_dom
+from ._mdpi_nodes import _mdpi_image_url
 
 
 def _inject_mdpi_inline_figure_sources(container: Tag, source_url: str) -> None:
@@ -62,9 +63,10 @@ def extract_markdown(
     if payload["abstract_text"]:
         quality_metadata["abstract"] = payload["abstract_text"]
     length = len(article.get_text(" ", strip=True))
-    diagnostics = HtmlQualityAssessor("mdpi").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         quality_metadata,
+        provider="mdpi",
         html_text=html_text,
         title=title,
         final_url=source_url,

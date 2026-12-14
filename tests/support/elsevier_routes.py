@@ -6,16 +6,14 @@ from types import MethodType
 from unittest.mock import Mock
 
 from paper_fetch.providers import _elsevier_html
+from paper_fetch.providers._elsevier_assets import extract_elsevier_asset_references
 from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.browser_runtime import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
 )
 from paper_fetch.providers.crossref import CrossrefClient
-from paper_fetch.providers.elsevier import (
-    ElsevierClient,
-    extract_elsevier_asset_references,
-)
+from paper_fetch.providers.elsevier import ElsevierClient
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.session_cache import CROSSREF_METADATA_KEY
 from tests.support.transport import RecordedStreamTransport

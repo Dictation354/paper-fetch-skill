@@ -512,7 +512,7 @@ def test_paired_silverchair_figures_keep_unique_viewer_content_in_order(tmp_path
 def test_topic_panel_keeps_neighboring_note_and_link(tmp_path):
     from dataclasses import replace
 
-    from paper_fetch.models import filtered_body_sections
+    from paper_fetch.models.quality import filtered_body_sections
 
     fixture = golden_corpus_fixture_for_doi(AIP_STRUCTURE_DOI)
     source = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")

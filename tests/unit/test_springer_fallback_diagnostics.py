@@ -341,7 +341,8 @@ def test_confirmed_metrics_prose_equal_to_abstract_counts_at_its_source():
     "abstract,kind", [("", "metadata_only"), ("Public abstract.", "abstract_only")]
 )
 def test_retained_partial_is_article_scoped_on_envelope_readback(abstract, kind):
-    from paper_fetch.models import Section, article_from_markdown
+    from paper_fetch.models import Section
+    from paper_fetch.models.builders import article_from_markdown
     from paper_fetch.models.codec import envelope_from_payload
     from paper_fetch.models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 

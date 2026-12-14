@@ -132,7 +132,7 @@ def test_plos_scientific_identifier_survives_source_to_yaml_and_rendered_title()
 
     from markdown_it import MarkdownIt
 
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
     from paper_fetch.providers.plos import parse_plos_xml
     from tests.golden_criteria import golden_criteria_asset
 

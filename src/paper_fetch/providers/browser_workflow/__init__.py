@@ -62,7 +62,6 @@ _EXPORTS: dict[str, tuple[str, str]] = {
         "paper_fetch.providers.browser_runtime",
         "ensure_runtime_ready",
     ),
-    "extract_pdf_url_from_crossref": (".shared", "extract_pdf_url_from_crossref"),
     "extract_atypon_browser_workflow_markdown": (
         ".html_extraction",
         "extract_atypon_browser_workflow_markdown",
@@ -71,12 +70,8 @@ _EXPORTS: dict[str, tuple[str, str]] = {
         "paper_fetch.providers.browser_runtime",
         "fetch_html_with_browser",
     ),
-    "fetch_image_document_with_browser": (
-        ".fetchers",
-        "fetch_image_document_with_browser",
-    ),
     "fetch_pdf_with_browser": (
-        "paper_fetch.providers._pdf_fallback",
+        "paper_fetch.providers._pdf_browser",
         "fetch_pdf_with_browser",
     ),
     "fetch_seeded_browser_pdf_payload": (

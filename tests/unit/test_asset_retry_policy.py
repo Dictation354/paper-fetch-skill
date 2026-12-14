@@ -2,7 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from paper_fetch.providers import _arxiv_assets, _ieee_html, elsevier, springer
+from paper_fetch.providers import (
+    _arxiv_figures,
+    _elsevier_assets,
+    _ieee_asset_identity,
+    _springer_downloads,
+)
 from paper_fetch.providers._asset_retry import (
     assets_for_network_retry,
     merge_asset_failures,
@@ -15,7 +20,7 @@ from paper_fetch.providers.browser_workflow import assets as browser_assets
     ("policy", "asset", "retry_asset", "failure", "retry_failure"),
     [
         (
-            _arxiv_assets.ARXIV_ASSET_RETRY_POLICY,
+            _arxiv_figures.ARXIV_ASSET_RETRY_POLICY,
             {
                 "kind": "figure",
                 "heading": "Figure 1",
@@ -43,7 +48,7 @@ from paper_fetch.providers.browser_workflow import assets as browser_assets
             },
         ),
         (
-            elsevier.ELSEVIER_ASSET_RETRY_POLICY,
+            _elsevier_assets.ELSEVIER_ASSET_RETRY_POLICY,
             {
                 "asset_type": "image",
                 "source_ref": "fig0",
@@ -73,7 +78,7 @@ from paper_fetch.providers.browser_workflow import assets as browser_assets
             },
         ),
         (
-            springer.SPRINGER_ASSET_RETRY_POLICY,
+            _springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
             {
                 "kind": "figure",
                 "heading": "Figure 1",
@@ -95,7 +100,7 @@ from paper_fetch.providers.browser_workflow import assets as browser_assets
             },
         ),
         (
-            _ieee_html.IEEE_ASSET_RETRY_POLICY,
+            _ieee_asset_identity.IEEE_ASSET_RETRY_POLICY,
             {
                 "kind": "table",
                 "heading": "Table I.",
@@ -196,7 +201,7 @@ def test_merge_asset_failures_drops_retried_previous_failure() -> None:
     assert merge_asset_failures(
         [retryable_failure, retained_failure],
         [],
-        policy=_arxiv_assets.ARXIV_ASSET_RETRY_POLICY,
+        policy=_arxiv_figures.ARXIV_ASSET_RETRY_POLICY,
         retried_assets=[asset],
     ) == [retained_failure]
 
@@ -219,5 +224,5 @@ def test_merge_asset_retry_results_dedupes_previous_by_policy_key() -> None:
     assert merge_asset_retry_results(
         [first, second],
         [],
-        policy=_arxiv_assets.ARXIV_ASSET_RETRY_POLICY,
+        policy=_arxiv_figures.ARXIV_ASSET_RETRY_POLICY,
     ) == [{**first, **second}]

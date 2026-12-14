@@ -68,7 +68,7 @@ class WileyPageAssetFetcher(_BaseBrowserDocumentFetcher):
         self.browser_backend = (
             self._browser_config.backend
             if self._browser_config is not None
-            else selected_backend({}, provider="wiley")
+            else selected_backend(provider="wiley")
         )
         # Always own a fresh asset context/page, while reusing the runtime's
         # browser manager. Do not borrow or close another fetcher's page session.

@@ -175,9 +175,7 @@ def test_catalog_provider_sample_live_body_acceptance(
         and provider_has_browser_route(sample.provider)
     )
     active_backend = (
-        selected_backend(catalog_live_env, provider=sample.provider)
-        if check_browser_runtime
-        else "http"
+        selected_backend(provider=sample.provider) if check_browser_runtime else "http"
     )
     catalog_live_artifact_root = catalog_live_artifact_root / active_backend
     catalog_live_artifact_root.mkdir(parents=True, exist_ok=True)

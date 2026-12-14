@@ -37,9 +37,10 @@ from ...extraction.html.signals import (
 )
 from ...formula.validation import formula_document
 from ...markdown.math import protect_markdown_math, restore_markdown_math
-from ...models import normalize_markdown_text, normalize_text
+from ...models.markdown import normalize_markdown_text
 from ...publisher_identity import extract_doi as extract_doi_from_text
 from ...publisher_identity import normalize_doi
+from ...utils import normalize_text
 from .provider_rules import (
     front_matter_exact_texts_for_profile,
     front_matter_footer_prefixes,

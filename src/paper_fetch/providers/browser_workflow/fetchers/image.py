@@ -157,7 +157,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         return (
             self._browser_config.backend
             if self._browser_config is not None
-            else selected_backend({}, provider="")
+            else selected_backend(provider="")
         )
 
     def __init__(
@@ -950,46 +950,3 @@ def _build_shared_browser_image_fetcher(
         use_runtime_shared_browser=use_runtime_shared_browser,
         browser_options=browser_options,
     )
-
-
-def fetch_image_document_with_browser(
-    image_url: str,
-    *,
-    browser_cookies: list[dict[str, Any]] | None = None,
-    browser_user_agent: str | None = None,
-    headless: bool = True,
-    seed_urls: list[str] | None = None,
-    min_width: int = 80,
-    min_height: int = 80,
-) -> dict[str, Any] | None:
-    normalized_url = normalize_text(image_url)
-    if not normalized_url:
-        return None
-    fetcher = _build_shared_browser_image_fetcher(
-        browser_context_seed_getter=lambda: {
-            "browser_cookies": list(browser_cookies or []),
-            "browser_user_agent": browser_user_agent,
-            "browser_final_url": next(
-                (
-                    normalize_text(candidate)
-                    for candidate in reversed(seed_urls or [])
-                    if normalize_text(candidate)
-                ),
-                None,
-            ),
-        },
-        seed_urls_getter=lambda: [
-            normalize_text(url) for url in seed_urls or [] if normalize_text(url)
-        ],
-        browser_user_agent=browser_user_agent,
-        headless=headless,
-        min_width=min_width,
-        min_height=min_height,
-    )
-    try:
-        result = fetcher(normalized_url, {})
-        return dict(result) if result is not None else None
-    except Exception:
-        return None
-    finally:
-        fetcher.close()

@@ -12,7 +12,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
-from paper_fetch.providers._arxiv_assets import _arxiv_source_downloaded_asset
+from paper_fetch.providers._arxiv_source_assets import _arxiv_source_downloaded_asset
 from tests.support.arxiv_graphic_replay import (
     graphic_acceptance,
     graphic_article,
@@ -239,7 +239,7 @@ def test_algorithm_keeps_notes_between_its_marked_lines():
     ],
 )
 def test_seven_reviewed_figures_match_source_members_by_identity(arxiv_id, node_ids):
-    from paper_fetch.providers._arxiv_assets import (
+    from paper_fetch.providers._arxiv_figures import (
         _match_source_figures_to_html_placeholders,
     )
 

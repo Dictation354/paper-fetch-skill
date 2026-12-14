@@ -8,8 +8,11 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers import _registry
-from paper_fetch.providers._registry import ProviderBundle, provider_bundle
+from paper_fetch.providers._definitions import (
+    PROVIDER_DEFINITIONS,
+    validate_provider_definitions,
+)
+from paper_fetch.providers._registry import ProviderBundle
 from paper_fetch.providers.registry import FailedProviderClient, build_clients
 from paper_fetch.runtime import RuntimeContext
 
@@ -90,7 +93,6 @@ def test_build_clients_isolates_one_factory_failure(monkeypatch) -> None:
     ("conflict_field", "expected_message"),
     [
         ("status_order", "status_order conflict"),
-        ("client_factory", "client factory conflict"),
         ("sources", "source conflict"),
         ("domains", "domain conflict"),
     ],
@@ -99,7 +101,7 @@ def test_fixed_catalog_conflicts_are_rejected(
     conflict_field: str,
     expected_message: str,
 ) -> None:
-    existing = provider_bundle("elsevier")
+    existing = PROVIDER_DEFINITIONS["elsevier"]
     catalog = replace(
         existing.catalog,
         name=f"conflict_{conflict_field}",
@@ -112,34 +114,28 @@ def test_fixed_catalog_conflicts_are_rejected(
     )
     sources: tuple[str, ...] = (f"{conflict_field}_source",)
 
-    def client_factory(_transport, _env):
-        return object()
-
     if conflict_field == "status_order":
         catalog = replace(catalog, status_order=existing.catalog.status_order)
-    elif conflict_field == "client_factory":
-        client_factory = existing.client_factory
     elif conflict_field == "sources":
         sources = existing.catalog.sources
     elif conflict_field == "domains":
         catalog = replace(catalog, domains=existing.catalog.domains)
-    candidate = ProviderBundle(
+    candidate = replace(
+        existing,
+        implementation="example:bundle",
         catalog=replace(catalog, sources=sources),
-        client_factory=client_factory,
     )
 
     with pytest.raises(ValueError, match=expected_message):
-        _registry.validate_provider_bundles((existing, candidate))
+        validate_provider_definitions((existing, candidate))
 
 
 def test_fixed_catalog_rejects_duplicate_sources_within_bundle() -> None:
-    existing = provider_bundle("elsevier")
+    existing = PROVIDER_DEFINITIONS["elsevier"]
 
-    def client_factory(_transport, _env):
-        return object()
-
-    candidate = ProviderBundle(
-        client_factory=client_factory,
+    candidate = replace(
+        existing,
+        implementation="example:bundle",
         catalog=replace(
             existing.catalog,
             name="duplicate_sources",
@@ -153,11 +149,11 @@ def test_fixed_catalog_rejects_duplicate_sources_within_bundle() -> None:
     )
 
     with pytest.raises(ValueError, match="source declared more than once"):
-        _registry.validate_provider_bundles((candidate,))
+        validate_provider_definitions((candidate,))
 
 
 def test_provider_bundle_rejects_non_callable_factory() -> None:
-    existing = provider_bundle("elsevier")
+    existing = PROVIDER_DEFINITIONS["elsevier"]
 
     with pytest.raises(TypeError, match="client_factory must be callable"):
         ProviderBundle(

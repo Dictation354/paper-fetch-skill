@@ -14,12 +14,9 @@ from ...extraction.html.assets import (
 )
 from ...extraction.html.signals import HtmlExtractionFailure
 from ...metadata.types import ProviderMetadata
-from ...models import (
-    Section,
-    article_from_markdown,
-    coerce_asset_failure_diagnostics,
-    metadata_only_article,
-)
+from ...models import Section
+from ...models.builders import article_from_markdown, metadata_only_article
+from ...models.quality import coerce_asset_failure_diagnostics
 from ...models.schema import SourceKind
 from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import propagate_paywall

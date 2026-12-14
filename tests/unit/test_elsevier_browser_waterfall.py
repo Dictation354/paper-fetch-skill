@@ -182,7 +182,7 @@ def test_macos_keeps_elsevier_browser_stages(monkeypatch, tmp_path):
     config = load_runtime_config(
         {"XDG_DATA_HOME": str(tmp_path)}, provider="elsevier", doi=DOI
     )
-    assert selection.selected_backend({}, provider="elsevier") == "scrapling"
+    assert selection.selected_backend(provider="elsevier") == "scrapling"
     assert config.user_data_dir.parent.name == "elsevier"
 
 

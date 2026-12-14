@@ -124,7 +124,7 @@ class LiveIeeeProtectedAssetTests(unittest.TestCase):
             self.assertGreater(len(payload), 10)
             self.assertGreater(int.from_bytes(payload[6:8], "little"), 0)
             self.assertGreater(int.from_bytes(payload[8:10], "little"), 0)
-            backend = selected_backend(self.env, provider="ieee")
+            backend = selected_backend(provider="ieee")
             self.assertIn(asset.final_fetcher, {"direct_http", backend})
             if asset.final_fetcher == backend:
                 self.assertEqual(asset.browser_backend, backend)

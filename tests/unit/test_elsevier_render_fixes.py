@@ -9,7 +9,8 @@ from paper_fetch.extraction.markdown_render.sections import (
     render_container_markdown,
     render_source_table_cell,
 )
-from paper_fetch.models import SemanticLosses, article_from_markdown
+from paper_fetch.models import SemanticLosses
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import _elsevier_html as html
 from paper_fetch.providers._elsevier_navigation import finalize_markdown
 from paper_fetch.providers._elsevier_xml_rules import format_elsevier_reference

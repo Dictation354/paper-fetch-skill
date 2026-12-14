@@ -6,10 +6,7 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
 from ..extraction.html.figure_links import rewrite_inline_figure_links
-from ..http import (
-    RequestFailure,
-)
-from ..models import article_from_markdown, metadata_only_article
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..publisher_identity import normalize_doi
 from ..reason_codes import (
@@ -26,7 +23,7 @@ from ..utils import (
     extend_unique,
     normalize_text,
 )
-from . import _springer_authors, _springer_dom
+from . import _springer_authors, html_springer_nature
 from ._asset_retry import (
     merge_asset_retry_results,
 )
@@ -37,7 +34,6 @@ from ._springer_attempt import (
 )
 from ._springer_downloads import SPRINGER_ASSET_RETRY_POLICY
 from .base import (
-    ProviderFailure,
     RawFulltextPayload,
 )
 
@@ -68,13 +64,6 @@ def finalize_fetch_result_article(
         if key in raw_payload.content.diagnostics:
             article.diagnostics[key] = raw_payload.content.diagnostics[key]
     return article
-
-
-def asset_download_failure_warning(
-    self: SpringerClient, exc: ProviderFailure | RequestFailure | OSError
-) -> str:
-    message = exc.message if isinstance(exc, ProviderFailure) else str(exc)
-    return f"Springer related assets could not be downloaded: {message}"
 
 
 def to_article_model(
@@ -224,7 +213,7 @@ def to_article_model(
         and (
             not availability_diagnostics.get("blocking_fallback_signals")
             or (
-                _springer_dom.is_springerlink_url(content.source_url)
+                html_springer_nature.is_springerlink_url(content.source_url)
                 and not any(s.kind == "body" and s.text for s in body_sections)
             )
         )

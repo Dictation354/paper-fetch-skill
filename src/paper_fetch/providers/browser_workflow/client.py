@@ -39,9 +39,12 @@ from ...reason_codes import (
 from ...runtime import RuntimeContext
 from ...tracing import download_event, fulltext_event, trace_event
 from ...utils import empty_asset_results, normalize_text, provider_display_name
-from .._pdf_candidates import extract_pdf_candidate_urls_from_html
+from .._pdf_candidates import (
+    extract_pdf_candidate_urls_from_html,
+    extract_pdf_url_from_crossref,
+)
 from .._pdf_common import PdfFetchFailure
-from .._waterfall import ProviderWaterfallStep, run_provider_waterfall
+from .._waterfall import WaterfallStep, run_provider_waterfall
 from ..base import (
     PreparedFetchResultPayload,
     ProviderArtifacts,
@@ -72,7 +75,6 @@ from .shared import (
     build_browser_workflow_html_candidates,
     build_browser_workflow_pdf_candidates,
     default_browser_workflow_deps,
-    extract_pdf_url_from_crossref,
 )
 
 _BROWSER_WORKFLOW_ACCESS_FAILURE_REASONS = frozenset(
@@ -118,9 +120,6 @@ class BrowserWorkflowClient(ProviderClient):
             NOT_SUPPORTED,
             f"{self.name} official metadata retrieval is not implemented; routing relies on Crossref metadata.",
         )
-
-    def article_source(self) -> str:
-        return self._article_source_for_route(route_kind="html")
 
     def article_source_for_payload(self, raw_payload: RawFulltextPayload) -> str:
         content = raw_payload.content
@@ -431,7 +430,7 @@ class BrowserWorkflowClient(ProviderClient):
                 ) from exc
 
         steps = [
-            ProviderWaterfallStep(
+            WaterfallStep(
                 label="pdf",
                 route_name="browser_pdf",
                 run=run_pdf_fallback,
@@ -441,7 +440,7 @@ class BrowserWorkflowClient(ProviderClient):
         partial = bootstrap.partial_html_payload
         if partial is not None:
             steps.append(
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="retained_html",
                     route_name="browser_html",
                     run=lambda _state: partial,
@@ -451,7 +450,6 @@ class BrowserWorkflowClient(ProviderClient):
             steps,
             doi=doi,
             metadata=metadata,
-            context=context,
             client=self,
             initial_warnings=[*bootstrap.warnings, initial_warning],
             initial_events=[fulltext_event(self.name, "fail", route="html")],

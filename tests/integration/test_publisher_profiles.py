@@ -214,7 +214,7 @@ def test_native_cookie_localstorage_survive_restart_and_all_entrypoints_borrow(
     native_config,
     offline_assets,
 ):
-    from paper_fetch.providers._pdf_fallback import _open_pdf_browser_context
+    from paper_fetch.providers._pdf_browser import _open_pdf_browser_context
     from paper_fetch.providers.browser_runtime.html_fetcher import fetch_browser_html
     from paper_fetch.providers.browser_runtime.types import BrowserHtmlReadiness
     from paper_fetch.providers.browser_workflow.fetchers.context import (
@@ -374,7 +374,7 @@ def test_auth_reopens_same_native_profile(native_config, monkeypatch, provider):
     from paper_fetch.providers.browser_runtime.preparation import browser_cache_dir
 
     manager = profile.ScraplingManager
-    if selected_backend({}, provider=provider) == "byparr":
+    if selected_backend(provider=provider) == "byparr":
         prepare_offline_byparr(monkeypatch)
         monkeypatch.setenv("BROWSER_TIMEZONE", "UTC")
         monkeypatch.setenv("BROWSER_LOCALE", "en-US")

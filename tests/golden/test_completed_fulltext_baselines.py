@@ -139,7 +139,7 @@ def test_current_nature_early_preview_delivers_the_official_pdf():
 def test_arxiv_complete_auxiliary_pages_discover_same_version_links_without_download(
     arxiv_id, count
 ):
-    from paper_fetch.providers._arxiv_assets import discover_arxiv_ancillary_assets
+    from paper_fetch.providers._arxiv_ancillary import discover_arxiv_ancillary_assets
     from paper_fetch.runtime import RuntimeContext
     from tests.support._paper_fetch_support import FixtureHtmlTransport
 

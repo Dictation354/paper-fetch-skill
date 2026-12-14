@@ -40,7 +40,7 @@ from ..formula.validation import capture_formula_diagnostics
 from ..models import Section, SemanticLosses
 from ..models.markdown import normalize_markdown_text
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ._html_authors import (
@@ -523,9 +523,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     for section in sections:
         section.text = normalize_markdown_text(section.text)
     markdown, payload = source_section_payload(sections, title=title)
-    diagnostics = HtmlQualityAssessor("acs").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         dict(metadata or {}),
+        provider="acs",
         title=title,
         final_url=source_url,
         html_text=html_text,

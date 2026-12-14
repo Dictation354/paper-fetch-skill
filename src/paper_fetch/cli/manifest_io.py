@@ -10,39 +10,17 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
-from ..delivery.manifest_io import CliManifestAttempt as CliManifestAttempt
-from ..delivery.manifest_io import CliManifestBuildContext as CliManifestBuildContext
-from ..delivery.manifest_io import SingleFetchResult as SingleFetchResult
-from ..delivery.manifest_io import _aborted_error_payload as _aborted_error_payload
-from ..delivery.manifest_io import (
-    _build_cli_manifest_record as _build_cli_manifest_record,
-)
-from ..delivery.manifest_io import _error_payload as _error_payload
-from ..delivery.manifest_io import (
-    _formatted_output_filename as _formatted_output_filename,
+from ..delivery.contracts import (
+    ManifestTargetConflict,
+    ManifestWriteError,
+    OutputOverwriteRequired,
 )
 from ..delivery.manifest_io import (
-    _manifest_output_artifacts as _manifest_output_artifacts,
+    CliManifestAttempt,
+    CliManifestBuildContext,
+    _build_cli_manifest_record,
+    _write_single_cli_manifest,
 )
-from ..delivery.manifest_io import (
-    _manifest_request_parameters as _manifest_request_parameters,
-)
-from ..delivery.manifest_io import _same_output_path as _same_output_path
-from ..delivery.manifest_io import (
-    _validate_single_manifest_target as _validate_single_manifest_target,
-)
-from ..delivery.manifest_io import _write_cli_receipt as _write_cli_receipt
-from ..delivery.manifest_io import (
-    _write_single_cli_manifest as _write_single_cli_manifest,
-)
-from ..delivery.manifest_io import acceptance_request as acceptance_request
-from ..delivery.manifest_io import prepare_output_dir as prepare_output_dir
-from ..delivery.manifest_io import (
-    save_formatted_output_copy as save_formatted_output_copy,
-)
-from ..delivery.manifest_io import save_markdown_to_disk as save_markdown_to_disk
-from ..delivery.manifest_io import serialize_envelope as serialize_envelope
-from ..delivery.manifest_io import write_output as write_output
 from ..delivery.receipts import (
     run_receipt_directory,
     target_satisfied,
@@ -52,12 +30,7 @@ from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
 )
-from .commands import (
-    ManifestTargetConflict,
-    ManifestWriteError,
-    OutputOverwriteRequired,
-    SingleFetchCommand,
-)
+from .commands import SingleFetchCommand
 from .progress import FetchProgress
 
 

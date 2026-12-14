@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from paper_fetch.providers._article_markdown_jats import (
-    assess_jats_body_availability,
-    parse_jats_xml,
-)
+from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+from paper_fetch.providers._jats_body import assess_jats_body_availability
 from paper_fetch.reason_codes import (
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
     STRUCTURED_MISSING_BODY_SECTIONS,

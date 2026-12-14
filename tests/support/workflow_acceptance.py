@@ -11,8 +11,8 @@ from paper_fetch.models import (
     Quality,
     Section,
     SemanticLosses,
-    apply_quality_assessment,
 )
+from paper_fetch.models.quality import apply_quality_assessment
 from paper_fetch.tracing import (
     TraceContext,
     acquisition_fallback_used,

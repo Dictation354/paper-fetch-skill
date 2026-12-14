@@ -19,11 +19,13 @@ from paper_fetch.arxiv_id import (
 from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.extraction.markdown_render.sections import render_container_markdown
 from paper_fetch.http import RequestErrorCategory, RequestFailure
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import (
+    _arxiv_ancillary,
     _arxiv_asset_strategy,
     _arxiv_assets,
     _arxiv_html,
+    _arxiv_inline_images,
 )
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.tracing import trace_event
@@ -1037,7 +1039,7 @@ class ArxivProviderTests(unittest.TestCase):
             "section": "body",
         }
 
-        diagnostics = _arxiv_assets._annotate_arxiv_inline_figure_images(
+        diagnostics = _arxiv_inline_images._annotate_arxiv_inline_figure_images(
             article_node,
             [asset],
             canonical_arxiv_html_url("2605.06663v1"),
@@ -1866,7 +1868,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
     def _discover(self, arxiv_id, responses):
         transport = RecordingTransport(responses)
         with paper_fetch.RuntimeContext(env={}) as context:
-            fixed_id, result = _arxiv_assets.discover_arxiv_ancillary_assets(
+            fixed_id, result = _arxiv_ancillary.discover_arxiv_ancillary_assets(
                 transport, arxiv_id, user_agent="test", context=context
             )
         return fixed_id, result, transport

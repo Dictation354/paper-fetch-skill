@@ -16,7 +16,7 @@ from .browser_runtime_policy import (
     package_versions,
     selected_backend,
 )
-from .config import DEFAULT_USER_AGENT, build_runtime_env
+from .config import DEFAULT_USER_AGENT
 
 PROVIDER_CATALOG_ID = "paper-fetch/provider-catalog"
 PROVIDER_CATALOG_SCHEMA_VERSION = 1
@@ -115,8 +115,8 @@ def provider_catalog_payload() -> dict[str, Any]:
         "providers": providers,
         "source_provider_map": source_provider_map,
         "browser_runtime": {
-            "backend": selected_backend(build_runtime_env(), provider="pnas"),
-            "provider_backends": {"ams": selected_backend({}, provider="ams")},
+            "backend": selected_backend(provider="pnas"),
+            "provider_backends": {"ams": selected_backend(provider="ams")},
             "required_versions": browser_package_pins(),
             "package_versions": package_versions(),
             "platform_engine": engine_name(),

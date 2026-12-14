@@ -38,7 +38,7 @@ from ..extraction.markdown_render.tables import normalize_table_cell_text
 from ..models import AssetProfile, Section
 from ..publisher_identity import extract_doi, normalize_doi
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..utils import normalize_text
@@ -766,13 +766,14 @@ def extract_markdown(
         str(article), supplementary, html_text, source_url, asset_profile="all"
     )
     length = len(short_text(article))
-    diagnostics = HtmlQualityAssessor("annualreviews").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         {
             "doi": merged_metadata.get("doi"),
             "title": title,
             "abstract": payload["abstract_text"],
         },
+        provider="annualreviews",
         html_text=html_text,
         structure_dom=article,
         title=title,

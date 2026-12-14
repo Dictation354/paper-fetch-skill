@@ -5,11 +5,12 @@ import pytest
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.models.codec import article_from_payload
 from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
+from paper_fetch.providers._frontiers_xml import parse_frontiers_xml
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.copernicus import CopernicusClient
-from paper_fetch.providers.frontiers import FrontiersClient, parse_frontiers_xml
+from paper_fetch.providers.frontiers import FrontiersClient
 from paper_fetch.providers.plos import PlosClient, parse_plos_xml
 from paper_fetch.providers.royalsocietypublishing import RoyalsocietypublishingClient
 from paper_fetch.providers.tandf import TandfClient

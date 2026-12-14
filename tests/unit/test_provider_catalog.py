@@ -17,7 +17,6 @@ from paper_fetch.extraction.html.provider_rules import (
 from paper_fetch.models.schema import SourceKind
 from paper_fetch.provider_catalog import (
     DEFAULT_BODY_TEXT_THRESHOLDS,
-    PROVIDER_BUNDLE_MAP,
     PROVIDER_CATALOG,
     SOURCE_PROVIDER_MAP,
     ProviderRouteSpec,
@@ -49,6 +48,7 @@ from paper_fetch.provider_catalog import (
     sources_by_provider,
 )
 from paper_fetch.providers import _pdf_candidates, html_springer_nature
+from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.registry import build_clients
 from paper_fetch.quality.html_profiles import site_rule_for_publisher
 from paper_fetch.workflow import fulltext, routing
@@ -87,7 +87,7 @@ class ProviderCatalogTests(unittest.TestCase):
             self.assertEqual(
                 default_asset_profile_for_provider(spec.name), spec.asset_default
             )
-            self.assertTrue(callable(PROVIDER_BUNDLE_MAP[spec.name].client_factory))
+            self.assertTrue(callable(provider_bundle(spec.name).client_factory))
             self.assertEqual(
                 provider_supports_metadata_api_probe(spec.name),
                 spec.probe_capability in {"metadata_api", "browser_metadata"},
@@ -383,7 +383,7 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertIsNotNone(callback)
         self.assertIs(
             callback,
-            PROVIDER_BUNDLE_MAP["arxiv"].metadata_probe_short_circuit,
+            provider_bundle("arxiv").metadata_probe_short_circuit,
         )
         self.assertNotIn(
             "metadata_probe_short_circuit",

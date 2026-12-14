@@ -30,9 +30,7 @@ def default_provider_user_data_dir(
 ) -> Path:
     provider_key = sanitize_filename(normalize_text(provider).lower() or "browser")
     root = resolve_user_data_dir(env) / "publisher-browser-profiles" / provider_key
-    return backend_profile_dir(
-        root, backend or selected_backend(env, provider=provider)
-    )
+    return backend_profile_dir(root, backend or selected_backend(provider=provider))
 
 
 def configured_user_data_dir(
@@ -40,7 +38,7 @@ def configured_user_data_dir(
 ) -> Path | None:
     value = str(env.get(BROWSER_USER_DATA_DIR_ENV_VAR, "")).strip()
     return (
-        backend_profile_dir(Path(value), backend or selected_backend(env, provider=""))
+        backend_profile_dir(Path(value), backend or selected_backend(provider=""))
         if value
         else None
     )
@@ -52,7 +50,7 @@ def configured_profile_dir(
     value = str(env.get(BROWSER_PROFILE_DIR_ENV_VAR, "")).strip()
     return (
         backend_profile_dir(
-            Path(value), backend or selected_backend(env, provider=provider or "")
+            Path(value), backend or selected_backend(provider=provider or "")
         )
         if value
         else None

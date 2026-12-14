@@ -667,7 +667,7 @@ def download_assets_for_springer(
             candidate_builder=lambda _transport, *, asset, **_kwargs: (
                 _known_figure_candidates(asset)
             ),
-            _fallback_candidate_builder=figure_download_candidates,
+            fallback_candidate_builder=figure_download_candidates,
             asset_download_concurrency=asset_download_concurrency,
             provider_name="springer",
             runtime_context=runtime_context,

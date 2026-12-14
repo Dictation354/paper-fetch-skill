@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from ...models import normalize_text
+from ...utils import normalize_text
 from .availability_policy import AvailabilityContainerRules
 from .semantics import (
     looks_like_reference_anchor,

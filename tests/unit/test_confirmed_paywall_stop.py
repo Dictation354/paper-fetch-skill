@@ -6,8 +6,10 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.models import RenderOptions, article_from_markdown
-from paper_fetch.providers._pdf_fallback import PdfRequestContext, fetch_pdf_over_http
+from paper_fetch.models import RenderOptions
+from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.providers._pdf_http import fetch_pdf_over_http
+from paper_fetch.providers._pdf_request import PdfRequestContext
 from paper_fetch.providers._waterfall import WaterfallStep, run_provider_waterfall
 from paper_fetch.providers.base import (
     ProviderContent,
@@ -444,7 +446,7 @@ def test_independent_asset_access_failure_keeps_readable_body(tmp_path):
 
 
 def test_assembly_boundary_keeps_abstract_from_extracted_blocks():
-    from paper_fetch.models import article_from_structure
+    from paper_fetch.models.builders import article_from_structure
 
     diagnostics = html_paywall_diagnostics(PAGE, metadata={"doi": DOI}, source_url=URL)
     diagnostics.pop("received_metadata")

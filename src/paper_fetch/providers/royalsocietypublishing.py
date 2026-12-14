@@ -20,7 +20,7 @@ from ..provider_catalog import (
 )
 from ..publisher_identity import normalize_doi
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..runtime import RuntimeContext
@@ -110,9 +110,10 @@ class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
             asset_profile="all",
         )
         title = normalize_text(str(extraction.metadata.get("title") or ""))
-        diagnostics = HtmlQualityAssessor(self.name).assess(
+        diagnostics = assess_html_fulltext_availability(
             extraction.markdown_text,
             extraction.metadata,
+            provider=self.name,
             html_text=html_text,
             confirmed_body_sections=extraction.body_evidence,
             title=title,

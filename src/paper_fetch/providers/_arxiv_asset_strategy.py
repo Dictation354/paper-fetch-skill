@@ -22,14 +22,14 @@ from ..reason_codes import (
 )
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, normalize_text
-from ._arxiv_assets import (
+from ._arxiv_browser import ArxivBrowser
+from ._arxiv_figures import (
     ARXIV_ASSET_RETRY_POLICY,
     _arxiv_asset_matches_failure,
     _asset_has_download_candidate,
-    download_arxiv_source_figure_assets,
 )
-from ._arxiv_browser import ArxivBrowser
 from ._arxiv_graphics import save_arxiv_inline_svgs
+from ._arxiv_source_assets import download_arxiv_source_figure_assets
 from ._asset_retry import (
     assets_for_network_retry,
     merge_asset_failures,

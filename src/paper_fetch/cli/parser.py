@@ -11,6 +11,15 @@ from uuid import UUID
 from ..artifacts import ArtifactMode
 from ..auth import browser_auth_provider_names
 from ..catalog_payload import canonical_provider_hint
+from ..delivery.contracts import (
+    FetchExecutionOptions,
+    FetchOutputPlan,
+    FetchTarget,
+    IncludeRefsMode,
+    OutputFormat,
+    PresetName,
+    ProgressMode,
+)
 from ..diagnostics import provider_status_group_names, provider_status_provider_names
 from ..models.schema import AssetProfile, MaxTokensMode
 from ..provider_catalog import browser_preflight_provider_names
@@ -25,14 +34,7 @@ from .commands import (
     CliUsageError,
     DoctorCommand,
     FetchAssetsCommand,
-    FetchExecutionOptions,
-    FetchOutputPlan,
-    FetchTarget,
-    IncludeRefsMode,
     LookupCommand,
-    OutputFormat,
-    PresetName,
-    ProgressMode,
     ResolutionCommand,
     ResolutionMode,
     SingleFetchCommand,

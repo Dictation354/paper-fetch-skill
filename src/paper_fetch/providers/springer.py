@@ -3,16 +3,12 @@
 from __future__ import annotations
 
 import urllib.parse
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import asdict, replace
-from pathlib import Path
 from typing import Any, cast
 
 from ..config import build_publisher_user_agent
 from ..extraction.html.availability_policy import AvailabilityPolicy
-from ..extraction.html.landing import (
-    LandingHtmlFetchResult,
-)
 from ..extraction.html.provider_rules import (
     SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
     SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,
@@ -29,11 +25,9 @@ from ..http import (
     PDF_MIME_TYPE,
     HttpTransport,
     RequestErrorCategory,
-    RequestFailure,
 )
 from ..metadata.types import ProviderMetadata
 from ..models import AssetProfile
-from ..models.schema import SupplementaryResult
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..quality.html_availability import (
@@ -53,7 +47,6 @@ from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import (
     TraceContext,
-    TraceEvent,
     download_event,
     fulltext_event,
     merge_trace,
@@ -64,44 +57,27 @@ from ..utils import (
     extend_unique,
     normalize_text,
 )
+from . import _springer_downloads, _springer_html, _springer_result, _springer_tables
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
 from ._pdf_candidates import build_springer_pdf_candidates
 from ._pdf_common import (
+    PdfFetchFailure,
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
     pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
+from ._pdf_fallback import PdfFallbackStrategy
+from ._pdf_http import fetch_pdf_over_http
 from ._registry import ProviderBundle
-from ._springer_attempt import MARKDOWN_TEXT_KEY as MARKDOWN_TEXT_KEY
 from ._springer_attempt import (
-    SPRINGER_ACCESS_BOUNDARY_REASON_CODES as SPRINGER_ACCESS_BOUNDARY_REASON_CODES,
-)
-from ._springer_attempt import (
-    SPRINGER_FETCH_RESULT_WARNINGS_KEY as SPRINGER_FETCH_RESULT_WARNINGS_KEY,
-)
-from ._springer_attempt import (
-    SPRINGER_SITE_FAMILY_PROFILES as SPRINGER_SITE_FAMILY_PROFILES,
-)
-from ._springer_attempt import (
-    UNKNOWN_SPRINGER_SITE_FAMILY as UNKNOWN_SPRINGER_SITE_FAMILY,
-)
-from ._springer_attempt import SpringerHtmlAttempt as SpringerHtmlAttempt
-from ._springer_attempt import SpringerSiteFamilyProfile as SpringerSiteFamilyProfile
-from ._springer_attempt import (
-    _cached_springer_html_payload as _cached_springer_html_payload,
-)
-from ._springer_attempt import (
-    _cached_springer_scoped_assets as _cached_springer_scoped_assets,
-)
-from ._springer_attempt import _decoded_springer_html as _decoded_springer_html
-from ._springer_attempt import (
-    _raise_for_springer_paywall as _raise_for_springer_paywall,
-)
-from ._springer_attempt import (
+    MARKDOWN_TEXT_KEY,
+    SPRINGER_FETCH_RESULT_WARNINGS_KEY,
+    SpringerHtmlAttempt,
+    _cached_springer_html_payload,
+    _cached_springer_scoped_assets,
     _springer_accepted_html_not_fulltext_message,
     _springer_fallback_attempt,
     _springer_fetch_result_recovery_warnings,
@@ -110,57 +86,16 @@ from ._springer_attempt import (
     _springer_html_payload_from_attempt,
     _springer_html_unusable_warning,
 )
-from ._springer_attempt import _springer_html_timing as _springer_html_timing
-from ._springer_attempt import (
-    _springer_response_content_type as _springer_response_content_type,
-)
-from ._springer_attempt import springer_cookie_error as springer_cookie_error
-from ._springer_attempt import (
-    springer_site_family_profile as springer_site_family_profile,
-)
-from ._springer_downloads import (
-    SPRINGER_ASSET_RETRY_POLICY as SPRINGER_ASSET_RETRY_POLICY,
-)
 from ._springer_downloads import (
     _filter_springer_assets_for_profile,
-    _supplementary_from_attempt,
-    download_related_assets,
-)
-from ._springer_html import (
-    _fetch_html_landing,
-    _fetch_html_response,
-    _headers,
-    _html_failure_diagnostics,
-    _prepare_html_attempt,
 )
 from ._springer_result import (
     _finalize_springer_abstract_only_article,
-    asset_download_failure_warning,
-    finalize_fetch_result_article,
-    to_article_model,
-)
-from ._springer_tables import SPRINGER_IMAGE_URL_PATTERN as SPRINGER_IMAGE_URL_PATTERN
-from ._springer_tables import (
-    SPRINGER_INLINE_TABLE_SELECTORS as SPRINGER_INLINE_TABLE_SELECTORS,
-)
-from ._springer_tables import (
-    SPRINGER_TABLE_CAPTION_SELECTORS as SPRINGER_TABLE_CAPTION_SELECTORS,
-)
-from ._springer_tables import (
-    SPRINGER_TABLE_LABEL_PATTERN as SPRINGER_TABLE_LABEL_PATTERN,
-)
-from ._springer_tables import (
-    SPRINGER_TABLE_LINK_SELECTORS as SPRINGER_TABLE_LINK_SELECTORS,
-)
-from ._springer_tables import (
-    _fetch_table_page,
-    _prepare_html_with_inline_tables,
-    _render_table_page_markdown,
 )
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from .base import (
@@ -183,6 +118,19 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["springer"]
 class SpringerClient(ProviderClient):
     name = "springer"
 
+    _supplementary_from_attempt = _springer_downloads._supplementary_from_attempt
+    download_related_assets = _springer_downloads.download_related_assets
+    _fetch_html_landing = _springer_html._fetch_html_landing
+    _fetch_html_response = _springer_html._fetch_html_response
+    _headers = _springer_html._headers
+    _html_failure_diagnostics = _springer_html._html_failure_diagnostics
+    _prepare_html_attempt = _springer_html._prepare_html_attempt
+    finalize_fetch_result_article = _springer_result.finalize_fetch_result_article
+    to_article_model = _springer_result.to_article_model
+    _fetch_table_page = _springer_tables._fetch_table_page
+    _prepare_html_with_inline_tables = _springer_tables._prepare_html_with_inline_tables
+    _render_table_page_markdown = _springer_tables._render_table_page_markdown
+
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
         self.env = dict(env)
@@ -202,105 +150,10 @@ class SpringerClient(ProviderClient):
             ],
         )
 
-    def _headers(self) -> dict[str, str]:
-        return _headers(
-            self,
-        )
-
-    def _html_failure_diagnostics(
-        self,
-        attempt: SpringerHtmlAttempt,
-        *,
-        context: RuntimeContext,
-        failure_code: str,
-        stage: str,
-    ) -> FailureDiagnostics:
-        return _html_failure_diagnostics(
-            self, attempt, context=context, failure_code=failure_code, stage=stage
-        )
-
-    def _fetch_html_landing(
-        self,
-        landing_url: str,
-        *,
-        context: RuntimeContext,
-        trace: list[TraceEvent] | None = None,
-    ) -> LandingHtmlFetchResult:
-        return _fetch_html_landing(self, landing_url, context=context, trace=trace)
-
-    def _fetch_html_response(
-        self,
-        landing_url: str,
-        *,
-        context: RuntimeContext,
-        discovery_deadline: float | None = None,
-        table_page: bool = False,
-    ) -> tuple[Mapping[str, Any], str]:
-        return _fetch_html_response(
-            self,
-            landing_url,
-            context=context,
-            discovery_deadline=discovery_deadline,
-            table_page=table_page,
-        )
-
-    def _fetch_table_page(
-        self, table_url: str, context: RuntimeContext
-    ) -> tuple[tuple[Mapping[str, Any], str] | ProviderFailure, TraceEvent]:
-        return _fetch_table_page(self, table_url, context)
-
-    def _render_table_page_markdown(
-        self,
-        table_url: str,
-        *,
-        fallback_label: str,
-        fallback_caption: str,
-        allow_image_asset: bool,
-        fetched: tuple[Mapping[str, Any], str] | ProviderFailure,
-    ) -> tuple[str, str | None, dict[str, Any] | None]:
-        return _render_table_page_markdown(
-            self,
-            table_url,
-            fallback_label=fallback_label,
-            fallback_caption=fallback_caption,
-            allow_image_asset=allow_image_asset,
-            fetched=fetched,
-        )
-
-    def _prepare_html_with_inline_tables(
-        self,
-        html_text: str,
-        source_url: str,
-        *,
-        context: RuntimeContext,
-        asset_profile: AssetProfile = "all",
-        trace: list[TraceEvent] | None = None,
-    ) -> tuple[str, list[str], list[dict[str, Any]]]:
-        return _prepare_html_with_inline_tables(
-            self,
-            html_text,
-            source_url,
-            context=context,
-            asset_profile=asset_profile,
-            trace=trace,
-        )
-
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
         raise ProviderFailure(
             NOT_SUPPORTED,
             "Springer publisher metadata is taken from Crossref; the runtime does not use Springer publisher endpoints.",
-        )
-
-    def _prepare_html_attempt(
-        self,
-        doi: str,
-        metadata: Mapping[str, Any],
-        *,
-        context: RuntimeContext,
-        asset_profile: AssetProfile = "all",
-    ) -> SpringerHtmlAttempt:
-        return _prepare_html_attempt(
-            self, doi, metadata, context=context, asset_profile=asset_profile
         )
 
     def _fetch_pdf_payload_from_html_attempt(
@@ -392,37 +245,6 @@ class SpringerClient(ProviderClient):
                 fulltext_event("springer", "fail", route="html"),
                 fulltext_event("springer", "ok", route=PDF_FALLBACK),
             ],
-        )
-
-    def _supplementary_from_attempt(
-        self,
-        attempt: SpringerHtmlAttempt,
-        context: RuntimeContext,
-        *,
-        html_assets: Sequence[Mapping[str, Any]] | None = None,
-    ) -> SupplementaryResult:
-        return _supplementary_from_attempt(
-            self, attempt, context, html_assets=html_assets
-        )
-
-    def download_related_assets(
-        self,
-        doi: str,
-        metadata: Mapping[str, Any],
-        raw_payload: RawFulltextPayload,
-        output_dir: Path | None,
-        *,
-        asset_profile: AssetProfile = "all",
-        context: RuntimeContext | None = None,
-    ) -> dict[str, list[dict[str, Any]]]:
-        return download_related_assets(
-            self,
-            doi,
-            metadata,
-            raw_payload,
-            output_dir,
-            asset_profile=asset_profile,
-            context=context,
         )
 
     def fetch_raw_fulltext(
@@ -544,7 +366,7 @@ class SpringerClient(ProviderClient):
 
         return run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="html",
                     route_name="direct_html",
                     run=run_html,
@@ -553,7 +375,7 @@ class SpringerClient(ProviderClient):
                         _springer_html_unusable_warning(failure)
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="pdf",
                     route_name="direct_pdf",
                     run=run_pdf,
@@ -720,7 +542,7 @@ class SpringerClient(ProviderClient):
         try:
             raw_payload = run_provider_waterfall(
                 [
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="html",
                         route_name="direct_html",
                         run=run_html,
@@ -733,7 +555,6 @@ class SpringerClient(ProviderClient):
                 ],
                 doi=doi,
                 metadata=metadata,
-                context=context,
                 client=self,
                 final_failure_factory=final_html_failure,
             )
@@ -900,7 +721,7 @@ class SpringerClient(ProviderClient):
         try:
             recovered_payload = run_provider_waterfall(
                 [
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="pdf",
                         route_name="direct_pdf",
                         run=run_pdf,
@@ -911,7 +732,6 @@ class SpringerClient(ProviderClient):
                 ],
                 doi=doi,
                 metadata=metadata,
-                context=context,
                 client=self,
                 initial_warnings=warnings,
                 initial_events=html_events,
@@ -987,45 +807,6 @@ class SpringerClient(ProviderClient):
         return (
             provisional_article is None
             or provisional_article.quality.content_kind == FULLTEXT
-        )
-
-    def finalize_fetch_result_article(
-        self,
-        article,
-        *,
-        raw_payload,
-        provisional_article=None,
-        finalize_warnings=None,
-    ):
-        return finalize_fetch_result_article(
-            self,
-            article,
-            raw_payload=raw_payload,
-            provisional_article=provisional_article,
-            finalize_warnings=finalize_warnings,
-        )
-
-    def asset_download_failure_warning(
-        self, exc: ProviderFailure | RequestFailure | OSError
-    ) -> str:
-        return asset_download_failure_warning(self, exc)
-
-    def to_article_model(
-        self,
-        metadata: Mapping[str, Any],
-        raw_payload: RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-        context: RuntimeContext | None = None,
-    ):
-        return to_article_model(
-            self,
-            metadata,
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-            context=context,
         )
 
     def describe_artifacts(

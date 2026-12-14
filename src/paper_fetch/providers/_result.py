@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from contextlib import nullcontext
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -24,16 +23,6 @@ from .base import (
 )
 
 
-@dataclass(frozen=True)
-class ResultAssemblyPolicy:
-    asset_errors_to_warnings: bool = True
-    asset_budget_scope: bool = True
-    reassemble_after_asset_attempt: bool = False
-    derive_trace_from_article: bool = True
-    restricted_result: bool = True
-    snapshot_results_before_assets: bool = True
-
-
 def assemble_provider_result(
     client: ProviderClient,
     doi: str,
@@ -50,7 +39,6 @@ def assemble_provider_result(
         output_dir, commit_guard=context.commit_guard
     )
     assert active_artifact_store is not None
-    policy = client.result_assembly_policy()
     asset_output_dir = active_artifact_store.asset_download_dir
     previous_asset_profile = context.asset_profile
     previous_artifact_store = context.artifact_store
@@ -109,7 +97,6 @@ def assemble_provider_result(
                 client, doi, metadata, raw_payload, asset_output_dir, context
             )
             assembled_content.diagnostics["attached_supplementary"] = asdict(materials)
-        asset_attempted = False
         downloaded_assets: list[Mapping[str, Any]] = []
         asset_failures: list[Mapping[str, Any]] = []
         warnings = list(
@@ -139,13 +126,8 @@ def assemble_provider_result(
                     prepared.provisional_article.source,
                     assembled_content.source_url,
                 )
-            asset_attempted = True
             try:
-                with (
-                    use_asset_budget(context.asset_budget)
-                    if policy.asset_budget_scope
-                    else nullcontext()
-                ):
+                with use_asset_budget(context.asset_budget):
                     asset_results = client.download_related_assets(
                         doi,
                         metadata,
@@ -158,22 +140,13 @@ def assemble_provider_result(
                     )
                 downloaded_assets = list(asset_results.get("assets") or [])
                 asset_failures = list(asset_results.get("asset_failures") or [])
-            except ProviderFailure as exc:
-                if not policy.asset_errors_to_warnings:
-                    raise
+            except (ProviderFailure, RequestFailure, OSError) as exc:
                 warnings.append(client.asset_download_failure_warning(exc))
-                trace.extend([download_event(f"{client.name}_assets_failed")])
-            except (RequestFailure, OSError) as exc:
-                if not policy.asset_errors_to_warnings:
-                    raise
-                warnings.append(client.asset_download_failure_warning(exc))
-                trace.extend([download_event(f"{client.name}_assets_failed")])
+                trace.append(download_event(f"{client.name}_assets_failed"))
         if (
-            prepared.provisional_article is not None
-            and raw_payload.content is assembled_content
+            raw_payload.content is assembled_content
             and not downloaded_assets
             and not asset_failures
-            and not (asset_attempted and policy.reassemble_after_asset_attempt)
         ):
             article = prepared.provisional_article
         else:
@@ -214,21 +187,16 @@ def assemble_provider_result(
             context=context,
             asset_failures=asset_failures,
         )
-        if not policy.snapshot_results_before_assets:
-            warnings = list(raw_payload.warnings)
-            trace = list(raw_payload.trace)
         return ProviderFetchResult(
-            provider=client.result_provider_name(raw_payload),
+            provider=raw_payload.provider or client.name,
             article=article,
             content=raw_payload.content,
             warnings=warnings,
-            trace=list(
-                trace or (article.trace if policy.derive_trace_from_article else [])
-            ),
+            trace=list(trace or article.trace),
             artifacts=artifacts,
         )
     except ProviderFailure as exc:
-        if not policy.restricted_result or not confirmed_paywall(exc):
+        if not confirmed_paywall(exc):
             raise
         return restricted_provider_result(client.name, {**metadata, "doi": doi}, exc)
     finally:

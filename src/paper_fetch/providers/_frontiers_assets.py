@@ -23,6 +23,7 @@ from ..extraction.html.landing import fetch_landing_html
 from ..http import (
     RequestFailure,
 )
+from ..http.body import response_body_bytes
 from ..http.headers import header_value
 from ..models import (
     AssetProfile,
@@ -44,7 +45,6 @@ from ._frontiers_routes import (
     _frontiers_original_graphics_from_landing,
     _is_frontiers_original_graphic_url,
     _is_frontiers_url,
-    _response_body,
 )
 from .base import (
     RawFulltextPayload,
@@ -315,7 +315,7 @@ def _resolve_supplementary_urls(
         status = int(response.get("status_code") or 200)
         if status >= 400:
             raise ValueError(f"HTTP {status}")
-        entries = json.loads(_response_body(response))
+        entries = json.loads(response_body_bytes(response))
         if not isinstance(entries, list):
             raise ValueError("invalid attachment list")
     except (RequestFailure, ValueError) as exc:

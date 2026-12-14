@@ -23,7 +23,7 @@ from ..arxiv_id import (
 from ..config import build_publisher_user_agent, build_runtime_env
 from ..elsevier_identifiers import extract_elsevier_pii_from_url
 from ..errors import ProviderFailure
-from ..extraction.html.landing import fetch_landing_html
+from ..extraction.html.landing import LandingHtmlFetchResult, fetch_landing_html
 from ..html_lookup import is_html_lookup_challenge_title, is_usable_html_lookup_title
 from ..http import HttpTransport, RequestFailure, decode_json_object_response
 from ..mdpi_url import mdpi_doi_from_landing_url
@@ -522,293 +522,58 @@ def is_confident_top_candidate(candidates: list[dict[str, Any]]) -> bool:
     )
 
 
-def resolve_query(
-    query: str | StructuredResolveRequest,
-    *,
-    transport: HttpTransport | None = None,
-    env: Mapping[str, str] | None = None,
-    context: RuntimeContext | None = None,
-) -> ResolvedQuery:
-    request = StructuredResolveRequest.from_value(query)
-    normalized_query = request.lookup_query
-    if not normalized_query:
-        raise ProviderFailure(NOT_SUPPORTED, "Query must not be empty.")
-
+def _resolve_arxiv(normalized_query: str) -> ResolvedQuery | None:
     direct_arxiv_id = arxiv_id_from_query(normalized_query)
-    if direct_arxiv_id and (
-        arxiv_id_from_url(normalized_query)
-        or normalized_query.lower().startswith("arxiv:")
+    if not direct_arxiv_id:
+        return None
+    if arxiv_id_from_url(normalized_query) or normalized_query.lower().startswith(
+        "arxiv:"
     ):
-        return ResolvedQuery(
-            query=normalized_query,
-            query_kind="url" if is_url(normalized_query) else "arxiv_id",
-            doi=canonical_arxiv_doi(direct_arxiv_id),
-            landing_url=canonical_arxiv_abs_url(direct_arxiv_id),
-            provider_hint="arxiv",
-            confidence=1.0,
-        )
-    if direct_arxiv_id and not is_url(normalized_query):
-        direct_arxiv_doi = canonical_arxiv_doi(direct_arxiv_id)
-        return ResolvedQuery(
-            query=normalized_query,
-            query_kind="doi" if arxiv_id_from_doi(normalized_query) else "arxiv_id",
-            doi=direct_arxiv_doi,
-            landing_url=canonical_arxiv_abs_url(direct_arxiv_id),
-            provider_hint="arxiv",
-            confidence=1.0,
-        )
-
-    active_transport = (
-        transport
-        or (context.transport if context is not None else None)
-        or HttpTransport()
+        kind = "url" if is_url(normalized_query) else "arxiv_id"
+    elif not is_url(normalized_query):
+        kind = "doi" if arxiv_id_from_doi(normalized_query) else "arxiv_id"
+    else:
+        return None
+    return ResolvedQuery(
+        query=normalized_query,
+        query_kind=kind,
+        doi=canonical_arxiv_doi(direct_arxiv_id),
+        landing_url=canonical_arxiv_abs_url(direct_arxiv_id),
+        provider_hint="arxiv",
+        confidence=1.0,
     )
-    active_env = env or build_runtime_env()
-    crossref = CrossrefLookupClient(active_transport, active_env)
 
-    if is_url(normalized_query):
-        ncbi_id = _ncbi_article_id(normalized_query)
-        if ncbi_id is not None and (
-            doi := _ncbi_doi(*ncbi_id, transport=active_transport, context=context)
-        ):
-            timeout = _ncbi_timeout(context)
-            ncbi_crossref = CrossrefLookupClient(
-                active_transport,
-                {
-                    key: value
-                    for key, value in active_env.items()
-                    if key != "CROSSREF_MAILTO"
-                },
-            )
-            try:
-                ncbi_metadata = ncbi_crossref.fetch_metadata(
-                    {"doi": doi}, timeout=timeout
-                )
-            except (ProviderFailure, RequestFailure):
-                ncbi_metadata = None
-            _ncbi_timeout(context)
-            landing_url = (ncbi_metadata or {}).get("landing_page_url")
-            if landing_url and _ncbi_article_id(landing_url) is not None:
-                landing_url = None
-            provider_hint = infer_provider_from_signals(
-                doi=doi
-            ) or infer_provider_from_signals(
-                landing_urls=[landing_url],
-                publishers=[(ncbi_metadata or {}).get("publisher")],
-            )
-            return ResolvedQuery(
-                query=normalized_query,
-                query_kind="url",
-                doi=doi,
-                title=(ncbi_metadata or {}).get("title"),
-                landing_url=landing_url,
-                provider_hint=provider_hint,
-                confidence=1.0,
-            )
 
-        mdpi_doi = mdpi_doi_from_landing_url(normalized_query)
-        if mdpi_doi:
-            return ResolvedQuery(
-                query=normalized_query,
-                query_kind="url",
-                doi=mdpi_doi,
-                landing_url=normalized_query,
-                provider_hint="mdpi",
-                confidence=1.0,
-            )
-
-        direct_doi = extract_doi_from_url(normalized_query) or _ams_sici_doi_from_url(
-            normalized_query
-        )
-        if direct_doi:
-            direct_provider_hint = infer_provider_from_signals(
-                landing_urls=[normalized_query],
-                doi=direct_doi,
-            )
-            if direct_provider_hint is not None:
-                return ResolvedQuery(
-                    query=normalized_query,
-                    query_kind="url",
-                    doi=direct_doi,
-                    landing_url=normalized_query,
-                    provider_hint=direct_provider_hint,
-                    confidence=1.0,
-                )
-        direct_provider_hint = infer_provider_from_signals(
-            landing_urls=[normalized_query]
-        )
-        if direct_provider_hint == "elsevier":
-            elsevier_pii = extract_elsevier_pii_from_url(normalized_query)
-            if elsevier_pii:
-                return ResolvedQuery(
-                    query=normalized_query,
-                    query_kind="url",
-                    landing_url=normalized_query,
-                    provider_hint="elsevier",
-                    confidence=1.0,
-                    provider_identifiers={"pii": elsevier_pii},
-                )
-        request_headers = {
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-            "User-Agent": build_publisher_user_agent(active_env),
-        }
-        current_url = normalized_query
-        rsc_article = is_rsc_silverchair_article(current_url)
-        landing_fetch = None
-        landing_failure = None
+def _resolve_doi(
+    normalized_query: str, direct_doi: str, crossref: CrossrefLookupClient
+) -> ResolvedQuery:
+    provider_hint = infer_provider_from_signals(doi=direct_doi)
+    if provider_hint is None:
         try:
-            landing_fetch = fetch_landing_html(
-                current_url,
-                transport=active_transport,
-                headers=request_headers,
-                max_redirects=MAX_URL_REDIRECTS,
-                retry_on_transient=True,
-            )
-        except RequestFailure as exc:
-            if direct_doi:
-                provider_hint = infer_provider_from_signals(
-                    landing_urls=[normalized_query],
-                    doi=direct_doi,
-                )
-                return ResolvedQuery(
-                    query=normalized_query,
-                    query_kind="url",
-                    doi=direct_doi,
-                    landing_url=normalized_query,
-                    provider_hint=provider_hint,
-                    confidence=1.0,
-                )
-            landing_failure = exc
-        if rsc_article:
-            from ..providers.rsc import resolve_article_page
-
-            identity = resolve_article_page(
-                current_url, landing=landing_fetch, env=active_env, context=context
-            )
-            if identity is not None:
-                return ResolvedQuery(
-                    query=normalized_query,
-                    query_kind="url",
-                    doi=identity.doi,
-                    landing_url=identity.url,
-                    provider_hint="rsc",
-                    confidence=0.95,
-                    title=identity.title,
-                    access_details=identity.access_failure.diagnostics.details
-                    if identity.access_failure is not None
-                    else None,
-                )
-            if landing_fetch is not None and not landing_fetch.metadata.get(
-                "lookup_challenge_title"
-            ):
-                return ResolvedQuery(
-                    query=normalized_query,
-                    query_kind="url",
-                    landing_url=normalized_query,
-                    provider_hint="rsc",
-                )
-        if landing_fetch is None:
-            if landing_failure is not None:
-                raise map_request_failure(
-                    landing_failure, provider="resolver", stage="identity"
-                ).with_updates(
-                    code=ERROR,
-                    message=f"Failed to fetch landing page: {landing_failure}",
-                ) from landing_failure
-            raise ProviderFailure(
-                ERROR, f"Failed to fetch landing page: {landing_failure}"
-            ) from landing_failure
-        response_url = landing_fetch.final_url
-        html_metadata = landing_fetch.metadata
-        landing_url = urllib.parse.urljoin(
-            response_url,
-            str(html_metadata.get("landing_page_url") or response_url).strip()
-            or response_url,
-        )
-        resolved_doi = (
-            normalize_doi(str(html_metadata.get("doi") or direct_doi or "")) or None
-        )
+            crossref_metadata = crossref.fetch_metadata({"doi": direct_doi})
+        except ProviderFailure:
+            crossref_metadata = None
         provider_hint = infer_provider_from_signals(
-            landing_urls=[response_url, landing_url],
-            doi=resolved_doi,
-        )
-        html_title = str(html_metadata.get("title") or "").strip() or None
-        lookup_title = str(html_metadata.get("lookup_title") or "").strip() or None
-        title_for_lookup = (
-            html_title
-            if is_usable_html_lookup_title(
-                html_title, min_normalized_chars=MIN_HTML_TITLE_LOOKUP_CHARS
-            )
-            else None
-        )
-        if title_for_lookup is None and is_usable_html_lookup_title(
-            lookup_title,
-            min_normalized_chars=MIN_HTML_TITLE_LOOKUP_CHARS,
-        ):
-            title_for_lookup = lookup_title
-        selected_title = (
-            html_title if is_usable_html_lookup_title(html_title) else title_for_lookup
-        )
-        challenge_title = html_metadata.get(
-            "lookup_challenge_title"
-        ) or is_html_lookup_challenge_title(html_title)
-        url_candidates: list[dict[str, Any]] = []
-        confidence = 1.0 if direct_doi else (0.95 if resolved_doi else 0.0)
-        if title_for_lookup and (not resolved_doi or provider_hint is None):
-            url_candidates = score_candidates(
-                title_for_lookup,
-                crossref.search_bibliographic_candidates(title_for_lookup, rows=5),
-            )
-            selected_candidate = select_formal_publication_candidate(url_candidates)
-            if selected_candidate is not None or is_confident_top_candidate(
-                url_candidates
-            ):
-                top_one = selected_candidate or url_candidates[0]
-                if not resolved_doi:
-                    resolved_doi = normalize_doi(str(top_one.get("doi") or "")) or None
-                    confidence = top_one["score"]
-                    selected_title = str(top_one.get("title") or "") or title_for_lookup
-                    url_candidates = []
-                if provider_hint is None:
-                    provider_hint = top_one.get("provider_hint") or provider_hint
-        return ResolvedQuery(
-            query=normalized_query,
-            query_kind="url",
-            doi=resolved_doi,
-            landing_url=None
-            if challenge_title and not resolved_doi and not selected_title
-            else landing_url,
-            provider_hint=provider_hint,
-            confidence=confidence,
-            candidates=url_candidates,
-            title=selected_title,
-        )
-
-    direct_doi = extract_doi(normalized_query)
-    if direct_doi:
-        provider_hint = infer_provider_from_signals(doi=direct_doi)
-        if provider_hint is None:
-            try:
-                crossref_metadata = crossref.fetch_metadata({"doi": direct_doi})
-            except ProviderFailure:
-                crossref_metadata = None
-            provider_hint = infer_provider_from_signals(
-                landing_urls=[
-                    str((crossref_metadata or {}).get("landing_page_url") or "")
-                ],
-                publishers=[str((crossref_metadata or {}).get("publisher") or "")],
-                doi=direct_doi,
-            )
-        return ResolvedQuery(
-            query=normalized_query,
-            query_kind="doi",
+            landing_urls=[str((crossref_metadata or {}).get("landing_page_url") or "")],
+            publishers=[str((crossref_metadata or {}).get("publisher") or "")],
             doi=direct_doi,
-            landing_url=None,
-            provider_hint=provider_hint,
-            confidence=1.0,
         )
+    return ResolvedQuery(
+        query=normalized_query,
+        query_kind="doi",
+        doi=direct_doi,
+        landing_url=None,
+        provider_hint=provider_hint,
+        confidence=1.0,
+    )
 
+
+def _resolve_title(
+    request: StructuredResolveRequest,
+    crossref: CrossrefLookupClient,
+    context: RuntimeContext | None,
+) -> ResolvedQuery:
+    normalized_query = request.lookup_query
     mixed = None
     if not request.is_structured:
         match = re.fullmatch(
@@ -880,6 +645,269 @@ def resolve_query(
         candidates=scored[:5],
         title=top_one.get("title"),
     )
+
+
+def _resolve_landing_metadata(
+    normalized_query: str,
+    landing_fetch: LandingHtmlFetchResult,
+    direct_doi: str | None,
+    crossref: CrossrefLookupClient,
+) -> ResolvedQuery:
+    response_url = landing_fetch.final_url
+    html_metadata = landing_fetch.metadata
+    landing_url = urllib.parse.urljoin(
+        response_url,
+        str(html_metadata.get("landing_page_url") or response_url).strip()
+        or response_url,
+    )
+    resolved_doi = (
+        normalize_doi(str(html_metadata.get("doi") or direct_doi or "")) or None
+    )
+    provider_hint = infer_provider_from_signals(
+        landing_urls=[response_url, landing_url],
+        doi=resolved_doi,
+    )
+    html_title = str(html_metadata.get("title") or "").strip() or None
+    lookup_title = str(html_metadata.get("lookup_title") or "").strip() or None
+    title_for_lookup = (
+        html_title
+        if is_usable_html_lookup_title(
+            html_title, min_normalized_chars=MIN_HTML_TITLE_LOOKUP_CHARS
+        )
+        else None
+    )
+    if title_for_lookup is None and is_usable_html_lookup_title(
+        lookup_title,
+        min_normalized_chars=MIN_HTML_TITLE_LOOKUP_CHARS,
+    ):
+        title_for_lookup = lookup_title
+    selected_title = (
+        html_title if is_usable_html_lookup_title(html_title) else title_for_lookup
+    )
+    challenge_title = html_metadata.get(
+        "lookup_challenge_title"
+    ) or is_html_lookup_challenge_title(html_title)
+    url_candidates: list[dict[str, Any]] = []
+    confidence = 1.0 if direct_doi else (0.95 if resolved_doi else 0.0)
+    if title_for_lookup and (not resolved_doi or provider_hint is None):
+        url_candidates = score_candidates(
+            title_for_lookup,
+            crossref.search_bibliographic_candidates(title_for_lookup, rows=5),
+        )
+        selected_candidate = select_formal_publication_candidate(url_candidates)
+        if selected_candidate is not None or is_confident_top_candidate(url_candidates):
+            top_one = selected_candidate or url_candidates[0]
+            if not resolved_doi:
+                resolved_doi = normalize_doi(str(top_one.get("doi") or "")) or None
+                confidence = top_one["score"]
+                selected_title = str(top_one.get("title") or "") or title_for_lookup
+                url_candidates = []
+            if provider_hint is None:
+                provider_hint = top_one.get("provider_hint") or provider_hint
+    return ResolvedQuery(
+        query=normalized_query,
+        query_kind="url",
+        doi=resolved_doi,
+        landing_url=None
+        if challenge_title and not resolved_doi and not selected_title
+        else landing_url,
+        provider_hint=provider_hint,
+        confidence=confidence,
+        candidates=url_candidates,
+        title=selected_title,
+    )
+
+
+def _resolve_url(
+    normalized_query: str,
+    active_transport: HttpTransport,
+    active_env: Mapping[str, str],
+    crossref: CrossrefLookupClient,
+    context: RuntimeContext | None,
+) -> ResolvedQuery:
+    ncbi_id = _ncbi_article_id(normalized_query)
+    if ncbi_id is not None and (
+        doi := _ncbi_doi(*ncbi_id, transport=active_transport, context=context)
+    ):
+        timeout = _ncbi_timeout(context)
+        ncbi_crossref = CrossrefLookupClient(
+            active_transport,
+            {
+                key: value
+                for key, value in active_env.items()
+                if key != "CROSSREF_MAILTO"
+            },
+        )
+        try:
+            ncbi_metadata = ncbi_crossref.fetch_metadata({"doi": doi}, timeout=timeout)
+        except (ProviderFailure, RequestFailure):
+            ncbi_metadata = None
+        _ncbi_timeout(context)
+        landing_url = (ncbi_metadata or {}).get("landing_page_url")
+        if landing_url and _ncbi_article_id(landing_url) is not None:
+            landing_url = None
+        provider_hint = infer_provider_from_signals(
+            doi=doi
+        ) or infer_provider_from_signals(
+            landing_urls=[landing_url],
+            publishers=[(ncbi_metadata or {}).get("publisher")],
+        )
+        return ResolvedQuery(
+            query=normalized_query,
+            query_kind="url",
+            doi=doi,
+            title=(ncbi_metadata or {}).get("title"),
+            landing_url=landing_url,
+            provider_hint=provider_hint,
+            confidence=1.0,
+        )
+
+    mdpi_doi = mdpi_doi_from_landing_url(normalized_query)
+    if mdpi_doi:
+        return ResolvedQuery(
+            query=normalized_query,
+            query_kind="url",
+            doi=mdpi_doi,
+            landing_url=normalized_query,
+            provider_hint="mdpi",
+            confidence=1.0,
+        )
+
+    direct_doi = extract_doi_from_url(normalized_query) or _ams_sici_doi_from_url(
+        normalized_query
+    )
+    if direct_doi:
+        direct_provider_hint = infer_provider_from_signals(
+            landing_urls=[normalized_query],
+            doi=direct_doi,
+        )
+        if direct_provider_hint is not None:
+            return ResolvedQuery(
+                query=normalized_query,
+                query_kind="url",
+                doi=direct_doi,
+                landing_url=normalized_query,
+                provider_hint=direct_provider_hint,
+                confidence=1.0,
+            )
+    direct_provider_hint = infer_provider_from_signals(landing_urls=[normalized_query])
+    if direct_provider_hint == "elsevier":
+        elsevier_pii = extract_elsevier_pii_from_url(normalized_query)
+        if elsevier_pii:
+            return ResolvedQuery(
+                query=normalized_query,
+                query_kind="url",
+                landing_url=normalized_query,
+                provider_hint="elsevier",
+                confidence=1.0,
+                provider_identifiers={"pii": elsevier_pii},
+            )
+    request_headers = {
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "User-Agent": build_publisher_user_agent(active_env),
+    }
+    current_url = normalized_query
+    rsc_article = is_rsc_silverchair_article(current_url)
+    landing_fetch = None
+    landing_failure = None
+    try:
+        landing_fetch = fetch_landing_html(
+            current_url,
+            transport=active_transport,
+            headers=request_headers,
+            max_redirects=MAX_URL_REDIRECTS,
+            retry_on_transient=True,
+        )
+    except RequestFailure as exc:
+        if direct_doi:
+            provider_hint = infer_provider_from_signals(
+                landing_urls=[normalized_query],
+                doi=direct_doi,
+            )
+            return ResolvedQuery(
+                query=normalized_query,
+                query_kind="url",
+                doi=direct_doi,
+                landing_url=normalized_query,
+                provider_hint=provider_hint,
+                confidence=1.0,
+            )
+        landing_failure = exc
+    if rsc_article:
+        from ..providers.rsc import resolve_article_page
+
+        identity = resolve_article_page(
+            current_url, landing=landing_fetch, env=active_env, context=context
+        )
+        if identity is not None:
+            return ResolvedQuery(
+                query=normalized_query,
+                query_kind="url",
+                doi=identity.doi,
+                landing_url=identity.url,
+                provider_hint="rsc",
+                confidence=0.95,
+                title=identity.title,
+                access_details=identity.access_failure.diagnostics.details
+                if identity.access_failure is not None
+                else None,
+            )
+        if landing_fetch is not None and not landing_fetch.metadata.get(
+            "lookup_challenge_title"
+        ):
+            return ResolvedQuery(
+                query=normalized_query,
+                query_kind="url",
+                landing_url=normalized_query,
+                provider_hint="rsc",
+            )
+    if landing_fetch is None:
+        if landing_failure is not None:
+            raise map_request_failure(
+                landing_failure, provider="resolver", stage="identity"
+            ).with_updates(
+                code=ERROR,
+                message=f"Failed to fetch landing page: {landing_failure}",
+            ) from landing_failure
+        raise ProviderFailure(
+            ERROR, f"Failed to fetch landing page: {landing_failure}"
+        ) from landing_failure
+    return _resolve_landing_metadata(
+        normalized_query, landing_fetch, direct_doi, crossref
+    )
+
+
+def resolve_query(
+    query: str | StructuredResolveRequest,
+    *,
+    transport: HttpTransport | None = None,
+    env: Mapping[str, str] | None = None,
+    context: RuntimeContext | None = None,
+) -> ResolvedQuery:
+    request = StructuredResolveRequest.from_value(query)
+    normalized_query = request.lookup_query
+    if not normalized_query:
+        raise ProviderFailure(NOT_SUPPORTED, "Query must not be empty.")
+
+    if arxiv := _resolve_arxiv(normalized_query):
+        return arxiv
+
+    active_transport = (
+        transport
+        or (context.transport if context is not None else None)
+        or HttpTransport()
+    )
+    active_env = env or build_runtime_env()
+    crossref = CrossrefLookupClient(active_transport, active_env)
+
+    if is_url(normalized_query):
+        return _resolve_url(
+            normalized_query, active_transport, active_env, crossref, context
+        )
+    if doi := extract_doi(normalized_query):
+        return _resolve_doi(normalized_query, doi, crossref)
+    return _resolve_title(request, crossref, context)
 
 
 def main() -> None:

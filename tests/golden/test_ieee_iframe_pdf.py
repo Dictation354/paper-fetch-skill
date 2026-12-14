@@ -5,7 +5,11 @@ import json
 from types import SimpleNamespace
 from urllib.parse import urlsplit
 
-from paper_fetch.providers import _pdf_common, _pdf_fallback
+from paper_fetch.providers import (
+    _pdf_common,
+    _pdf_request,
+    _pdf_response,
+)
 from paper_fetch.providers._ieee_pdf import iframe_pdf_candidates
 from tests.paths import REPO_ROOT
 from tests.support.verified_source_inputs import inspect_original
@@ -47,14 +51,14 @@ def test_real_ieee_wrapper_maps_to_identity_verified_pdf(tmp_path, monkeypatch):
             markdown_text="Opaque converter result", assets=[]
         ),
     )
-    result = _pdf_fallback._response_to_pdf_result(
+    result = _pdf_response._response_to_pdf_result(
         SimpleNamespace(
             headers={"content-type": "application/pdf"}, body=pdf.read_bytes
         ),
         artifact_dir=tmp_path,
         source_url=pdf_url,
         final_url=pdf_url,
-        request=_pdf_fallback.PdfRequestContext(
+        request=_pdf_request.PdfRequestContext(
             expected_identity={"doi": "10.1109/MPER.1985.5526567"}, provider_name="ieee"
         ),
     )

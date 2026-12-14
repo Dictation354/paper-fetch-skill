@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import paper_fetch.providers.elsevier as elsevier
-from paper_fetch.providers import oxfordacademic
+from paper_fetch.providers import _elsevier_assets, oxfordacademic
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
@@ -17,12 +17,12 @@ def test_elsevier_original_xml_object_download_and_final_article(tmp_path):
     doi = "10.1016/j.envres.2018.12.059"
     record, body = _record(doi, "acquisition/figure-1-2026-09-15.jpg")
     xml = golden_criteria_asset(doi, "original.xml").read_bytes()
-    references = elsevier.extract_elsevier_asset_references(xml)
+    references = _elsevier_assets.extract_elsevier_asset_references(xml)
     target = next(r for r in references if r["source_ref"] == "gr1")
     assert target["source_url"] == record["requested_url"]
     transport = FixtureHtmlTransport({record["requested_url"]: _response(record, body)})
     # Other object responses are injected as unavailable; only gr1 was captured.
-    result = elsevier.download_elsevier_related_assets(
+    result = _elsevier_assets.download_elsevier_related_assets(
         transport,
         doi=doi,
         xml_body=xml,

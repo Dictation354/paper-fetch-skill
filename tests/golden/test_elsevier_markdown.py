@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-import paper_fetch.providers.elsevier as elsevier_provider
 from paper_fetch.extraction.markdown_render.tables import render_table_block
-from paper_fetch.models import article_from_markdown, article_from_structure
+from paper_fetch.models.builders import article_from_markdown, article_from_structure
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
+from paper_fetch.providers import _elsevier_assets
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
 from tests.support.elsevier_routes import build_elsevier_markdown
 
@@ -53,7 +53,7 @@ def _build_elsevier_golden_structure(doi: str):
         metadata={"doi": doi, "title": f"Elsevier Golden Fixture {doi}"},
         xml_body=xml_body,
         xml_path=Path(f"{slug}.xml"),
-        assets=elsevier_provider.extract_elsevier_asset_references(xml_body),
+        assets=_elsevier_assets.extract_elsevier_asset_references(xml_body),
     )
 
 
@@ -545,7 +545,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         xml_body = _load_elsevier_golden_xml(doi)
         assets = [
             asset
-            for asset in elsevier_provider.extract_elsevier_asset_references(xml_body)
+            for asset in _elsevier_assets.extract_elsevier_asset_references(xml_body)
             if asset["asset_type"] == "supplementary"
         ]
         self.assertEqual([asset["source_ref"] for asset in assets], ["mmc1", "am"])
@@ -840,7 +840,7 @@ def test_elsevier_original_mathml_sample_has_no_independent_formula_supplements(
     xml = golden_criteria_asset(
         "10.1016/j.rse.2025.114648", "original.xml"
     ).read_bytes()
-    refs = elsevier_provider.extract_elsevier_asset_references(xml)
+    refs = _elsevier_assets.extract_elsevier_asset_references(xml)
     assert refs
     assert not [a for a in refs if a["asset_type"] == "supplementary"]
     assert not [a for a in refs if a.get("object_type") == "ALTIMG"]

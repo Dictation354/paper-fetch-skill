@@ -63,7 +63,7 @@ def test_wiley_live_page_assets(headless, doi, expected, monkeypatch):
     output.mkdir(parents=True, exist_ok=False)
     env, isolation = build_isolated_live_env()
     env["PAPER_FETCH_BROWSER_HEADLESS"] = "true" if headless else "false"
-    backend = selected_backend(env, provider="wiley")
+    backend = selected_backend(provider="wiley")
     captured, sessions, requests = {}, [], []
     original_capture = WileyPageAssetFetcher._capture
     original_call = WileyPageAssetFetcher.__call__

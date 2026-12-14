@@ -17,8 +17,9 @@ from paper_fetch import (
     cli,
     targeted_assets,
 )
-from paper_fetch.cli import commands, fetch_runner
+from paper_fetch.cli import fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
+from paper_fetch.delivery import contracts
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -265,7 +266,6 @@ def test_local_images_need_no_authentication(environment, tmp_path):
         assets=[{"asset_id": "formula1", "kind": "formula", "path": str(local)}],
         discovery_complete=True,
     )
-    assert not targeted_assets.selected_assets_need_network(state, kind="formula")
     with RuntimeContext(env=environment) as runtime:
         result = targeted_assets.fetch_selected_assets(
             state, kind="formula", runtime=runtime
@@ -338,7 +338,7 @@ def test_control_stdin_never_prompts(environment, monkeypatch, controlled):
     with RuntimeContext(env=environment) as runtime:
         with pytest.raises(PaperFetchFailure, match="paper-fetch auth ams"):
             fetch_runner._ensure_cli_ams_auth(
-                commands.FetchExecutionOptions(control_stdin=controlled),
+                contracts.FetchExecutionOptions(control_stdin=controlled),
                 runtime,
                 site_failure=_site_auth_required(),
             )

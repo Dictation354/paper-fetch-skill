@@ -10,7 +10,7 @@ from paper_fetch.extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
 )
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
 

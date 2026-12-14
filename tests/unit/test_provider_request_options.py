@@ -18,16 +18,16 @@ from paper_fetch.http import (
     RequestFailure,
 )
 from paper_fetch.providers import browser_runtime
+from paper_fetch.providers._elsevier_assets import (
+    download_elsevier_related_assets,
+    filter_elsevier_asset_references,
+)
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow import fetchers as browser_fetchers
 from paper_fetch.providers.browser_workflow.fetchers import context as fetcher_context
 from paper_fetch.providers.browser_workflow.fetchers import image as image_fetcher
 from paper_fetch.providers.crossref import CrossrefClient
-from paper_fetch.providers.elsevier import (
-    ElsevierClient,
-    download_elsevier_related_assets,
-    filter_elsevier_asset_references,
-)
+from paper_fetch.providers.elsevier import ElsevierClient
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.runtime import RuntimeContext

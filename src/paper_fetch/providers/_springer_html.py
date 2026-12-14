@@ -30,7 +30,7 @@ from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import raise_for_paywall
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
 )
 from ..reason_codes import (
     ERROR,
@@ -350,9 +350,10 @@ def _prepare_html_attempt(
             **merged_metadata,
             "abstract": abstract_sections[0]["text"],
         }
-    diagnostics = HtmlQualityAssessor(self.name).assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown_text if body_markdown is None else body_markdown,
         assessment_metadata,
+        provider=self.name,
         structure_html_text=extraction_payload.get("body_html"),
         confirmed_body_sections=extraction_payload.get("confirmed_body_sections"),
         html_text=access_html,

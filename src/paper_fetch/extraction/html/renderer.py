@@ -8,7 +8,7 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
-from ...models import normalize_markdown_text
+from ...models.markdown import normalize_markdown_text
 from ._runtime import (
     clean_markdown,
     extract_article_markdown,

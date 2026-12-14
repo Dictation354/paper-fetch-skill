@@ -12,7 +12,9 @@ from paper_fetch.markdown.citations import normalize_inline_citation_markdown
 from paper_fetch.models import Section
 from paper_fetch.providers import (
     _springer_assets,
+    _springer_attempt,
     _springer_dom,
+    _springer_downloads,
     _springer_markdown,
     html_springer_nature,
 )
@@ -92,7 +94,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         }
         for url, expected in cases.items():
             with self.subTest(url=url):
-                profile = springer_provider.springer_site_family_profile(url)
+                profile = _springer_attempt.springer_site_family_profile(url)
                 self.assertEqual(profile.name, expected)
 
     def test_springer_expandable_box_survives_shared_html_cleanup(self) -> None:
@@ -293,7 +295,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                     "path": "/tmp/example-figure-1.png",
                 }
             ],
-            policy=springer_provider.SPRINGER_ASSET_RETRY_POLICY,
+            policy=_springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
         )
 
         self.assertEqual(len(merged), 1)
@@ -328,7 +330,7 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
                     "download_tier": "full",
                 }
             ],
-            policy=springer_provider.SPRINGER_ASSET_RETRY_POLICY,
+            policy=_springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
         )
 
         self.assertEqual(len(merged), 1)
@@ -879,7 +881,7 @@ def test_springer_box_image_keeps_its_own_url_before_numbered_figures():
 
 
 def test_recognized_empty_main_does_not_reparse_page_markdown():
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
 
     url = "https://www.nature.com/articles/example"
     abstract = """<section aria-labelledby="Abs1" data-title="Abstract">
@@ -923,7 +925,7 @@ def test_recognized_empty_main_does_not_reparse_page_markdown():
 
 
 def test_nature_image_only_section_with_download_survives_serialization():
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
     from paper_fetch.models.codec import article_from_payload
 
     url = "https://www.nature.com/articles/example"
@@ -965,7 +967,7 @@ def test_nature_image_only_section_with_download_survives_serialization():
 
 
 def test_structured_abstract_keeps_its_position_after_standfirst():
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
 
     page = """<article><div class="c-article-body">
     <div class="c-article-section__content--standfirst"><p>Lead observation.</p></div>

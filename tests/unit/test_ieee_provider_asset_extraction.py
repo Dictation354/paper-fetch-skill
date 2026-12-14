@@ -1,6 +1,11 @@
 from __future__ import annotations
 
-from paper_fetch.providers import _ieee_html, _ieee_metadata, _ieee_supplementary
+from paper_fetch.providers import (
+    _ieee_asset_identity,
+    _ieee_html,
+    _ieee_metadata,
+    _ieee_supplementary,
+)
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
 from tests.support._ieee_provider_support import *
 
@@ -311,10 +316,10 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
                 [dict(item) for item in downloaded_assets],
                 merge_fields=(
                     *_ieee_html.IEEE_ASSET_URL_FIELDS,
-                    *_ieee_html.IEEE_DOWNLOAD_MERGE_FIELDS,
+                    *_ieee_asset_identity.IEEE_DOWNLOAD_MERGE_FIELDS,
                 ),
             ),
-            policy=_ieee_html.IEEE_ASSET_RETRY_POLICY,
+            policy=_ieee_asset_identity.IEEE_ASSET_RETRY_POLICY,
         )
 
         self.assertEqual(len(merged), 1)
@@ -588,7 +593,7 @@ def test_ieee_shared_file_download_reaches_each_source_object():
         for i in (1, 2)
     ]
     remote = {"kind": "figure", "url": url}
-    merged = _ieee_html.reconcile_ieee_downloaded_assets(
+    merged = _ieee_asset_identity.reconcile_ieee_downloaded_assets(
         [*assets, remote], [{**remote, "path": "/tmp/plot.gif"}]
     )
     assert [(a["anchor_key"], a["caption"], a["path"]) for a in merged] == [

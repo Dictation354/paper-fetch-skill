@@ -8,8 +8,8 @@ from typing import Any
 
 from bs4 import Tag
 
-from ....models import normalize_text
 from ....reason_codes import CLOUDFLARE_CHALLENGE
+from ....utils import normalize_text
 from ...image_payloads import image_dimensions_from_bytes
 from ..asset_fields import (
     FULL_SIZE_IMAGE_ATTRS,

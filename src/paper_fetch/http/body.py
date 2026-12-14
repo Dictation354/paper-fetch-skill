@@ -18,6 +18,7 @@ from ..reason_codes import (
     ASSET_BYTES_PER_ASSET_EXCEEDED,
     ASSET_CONTENT_ENCODING_UNSUPPORTED,
 )
+from ..utils import normalize_text
 from .cache import redact_url_for_cache
 from .content_types import (
     STRUCTURED_TEXT_MIME_TYPES,
@@ -70,6 +71,25 @@ def read_raw_response_bytes(response: Any, max_bytes: int) -> bytes:
     if isinstance(raw, bytearray):
         return bytes(raw)
     return bytes(raw or b"")
+
+
+def response_body_bytes(response: Mapping[str, Any]) -> bytes:
+    body = response.get("body", b"")
+    if isinstance(body, bytes):
+        return body
+    if isinstance(body, bytearray):
+        return bytes(body)
+    if isinstance(body, str):
+        return body.encode("utf-8")
+    return b""
+
+
+def looks_like_html(body: bytes, content_type: str) -> bool:
+    lowered_type = normalize_text(content_type).lower()
+    if "html" in lowered_type:
+        return True
+    prefix = body[:1024].lstrip().lower()
+    return prefix.startswith(b"<!doctype html") or b"<html" in prefix
 
 
 def read_bounded_response_body(

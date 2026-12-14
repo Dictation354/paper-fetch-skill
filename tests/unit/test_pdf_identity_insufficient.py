@@ -104,7 +104,7 @@ def test_independent_doi_title_fallback_and_no_target_contract(
 
 
 def test_short_title_candidate_is_cleaned_and_next_candidate_is_used(tmp_path):
-    from paper_fetch.providers import _pdf_fallback
+    from paper_fetch.providers import _pdf_http, _pdf_request
     from tests.support._paper_fetch_support import RecordingTransport
 
     urls = ["https://example.org/short.pdf", "https://example.org/right.pdf"]
@@ -127,11 +127,11 @@ def test_short_title_candidate_is_cleaned_and_next_candidate_is_used(tmp_path):
             "miss",
         ),
     ) as convert:
-        result = _pdf_fallback.fetch_pdf_over_http(
+        result = _pdf_http.fetch_pdf_over_http(
             transport,
             urls,
             artifact_dir=tmp_path,
-            request=_pdf_fallback.PdfRequestContext(
+            request=_pdf_request.PdfRequestContext(
                 expected_identity={
                     "doi": "10.1000/right",
                     "title": "Ocean circulation and its changing regional patterns",

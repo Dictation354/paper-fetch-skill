@@ -17,7 +17,7 @@ from paper_fetch.extraction.html.language import (
 )
 from paper_fetch.extraction.html.semantics import collect_html_section_hints
 from paper_fetch.http import HttpTransport, RequestFailure
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import elsevier as elsevier_provider
 from paper_fetch.providers import (
     pnas as pnas_provider,

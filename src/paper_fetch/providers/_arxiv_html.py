@@ -204,7 +204,7 @@ def _prepare_article_figures(
     """Keep every panel, label and caption at its original position."""
     from ..extraction.markdown_render.figures import html_figure_label_from_text
     from ..markdown.images import render_markdown_image
-    from ._arxiv_assets import _arxiv_figure_label_from_dom_id
+    from ._arxiv_figures import _arxiv_figure_label_from_dom_id
 
     for figure in article.select("figure"):
         images = [
@@ -291,12 +291,12 @@ def _extract_arxiv_html_markdown(
             NO_RESULT, "arXiv official HTML was not classified as usable full text."
         )
     from ..extraction.html.object_links import prepare_retained_object_links
-    from ._arxiv_assets import (
+    from ._arxiv_authors import _clean_official_html_latexml_noise
+    from ._arxiv_figures import _extract_arxiv_html_assets
+    from ._arxiv_inline_images import (
         _annotate_arxiv_inline_figure_images,
-        _extract_arxiv_html_assets,
         arxiv_body_image_urls,
     )
-    from ._arxiv_authors import _clean_official_html_latexml_noise
     from ._arxiv_metadata import (
         _extract_arxiv_html_frontmatter,
         _merge_arxiv_metadata_layers,

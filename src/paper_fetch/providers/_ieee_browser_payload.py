@@ -9,7 +9,7 @@ from typing import Any
 from ..http import redact_url_for_diagnostics
 from ..http.headers import header_value
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     availability_failure_message,
 )
 from ..runtime import RuntimeContext
@@ -68,9 +68,10 @@ def build_ieee_browser_payload(
         metadata=landing_attempt.merged_metadata,
         context=context,
     )
-    diagnostics = HtmlQualityAssessor("ieee").assess(
+    diagnostics = assess_html_fulltext_availability(
         extraction.markdown_text,
         landing_attempt.merged_metadata,
+        provider="ieee",
         html_text=source.html_text,
         structure_html_text=extraction.html_text,
         title=str(landing_attempt.merged_metadata.get("title") or ""),

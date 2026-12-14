@@ -18,9 +18,7 @@ from paper_fetch.providers.browser_runtime import (
     BrowserRuntimeFailure,
     html_page,
 )
-from paper_fetch.providers.browser_runtime import (
-    html_fetcher as fetcher,
-)
+from paper_fetch.providers.browser_runtime import html_fetcher as fetcher
 from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.runtime import RuntimeContext
 from tests.support.offline_chromium import prepared_browser
@@ -108,7 +106,7 @@ def test_ready_html_snapshot_keeps_delayed_body_math_and_prepared_references(
     monkeypatch.setattr(context, "new_page", lambda: page)
     owner_thread = threading.get_ident()
     snapshots = []
-    capture = fetcher._main_context_html_snapshot
+    capture = html_page._main_context_html_snapshot
 
     def record_snapshot(*args, **kwargs):
         assert threading.get_ident() == owner_thread
@@ -295,7 +293,7 @@ def test_snapshot_navigation_race_falls_back_to_current_native_document(
 
     async def navigating_evaluate(script, *args):
         result = await evaluate(script, *args)
-        if script == fetcher._MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT:
+        if script == html_page._MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT:
             captures.append(result)
             if len(captures) == 2:
                 await page._impl_obj.goto(
@@ -359,12 +357,12 @@ def test_ready_snapshot_preserves_access_boundaries(
         mock.patch.object(
             html_page,
             "_prepare_provider_browser_page",
-            wraps=fetcher._prepare_provider_browser_page,
+            wraps=html_page._prepare_provider_browser_page,
         ) as prepare,
         mock.patch.object(
             html_page,
             "_main_context_html_snapshot",
-            wraps=fetcher._main_context_html_snapshot,
+            wraps=html_page._main_context_html_snapshot,
         ) as capture,
         pytest.raises((ProviderFailure, BrowserRuntimeFailure)) as caught,
     ):
@@ -404,7 +402,7 @@ def test_snapshot_cancellation_after_evaluate_propagates(browser_page):
                 return result
 
         with pytest.raises(RequestCancelledError):
-            fetcher._main_context_html_snapshot(
+            html_page._main_context_html_snapshot(
                 CancellingPage(), runtime_context=runtime
             )
 

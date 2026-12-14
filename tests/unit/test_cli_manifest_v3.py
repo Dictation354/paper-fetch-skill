@@ -20,17 +20,18 @@ import pytest
 
 from paper_fetch import cli
 from paper_fetch import runtime as runtime_module
-from paper_fetch.cli import commands, fetch_runner, manifest_io
+from paper_fetch.cli import commands, fetch_runner
 from paper_fetch.cli.progress import FetchProgress
+from paper_fetch.delivery import contracts
+from paper_fetch.delivery import manifest_io as delivery_io
 from paper_fetch.manifest import (
     MANIFEST_RECORD_SCHEMA_VERSION,
     ManifestBuilderDependencies,
     ManifestRecordStatus,
     parse_manifest_record,
 )
-from paper_fetch.models import AcquisitionProvenance, Asset, SemanticLosses
-from paper_fetch.providers import _pdf_browser
-from paper_fetch.providers import springer as springer_provider
+from paper_fetch.models import AcquisitionProvenance, Asset, SemanticLosses, schema
+from paper_fetch.providers import _pdf_browser, _springer_downloads
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.quality.assets import build_asset_quality_summary
@@ -60,24 +61,24 @@ COMPLETED_AT = datetime(2026, 7, 10, 8, 1, tzinfo=UTC)
 
 def _options(
     *,
-    output_format: commands.OutputFormat = "markdown",
+    output_format: contracts.OutputFormat = "markdown",
     output: str = "-",
     save_markdown_to_disk: bool = False,
     artifact_mode: Literal["none", "markdown-assets", "all"] = "none",
-    asset_profile: commands.AssetProfile = "none",
-    include_refs: commands.IncludeRefsMode = "all",
+    asset_profile: schema.AssetProfile = "none",
+    include_refs: contracts.IncludeRefsMode = "all",
     max_tokens: int | Literal["full_text"] = "full_text",
     require_local_body_assets: bool = False,
     require_full_size_body_assets: bool = False,
-) -> commands.FetchExecutionOptions:
-    return commands.FetchExecutionOptions(
+) -> contracts.FetchExecutionOptions:
+    return contracts.FetchExecutionOptions(
         artifact_mode=artifact_mode,
         asset_profile=asset_profile,
         include_refs=include_refs,
         max_tokens=max_tokens,
         require_local_body_assets=require_local_body_assets,
         require_full_size_body_assets=require_full_size_body_assets,
-        output_plan=commands.FetchOutputPlan(
+        output_plan=contracts.FetchOutputPlan(
             output_format=output_format,
             output=output,
             save_markdown_to_disk=save_markdown_to_disk,
@@ -90,7 +91,7 @@ def _batch_command(
     *,
     batch_results: str | None = None,
     batch_concurrency: int = 1,
-    options: commands.FetchExecutionOptions | None = None,
+    options: contracts.FetchExecutionOptions | None = None,
 ) -> commands.BatchFetchCommand:
     return commands.BatchFetchCommand(
         queries=tuple(queries),
@@ -113,20 +114,20 @@ def _fixed_deps(
 def _build_record(
     tmp_path: Path,
     *,
-    options: commands.FetchExecutionOptions | None = None,
-    result: manifest_io.SingleFetchResult | None = None,
+    options: contracts.FetchExecutionOptions | None = None,
+    result: delivery_io.SingleFetchResult | None = None,
     error: Exception | None = None,
 ):
     deps = _fixed_deps()
-    return manifest_io._build_cli_manifest_record(
-        manifest_io.CliManifestBuildContext(
+    return delivery_io._build_cli_manifest_record(
+        delivery_io.CliManifestBuildContext(
             options=options or _options(),
             output_dir=tmp_path,
             run_id=RUN_ID,
             tool_version="3.1.0",
             deps=deps,
         ),
-        manifest_io.CliManifestAttempt(
+        delivery_io.CliManifestAttempt(
             index=1,
             query="10.1000/acceptance",
             started_at=STARTED_AT,
@@ -410,7 +411,7 @@ def test_successful_pdf_fallback_keeps_html_browser_failure_degraded(
 
     record = _build_record(
         tmp_path,
-        result=manifest_io.SingleFetchResult(envelope),
+        result=delivery_io.SingleFetchResult(envelope),
     )
 
     assert record.error is None
@@ -455,7 +456,7 @@ def test_successful_pdf_fallback_keeps_html_browser_failure_degraded(
 def test_cli_adapter_exposes_fulltext_limited_and_asset_acceptance(
     tmp_path: Path,
     case: str,
-    asset_profile: commands.AssetProfile,
+    asset_profile: schema.AssetProfile,
     overall: OverallAcceptanceStatus,
     asset_status: AssetAcceptanceStatus,
 ) -> None:
@@ -491,7 +492,7 @@ def test_cli_adapter_exposes_fulltext_limited_and_asset_acceptance(
     record = _build_record(
         tmp_path,
         options=_options(asset_profile=asset_profile),
-        result=manifest_io.SingleFetchResult(envelope),
+        result=delivery_io.SingleFetchResult(envelope),
     )
 
     assert record.error is None
@@ -514,7 +515,7 @@ def test_cli_manifest_fingerprint_and_acceptance_include_strict_asset_flags(
     default = _build_record(
         tmp_path,
         options=_options(asset_profile="body"),
-        result=manifest_io.SingleFetchResult(envelope),
+        result=delivery_io.SingleFetchResult(envelope),
     )
     strict = _build_record(
         tmp_path,
@@ -523,7 +524,7 @@ def test_cli_manifest_fingerprint_and_acceptance_include_strict_asset_flags(
             require_local_body_assets=False,
             require_full_size_body_assets=True,
         ),
-        result=manifest_io.SingleFetchResult(envelope),
+        result=delivery_io.SingleFetchResult(envelope),
     )
 
     assert strict.request.parameters["strategy"] == {
@@ -589,7 +590,7 @@ def test_springer_formula_rendition_aliases_produce_complete_manifest(
     merged_assets = merge_asset_retry_results(
         extracted_assets,
         downloaded_assets,
-        policy=springer_provider.SPRINGER_ASSET_RETRY_POLICY,
+        policy=_springer_downloads.SPRINGER_ASSET_RETRY_POLICY,
     )
     assets = [Asset(**item) for item in merged_assets]
     asset_summary = build_asset_quality_summary(
@@ -667,7 +668,7 @@ def test_cli_adapter_publishes_semantic_losses(tmp_path: Path) -> None:
     )
     record = _build_record(
         tmp_path,
-        result=manifest_io.SingleFetchResult(envelope),
+        result=delivery_io.SingleFetchResult(envelope),
     )
 
     losses = record.acceptance.content.semantic_losses
@@ -772,7 +773,7 @@ def test_batch_rate_limit_keeps_an_unrelated_provider_lane_running(
         envelope.doi = query
         if envelope.article is not None:
             envelope.article.doi = query
-        return manifest_io.SingleFetchResult(envelope)
+        return delivery_io.SingleFetchResult(envelope)
 
     with (
         mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
@@ -821,7 +822,7 @@ def test_batch_generic_exception_is_failed_and_does_not_drop_later_input(
     def run_single(_options, *, query: str, **_kwargs):
         if query == "broken title":
             raise RuntimeError("worker exploded")
-        return manifest_io.SingleFetchResult(_envelope())
+        return delivery_io.SingleFetchResult(_envelope())
 
     with (
         mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
@@ -892,7 +893,7 @@ def test_batch_resolution_and_queue_time_do_not_consume_fetch_deadline(
             }
         )
         clock[0] += 200.0
-        return manifest_io.SingleFetchResult(_envelope())
+        return delivery_io.SingleFetchResult(_envelope())
 
     monkeypatch.setattr(runtime_module.time, "monotonic", lambda: clock[0])
     with (
@@ -930,7 +931,7 @@ def test_metadata_only_batch_retains_results_with_nonzero_exit(tmp_path: Path) -
         ["10.1000/acceptance"],
         batch_results=str(results_path),
     )
-    outcome = manifest_io.SingleFetchResult(_envelope("metadata_only"))
+    outcome = delivery_io.SingleFetchResult(_envelope("metadata_only"))
 
     with (
         mock.patch.object(fetch_runner, "run_single_fetch", return_value=outcome),
@@ -1008,7 +1009,7 @@ def test_science_occupancy_retains_resolved_identity_and_trace(
 ):
     from paper_fetch import service
     from paper_fetch.config import XDG_DATA_HOME_ENV_VAR
-    from paper_fetch.providers import _pdf_fallback
+    from paper_fetch.providers import _pdf_common
     from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
     from paper_fetch.providers.browser_workflow.shared import (
         default_browser_workflow_deps,
@@ -1026,7 +1027,7 @@ def test_science_occupancy_retains_resolved_identity_and_trace(
         side_effect=BrowserRuntimeFailure(reason, "Native profile is occupied")
     )
     pdf = mock.Mock(
-        side_effect=_pdf_fallback.PdfFetchFailure(
+        side_effect=_pdf_common.PdfFetchFailure(
             "pdf_download_failed", "HTTP PDF unavailable"
         )
     )
@@ -1214,7 +1215,7 @@ def test_control_validation_eof_and_finished_race(tmp_path, monkeypatch, capsys)
         }
     )
     assert not progress.is_cancelled(1)
-    record = _build_record(tmp_path, result=manifest_io.SingleFetchResult(_envelope()))
+    record = _build_record(tmp_path, result=delivery_io.SingleFetchResult(_envelope()))
     progress.complete(1, lambda _cancelled: record)
     progress.control(
         {"protocol_version": 1, "run_id": str(RUN_ID), "command": "cancel", "index": 1}
@@ -1523,7 +1524,7 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     from paper_fetch.manifest_writer import write_manifest_record
 
     index = archive.ArchiveIndex(tmp_path)
-    record = _build_record(tmp_path, result=manifest_io.SingleFetchResult(_envelope()))
+    record = _build_record(tmp_path, result=delivery_io.SingleFetchResult(_envelope()))
     root = tmp_path / ".paper-fetch-results"
     path = root / str(record.run_id) / "1" / "manifest.json"
     read = mock.Mock(wraps=archive.read_scoped_file)
@@ -1607,7 +1608,7 @@ def test_delivery_allows_next_dispatch_and_control(tmp_path, monkeypatch, capsys
                 assert active.pause_event.is_set()
             finally:
                 release.set()
-        return manifest_io.SingleFetchResult(_envelope())
+        return delivery_io.SingleFetchResult(_envelope())
 
     monkeypatch.setattr(FetchProgress, "start_control", capture)
     monkeypatch.setattr(delivery, "_write_cli_receipt", blocked)
@@ -1617,7 +1618,7 @@ def test_delivery_allows_next_dispatch_and_control(tmp_path, monkeypatch, capsys
     )
     command = _batch_command(
         ["10.1000/first", "10.1000/second"],
-        options=commands.FetchExecutionOptions(
+        options=contracts.FetchExecutionOptions(
             progress="jsonl",
             control_stdin=True,
         ),
@@ -1656,16 +1657,16 @@ def test_delivery_failure_never_publishes_success(tmp_path, monkeypatch, capsys)
     monkeypatch.setattr(
         fetch_runner,
         "run_single_fetch",
-        lambda *a, **kw: manifest_io.SingleFetchResult(_envelope()),
+        lambda *a, **kw: delivery_io.SingleFetchResult(_envelope()),
     )
     monkeypatch.setattr(
         fetch_runner, "resolve_batch_identity", lambda item, **kwargs: item
     )
     command = _batch_command(
         ["10.1000/acceptance"],
-        options=commands.FetchExecutionOptions(progress="jsonl"),
+        options=contracts.FetchExecutionOptions(progress="jsonl"),
     )
-    with pytest.raises(commands.OutputDirectoryError, match="write failed"):
+    with pytest.raises(contracts.OutputDirectoryError, match="write failed"):
         fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={})
     assert not list(tmp_path.glob("batch-results.*.jsonl"))
     assert all(
@@ -1682,7 +1683,7 @@ def test_archive_owner_requires_current_manifest_and_matching_bytes(
     primary = tmp_path / "paper.md"
     primary.write_text("original")
     record = _build_record(
-        tmp_path, result=manifest_io.SingleFetchResult(_envelope(), output_path=primary)
+        tmp_path, result=delivery_io.SingleFetchResult(_envelope(), output_path=primary)
     )
     path = (
         tmp_path / ".paper-fetch-results" / str(record.run_id) / "1" / "manifest.json"

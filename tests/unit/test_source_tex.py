@@ -15,7 +15,8 @@ from paper_fetch.extraction.xml_formulas import (
     render_inline_formula_result,
 )
 from paper_fetch.formula import convert
-from paper_fetch.models import article_from_markdown, normalize_markdown_text
+from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.markdown import normalize_markdown_text
 from paper_fetch.providers._article_markdown_common import render_inline_text
 from paper_fetch.providers.atypon_browser_workflow.formulas import (
     _structured_latex_from_math_node,
@@ -36,7 +37,7 @@ def unexpected_backend(*args, **kwargs):
 
 def test_provider_mathml_entries_keep_valid_source_spaces_and_newlines(monkeypatch):
     from paper_fetch.providers._ams_dom import _render_ams_mathml_inline
-    from paper_fetch.providers._mdpi_dom import _render_mdpi_mathml_latex
+    from paper_fetch.providers._mdpi_math import _render_mdpi_mathml_latex
     from paper_fetch.providers._royalsocietypublishing_html import (
         _normalize_silverchair_dom,
     )

@@ -22,8 +22,8 @@ from ....http import (
     is_retryable_network_error,
 )
 from ....http.cache import redact_url_for_cache
-from ....models import normalize_text
 from ....pdf_limits import DEFAULT_PDF_MAX_BYTES
+from ....utils import normalize_text
 
 DEFAULT_PDF_MAX_RESPONSE_BYTES = DEFAULT_PDF_MAX_BYTES
 _READ_CHUNK_BYTES = 64 * 1024

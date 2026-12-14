@@ -396,10 +396,6 @@ class HttpTransport:
             "https": _DeadlineHTTPSPool,
         }
 
-    @property
-    def _cache_body_bytes(self) -> int:
-        return self._response_cache.body_bytes
-
     def close(self) -> None:
         """Release pooled connections owned by this transport."""
 
@@ -451,9 +447,6 @@ class HttpTransport:
     def _cancellable_sleep(self, seconds: float) -> None:
         self.sleep_with_cancel(seconds)
 
-    def _set_cooldown(self, key: str, delay_seconds: float) -> None:
-        self._rate_gate.set_cooldown(key, delay_seconds)
-
     def _wait_for_rate_slot(
         self,
         key: str,
@@ -461,9 +454,6 @@ class HttpTransport:
         semaphore: HostSlot | None,
     ) -> None:
         self._rate_gate.wait_for_rate_slot(key, minimum_interval_seconds, semaphore)
-
-    def _rate_start_gate_for(self, key: str) -> threading.Lock:
-        return self._rate_gate.rate_start_gate_for(key)
 
     def _host_slot(self, url: str) -> HostSlot | None:
         semaphore = self._rate_gate.host_semaphore_for_url(url)

@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from paper_fetch.models import SemanticLosses
-from paper_fetch.providers import _tandf_html
+from paper_fetch.providers import _tandf_dom, _tandf_html, _tandf_tables
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.utils import normalize_text
 from tests.golden_corpus import GoldenCorpusFixture, build_article_from_fixture
@@ -120,7 +120,7 @@ def test_lst_structure_tables_and_figures():
     )
     tables = rendered.find_all("table")
     assert len(tables) == 3
-    payload = _tandf_html._tandf_viewer_payload(soup)
+    payload = _tandf_tables._tandf_viewer_payload(soup)
     # Independent grid expansion verifies every original cell, including spans.
     for entry, table in zip(payload["tables"], tables, strict=True):
         original = BeautifulSoup(entry["content"], "lxml").table
@@ -160,12 +160,12 @@ def test_lst_structure_tables_and_figures():
 def test_lst_normalization_is_idempotent():
     soup = BeautifulSoup(source_html(), "lxml")
     container = soup.select_one(".hlFld-Fulltext")
-    _tandf_html._hydrate_tandf_embedded_tables(container, soup)
+    _tandf_tables._hydrate_tandf_embedded_tables(container, soup)
     losses = SemanticLosses()
-    _tandf_html.tandf_before_block_normalization(container)
+    _tandf_dom.tandf_before_block_normalization(container)
     _tandf_html._render_source_formulas(container, losses)
     before = str(container)
-    _tandf_html.tandf_before_block_normalization(container)
+    _tandf_dom.tandf_before_block_normalization(container)
     _tandf_html._render_source_formulas(container, losses)
     assert str(container) == before
     assert losses == SemanticLosses()
@@ -208,7 +208,7 @@ def test_lst_all_prose_paragraphs_survive_in_order():
 def test_lst_every_inline_math_preserves_operands_and_scripts():
     soup = BeautifulSoup(source_html(), "lxml")
     # Remove only identified previews; source formulas otherwise stay untouched.
-    _tandf_html._drop_tandf_formula_previews(soup)
+    _tandf_dom._drop_tandf_formula_previews(soup)
     originals = [
         n.math
         for n in soup.select(".NLM_disp-formula")

@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from urllib.parse import urlsplit
 
-from ....models import normalize_text
+from ....utils import normalize_text
 
 
 def html_asset_identity_key(asset: Mapping[str, Any]) -> str:

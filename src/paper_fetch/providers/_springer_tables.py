@@ -36,7 +36,7 @@ from ..tracing import (
 from ..utils import (
     normalize_text,
 )
-from . import _springer_assets, _springer_dom
+from . import _springer_assets, _springer_dom, html_springer_nature
 from ._springer_attempt import (
     _raise_for_springer_paywall,
     _springer_html_timing,
@@ -391,7 +391,7 @@ def _prepare_html_with_inline_tables(
     trace: list[TraceEvent] | None = None,
 ) -> tuple[str, list[str], list[dict[str, Any]]]:
     soup = BeautifulSoup(html_text, choose_parser())
-    roots = _springer_dom.structured_article_roots(soup, source_url)
+    roots = html_springer_nature.structured_article_roots(soup, source_url)
     if roots is None:
         return html_text, [], []
     article, _main = roots

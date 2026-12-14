@@ -5,8 +5,8 @@ import re
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import filtered_body_sections
 from paper_fetch.models.codec import article_from_payload
+from paper_fetch.models.quality import filtered_body_sections
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.replay import build_article_from_fixture

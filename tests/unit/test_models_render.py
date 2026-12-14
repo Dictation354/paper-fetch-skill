@@ -8,9 +8,6 @@ from unittest import mock
 from paper_fetch import service as paper_fetch
 from paper_fetch.markdown.images import render_markdown_image, short_image_alt
 from paper_fetch.models import (
-    EXTRACTION_REVISION,
-    QUALITY_FLAG_ACCESS_GATE_DETECTED,
-    QUALITY_FLAG_WEAK_BODY_STRUCTURE,
     ArticleModel,
     Asset,
     Metadata,
@@ -20,13 +17,20 @@ from paper_fetch.models import (
     Section,
     SectionHint,
     TokenEstimateBreakdown,
+)
+from paper_fetch.models.builders import (
     article_from_markdown,
     article_from_structure,
-    estimate_tokens,
     metadata_only_article,
-    normalize_markdown_text,
+)
+from paper_fetch.models.markdown import normalize_markdown_text
+from paper_fetch.models.quality import (
+    QUALITY_FLAG_ACCESS_GATE_DETECTED,
+    QUALITY_FLAG_WEAK_BODY_STRUCTURE,
 )
 from paper_fetch.models.render import is_table_like_figure_asset
+from paper_fetch.models.schema import EXTRACTION_REVISION
+from paper_fetch.models.tokens import estimate_tokens
 from paper_fetch.tracing import trace_event
 from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support._paper_fetch_support import sample_article

@@ -28,7 +28,6 @@ from .image import (
     _build_shared_browser_image_fetcher,
     _SharedBrowserImageDocumentFetcher,
     _ThreadLocalSharedBrowserImageDocumentFetcher,
-    fetch_image_document_with_browser,
 )
 from .memo import _MemoizedFigurePageFetcher, _MemoizedImageDocumentFetcher
 from .readiness import (
@@ -61,6 +60,5 @@ __all__ = [
     "_restore_runtime_shared_page_session",
     "_runtime_figure_page_session",
     "atypon_body_ready_selectors",
-    "fetch_image_document_with_browser",
     "wait_for_atypon_body_dom_ready",
 ]

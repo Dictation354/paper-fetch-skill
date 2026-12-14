@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 
 from ..extraction.html.parsing import choose_parser
 from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_doi
-from ..quality.html_availability import HtmlQualityAssessor
+from ..quality.html_availability import assess_html_fulltext_availability
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from .browser_runtime import BrowserFetchedHtml
@@ -89,9 +89,10 @@ def _wiley_http_access_status_review(
     ]
     evidence_sources = list(dict.fromkeys(source for source, _doi in doi_evidence))
 
-    preliminary = HtmlQualityAssessor("wiley").assess(
+    preliminary = assess_html_fulltext_availability(
         "",
         {"doi": expected_doi},
+        provider="wiley",
         html_text=html_text,
         structure_html_text=html_text,
         title=title or None,

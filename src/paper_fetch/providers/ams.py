@@ -30,6 +30,7 @@ from ..reason_codes import (
 from ..utils import extend_unique, normalize_text
 from . import _ams_authors, browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
+from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, ProviderBundle
 from .base import ProviderFailure
 
@@ -169,7 +170,7 @@ class AmsClient(browser_workflow.BrowserWorkflowClient):
         candidates: list[str] = []
         normalized_doi = normalize_doi(doi) or normalize_text(doi)
         old_style_doi = bool(AMS_SICI_DOI_PATTERN.match(normalized_doi))
-        crossref_pdf_url = browser_workflow.extract_pdf_url_from_crossref(metadata)
+        crossref_pdf_url = extract_pdf_url_from_crossref(metadata)
         if crossref_pdf_url:
             extend_unique(candidates, [crossref_pdf_url])
         for key in ("landing_page_url", "source_url"):
@@ -185,7 +186,7 @@ class AmsClient(browser_workflow.BrowserWorkflowClient):
 
 def _propagate_failure(exc: ProviderFailure, env: Mapping[str, str]) -> bool:
     return exc.code == AUTH_REQUIRED or (
-        exc.code == NOT_CONFIGURED and selected_backend(env, provider="ams") == "byparr"
+        exc.code == NOT_CONFIGURED and selected_backend(provider="ams") == "byparr"
     )
 
 

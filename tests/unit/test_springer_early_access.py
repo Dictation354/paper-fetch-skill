@@ -2,9 +2,9 @@
 
 import pytest
 
+from paper_fetch.providers._springer_attempt import _raise_for_springer_paywall
 from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.providers.springer import _raise_for_springer_paywall
 
 
 @pytest.mark.parametrize("granted", [False, True])

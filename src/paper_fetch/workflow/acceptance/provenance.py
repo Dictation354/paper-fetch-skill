@@ -4,11 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from ...models import (
-    QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION,
-    AcquisitionProvenance,
-    Quality,
-)
+from ...models import AcquisitionProvenance, Quality
+from ...models.quality import QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION
 from ...provider_catalog import (
     acquisition_matches_provider_route,
     compile_route_execution_policy,

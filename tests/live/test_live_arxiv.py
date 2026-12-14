@@ -108,7 +108,7 @@ def test_arxiv_pages_and_local_files(version, profile, tmp_path, monkeypatch, ca
         asset["source_path"] for asset in assets if asset["kind"] == "supplementary"
     ]
     assert supplements == (["supplementary_material.pdf"] if profile == "all" else [])
-    backend = selected_backend(os.environ, provider="arxiv")
+    backend = selected_backend(provider="arxiv")
     diagnostics = json.loads(Path(receipt["diagnostic_paths"][0]).read_text())
     metadata = diagnostics["diagnostics"]["arxiv_optional_metadata"]
     assert metadata["browser_backend"] == backend and metadata["result"] == "merged"

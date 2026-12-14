@@ -761,7 +761,7 @@ browser_component = {
     "python_package": "runtime/site-packages",
     "backend": "scrapling",
     "engine": "chromium",
-    "provider_backends": {"ams": selected_backend({}, provider="ams")},
+    "provider_backends": {"ams": selected_backend(provider="ams")},
     "package_versions": resolved_browser_versions,
     "browser_binary": "not_bundled",
 }

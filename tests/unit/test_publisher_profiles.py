@@ -51,7 +51,7 @@ def test_every_browser_provider_opens_persistent_directory(
     with RuntimeContext(env={}) as runtime:
         manager, context = open_browser_context(config, runtime_context=runtime)
         assert manager is None
-        assert config.backend == selected_backend({}, provider=provider)
+        assert config.backend == selected_backend(provider=provider)
         path = profile.profile_path(config)
         if config.backend == "byparr":
             assert path.name == "ams"

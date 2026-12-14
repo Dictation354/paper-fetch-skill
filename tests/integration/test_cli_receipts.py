@@ -181,7 +181,7 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
 ):
     from paper_fetch import cli
     from paper_fetch.cli import fetch_runner
-    from paper_fetch.models import TRUNCATION_WARNING
+    from paper_fetch.models.tokens import TRUNCATION_WARNING
     from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 
     doi = "10.1000/example"

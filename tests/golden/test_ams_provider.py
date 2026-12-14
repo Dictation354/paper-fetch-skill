@@ -8,7 +8,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import Section, article_from_markdown
+from paper_fetch.models import Section
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import (
     _ams_assets,
     _ams_markdown,

@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import platform
 import sys
-from collections.abc import Mapping
 from importlib import metadata
 from pathlib import Path
 
@@ -24,7 +23,7 @@ BYPARR_PACKAGE_PINS = {
 }
 
 
-def selected_backend(env: Mapping[str, str], *, provider: str) -> str:
+def selected_backend(*, provider: str) -> str:
     return platform_backend(sys.platform, platform.machine(), provider=provider)
 
 
@@ -78,7 +77,7 @@ def verify_browser_package_versions(
 ) -> dict[str, str]:
     pins = browser_package_pins()
     versions = package_versions(site_packages)
-    if selected_backend({}, provider="ams") == "byparr":
+    if selected_backend(provider="ams") == "byparr":
         pins = pins | BYPARR_PACKAGE_PINS
         versions = versions | package_versions(site_packages, backend="byparr")
     if versions != pins:

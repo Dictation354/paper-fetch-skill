@@ -15,7 +15,6 @@ from paper_fetch.quality.html_availability import (
     HTML_CONTAINER_SCOPE_PAGE,
     FulltextAvailabilityDiagnostics,
     HtmlContainerEvidence,
-    HtmlQualityAssessor,
     assess_html_fulltext_availability,
     assess_plain_text_fulltext_availability,
     assess_structured_article_fulltext_availability,
@@ -171,38 +170,6 @@ def _extract_browser_workflow_markdown(
 
 
 class HtmlAvailabilityTests(unittest.TestCase):
-    def test_html_quality_assessor_matches_direct_provider_assessment(self) -> None:
-        html = """
-        <html><body><article id="article">
-          <h2>Introduction</h2>
-          <p>This body paragraph describes methods and results with enough repeated narrative text to be accepted.</p>
-          <p>This second paragraph adds more narrative evidence for full text detection and provider scoring.</p>
-          <figure><figcaption>Figure 1. Example.</figcaption></figure>
-        </article></body></html>
-        """
-        markdown = (
-            "## Introduction\n\n"
-            "This body paragraph describes methods and results with enough repeated narrative text to be accepted.\n\n"
-            "This second paragraph adds more narrative evidence for full text detection and provider scoring."
-        )
-        metadata = {"title": "IEEE Example", "doi": "10.1109/example"}
-
-        direct = assess_html_fulltext_availability(
-            markdown,
-            metadata,
-            provider="ieee",
-            html_text=html,
-            title="IEEE Example",
-        )
-        via_assessor = HtmlQualityAssessor("ieee").assess(
-            markdown,
-            metadata,
-            html_text=html,
-            title="IEEE Example",
-        )
-
-        self.assertEqual(via_assessor.to_dict(), direct.to_dict())
-
     def test_assess_html_with_unknown_provider_uses_generic_availability_profile(
         self,
     ) -> None:
@@ -1193,7 +1160,7 @@ class HtmlAvailabilityTests(unittest.TestCase):
             "xml_local_name",
         )
         for name in removed_helpers:
-            self.assertNotIn(name, providers_package.__all__)
+            self.assertNotIn(name, getattr(providers_package, "__all__", ()))
             with self.assertRaises(AttributeError):
                 getattr(providers_package, name)
 

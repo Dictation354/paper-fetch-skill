@@ -5,10 +5,7 @@ from __future__ import annotations
 from .formula.convert import formula_runtime_env
 from .formula.validation import capture_formula_diagnostics, formula_validation_session
 from .models import FetchEnvelope, OutputMode, RenderOptions
-from .models.quality import (
-    QUALITY_FLAG_FORMULA_FALLBACK_PRESENT,
-    _semantic_loss_warning_messages,
-)
+from .models.quality import update_formula_fallback_quality
 from .providers.base import ProviderFailure
 from .providers.registry import build_clients
 from .resolve.query import ResolvedQuery, StructuredResolveRequest
@@ -128,18 +125,7 @@ def fetch_paper(
                     count_before = losses.formula_fallback_count
                     capture_formula_diagnostics(losses, count_fallbacks=True)
                     if losses.formula_fallback_count > count_before:
-                        if (
-                            QUALITY_FLAG_FORMULA_FALLBACK_PRESENT
-                            not in article.quality.flags
-                        ):
-                            article.quality.flags.append(
-                                QUALITY_FLAG_FORMULA_FALLBACK_PRESENT
-                            )
-                        for warning in _semantic_loss_warning_messages(losses):
-                            if warning not in article.quality.warnings:
-                                article.quality.warnings.append(warning)
-                        if article.quality.confidence == "high":
-                            article.quality.confidence = "medium"
+                        update_formula_fallback_quality(article)
                 runtime.report_progress("stage", stage="validating")
                 envelope = build_fetch_envelope(
                     article,

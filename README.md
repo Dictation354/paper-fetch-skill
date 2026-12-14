@@ -34,7 +34,7 @@ Paper Fetch 将论文身份解析、provider 路由、官方结构化全文与 P
 
 | 分支 | 浏览器实现 |
 | --- | --- |
-| [`main`](https://github.com/Dictation354/paper-fetch-skill/tree/main) | 开发主线，统一使用 Scrapling Chromium |
+| [`main`](https://github.com/Dictation354/paper-fetch-skill/tree/main) | 开发主线，Linux 和 Windows 的 x86_64 平台上 AMS 使用 Byparr，其余使用 Scrapling Chromium |
 | [`feat/Scrapling`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/Scrapling) | 保留合入主线的 Scrapling Chromium 实现 |
 | [`feat/byparr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/byparr) | 保留切换前按平台使用 Byparr + Invisible 或 Scrapling Chromium 的实现，以及早期 Byparr + Camoufox 的提交 |
 | [`feat/FlareSolverr`](https://github.com/Dictation354/paper-fetch-skill/tree/feat/FlareSolverr) | 保留旧版 FlareSolverr 实现 |
@@ -257,7 +257,7 @@ Agent 安装 Skill 后，可以识别 Paper Fetch 的适用边界，按用户意
 Paper Fetch 不绕过付费墙、订阅授权或反爬验证码。实际可获取范围取决于目标 provider、用户凭据、机构网络权限与本机运行环境：
 
 - **官方 API 凭据**：Elsevier XML/PDF API 路线使用从 <https://dev.elsevier.com/> 申请的 `ELSEVIER_API_KEY`（ScienceDirect 浏览器路线独立使用浏览器访问状态，API key 不赋予浏览器权限）；Wiley 可选配置 `WILEY_TDM_CLIENT_TOKEN` 启用官方 TDM PDF 通道。
-- **受管浏览器运行时**：当前源码使用受管 Scrapling Chromium。认证、预检与抓取共用 Chromium 原生持久目录。安装器默认准备 Chromium，跳过、离线预置与重试命令见 [部署指南](docs/deployment.md#浏览器安装与准备)。
+- **受管浏览器运行时**：在 Linux x86_64 和 Windows x86_64 上，AMS 使用 Byparr。其他平台的 AMS 和其他出版社使用 Scrapling Chromium。认证、预检与抓取共用对应后端的原生持久目录。安装器按平台准备浏览器，跳过、离线预置与重试命令见 [部署指南](docs/deployment.md#浏览器安装与准备)。
 - **AMS 正文抓取**：直接使用现有浏览器 profile，首次运行会创建新 profile。站点要求登录或验证时，交互式 CLI 打开认证窗口，成功后重试一次。独立补充材料与定向补图仍要求已验证的 profile。
 - **静态诊断、预检与人工认证**：`doctor` 仅做本地无网络检查；`browser-preflight` 会实际启动浏览器访问页面（建议用 `--provider` 指定目标出版社，省略时将串行预检全部浏览器 provider）；需要建立或更新机构登录态时运行 `auth`：
 

@@ -9,7 +9,7 @@ from collections.abc import Callable, Iterator
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, TypeVar, cast
 
 from ..http.transport import request_cancel_check
 from ..runtime import BatchProviderState, RuntimeContext
@@ -21,11 +21,9 @@ from .batch_routing import (
     resolve_batch_item_routing,
 )
 from .batch_runner import (
-    BatchCompletionEvent,
     BatchFailure,
     BatchItemResult,
     BatchItemStatus,
-    BatchRunResult,
     run_batch,
 )
 
@@ -145,34 +143,23 @@ class BatchExecutionSession(Generic[Item]):
     ) -> dict[str, float]:
         """Resolve, group, then fan out logical results in observed completion order."""
 
-        def identity_done(event: BatchCompletionEvent[Item, Item]) -> None:
-            result = event.result
+        def identity_done(result: BatchItemResult[Item, Item]) -> None:
             if result.status is BatchItemStatus.CANCELLED:
-                complete(
-                    BatchItemResult(
-                        index=result.index,
-                        item=result.item,
-                        lane_key=result.lane_key,
-                        status=result.status,
-                        value=None,
-                        failure=result.failure,
-                        error=result.error,
-                        submitted_at=result.submitted_at,
-                        finished_at=result.finished_at,
-                    )
-                )
+                # A cancelled identity has no value to convert to a fetch result.
+                complete(cast(BatchItemResult[Item, Result], result))
 
-        def finished(event: BatchCompletionEvent[Item, Result]) -> None:
-            for result in self.fanout(event.result):
+        def finished(owner: BatchItemResult[Item, Result]) -> None:
+            for result in self.fanout(owner):
                 complete(result)
 
         def cancelled(item: Item) -> bool:
             return self.contexts[item.index].cancelled
 
         identity_start = time.monotonic()
-        resolved = self.resolve_all(
+        resolved = run_batch(
             items,
             resolve,
+            lane_key=lambda item: f"resolve:{item.index}",
             max_workers=max_workers,
             completion_callback=identity_done,
             cancel_event=cancel_event,
@@ -180,7 +167,7 @@ class BatchExecutionSession(Generic[Item]):
             item_cancel_check=cancelled if controlled else None,
             cancel_escalation_callback=self.fence,
         )
-        owners, _ = self.group(
+        owners, self.duplicates = deduplicate_batch_items(
             [
                 r.value if r.value is not None else r.item
                 for r in resolved.results
@@ -228,33 +215,6 @@ class BatchExecutionSession(Generic[Item]):
                 for member in fanout_batch_items(item, self.duplicates)
             )
         )
-
-    def resolve(self, item: Item, resolver: Callable[..., Any]) -> Item:
-        return resolve_batch_item_routing(
-            item, context=self.contexts[item.index], resolver=resolver
-        )
-
-    @staticmethod
-    def resolve_all(
-        items: list[Item],
-        worker: Callable[[Item], Item],
-        *,
-        max_workers: int,
-        **options: Any,
-    ) -> BatchRunResult[Item, Item]:
-        return run_batch(
-            items,
-            worker,
-            max_workers=max_workers,
-            lane_key=lambda item: f"resolve:{item.index}",
-            **options,
-        )
-
-    def group(
-        self, items: list[Item]
-    ) -> tuple[list[Item], dict[int, tuple[Item, ...]]]:
-        representatives, self.duplicates = deduplicate_batch_items(items)
-        return representatives, self.duplicates
 
     def fanout(
         self, result: BatchItemResult[Item, Result]

@@ -241,7 +241,7 @@ def _xml_image_assets(
     from .xml_security import parse_xml
 
     if provider == "elsevier":
-        from .providers.elsevier import (
+        from .providers._elsevier_assets import (
             elsevier_asset_result_kind,
             extract_elsevier_asset_references,
         )
@@ -681,7 +681,7 @@ def _download_selected(
         and client is not None
         and state.route_kind == "xml"
     ):
-        from .providers.elsevier import download_elsevier_related_assets
+        from .providers._elsevier_assets import download_elsevier_related_assets
 
         return download_elsevier_related_assets(
             client.transport,
@@ -789,13 +789,6 @@ def _selected_local_files(state: AssetContext, selected):
         asset["asset_id"]: _local_file(asset) or shared.get(concrete_image_file(asset))
         for asset in selected
     }
-
-
-def selected_assets_need_network(state, *, asset_ids=None, urls=None, kind=None):
-    selected, missing = _select_assets(state, asset_ids, urls, kind)
-    return (not state.discovery_complete and bool(kind or missing)) or any(
-        local is None for local in _selected_local_files(state, selected).values()
-    )
 
 
 def _download_missing(

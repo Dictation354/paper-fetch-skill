@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 
-from ..config import resolve_user_data_dir
+from ..config import normalize_optional_path, resolve_user_data_dir
 
 IMAGE_TOOLS_DIR_ENV_VAR = "PAPER_FETCH_IMAGE_TOOLS_DIR"
 IMAGE_TOOL_TIMEOUT_SECONDS_ENV_VAR = "PAPER_FETCH_IMAGE_TOOL_TIMEOUT_SECONDS"
@@ -35,13 +35,6 @@ def _path_fingerprint(path: Path) -> tuple[str, bool, int, int]:
         int(stat_result.st_mtime_ns),
         int(stat_result.st_size),
     )
-
-
-def normalize_optional_path(value: str | os.PathLike[str] | None) -> Path | None:
-    text = str(value or "").strip()
-    if not text:
-        return None
-    return Path(text).expanduser()
 
 
 def repo_root() -> Path | None:
@@ -212,7 +205,6 @@ __all__ = [
     "ghostscript_binary_candidates",
     "image_tool_timeout_seconds",
     "image_tools_search_dirs",
-    "normalize_optional_path",
     "repo_image_tools_dir",
     "repo_root",
     "vips_binary_candidates",

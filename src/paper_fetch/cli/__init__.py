@@ -8,6 +8,7 @@ import sys
 import threading
 from typing import Any
 
+from ..delivery.manifest_io import _error_payload
 from ..providers.base import ProviderFailure
 from .commands import (
     AuthCommand,
@@ -23,7 +24,6 @@ from .commands import (
     UpdateCommand,
 )
 from .fetch_runner import run_batch_fetch_command, run_single_fetch_command
-from .manifest_io import _error_payload
 from .parser import _build_parser_bundle, parse_cli_command
 from .subcommands import (
     run_auth_command,

@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import Quality, article_from_markdown
+from paper_fetch.models import Quality
+from paper_fetch.models.builders import article_from_markdown
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.replay import build_article_from_fixture

@@ -666,7 +666,8 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertNotIn("Stale meta reference", str(references[0]["raw"]))
 
     def test_source_order_roles_and_component_controls(self) -> None:
-        from paper_fetch.models import Section, article_from_markdown
+        from paper_fetch.models import Section
+        from paper_fetch.models.builders import article_from_markdown
         from paper_fetch.models.codec import article_from_payload
 
         prose = (

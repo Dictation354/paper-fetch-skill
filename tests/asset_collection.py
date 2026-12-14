@@ -6,6 +6,8 @@ from pathlib import Path
 import paper_fetch.providers.elsevier as elsevier
 from paper_fetch.providers import (
     _annualreviews_html,
+    _elsevier_assets,
+    _frontiers_assets,
     _mdpi_assets,
     _springer_assets,
     _springer_markdown,
@@ -22,7 +24,6 @@ def discover_assets(row):
         _oxfordacademic_html,
         _royalsocietypublishing_html,
         copernicus,
-        frontiers,
         plos,
     )
     from paper_fetch.providers._article_markdown_jats import parse_jats_xml
@@ -39,11 +40,11 @@ def discover_assets(row):
         return [
             dict(
                 a,
-                kind=elsevier.elsevier_asset_result_kind(a["asset_type"]),
+                kind=_elsevier_assets.elsevier_asset_result_kind(a["asset_type"]),
                 url=a["source_url"],
-                section=elsevier.elsevier_asset_result_section(a["asset_type"]),
+                section=_elsevier_assets.elsevier_asset_result_section(a["asset_type"]),
             )
-            for a in elsevier.extract_elsevier_asset_references(raw.encode())
+            for a in _elsevier_assets.extract_elsevier_asset_references(raw.encode())
         ]
     if provider in {"plos", "frontiers", "copernicus"}:
         parser = (
@@ -55,7 +56,7 @@ def discover_assets(row):
             raw.encode(), source_url=source_url, base_metadata={"doi": doi}
         ).assets
         if provider == "frontiers":
-            assets = frontiers._normalize_frontiers_extracted_assets(
+            assets = _frontiers_assets._normalize_frontiers_extracted_assets(
                 assets, doi=doi, landing_url=s.get("landing_url", source_url)
             )[0]
         if provider == "plos":
@@ -128,11 +129,12 @@ def discover_assets(row):
 def source_markdown(row):
     """Use real source extraction; do not manufacture an asset-only article."""
     from paper_fetch.providers import (
+        _frontiers_assets,
+        _frontiers_xml,
         _ieee_html,
         _oxfordacademic_html,
         _royalsocietypublishing_html,
         copernicus,
-        frontiers,
     )
     from paper_fetch.providers._article_markdown_jats import parse_jats_xml
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
@@ -171,10 +173,10 @@ def source_markdown(row):
         extraction = parser(raw.encode(), source_url=url, base_metadata=metadata)
         markdown = extraction.markdown_text
         if provider == "frontiers":
-            _, replacements = frontiers._normalize_frontiers_extracted_assets(
+            _, replacements = _frontiers_assets._normalize_frontiers_extracted_assets(
                 extraction.assets, doi=doi, landing_url=url
             )
-            markdown = frontiers._replace_markdown_urls(markdown, replacements)
+            markdown = _frontiers_xml._replace_markdown_urls(markdown, replacements)
         return markdown
     if provider == "springer":
         return _springer_markdown.extract_html_payload(raw, url)["markdown_text"]

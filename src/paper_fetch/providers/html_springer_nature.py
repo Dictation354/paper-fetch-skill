@@ -8,8 +8,8 @@ from typing import Any
 from bs4 import NavigableString, Tag
 
 from ..markdown.citations import clean_citation_markers
-from ..models import normalize_text
 from ..provider_catalog import matching_provider_domain, provider_domain_matches
+from ..utils import normalize_text
 
 NATURE_NEWS_BODY = ".c-article-main-column div.c-article-body.main-content"
 

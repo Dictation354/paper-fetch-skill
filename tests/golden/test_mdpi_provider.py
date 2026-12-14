@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 
 import pytest
 
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers import _mdpi_assets, _mdpi_markdown
 from paper_fetch.providers.mdpi import MdpiClient
@@ -545,8 +545,8 @@ def test_keyword_panel_retains_separate_subject_classification(historical):
 
     from bs4 import BeautifulSoup
 
-    from paper_fetch.models import filtered_body_sections
     from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.quality import filtered_body_sections
     from tests.golden_corpus import build_article_from_fixture
 
     fixture = golden_corpus_fixture_for_doi(MDPI_FORMULA_DOI)

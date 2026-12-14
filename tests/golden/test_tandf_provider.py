@@ -13,7 +13,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from paper_fetch.models import FetchEnvelope
 from paper_fetch.models.codec import article_from_payload
-from paper_fetch.providers import _tandf_html
+from paper_fetch.providers import _tandf_dom, _tandf_html
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     publisher_profile,
 )
@@ -259,7 +259,7 @@ def test_tandf_formula_containers_preserve_source_mathml_and_punctuation() -> No
 
     originals = [expression_and_tail(node) for node in complex_inline]
     assert len(originals) == 11
-    _tandf_html.tandf_before_block_normalization(container)
+    _tandf_dom.tandf_before_block_normalization(container)
     assert all("disp-formula" in node["class"] for node in complex_inline)
     assert [expression_and_tail(node) for node in complex_inline] == originals
 

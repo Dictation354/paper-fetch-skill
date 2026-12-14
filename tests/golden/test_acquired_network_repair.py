@@ -5,7 +5,7 @@ import pytest
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.providers import _iop_html
-from paper_fetch.providers._arxiv_assets import discover_arxiv_ancillary_assets
+from paper_fetch.providers._arxiv_ancillary import discover_arxiv_ancillary_assets
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.iop import IopClient
 from paper_fetch.runtime import RuntimeContext
@@ -109,7 +109,7 @@ def test_arxiv_complete_index_and_article_link_metadata(version, count):
             context=context,
         )
     assert observed == version and not result["asset_failures"]
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
 
     assets = result["assets"]
     assert len({a["source_path"] for a in assets}) == count

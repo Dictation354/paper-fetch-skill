@@ -27,12 +27,26 @@ from ..config import build_runtime_env, resolve_cli_download_dir
 from ..delivery.archive import (
     ArchiveIndex,
 )
-from ..delivery.batch import CliFetchOutcome as CliFetchOutcome
 from ..delivery.batch import (
+    CliFetchOutcome,
     build_batch_record,
     publish_batch,
     resumable_record,
     reusable_papers,
+)
+from ..delivery.contracts import (
+    FetchExecutionOptions,
+    OutputDirectoryError,
+    OutputOverwriteRequired,
+)
+from ..delivery.manifest_io import (
+    CliManifestAttempt,
+    CliManifestBuildContext,
+    SingleFetchResult,
+    _build_cli_manifest_record,
+    _error_payload,
+    _validate_single_manifest_target,
+    prepare_output_dir,
 )
 from ..delivery.output import (
     _archive_after_fetch_failure,
@@ -63,30 +77,23 @@ from ..workflow.batch_runner import (
     BatchFailure,
     BatchItemResult,
 )
-from ..workflow.batch_session import BatchExecutionSession, resolve_batch_identity
-from ..workflow.batch_session import CliBatchItem as CliBatchItem
+from ..workflow.batch_session import (
+    BatchExecutionSession,
+    CliBatchItem,
+    resolve_batch_identity,
+)
 from ..workflow.execution_slots import profile_wait
 from ..workflow.routing import resolve_query_with_session_cache
 from .commands import (
     BatchFetchCommand,
     CliUsageError,
-    FetchExecutionOptions,
-    OutputDirectoryError,
-    OutputOverwriteRequired,
     SingleFetchCommand,
     SupportsControlStdin,
 )
 from .manifest_io import (
-    CliManifestAttempt,
-    CliManifestBuildContext,
-    SingleFetchResult,
-    _build_cli_manifest_record,
-    _error_payload,
-    _validate_single_manifest_target,
     _write_single_failure_manifest,
     emit_receipt,
     exit_code_for_batch_results,
-    prepare_output_dir,
 )
 from .progress import FetchProgress, _cooperative_batch_cancel
 
@@ -435,7 +442,6 @@ def _classify_batch_outcome(outcome: CliFetchOutcome) -> BatchFailure | None:
         retry_after_seconds=retry_after_seconds,
         rate_limited=status == RATE_LIMITED,
         cancelled=cancelled,
-        details=payload,
     )
 
 

@@ -11,9 +11,6 @@ from typing import Any
 from ...provider_catalog import host_matches_domain
 from ...quality import html_profiles as _html_profiles
 from ...utils import extend_unique, normalize_text
-from .._pdf_candidates import (
-    extract_pdf_url_from_crossref as extract_pdf_url_from_crossref,
-)
 
 HTML_STRONG_FULLTEXT_MARKERS = _html_profiles.HTML_STRONG_FULLTEXT_MARKERS
 HTML_STRUCTURE_MARKERS = _html_profiles.HTML_STRUCTURE_MARKERS
@@ -77,7 +74,7 @@ def default_browser_workflow_deps() -> BrowserWorkflowDeps:
         download_assets,
         split_body_and_supplementary_assets,
     )
-    from .._pdf_fallback import fetch_pdf_with_browser
+    from .._pdf_browser import fetch_pdf_with_browser
     from ..atypon_browser_workflow import extract_atypon_browser_workflow_markdown
     from ..browser_runtime import (
         ensure_runtime_ready,

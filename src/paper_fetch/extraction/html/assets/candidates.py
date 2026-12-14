@@ -140,18 +140,6 @@ class AssetDownloadOptions:
     batch_browser_recovery: bool = False
     browser_recovery_filter: BrowserRecoveryFilter | None = None
     during_direct_workers: Callable[[], None] | None = None
-    _fallback_candidate_builder: Callable[..., list[str]] | None = None
-
-    def __post_init__(self) -> None:
-        if (
-            self.fallback_candidate_builder is None
-            and self._fallback_candidate_builder is not None
-        ):
-            object.__setattr__(
-                self,
-                "fallback_candidate_builder",
-                self._fallback_candidate_builder,
-            )
 
 
 def _resolution_preview_fields(
@@ -239,6 +227,314 @@ def _next_candidate_round(
     )
 
 
+def _recover_direct_failure(
+    kind: AssetDownloadKind,
+    asset: Mapping[str, Any],
+    options: AssetResolutionOptions,
+    loop_state: CandidateResolutionLoopState,
+    materialized_candidates: list[str],
+    candidate_index: int,
+    failed_attempt: AssetDownloadAttempt,
+    *,
+    status: int | None,
+    headers: Mapping[str, Any] | None,
+    body: bytes | bytearray,
+    recovery_allowed: bool,
+) -> AssetDownloadResolution | _DeferredCandidatePause | None:
+    request_context = options.request
+    document_fetcher = options.document_fetcher
+    candidate = failed_attempt.candidate
+    if request_context.provider_name == "ams" and asset.get("kind") == "formula":
+        assert failed_attempt.failure is not None
+        diagnostic = failed_attempt.failure.diagnostic
+        diagnostic["formula_urls"] = asset.get("formula_urls") or [asset["url"]]
+        previous = loop_state.last_attempt
+        if previous and previous.failure:
+            prior = previous.failure.diagnostic
+            diagnostic["candidate_failures"] = [
+                *prior.get("candidate_failures", []),
+                {
+                    k: prior[k]
+                    for k in ("source_url", "reason", "status", "recovery_attempts")
+                    if k in prior
+                },
+            ]
+    if recovery_allowed and options.browser_recovery_filter is not None:
+        recovery_allowed = options.browser_recovery_filter(status, headers, bytes(body))
+    if (
+        options.defer_browser_to_caller_thread
+        and recovery_allowed
+        and (
+            options.host_recovery_circuit is None
+            or should_use_document_fetcher_for_candidate(
+                kind, candidate.url, document_fetcher
+            )
+        )
+    ):
+        return _DeferredCandidatePause(
+            candidate_urls=tuple(materialized_candidates),
+            candidate_index=candidate_index,
+            direct_attempt=failed_attempt,
+            conversion_degraded=loop_state.conversion_degraded,
+            full_size_access_failed=loop_state.full_size_access_failed,
+        )
+    recovery = recover_failed_candidate(
+        kind,
+        asset,
+        candidate,
+        transport=options.transport,
+        request_context=request_context,
+        document_fetcher=document_fetcher,
+        last_attempt=failed_attempt,
+        preview_url=loop_state.preview_url,
+        full_size_url=loop_state.full_size_url,
+        recovery_allowed=recovery_allowed,
+    )
+    return loop_state.apply(recovery, candidate)
+
+
+def _finish_direct_response(
+    kind: AssetDownloadKind,
+    asset: Mapping[str, Any],
+    options: AssetResolutionOptions,
+    loop_state: CandidateResolutionLoopState,
+    candidate: AssetDownloadCandidate,
+    response: AssetFetchResponse,
+) -> AssetDownloadResolution | None:
+    candidate_url = candidate.url
+    request_context = options.request
+    transport = options.transport
+    active_budget = request_context.asset_budget
+    document_fetcher = options.document_fetcher
+    fetch_policy = request_context.fetch_policy
+    if (
+        fetch_policy == "browser_first"
+        and kind.upgrade_targets is not None
+        and document_fetcher is not None
+        and _requires_image_payload(asset)
+        and _is_preview_candidate(
+            candidate_url,
+            preview_url=loop_state.preview_url,
+            full_size_url=loop_state.full_size_url,
+        )
+    ):
+        upgrade = browser_preview_upgrade(
+            kind,
+            asset,
+            candidate_url=candidate_url,
+            response=response,
+            transport=transport,
+            request_context=request_context,
+            document_fetcher=document_fetcher,
+            preview_url=loop_state.preview_url,
+            full_size_url=loop_state.full_size_url,
+        )
+        if (
+            resolved := loop_state.apply(
+                upgrade,
+                candidate,
+                preserve_last_attempt=True,
+            )
+        ) is not None:
+            return resolved
+
+    try:
+        if fetch_policy == "direct_then_browser":
+            response = response.copy()
+            response.final_fetcher = "direct_http"
+        response, _ = (
+            _converted_figure_response(
+                response,
+                source_url=candidate_url,
+                asset_budget=active_budget,
+            )
+            if kind.name == "figure"
+            else (response.copy(), "")
+        )
+    except ImageConversionFailure as exc:
+        loop_state.conversion_degraded = True
+        loop_state.mark_non_preview_failure(candidate_url)
+        loop_state.last_attempt = conversion_failure_attempt(
+            kind,
+            asset,
+            candidate,
+            response,
+            exc,
+        )
+        return None
+    except AssetBudgetExceeded as exc:
+        return budget_failure_resolution(
+            kind,
+            asset,
+            exc,
+            candidate,
+            preview_url=loop_state.preview_url,
+            full_size_url=loop_state.full_size_url,
+            response=response,
+        )
+
+    return resolution_from_attempt(
+        asset=asset,
+        attempt=AssetDownloadAttempt(
+            candidate=candidate,
+            response=response,
+            source_url=candidate_url,
+        ),
+        preview_url=loop_state.preview_url,
+        full_size_url=loop_state.full_size_url,
+        provenance=tuple(
+            dict.fromkeys(
+                [
+                    *(
+                        ["conversion_degraded"]
+                        if loop_state.conversion_degraded
+                        else []
+                    ),
+                    *preview_fallback_provenance(
+                        candidate_url,
+                        preview_url=loop_state.preview_url,
+                        full_size_url=loop_state.full_size_url,
+                        full_size_access_failed=loop_state.full_size_access_failed,
+                    ),
+                ]
+            )
+        ),
+    )
+
+
+def _attempt_candidate(
+    kind: AssetDownloadKind,
+    asset: Mapping[str, Any],
+    options: AssetResolutionOptions,
+    loop_state: CandidateResolutionLoopState,
+    materialized_candidates: list[str],
+    candidate_index: int,
+    candidate_url: str,
+) -> AssetDownloadResolution | _DeferredCandidatePause | None:
+    request_context = options.request
+    transport = options.transport
+    document_fetcher = options.document_fetcher
+    fetch_policy = request_context.fetch_policy
+    candidate = AssetDownloadCandidate(candidate_url)
+    parsed = urllib.parse.urlparse(candidate_url)
+    if parsed.scheme not in {"http", "https"}:
+        loop_state.last_attempt = AssetDownloadAttempt(
+            candidate=candidate,
+            failure=asset_failure(
+                unsupported_scheme_failure(kind, asset, candidate_url)
+            ),
+        )
+        return None
+
+    if fetch_policy == "browser_only" or (
+        fetch_policy == "browser_first"
+        and should_use_document_fetcher_for_candidate(
+            kind,
+            candidate_url,
+            document_fetcher,
+        )
+    ):
+        recovery = browser_first_candidate_recovery(
+            kind,
+            asset,
+            candidate,
+            transport=transport,
+            request_context=request_context,
+            document_fetcher=document_fetcher,
+            preview_url=loop_state.preview_url,
+            full_size_url=loop_state.full_size_url,
+        )
+        return loop_state.apply(recovery, candidate)
+
+    try:
+        response = request_asset_candidate(
+            kind,
+            transport,
+            candidate_url,
+            request_context=request_context,
+        )
+    except AssetBudgetExceeded as exc:
+        return budget_failure_resolution(
+            kind,
+            asset,
+            exc,
+            candidate,
+            preview_url=loop_state.preview_url,
+            full_size_url=loop_state.full_size_url,
+        )
+    except RequestFailure as exc:
+        failed_attempt = request_failure_attempt(kind, asset, candidate, exc)
+        return _recover_direct_failure(
+            kind,
+            asset,
+            options,
+            loop_state,
+            materialized_candidates,
+            candidate_index,
+            failed_attempt,
+            status=exc.status_code,
+            headers=exc.headers,
+            body=exc.body,
+            recovery_allowed=browser_asset_recovery_allowed(
+                status=exc.status_code,
+                content_type=header_value(exc.headers, "content-type"),
+                reason=str(exc),
+                error_category=str(exc.error_category or ""),
+            ),
+        )
+
+    body = response.get("body", b"")
+    if not isinstance(body, bytes | bytearray):
+        body = b""
+    content_type = header_value(response.get("headers"), "content-type")
+    block_reason = kind.response_block_reason(content_type, bytes(body))
+    if request_context.provider_name == "wiley" and kind.name == "figure":
+        image_type = image_mime_type_from_bytes(body)
+        if image_type and response.get("dimensions"):
+            if image_type != content_type:
+                headers = {
+                    key: value
+                    for key, value in (response.get("headers") or {}).items()
+                    if key.lower() != "content-type"
+                }
+                response["headers"] = {**headers, "content-type": image_type}
+        elif not block_reason:
+            block_reason = (
+                "Wiley image has no measurable dimensions or image signature."
+            )
+    if block_reason:
+        rollback_response_reservation(response)
+        failed_attempt = blocked_response_attempt(
+            kind,
+            asset,
+            candidate,
+            response,
+            candidate_url,
+            block_reason,
+        )
+        return _recover_direct_failure(
+            kind,
+            asset,
+            options,
+            loop_state,
+            materialized_candidates,
+            candidate_index,
+            failed_attempt,
+            status=response.get("status_code"),
+            headers=response.get("headers"),
+            body=body,
+            recovery_allowed=browser_asset_recovery_allowed(
+                status=int(response.get("status_code") or 0) or None,
+                content_type=content_type,
+                reason=block_reason,
+            ),
+        )
+
+    return _finish_direct_response(
+        kind, asset, options, loop_state, candidate, response
+    )
+
+
 def _resolve_candidate_loop(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
@@ -248,10 +544,9 @@ def _resolve_candidate_loop(
     options: AssetResolutionOptions,
     loop_state: CandidateResolutionLoopState,
 ) -> AssetDownloadResolution | _DeferredCandidatePause:
-    transport = options.transport
     request_context = options.request.for_asset(kind, asset)
+    options = replace(options, request=request_context)
     active_budget = request_context.asset_budget
-    document_fetcher = options.document_fetcher
     fetch_policy = request_context.fetch_policy
 
     if not initial_candidates and options.fallback_candidate_url_resolver is None:
@@ -278,69 +573,6 @@ def _resolve_candidate_loop(
             full_size_url=loop_state.full_size_url,
         )
 
-    def record_formula_candidates(attempt):
-        if request_context.provider_name != "ams" or asset.get("kind") != "formula":
-            return
-        diagnostic = attempt.failure.diagnostic
-        diagnostic["formula_urls"] = asset.get("formula_urls") or [asset["url"]]
-        previous = loop_state.last_attempt
-        if previous and previous.failure:
-            prior = previous.failure.diagnostic
-            diagnostic["candidate_failures"] = [
-                *prior.get("candidate_failures", []),
-                {
-                    k: prior[k]
-                    for k in ("source_url", "reason", "status", "recovery_attempts")
-                    if k in prior
-                },
-            ]
-
-    def recover_direct_failure(
-        candidate_index: int,
-        failed_attempt: AssetDownloadAttempt,
-        *,
-        status: int | None,
-        headers: Mapping[str, Any] | None,
-        body: bytes | bytearray,
-        recovery_allowed: bool,
-    ) -> AssetDownloadResolution | _DeferredCandidatePause | None:
-        candidate = failed_attempt.candidate
-        record_formula_candidates(failed_attempt)
-        if recovery_allowed and options.browser_recovery_filter is not None:
-            recovery_allowed = options.browser_recovery_filter(
-                status, headers, bytes(body)
-            )
-        if (
-            options.defer_browser_to_caller_thread
-            and recovery_allowed
-            and (
-                options.host_recovery_circuit is None
-                or should_use_document_fetcher_for_candidate(
-                    kind, candidate.url, document_fetcher
-                )
-            )
-        ):
-            return _DeferredCandidatePause(
-                candidate_urls=tuple(materialized_candidates),
-                candidate_index=candidate_index,
-                direct_attempt=failed_attempt,
-                conversion_degraded=loop_state.conversion_degraded,
-                full_size_access_failed=loop_state.full_size_access_failed,
-            )
-        recovery = recover_failed_candidate(
-            kind,
-            asset,
-            candidate,
-            transport=transport,
-            request_context=request_context,
-            document_fetcher=document_fetcher,
-            last_attempt=failed_attempt,
-            preview_url=loop_state.preview_url,
-            full_size_url=loop_state.full_size_url,
-            recovery_allowed=recovery_allowed,
-        )
-        return loop_state.apply(recovery, candidate)
-
     materialized_candidates = list(initial_candidates)
     for candidate_index, candidate_url in _iter_staged_candidates(
         kind,
@@ -366,212 +598,17 @@ def _resolve_candidate_loop(
                 options,
                 loop_state,
             )
-        candidate = AssetDownloadCandidate(candidate_url)
-        parsed = urllib.parse.urlparse(candidate_url)
-        if parsed.scheme not in {"http", "https"}:
-            loop_state.last_attempt = AssetDownloadAttempt(
-                candidate=candidate,
-                failure=asset_failure(
-                    unsupported_scheme_failure(kind, asset, candidate_url)
-                ),
-            )
-            continue
-
-        if fetch_policy == "browser_only" or (
-            fetch_policy == "browser_first"
-            and should_use_document_fetcher_for_candidate(
-                kind,
-                candidate_url,
-                document_fetcher,
-            )
-        ):
-            recovery = browser_first_candidate_recovery(
-                kind,
-                asset,
-                candidate,
-                transport=transport,
-                request_context=request_context,
-                document_fetcher=document_fetcher,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-            )
-            if (resolved := loop_state.apply(recovery, candidate)) is not None:
-                return resolved
-            continue
-
-        try:
-            response = request_asset_candidate(
-                kind,
-                transport,
-                candidate_url,
-                request_context=request_context,
-            )
-        except AssetBudgetExceeded as exc:
-            return budget_failure_resolution(
-                kind,
-                asset,
-                exc,
-                candidate,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-            )
-        except RequestFailure as exc:
-            failed_attempt = request_failure_attempt(kind, asset, candidate, exc)
-            recovered = recover_direct_failure(
-                candidate_index,
-                failed_attempt,
-                status=exc.status_code,
-                headers=exc.headers,
-                body=exc.body,
-                recovery_allowed=browser_asset_recovery_allowed(
-                    status=exc.status_code,
-                    content_type=header_value(exc.headers, "content-type"),
-                    reason=str(exc),
-                    error_category=str(exc.error_category or ""),
-                ),
-            )
-            if recovered is not None:
-                return recovered
-            continue
-
-        body = response.get("body", b"")
-        if not isinstance(body, bytes | bytearray):
-            body = b""
-        content_type = header_value(response.get("headers"), "content-type")
-        block_reason = kind.response_block_reason(content_type, bytes(body))
-        if request_context.provider_name == "wiley" and kind.name == "figure":
-            image_type = image_mime_type_from_bytes(body)
-            if image_type and response.get("dimensions"):
-                if image_type != content_type:
-                    headers = {
-                        key: value
-                        for key, value in (response.get("headers") or {}).items()
-                        if key.lower() != "content-type"
-                    }
-                    response["headers"] = {**headers, "content-type": image_type}
-            elif not block_reason:
-                block_reason = (
-                    "Wiley image has no measurable dimensions or image signature."
-                )
-        if block_reason:
-            rollback_response_reservation(response)
-            failed_attempt = blocked_response_attempt(
-                kind,
-                asset,
-                candidate,
-                response,
-                candidate_url,
-                block_reason,
-            )
-            recovered = recover_direct_failure(
-                candidate_index,
-                failed_attempt,
-                status=response.get("status_code"),
-                headers=response.get("headers"),
-                body=body,
-                recovery_allowed=browser_asset_recovery_allowed(
-                    status=int(response.get("status_code") or 0) or None,
-                    content_type=content_type,
-                    reason=block_reason,
-                ),
-            )
-            if recovered is not None:
-                return recovered
-            continue
-
-        if (
-            fetch_policy == "browser_first"
-            and kind.upgrade_targets is not None
-            and document_fetcher is not None
-            and _requires_image_payload(asset)
-            and _is_preview_candidate(
-                candidate_url,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-            )
-        ):
-            upgrade = browser_preview_upgrade(
-                kind,
-                asset,
-                candidate_url=candidate_url,
-                response=response,
-                transport=transport,
-                request_context=request_context,
-                document_fetcher=document_fetcher,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-            )
-            if (
-                resolved := loop_state.apply(
-                    upgrade,
-                    candidate,
-                    preserve_last_attempt=True,
-                )
-            ) is not None:
-                return resolved
-
-        try:
-            if fetch_policy == "direct_then_browser":
-                response = response.copy()
-                response.final_fetcher = "direct_http"
-            response, _ = (
-                _converted_figure_response(
-                    response,
-                    source_url=candidate_url,
-                    asset_budget=active_budget,
-                )
-                if kind.name == "figure"
-                else (response.copy(), "")
-            )
-        except ImageConversionFailure as exc:
-            loop_state.conversion_degraded = True
-            loop_state.mark_non_preview_failure(candidate_url)
-            loop_state.last_attempt = conversion_failure_attempt(
-                kind,
-                asset,
-                candidate,
-                response,
-                exc,
-            )
-            continue
-        except AssetBudgetExceeded as exc:
-            return budget_failure_resolution(
-                kind,
-                asset,
-                exc,
-                candidate,
-                preview_url=loop_state.preview_url,
-                full_size_url=loop_state.full_size_url,
-                response=response,
-            )
-
-        return resolution_from_attempt(
-            asset=asset,
-            attempt=AssetDownloadAttempt(
-                candidate=candidate,
-                response=response,
-                source_url=candidate_url,
-            ),
-            preview_url=loop_state.preview_url,
-            full_size_url=loop_state.full_size_url,
-            provenance=tuple(
-                dict.fromkeys(
-                    [
-                        *(
-                            ["conversion_degraded"]
-                            if loop_state.conversion_degraded
-                            else []
-                        ),
-                        *preview_fallback_provenance(
-                            candidate_url,
-                            preview_url=loop_state.preview_url,
-                            full_size_url=loop_state.full_size_url,
-                            full_size_access_failed=loop_state.full_size_access_failed,
-                        ),
-                    ]
-                )
-            ),
+        resolved = _attempt_candidate(
+            kind,
+            asset,
+            options,
+            loop_state,
+            materialized_candidates,
+            candidate_index,
+            candidate_url,
         )
+        if resolved is not None:
+            return resolved
 
     return resolution_from_attempt(
         asset=asset,

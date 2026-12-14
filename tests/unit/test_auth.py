@@ -279,7 +279,7 @@ def test_auth_replays_same_native_profile_without_json(provider, monkeypatch, tm
     profile_root = (
         tmp_path / "xdg" / "paper-fetch" / "publisher-browser-profiles" / provider
     )
-    if auth.selected_backend({}, provider=provider) == "scrapling":
+    if auth.selected_backend(provider=provider) == "scrapling":
         profile_root /= "chromium"
     assert result.profile_dir == profile_root
     assert len(managers.instances) == 2

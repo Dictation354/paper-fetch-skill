@@ -467,7 +467,7 @@ def test_compact_assets_return_actual_files_when_details_write_fails(
 
 
 def test_truncation_reports_actual_render_warning(isolated, monkeypatch, capsys):
-    from paper_fetch.models import TRUNCATION_WARNING
+    from paper_fetch.models.tokens import TRUNCATION_WARNING
 
     envelope = _envelope()
     envelope.quality.warnings.append(TRUNCATION_WARNING)

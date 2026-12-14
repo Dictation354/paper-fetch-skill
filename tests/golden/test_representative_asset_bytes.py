@@ -18,7 +18,7 @@ from paper_fetch.extraction.html.assets import (
     download_assets,
 )
 from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.provider_catalog import SOURCE_PROVIDER_MAP
 from paper_fetch.providers.plos import _plos_figure_image_url
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi

@@ -608,7 +608,7 @@ def generate_evidence(
         )
     )
     pins = policy["browser_package_pins"]()
-    backend = policy["selected_backend"]({}, provider="")
+    backend = policy["selected_backend"](provider="")
     engine = policy["engine_name"]()
     target_platform, target_arch, _ = target.split("-", 2)
     target_system = {"macos": "darwin", "windows": "win32"}.get(

@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any, cast
 
+from ..acquisition import coerce_acquisition_provenance
 from ..publication_dates import normalize_publication_dates
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text
@@ -17,10 +18,8 @@ from . import (
     Quality,
     Reference,
     Section,
-    coerce_acquisition_provenance,
-    coerce_asset_provenance,
-    coerce_asset_timing,
 )
+from .quality import coerce_asset_provenance, coerce_asset_timing
 from .schema import SourceKind, SupplementaryResult
 
 

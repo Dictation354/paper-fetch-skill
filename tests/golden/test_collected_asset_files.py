@@ -21,7 +21,7 @@ from paper_fetch.extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
 )
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.provider_catalog import SOURCE_PROVIDER_MAP
 from tests.asset_collection import discover_assets, source_markdown
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_manifest
@@ -239,7 +239,13 @@ def test_captured_collection_download_and_final_article_links(row, tmp_path):
     ],
 )
 def test_xml_provider_owns_the_complete_download_and_article_chain(doi, tmp_path):
-    from paper_fetch.providers import elsevier, frontiers, plos
+    from paper_fetch.providers import (
+        _frontiers_assets,
+        _frontiers_xml,
+        elsevier,
+        frontiers,
+        plos,
+    )
     from paper_fetch.providers._article_markdown_jats import parse_jats_xml
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.runtime import RuntimeContext
@@ -274,10 +280,12 @@ def test_xml_provider_owns_the_complete_download_and_article_chain(doi, tmp_path
         extracted = extraction.assets
         markdown = extraction.markdown_text
         if provider == "frontiers":
-            extracted, replacements = frontiers._normalize_frontiers_extracted_assets(
-                extracted, doi=doi, landing_url=row["source_url"]
+            extracted, replacements = (
+                _frontiers_assets._normalize_frontiers_extracted_assets(
+                    extracted, doi=doi, landing_url=row["source_url"]
+                )
             )
-            markdown = frontiers._replace_markdown_urls(markdown, replacements)
+            markdown = _frontiers_xml._replace_markdown_urls(markdown, replacements)
     payload = RawFulltextPayload(
         provider=provider,
         content=ProviderContent(

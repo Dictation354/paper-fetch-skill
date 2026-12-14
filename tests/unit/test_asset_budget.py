@@ -36,7 +36,10 @@ from paper_fetch.extraction.html.assets.state import (
 from paper_fetch.http import HttpRequestPolicy, HttpStreamOptions, HttpTransport
 from paper_fetch.http.errors import RequestFailure
 from paper_fetch.image_tools import SourceImagePathConversion
-from paper_fetch.providers import _arxiv_assets, _arxiv_source_archive
+from paper_fetch.providers import (
+    _arxiv_source_archive,
+    _arxiv_source_assets,
+)
 from paper_fetch.reason_codes import (
     ASSET_BYTES_PER_ASSET_EXCEEDED,
     ASSET_BYTES_TOTAL_EXCEEDED,
@@ -819,10 +822,12 @@ def test_arxiv_pdf_render_prechecks_pixels_and_forces_png_encoder(
     budget = AssetBudget(max_files=2, max_bytes_per_asset=128, max_pixels=1000)
     reservation = budget.reserve()
 
-    width, height, output_bytes = _arxiv_assets._render_pdf_source_figure_path_to_png(
-        source,
-        destination,
-        reservation=reservation,
+    width, height, output_bytes = (
+        _arxiv_source_assets._render_pdf_source_figure_path_to_png(
+            source,
+            destination,
+            reservation=reservation,
+        )
     )
 
     assert (width, height) == (20, 20)
@@ -870,7 +875,7 @@ def test_arxiv_pdf_render_rejects_pixels_before_pixmap_allocation(
     reservation = AssetBudget(max_files=2, max_pixels=100).reserve()
 
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_assets._render_pdf_source_figure_path_to_png(
+        _arxiv_source_assets._render_pdf_source_figure_path_to_png(
             source,
             destination,
             reservation=reservation,

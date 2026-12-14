@@ -3,8 +3,8 @@
 import pytest
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
-from paper_fetch.models import metadata_only_article
-from paper_fetch.providers.elsevier import extract_elsevier_xml_identity
+from paper_fetch.models.builders import metadata_only_article
+from paper_fetch.providers._elsevier_xml import extract_elsevier_xml_identity
 from tests.golden_corpus import (
     GoldenCorpusFixture,
     _base_metadata,

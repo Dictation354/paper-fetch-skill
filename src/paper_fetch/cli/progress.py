@@ -16,7 +16,7 @@ from uuid import UUID
 
 from ..manifest import ManifestRecord
 from ..manifest_writer import serialize_manifest_record
-from ..models import TRUNCATION_WARNING
+from ..models.tokens import TRUNCATION_WARNING
 
 
 def _terminal_scope(acceptance: dict[str, Any]) -> str:

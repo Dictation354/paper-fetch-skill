@@ -4,7 +4,12 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers import _ieee_pdf, _pdf_browser, _pdf_common, _pdf_fallback
+from paper_fetch.providers import (
+    _ieee_pdf,
+    _pdf_browser,
+    _pdf_common,
+    _pdf_request,
+)
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 from tests.support._paper_fetch_support import fulltext_pdf_bytes
 from tests.support.local_http import local_responses as local_responses
@@ -117,7 +122,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
         monkeypatch.setattr(
             _pdf_browser,
             "fetch_pdf_over_http",
-            mock.Mock(side_effect=_pdf_fallback.PdfFetchFailure("not_pdf", "wrapper")),
+            mock.Mock(side_effect=_pdf_common.PdfFetchFailure("not_pdf", "wrapper")),
         )
         # Conversion is opaque to this browser contract; real byte/DOI checks run.
         monkeypatch.setattr(
@@ -148,7 +153,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             seed_urls=[landing],
             referer=landing,
             allow_pdf_only=True,
-            request=_pdf_fallback.PdfRequestContext(
+            request=_pdf_request.PdfRequestContext(
                 expected_identity={"doi": doi},
                 provider_name="ieee",
                 timeout_seconds=20,
@@ -156,7 +161,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             ),
         )
         if case in {"pdf", "direct_pdf", "download", "click_pdf", "click_popup"}:
-            result = _pdf_fallback.fetch_pdf_with_browser([stamp], **kwargs)
+            result = _pdf_browser.fetch_pdf_with_browser([stamp], **kwargs)
             assert result.pdf_bytes == payload
             assert result.source_url == (
                 target if case in {"pdf", "click_pdf", "click_popup"} else stamp
@@ -177,8 +182,8 @@ def test_ieee_stamp_captures_subframe_response_without_download(
                 assert result.diagnostics["browser_pdf_refetched"] is True
             assert list(tmp_path.glob("*.pdf"))
         else:
-            with pytest.raises(_pdf_fallback.PdfFetchFailure) as error:
-                _pdf_fallback.fetch_pdf_with_browser([stamp], **kwargs)
+            with pytest.raises(_pdf_common.PdfFetchFailure) as error:
+                _pdf_browser.fetch_pdf_with_browser([stamp], **kwargs)
             assert error.value.kind == (
                 "identity_mismatch"
                 if case in {"wrong_identity", "click_wrong_identity"}

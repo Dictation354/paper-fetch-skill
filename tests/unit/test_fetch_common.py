@@ -10,7 +10,7 @@ from packaging.requirements import Requirement
 from packaging.version import Version
 
 from paper_fetch import utils
-from paper_fetch.providers import _article_markdown_common as markdown_common
+from paper_fetch.artifacts import ArtifactStore
 from tests.paths import REPO_ROOT
 
 
@@ -183,39 +183,32 @@ class FetchCommonTests(unittest.TestCase):
             else:
                 self.assertTrue(operators.isdisjoint({"==", "==="}), dependency)
 
-    def test_article_markdown_common_reexports_shared_normalize_text(self) -> None:
-        self.assertIs(markdown_common.normalize_text, utils.normalize_text)
-
-    def test_save_payload_is_atomic_when_replacing_existing_file(self) -> None:
+    def test_write_bytes_file_is_atomic_when_replacing_existing_file(self) -> None:
         with TemporaryDirectory() as tmpdir:
             target = Path(tmpdir) / "article.pdf"
             target.write_bytes(b"old")
 
-            saved = utils.save_payload(target, b"new")
+            saved = ArtifactStore().write_bytes_file(target, b"new")
 
-            self.assertEqual(saved, str(target))
+            self.assertEqual(saved, target)
             self.assertEqual(target.read_bytes(), b"new")
-            self.assertFalse((Path(tmpdir) / "article.pdf.part").exists())
+            self.assertFalse(list(target.parent.glob("*.part")))
 
-    def test_save_payload_preserves_existing_file_when_temp_write_fails(self) -> None:
+    def test_write_bytes_file_preserves_existing_file_when_temp_write_fails(
+        self,
+    ) -> None:
         with TemporaryDirectory() as tmpdir:
             target = Path(tmpdir) / "article.pdf"
             target.write_bytes(b"old")
 
-            def fail_once(self: Path, data: bytes) -> int:
-                if self.name.endswith(".part"):
-                    raise OSError("disk full")
-                return original_write_bytes(self, data)
-
-            original_write_bytes = Path.write_bytes
-            with mock.patch.object(
-                Path, "write_bytes", autospec=True, side_effect=fail_once
+            with mock.patch(
+                "paper_fetch.artifacts.os.fsync", side_effect=OSError("disk full")
             ):
                 with self.assertRaises(OSError):
-                    utils.save_payload(target, b"new")
+                    ArtifactStore().write_bytes_file(target, b"new")
 
             self.assertEqual(target.read_bytes(), b"old")
-            self.assertFalse((Path(tmpdir) / "article.pdf.part").exists())
+            self.assertFalse(list(target.parent.glob("*.part")))
 
     def test_build_asset_output_path_prefers_content_type_over_url_suffix(self) -> None:
         with TemporaryDirectory() as tmpdir:

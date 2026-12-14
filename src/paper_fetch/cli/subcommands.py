@@ -23,6 +23,7 @@ from ..browser_preflight import (
 from ..catalog_payload import provider_catalog_payload
 from ..config import build_runtime_env
 from ..delivery.lookup import lookup_receipt, lookup_receipts
+from ..delivery.manifest_io import _error_payload
 from ..delivery.receipts import CLI_RECEIPT_SCHEMA_VERSION, public_diagnostics
 from ..diagnostics import doctor_payload
 from ..publisher_identity import DOI_PATTERN, SICI_DOI_PATTERN, normalize_doi
@@ -42,7 +43,6 @@ from .commands import (
     UpdateCommand,
 )
 from .fetch_runner import _confirm_auth_on_stderr, _ensure_cli_ams_auth
-from .manifest_io import _error_payload
 
 if TYPE_CHECKING:
     from ..targeted_assets import AssetContext

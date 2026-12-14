@@ -6,7 +6,7 @@ import re
 
 from ..extraction.html.assets import browser_asset_recovery_allowed
 from ..utils import normalize_text
-from ._pdf_fallback import PdfFetchFailure
+from ._pdf_common import PdfFetchFailure
 from .base import ProviderFailure
 
 

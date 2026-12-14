@@ -2,7 +2,8 @@
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import Quality, article_from_markdown
+from paper_fetch.models import Quality
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.markdown import normalize_markdown_text
 from paper_fetch.providers._article_markdown_copernicus import parse_copernicus_xml
 from paper_fetch.providers._arxiv_references import _render_arxiv_table_block

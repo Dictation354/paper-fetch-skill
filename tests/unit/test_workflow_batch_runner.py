@@ -17,7 +17,7 @@ from paper_fetch.workflow.batch_runner import (
 )
 
 
-def test_batch_runner_keeps_ordered_results_and_separate_completion_events() -> None:
+def test_batch_runner_keeps_input_order_and_delivers_on_completion() -> None:
     release_first = threading.Event()
     callback_items: list[str] = []
 
@@ -26,9 +26,9 @@ def test_batch_runner_keeps_ordered_results_and_separate_completion_events() -> 
             assert release_first.wait(timeout=5)
         return item.upper()
 
-    async def on_completion(event) -> None:
-        callback_items.append(event.result.item)
-        if event.result.item == "third":
+    def on_completion(result) -> None:
+        callback_items.append(result.item)
+        if result.item == "third":
             release_first.set()
 
     result = run_batch(
@@ -40,14 +40,10 @@ def test_batch_runner_keeps_ordered_results_and_separate_completion_events() -> 
 
     assert [item.item for item in result.results] == ["first", "second", "third"]
     assert [item.value for item in result.results] == ["FIRST", "SECOND", "THIRD"]
-    completion_items = [event.result.item for event in result.completion_events]
-    assert completion_items == callback_items
-    assert completion_items[0] == "second"
-    assert completion_items[-1] == "first"
-    assert [event.sequence for event in result.completion_events] == [1, 2, 3]
+    assert callback_items == ["second", "third", "first"]
 
 
-def test_pause_preserves_a_lane_cooldown_and_stops_other_dispatches() -> None:
+def test_pause_preserves_lane_rate_limit_and_stops_other_dispatches() -> None:
     pause = threading.Event()
 
     def worker(lane: str) -> str:
@@ -65,12 +61,12 @@ def test_pause_preserves_a_lane_cooldown_and_stops_other_dispatches() -> None:
     )
     owner, cooled, paused = result.results
     assert result.stopped and not result.cancelled
-    assert owner.was_submitted
+    assert owner.submitted_at is not None
     assert owner.status == BatchItemStatus.RATE_LIMITED
-    assert not cooled.was_submitted and cooled.failure is not None
+    assert cooled.submitted_at is None and cooled.failure is not None
     assert cooled.failure.reason_code == RATE_LIMITED
     assert cooled.failure.retry_after_seconds == 7
-    assert not paused.was_submitted and paused.failure is not None
+    assert paused.submitted_at is None and paused.failure is not None
     assert paused.failure.reason_code == "batch_paused"
 
 
@@ -105,7 +101,7 @@ def test_batch_runner_enforces_global_and_per_lane_worker_limits() -> None:
         worker,
         max_workers=3,
         lane_key=lambda item: item[0],
-        lane_limits={"a": 1, "b": 2},
+        lane_limits=lambda lane: {"a": 1, "b": 2}[lane],
     )
 
     assert all(item.status is BatchItemStatus.SUCCEEDED for item in result.results)
@@ -153,7 +149,7 @@ def test_fetch_scheduler_respects_provider_and_batch_limits(
     assert peak == expected_peak
 
 
-def test_rate_limit_blocks_only_its_lane_and_records_retry_after_cooldown() -> None:
+def test_rate_limit_blocks_only_its_lane_and_records_retry_after() -> None:
     seen: list[str] = []
 
     class RateLimitedError(Exception):
@@ -174,8 +170,7 @@ def test_rate_limit_blocks_only_its_lane_and_records_retry_after_cooldown() -> N
         worker,
         max_workers=2,
         lane_key=lambda item: item[0],
-        lane_limits=1,
-        clock=lambda: 100.0,
+        lane_limits=lambda _: 1,
     )
 
     assert "must-not-start" not in seen
@@ -186,11 +181,10 @@ def test_rate_limit_blocks_only_its_lane_and_records_retry_after_cooldown() -> N
         BatchItemStatus.NOT_SCHEDULED,
         BatchItemStatus.SUCCEEDED,
     ]
-    cooldown = result.lane_cooldowns["a"]
-    assert cooldown.reason_code == RATE_LIMITED
-    assert cooldown.retry_after_seconds == 7
-    assert cooldown.cooldown_seconds == 7
-    assert cooldown.cooldown_until == 107
+    assert result.results[0].failure.reason_code == RATE_LIMITED
+    assert result.results[0].failure.retry_after_seconds == 7
+    assert result.results[2].failure.reason_code == RATE_LIMITED
+    assert result.results[2].failure.retry_after_seconds == 7
     assert result.results[2].failure is not None
     assert result.results[2].failure.rate_limited
 
@@ -224,7 +218,6 @@ def test_result_classifier_can_rate_limit_one_lane_without_an_exception() -> Non
         max_workers=1,
         lane_key=lambda item: item[0],
         result_classifier=classify,
-        clock=lambda: 20.0,
     )
 
     assert seen == ["limited-payload", "b-1", "b-2"]
@@ -236,7 +229,7 @@ def test_result_classifier_can_rate_limit_one_lane_without_an_exception() -> Non
     ]
     assert result.results[0].error is None
     assert result.results[0].value == "limited-payload"
-    assert result.lane_cooldowns["a"].cooldown_until == 24
+    assert result.results[2].failure.retry_after_seconds == 4
 
 
 def test_cancel_event_terminalizes_cancelled_and_never_scheduled_items() -> None:
@@ -252,9 +245,7 @@ def test_cancel_event_terminalizes_cancelled_and_never_scheduled_items() -> None
         worker,
         max_workers=1,
         cancel_event=cancel_event,
-        completion_callback=lambda event: completion_statuses.append(
-            event.result.status
-        ),
+        completion_callback=lambda result: completion_statuses.append(result.status),
     )
 
     assert result.cancelled
@@ -263,7 +254,11 @@ def test_cancel_event_terminalizes_cancelled_and_never_scheduled_items() -> None
         BatchItemStatus.NOT_SCHEDULED,
         BatchItemStatus.NOT_SCHEDULED,
     ]
-    assert [item.was_submitted for item in result.results] == [True, False, False]
+    assert [item.submitted_at is not None for item in result.results] == [
+        True,
+        False,
+        False,
+    ]
     assert completion_statuses == [
         BatchItemStatus.CANCELLED,
         BatchItemStatus.NOT_SCHEDULED,
@@ -279,8 +274,11 @@ def test_callback_can_cancel_before_the_next_incremental_submission() -> None:
         seen.append(item)
         return item.upper()
 
-    def on_completion(event) -> None:
-        if event.sequence == 1:
+    completed = []
+
+    def on_completion(result) -> None:
+        completed.append(result.index)
+        if len(completed) == 1:
             cancel_event.set()
 
     result = run_batch(
@@ -302,7 +300,7 @@ def test_callback_can_cancel_before_the_next_incremental_submission() -> None:
         item.failure is not None and item.failure.cancelled
         for item in result.results[1:]
     )
-    assert [event.result.index for event in result.completion_events] == [0, 1, 2]
+    assert completed == [0, 1, 2]
 
 
 def test_cancel_grace_escalates_once_and_waits_for_worker_convergence() -> None:
@@ -336,12 +334,47 @@ def test_cancel_grace_escalates_once_and_waits_for_worker_convergence() -> None:
     ]
 
 
+def test_batch_cancellation_isolates_a_worker_that_outlives_escalation() -> None:
+    cancel = threading.Event()
+    release = threading.Event()
+    finished = threading.Event()
+    events = []
+
+    def worker(item):
+        cancel.set()
+        release.wait(timeout=5)
+        finished.set()
+        return item
+
+    try:
+        result = run_batch(
+            ["started", "queued"],
+            worker,
+            cancel_event=cancel,
+            cancel_grace_period_seconds=0,
+            cancel_escalation_callback=lambda: events.append("fenced"),
+            completion_callback=lambda result: events.append(result.status),
+        )
+        assert not finished.is_set()
+        assert result.cancelled
+        assert result.results[0].failure.reason_code == "request_cancelled"
+        assert result.results[1].submitted_at is None
+    finally:
+        release.set()
+    assert finished.wait(timeout=5)
+    assert events == [
+        "fenced",
+        BatchItemStatus.CANCELLED,
+        BatchItemStatus.NOT_SCHEDULED,
+    ]
+
+
 def test_callback_failures_are_ordered_and_do_not_corrupt_terminal_results() -> None:
     callback_order: list[tuple[str, int]] = []
 
-    def on_completion(event) -> None:
-        callback_order.append(("completion", event.result.index))
-        if event.result.index == 0:
+    def on_completion(result) -> None:
+        callback_order.append(("completion", result.index))
+        if result.index == 0:
             raise RuntimeError("completion callback failed")
 
     result = run_batch(
@@ -413,8 +446,8 @@ def test_item_cancel_does_not_cancel_batch_and_queued_item_never_runs():
             raise RequestCancelledError("one item")
         return item
 
-    def complete(event):
-        if event.result.item == 2:
+    def complete(result):
+        if result.item == 2:
             queued_confirmed.set()
 
     result = run_batch(
@@ -443,7 +476,7 @@ def test_controlled_batch_waits_for_worker_cleanup_before_confirming_cancellatio
         cleaned.set()
         raise RequestCancelledError("stopped")
 
-    def completed(event):
+    def completed(result):
         assert cleaned.is_set()
 
     result = run_batch(

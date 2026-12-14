@@ -890,17 +890,6 @@ def render_abstract_block(abstract_text: str) -> RenderedBlock:
     return build_rendered_block([f"**Abstract.** {abstract_text}", ""])
 
 
-def append_asset_block(
-    lines: list[str], *, heading: str, item_groups: list[RenderedBlock]
-) -> None:
-    if not item_groups:
-        return
-    lines.extend([f"## {heading}", ""])
-    for group in item_groups:
-        lines.extend(group.lines)
-    lines.append("")
-
-
 def append_asset_block_with_budget(
     lines: list[str],
     *,
@@ -955,23 +944,6 @@ def _render_reference_line(reference: Reference) -> str:
     if reference.group_intro:
         return f"{reference.group_intro}\n\n{normalized}"
     return normalized
-
-
-def append_reference_block(
-    lines: list[str],
-    *,
-    references: list[Reference],
-    total_references: int,
-    shown_references: int,
-) -> None:
-    if not references:
-        return
-    lines.extend(
-        [f"## References ({total_references} total, showing {shown_references})", ""]
-    )
-    for reference in references:
-        lines.extend([_render_reference_line(reference), ""])
-    lines.append("")
 
 
 def append_reference_block_with_budget(
@@ -1149,9 +1121,7 @@ def compute_level_shift(sections: Sequence[Section]) -> int:
 
 
 __all__ = [
-    "append_asset_block",
     "append_asset_block_with_budget",
-    "append_reference_block",
     "append_reference_block_with_budget",
     "asset_block_heading",
     "asset_in_body",

@@ -10,7 +10,7 @@ from typing import Any
 
 from ..arxiv_id import arxiv_base_id, arxiv_id_from_doi, canonical_arxiv_doi
 from ..manifest import ArtifactVerificationStatus, ManifestRecord, parse_manifest_record
-from ..models import TRUNCATION_WARNING
+from ..models.tokens import TRUNCATION_WARNING
 from ..provider_catalog import accepts_attached_supplementary
 from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..workflow.acceptance import IdentityAcceptanceStatus, OverallAcceptanceStatus
@@ -43,12 +43,26 @@ def _accepted_record(data: dict[str, Any]) -> ManifestRecord | None:
     return accepted_reading(record)
 
 
+def reading_dois(doi: str) -> set[str]:
+    base = canonical_arxiv_doi(arxiv_base_id(arxiv_id_from_doi(doi)))
+    return {
+        query for query in (doi, base) if query and doi_matches_expected(query, doi)
+    }
+
+
 def accepted_reading(record: ManifestRecord) -> ManifestRecord | None:
+    identity = record.acceptance.identity
     if (
         record.reused_from_manifest is None
         and record.archive_fallback is None
         and record.acceptance.target == "paper"
-        and record.acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
+        and identity.status == IdentityAcceptanceStatus.RESOLVED
+        and (
+            not identity.expected_doi
+            or doi_matches_expected(
+                normalize_doi(identity.expected_doi), normalize_doi(identity.doi)
+            )
+        )
         and record.acceptance.overall
         in {OverallAcceptanceStatus.COMPLETE, OverallAcceptanceStatus.DEGRADED}
         and record.acceptance.content.has_fulltext
@@ -68,17 +82,9 @@ def reading_candidates(
         raw_doi = identity.get("doi") if isinstance(identity, dict) else None
         if not isinstance(raw_doi, str):
             continue
-        doi = normalize_doi(raw_doi)
-        base_doi = canonical_arxiv_doi(arxiv_base_id(arxiv_id_from_doi(doi)))
-        matches = {
-            query
-            for query in (doi, base_doi)
-            if query in dois and doi_matches_expected(query, doi)
-        }
+        matches = reading_dois(normalize_doi(raw_doi)) & dois
         if matches and (record := _accepted_record(data)) is not None:
-            expected = record.acceptance.identity.expected_doi
-            if not expected or doi_matches_expected(normalize_doi(expected), doi):
-                yield record, matches, path
+            yield record, matches, path
 
 
 def original_acquisition_time(record: ManifestRecord) -> datetime:

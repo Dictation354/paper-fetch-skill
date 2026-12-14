@@ -23,23 +23,12 @@ from paper_fetch.providers.browser_runtime.types import (
         ("linux", "aarch64"),
     ],
 )
-def test_platform_policy_ignores_removed_selectors(monkeypatch, system, machine):
+def test_platform_policy_selects_chromium(monkeypatch, system, machine):
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
     monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: machine))
-    assert policy.selected_backend({}, provider="pnas") == "scrapling"
+    assert policy.selected_backend(provider="pnas") == "scrapling"
     assert policy.engine_name() == "chromium"
-    assert (
-        policy.selected_backend(
-            {"PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"}, provider="wiley"
-        )
-        == "scrapling"
-    )
-    assert (
-        policy.selected_backend(
-            {"PAPER_FETCH_PNAS_BROWSER_BACKEND": "chromium"}, provider="pnas"
-        )
-        == "scrapling"
-    )
+    assert policy.selected_backend(provider="wiley") == "scrapling"
 
 
 def test_configuration_uses_native_profile(tmp_path):
@@ -51,7 +40,7 @@ def test_configuration_uses_native_profile(tmp_path):
 
 
 def test_solver_error_survives_candidate_deadline():
-    from paper_fetch.providers.browser_runtime.html_fetcher import (
+    from paper_fetch.providers.browser_runtime.html_page import (
         _candidate_deadline_failure,
     )
 

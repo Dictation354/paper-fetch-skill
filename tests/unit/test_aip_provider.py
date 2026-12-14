@@ -179,7 +179,7 @@ def test_aip_browser_client_profile_and_author_fallback() -> None:
 
     assert isinstance(client, BrowserWorkflowClient)
     assert client.profile.name == "aip"
-    assert client.article_source() == "aip_html"
+    assert client._article_source_for_route(route_kind="html") == "aip_html"
     assert client.provider_label() == "AIP Publishing"
     assert client.profile.fallback_author_extractor is not None
     assert client.profile.fallback_author_extractor(html) == [

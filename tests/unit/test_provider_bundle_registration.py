@@ -8,7 +8,7 @@ from paper_fetch.provider_catalog import (
     ProviderSpec,
 )
 from paper_fetch.providers._registry import (
-    iter_provider_bundles,
+    provider_bundle,
     validate_provider_identity_conflicts,
 )
 
@@ -39,12 +39,13 @@ def _identity_spec(
 
 
 def test_each_provider_bundle_is_exported_once() -> None:
-    bundles = tuple(iter_provider_bundles())
+    bundles = tuple(provider_bundle(name) for name in PROVIDER_CATALOG)
     names = tuple(bundle.catalog.name for bundle in bundles)
 
     assert len(names) == len(set(names))
     assert set(names) == set(PROVIDER_CATALOG)
-    assert len(names) >= 10
+    assert len(names) == 23
+    assert len({bundle.client_factory for bundle in bundles}) == len(names)
 
 
 @pytest.mark.parametrize(

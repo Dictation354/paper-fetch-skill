@@ -32,30 +32,26 @@ from ..http import (
     RequestFailure,
 )
 from ..metadata.types import ProviderMetadata
-from ..models import (
-    AssetProfile,
-    SourceKind,
-    article_from_markdown,
-    metadata_only_article,
-)
+from ..models import AssetProfile, SourceKind
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..reason_codes import NO_ACCESS, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import download_event, fulltext_event
 from ..utils import empty_asset_results, normalize_text
+from ._arxiv_ancillary import discover_arxiv_ancillary_assets
 from ._arxiv_asset_strategy import (
     ArxivHtmlAssetDownloadPlan,
     download_arxiv_html_figure_assets,
 )
-from ._arxiv_assets import (
-    ARXIV_IMAGE_ACCEPT,
-    discover_arxiv_ancillary_assets,
+from ._arxiv_assets import ARXIV_IMAGE_ACCEPT
+from ._arxiv_browser import ArxivBrowser
+from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html
+from ._arxiv_inline_images import (
     inline_arxiv_source_assets_in_markdown,
     reconcile_arxiv_body_assets,
 )
-from ._arxiv_browser import ArxivBrowser
-from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html
 from ._arxiv_metadata import (
     _arxiv_id_from_metadata_or_doi,
     _first_header_value,
@@ -81,7 +77,7 @@ from ._registry import ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from .base import (
@@ -470,7 +466,7 @@ class ArxivClient(ProviderClient):
 
         payload = run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="html",
                     route_name="browser_html",
                     run=run_html,
@@ -482,7 +478,7 @@ class ArxivClient(ProviderClient):
                         f"({failure.message}); attempting PDF fallback."
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="pdf",
                     route_name="browser_pdf",
                     run=run_pdf,
@@ -495,7 +491,7 @@ class ArxivClient(ProviderClient):
                         f"arXiv PDF fallback was not usable ({failure.message})."
                     ),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="partial_html",
                     route_name="browser_html",
                     run=retain_partial,
@@ -504,7 +500,6 @@ class ArxivClient(ProviderClient):
             ],
             doi=doi,
             metadata=derived_metadata,
-            context=context,
             client=self,
             initial_warnings=[],
         )

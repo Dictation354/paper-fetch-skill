@@ -32,7 +32,7 @@ pytestmark = pytest.mark.browser
 def test_ams_native_byparr_navigation_download_and_block(
     local_responses, tmp_path, monkeypatch
 ):
-    if selected_backend({}, provider="ams") != "byparr":
+    if selected_backend(provider="ams") != "byparr":
         pytest.skip("AMS uses Chromium on this platform")
     prepare_offline_byparr(monkeypatch)
 

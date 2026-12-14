@@ -30,15 +30,12 @@ from ..http import (
     RequestFailure,
     redact_url_for_cache,
 )
+from ..http.body import looks_like_html, response_body_bytes
 from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
 from ..journal_routes import provider_journal_mapping
-from ..models import (
-    AssetProfile,
-    SourceKind,
-    article_from_markdown,
-    metadata_only_article,
-)
+from ..models import AssetProfile, SourceKind
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..provider_catalog import (
     provider_body_text_thresholds,
@@ -53,21 +50,20 @@ from ..tracing import download_event, fulltext_event
 from ..utils import empty_asset_results, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import XLINK_HREF, iter_descendants, xml_local_name
-from ._article_markdown_jats import (
-    JatsExtraction,
-    assess_jats_body_availability,
-    parse_jats_xml,
-)
+from ._article_markdown_jats import parse_jats_xml
 from ._definitions import PROVIDER_DEFINITIONS
+from ._jats_body import JatsExtraction, assess_jats_body_availability
 from ._payloads import build_provider_payload
 from ._pdf_common import (
+    PdfFetchFailure,
     default_pdf_headers,
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
+from ._pdf_fallback import PdfFallbackStrategy
+from ._pdf_http import fetch_pdf_over_http
 from ._registry import ProviderBundle, ProviderRenderPolicy
 from .base import (
     ProviderArtifacts,
@@ -155,29 +151,6 @@ def _metadata_plos_urls(metadata: Mapping[str, Any]) -> list[str]:
             if value:
                 values.append(value)
     return list(dict.fromkeys(values))
-
-
-def _response_body(response: Mapping[str, Any]) -> bytes:
-    body = response.get("body", b"")
-    if isinstance(body, bytes):
-        return body
-    if isinstance(body, bytearray):
-        return bytes(body)
-    if isinstance(body, str):
-        return body.encode("utf-8")
-    return b""
-
-
-def _looks_like_html(body: bytes, content_type: str) -> bool:
-    lowered_type = normalize_text(content_type).lower()
-    if "html" in lowered_type:
-        return True
-    prefix = body[:1024].lstrip().lower()
-    return (
-        prefix.startswith(b"<!doctype html")
-        or prefix.startswith(b"<html")
-        or b"<html" in prefix
-    )
 
 
 def _doi_asset_id(value: str) -> str:
@@ -592,12 +565,12 @@ class PlosClient(ProviderClient):
             else {}
         )
         content_type = header_value(headers, "content-type", "application/xml")
-        body = _response_body(response)
+        body = response_body_bytes(response)
         if not body:
             raise ProviderFailure(
                 NO_RESULT, "PLOS XML endpoint returned an empty body."
             )
-        if _looks_like_html(body, content_type):
+        if looks_like_html(body, content_type):
             raise ProviderFailure(
                 NO_RESULT, "PLOS XML endpoint returned HTML instead of JATS XML."
             )

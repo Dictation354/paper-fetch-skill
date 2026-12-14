@@ -64,7 +64,7 @@ def test_equation_number_belongs_to_its_formula_wrapper():
 
 
 def test_tandf_layout_list_keeps_bullets_numbering_and_inline_semantics():
-    from paper_fetch.providers._tandf_html import tandf_before_block_normalization
+    from paper_fetch.providers._tandf_dom import tandf_before_block_normalization
 
     soup = BeautifulSoup(
         '<section><table class="listgroup"><tr><td>•</td><td><p>Highlight <i>x</i>.</p></td></tr></table><table class="listgroup"><tr><td>(3)</td><td><p><i>X</i><sup>2</sup>*D_LST.</p></td></tr></table></section>',
@@ -415,7 +415,7 @@ def test_supplementary_uses_resolved_target_identity():
 
 
 def test_extended_data_controls_and_availability_merge_preserve_distinct_prose():
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
 
     article = article_from_markdown(
         source="springer_html",

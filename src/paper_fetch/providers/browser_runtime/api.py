@@ -49,22 +49,17 @@ from .preparation import (
 from .profile import PublisherProfileManager, profile_path
 from .types import (
     DEFAULT_BROWSER_FULLTEXT_TIMEOUT_MS,
+    DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
     BrowserWarmResult,
-)
-from .types import (
-    DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS as DEFAULT_BROWSER_RUNTIME_MAX_TIMEOUT_MS,
-)
-from .types import (
-    DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS as DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
 )
 
 
 def load_runtime_config(
     env: Mapping[str, str], *, provider: str, doi: str
 ) -> BrowserRuntimeConfig:
-    backend = selected_backend(env, provider=provider)
+    backend = selected_backend(provider=provider)
     binary = (
         str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
         if backend == "scrapling"
@@ -156,7 +151,7 @@ def probe_runtime_status(
     deep: bool = False,
 ) -> ProviderStatusResult:
     checks = []
-    backend = selected_backend(env, provider=provider)
+    backend = selected_backend(provider=provider)
     engine = engine_name(backend)
     label = browser_label(backend)
     if backend == "byparr":

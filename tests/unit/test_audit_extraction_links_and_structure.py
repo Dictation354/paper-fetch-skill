@@ -108,7 +108,7 @@ def test_acs_segments_share_label_and_lift_spanning_model_once():
 
 def test_frontiers_shared_entry_preserves_six_filename_identities():
     from paper_fetch.models.builders import article_from_markdown
-    from paper_fetch.providers.frontiers import parse_frontiers_xml
+    from paper_fetch.providers._frontiers_xml import parse_frontiers_xml
 
     links = "".join(
         f'<supplementary-material id="SM{i}" xlink:href="Table_{i}.docx"/>'

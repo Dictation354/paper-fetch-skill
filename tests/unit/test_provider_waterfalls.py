@@ -9,6 +9,7 @@ from unittest import mock
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers import (
     _elsevier_api,
+    _elsevier_assets,
     _elsevier_xml,
     _pdf_common,
     _springer_authors,
@@ -22,9 +23,7 @@ from paper_fetch.providers import (
 from paper_fetch.providers import (
     _springer_markdown as springer_markdown,
 )
-from paper_fetch.providers import (
-    elsevier as elsevier_provider,
-)
+from paper_fetch.providers import elsevier as elsevier_provider
 from paper_fetch.providers import (
     springer as springer_provider,
 )
@@ -341,7 +340,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         }
 
         self.assertEqual(
-            elsevier_provider.elsevier_pii_candidates_from_metadata(metadata),
+            _elsevier_xml.elsevier_pii_candidates_from_metadata(metadata),
             ["S0034425723001712"],
         )
 
@@ -1086,8 +1085,8 @@ class PublisherWaterfallTests(unittest.TestCase):
                 },
             ),
             mock.patch.object(
-                _springer_html.HtmlQualityAssessor,
-                "assess",
+                _springer_html,
+                "assess_html_fulltext_availability",
                 return_value=mock.Mock(
                     accepted=True,
                     to_dict=mock.Mock(
@@ -1749,7 +1748,7 @@ class PublisherWaterfallTests(unittest.TestCase):
             "parse_xml",
             wraps=_elsevier_xml.parse_xml,
         ) as parse_xml:
-            elsevier_provider.extract_elsevier_asset_references(
+            _elsevier_assets.extract_elsevier_asset_references(
                 raw_payload.content.body,
                 context=context,
                 source_url=raw_payload.content.source_url,

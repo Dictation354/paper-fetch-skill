@@ -16,12 +16,8 @@ from ..http import (
     PDF_MIME_TYPE,
     HttpTransport,
 )
-from ..models import (
-    AssetProfile,
-    SourceKind,
-    article_from_markdown,
-    metadata_only_article,
-)
+from ..models import AssetProfile, SourceKind
+from ..models.builders import article_from_markdown, metadata_only_article
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
@@ -31,65 +27,33 @@ from ..utils import normalize_text
 from ._definitions import PROVIDER_DEFINITIONS
 from ._frontiers_assets import (
     _asset_headers,
+    _attachment_targets,
     _landing_original_graphics,
     _resolve_supplementary_urls,
+    _rewrite_section_links,
     download_related_assets,
 )
-from ._frontiers_assets import _attachment_targets as _attachment_targets
-from ._frontiers_assets import (
-    _normalize_frontiers_extracted_assets as _normalize_frontiers_extracted_assets,
-)
-from ._frontiers_assets import (
-    _promote_frontiers_original_graphics as _promote_frontiers_original_graphics,
-)
-from ._frontiers_assets import _rewrite_section_links as _rewrite_section_links
 from ._frontiers_routes import (
-    FRONTIERS_ARTICLE_ID_PATTERN as FRONTIERS_ARTICLE_ID_PATTERN,
-)
-from ._frontiers_routes import (
-    FRONTIERS_CANONICAL_ARTICLE_PATTERN as FRONTIERS_CANONICAL_ARTICLE_PATTERN,
-)
-from ._frontiers_routes import (
-    FRONTIERS_GRAPHIC_FILENAME_PATTERN as FRONTIERS_GRAPHIC_FILENAME_PATTERN,
-)
-from ._frontiers_routes import FRONTIERS_HOST as FRONTIERS_HOST
-from ._frontiers_routes import (
-    FRONTIERS_ORIGINAL_GRAPHIC_PATH_PATTERN as FRONTIERS_ORIGINAL_GRAPHIC_PATH_PATTERN,
-)
-from ._frontiers_routes import (
-    FRONTIERS_ORIGINAL_GRAPHIC_URL_PATTERN as FRONTIERS_ORIGINAL_GRAPHIC_URL_PATTERN,
-)
-from ._frontiers_routes import FrontiersArticleRoutes as FrontiersArticleRoutes
-from ._frontiers_routes import _article_id_from_doi as _article_id_from_doi
-from ._frontiers_routes import _frontiers_graphic_stem as _frontiers_graphic_stem
-from ._frontiers_routes import _frontiers_graphic_url as _frontiers_graphic_url
-from ._frontiers_routes import (
-    _frontiers_original_graphics_from_landing as _frontiers_original_graphics_from_landing,
-)
-from ._frontiers_routes import (
-    _is_frontiers_original_graphic_url as _is_frontiers_original_graphic_url,
-)
-from ._frontiers_routes import _is_frontiers_url as _is_frontiers_url
-from ._frontiers_routes import (
+    FrontiersArticleRoutes,
     _landing_headers,
     _xml_headers,
     landing_candidates,
     route_candidates,
 )
-from ._frontiers_routes import _looks_like_html as _looks_like_html
-from ._frontiers_routes import _response_body as _response_body
-from ._frontiers_xml import _fetch_xml_payload
-from ._frontiers_xml import _replace_markdown_urls as _replace_markdown_urls
-from ._frontiers_xml import parse_frontiers_xml as parse_frontiers_xml
+from ._frontiers_xml import (
+    _fetch_xml_payload,
+)
 from ._payloads import build_provider_payload
 from ._pdf_common import (
+    PdfFetchFailure,
     default_pdf_headers,
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy, PdfFetchFailure, fetch_pdf_over_http
+from ._pdf_fallback import PdfFallbackStrategy
+from ._pdf_http import fetch_pdf_over_http
 from ._registry import ProviderBundle
 from .base import (
     ProviderArtifacts,

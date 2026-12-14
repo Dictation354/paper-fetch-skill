@@ -743,6 +743,18 @@ def _semantic_loss_warning_messages(losses: SemanticLosses) -> list[str]:
     return warnings
 
 
+def update_formula_fallback_quality(article: ArticleModel) -> None:
+    """Apply late formula diagnostics without repeating the body assessment."""
+    quality = article.quality
+    if QUALITY_FLAG_FORMULA_FALLBACK_PRESENT not in quality.flags:
+        quality.flags.append(QUALITY_FLAG_FORMULA_FALLBACK_PRESENT)
+    for warning in _semantic_loss_warning_messages(quality.semantic_losses):
+        if warning not in quality.warnings:
+            quality.warnings.append(warning)
+    if quality.confidence == "high":
+        quality.confidence = "medium"
+
+
 def _resolve_quality_confidence(
     *,
     content_kind: ContentKind,

@@ -44,12 +44,7 @@ from ._springer_authors import normalize_display_authors
 from .html_springer_nature import (
     clean_springer_nature_text_fragment,
     is_springer_nature_url,
-)
-from .html_springer_nature import (
-    is_springerlink_url as is_springerlink_url,
-)
-from .html_springer_nature import (
-    structured_article_roots as structured_article_roots,
+    is_springerlink_url,
 )
 
 
@@ -81,9 +76,6 @@ SPRINGER_FIGURE_LABEL_PATTERN = re.compile(
 )
 SPRINGER_FIGURE_PAGE_NUMBER_PATTERN = re.compile(
     r"/figures/(\d+[A-Za-z]?)\b", flags=re.IGNORECASE
-)
-SPRINGER_INLINE_EQUATION_URL_PATTERN = re.compile(
-    r"(?:ieq|math)[-_]?\d+", flags=re.IGNORECASE
 )
 SPRINGER_TABLE_LABEL_PATTERN = re.compile(
     rf"\b(?:{EXTENDED_DATA_TABLE_PREFIX_PATTERN}|{TABLE_LABEL_PREFIX_PATTERN})"

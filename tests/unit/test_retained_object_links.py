@@ -2,7 +2,7 @@
 
 import pytest
 
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers._mdpi_markdown import extract_markdown as extract_mdpi
 from paper_fetch.providers._science_html import finalize_extraction
 

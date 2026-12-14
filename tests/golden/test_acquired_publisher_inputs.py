@@ -13,7 +13,7 @@ from paper_fetch.extraction.html.assets import (
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
 from paper_fetch.models import RenderOptions
-from paper_fetch.providers import elsevier, frontiers, springer
+from paper_fetch.providers import _frontiers_assets, elsevier, frontiers, springer
 from paper_fetch.providers._iop_html import extract_supplementary_data_assets
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.service import build_fetch_envelope
@@ -254,13 +254,13 @@ def test_frontiers_actual_api_resolves_same_article_supplementary_link():
     )
     fixture = golden_corpus_fixture_for_doi(doi)
     client = frontiers.FrontiersClient(transport, {})
-    from paper_fetch.models import article_from_markdown
+    from paper_fetch.models.builders import article_from_markdown
     from paper_fetch.providers._article_markdown_jats import parse_jats_xml
 
     extraction = parse_jats_xml(
         fixture.raw_path.read_bytes(), source_url=fixture.source_url
     )
-    assets, _ = frontiers._normalize_frontiers_extracted_assets(
+    assets, _ = _frontiers_assets._normalize_frontiers_extracted_assets(
         extraction.assets, doi=doi, landing_url=fixture.landing_url
     )
     pending = [
@@ -290,8 +290,8 @@ def test_frontiers_actual_api_resolves_same_article_supplementary_link():
 
 @pytest.mark.parametrize("page_kind", ["excerpt", "captured"])
 def test_arxiv_same_version_ancillary_discovery_and_article_link_metadata(page_kind):
-    from paper_fetch.models import article_from_markdown
-    from paper_fetch.providers._arxiv_assets import discover_arxiv_ancillary_assets
+    from paper_fetch.models.builders import article_from_markdown
+    from paper_fetch.providers._arxiv_ancillary import discover_arxiv_ancillary_assets
     from paper_fetch.runtime import RuntimeContext
     from tests.support._paper_fetch_support import http_response
 

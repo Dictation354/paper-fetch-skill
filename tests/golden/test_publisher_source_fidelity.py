@@ -34,7 +34,7 @@ def _variant(fixture, source, tmp_path):
 
 
 def _render(article, refs="none", assets="all"):
-    from paper_fetch.models import filtered_body_sections
+    from paper_fetch.models.quality import filtered_body_sections
 
     for section in filtered_body_sections(article.sections):
         assert not (

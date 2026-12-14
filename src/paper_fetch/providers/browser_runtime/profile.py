@@ -58,7 +58,7 @@ def _metadata(path: Path) -> dict[str, Any]:
 def _native_stamp(path: Path, backend: str | None = None) -> str:
     """Detect native state changes made outside the context that produced a summary."""
     facts = []
-    backend = backend or selected_backend({}, provider="")
+    backend = backend or selected_backend(provider="")
     firefox = (
         "cookies.sqlite",
         "cookies.sqlite-wal",

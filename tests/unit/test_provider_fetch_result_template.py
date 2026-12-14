@@ -7,10 +7,10 @@ from dataclasses import replace
 from pathlib import Path
 
 from paper_fetch.artifacts import ArtifactStore
-from paper_fetch.models import article_from_markdown
+from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
-    ProviderWaterfallStep,
+    WaterfallStep,
     run_provider_waterfall,
 )
 from paper_fetch.providers.base import (
@@ -50,7 +50,7 @@ def _payload(
 
 class ProviderWaterfallRunnerTests(unittest.TestCase):
     def test_step_default_continue_codes_match_provider_fallback_contract(self) -> None:
-        step = ProviderWaterfallStep(label="html", run=lambda _state: _payload())
+        step = WaterfallStep(label="html", run=lambda _state: _payload())
 
         self.assertEqual(step.continue_codes, DEFAULT_WATERFALL_CONTINUE_CODES)
 
@@ -75,19 +75,19 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
 
         payload = run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="html",
                     run=first,
                     failure_event=trace_event("fulltext", "template_html", "fail"),
                     failure_warning="trying pdf",
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="pdf",
                     run=second,
                     success_events=(trace_event("fulltext", "template_pdf", "ok"),),
                     success_warning="pdf success",
                 ),
-                ProviderWaterfallStep(label="unused", run=third),
+                WaterfallStep(label="unused", run=third),
             ]
         )
 
@@ -120,14 +120,14 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
         with self.assertRaises(ProviderFailure) as raised:
             run_provider_waterfall(
                 [
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="html",
                         run=lambda _state: (_ for _ in ()).throw(
                             ProviderFailure("no_result", "HTML failed.")
                         ),
                         failure_event=trace_event("fulltext", "template_html", "fail"),
                     ),
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="pdf",
                         run=lambda _state: (_ for _ in ()).throw(
                             ProviderFailure("no_result", "PDF failed.")
@@ -156,7 +156,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
         with self.assertRaises(ProviderFailure) as raised:
             run_provider_waterfall(
                 [
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="html",
                         run=lambda _state: (_ for _ in ()).throw(
                             ProviderFailure(
@@ -188,7 +188,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
         with self.assertRaises(ProviderFailure) as raised:
             run_provider_waterfall(
                 [
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="html",
                         run=lambda _state: (_ for _ in ()).throw(
                             ProviderFailure(
@@ -200,7 +200,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
                         ),
                         failure_event=trace_event("fulltext", "template_html", "fail"),
                     ),
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="pdf",
                         run=lambda _state: (_ for _ in ()).throw(
                             ProviderFailure("no_access", "PDF was blocked.")
@@ -233,7 +233,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
         with self.assertRaises(ProviderFailure) as raised:
             run_provider_waterfall(
                 [
-                    ProviderWaterfallStep(
+                    WaterfallStep(
                         label="html",
                         run=lambda _state: (_ for _ in ()).throw(
                             ProviderFailure(
@@ -329,12 +329,12 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
 
         payload = run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="html",
                     run=first,
                     failure_event=trace_event("fulltext", "template_html", "fail"),
                 ),
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="conditional",
                     run=skipped,
                     condition=lambda state: state.failure("html") is None,
@@ -342,7 +342,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
                         "fulltext", "template_conditional", "fail"
                     ),
                 ),
-                ProviderWaterfallStep(label="pdf", run=second),
+                WaterfallStep(label="pdf", run=second),
             ]
         )
 
@@ -365,7 +365,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
 
         result = run_provider_waterfall(
             [
-                ProviderWaterfallStep(
+                WaterfallStep(
                     label="pdf",
                     run=lambda _state: payload,
                     success_events=(

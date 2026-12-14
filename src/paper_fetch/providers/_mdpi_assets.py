@@ -28,9 +28,9 @@ from ._mdpi_dom import (
     _mark_article_regions,
     _merge_gallery_copies,
     _normalize_mdpi_dom,
-    _restore_mdpi_lazy_math,
     _select_article_container,
 )
+from ._mdpi_math import _restore_mdpi_lazy_math
 
 
 def mark_inline_assets(markdown_text: str, assets: list[Any], source: str) -> None:

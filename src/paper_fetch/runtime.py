@@ -319,9 +319,6 @@ class RuntimeContext:
         )
         return min(remaining, max(0.0, maximum)) if maximum is not None else remaining
 
-    def admit_browser(self, config: Any) -> Any:
-        return self.new_browser_context_for_runtime_config(config)
-
     def browser_remaining_timeout_ms(
         self, maximum_ms: int, *, minimum_ms: int = 1
     ) -> int:

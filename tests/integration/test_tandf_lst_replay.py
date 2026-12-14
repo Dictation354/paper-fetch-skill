@@ -18,7 +18,8 @@ from paper_fetch.extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
 )
-from paper_fetch.models import EXTRACTION_REVISION, RenderOptions
+from paper_fetch.models import RenderOptions
+from paper_fetch.models.schema import EXTRACTION_REVISION
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,

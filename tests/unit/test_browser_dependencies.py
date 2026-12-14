@@ -41,11 +41,11 @@ def test_supported_platforms_use_pinned_browser_packages(
     monkeypatch.setattr(policy, "sys", SimpleNamespace(platform=system))
     monkeypatch.setattr(policy, "platform", SimpleNamespace(machine=lambda: machine))
     assert policy.supported_platform()
-    assert policy.selected_backend({}, provider="pnas") == "scrapling"
+    assert policy.selected_backend(provider="pnas") == "scrapling"
     assert policy.engine_name() == "chromium"
     pins = policy.browser_package_pins()
     byparr = system in {"linux", "win32"} and machine.lower() in {"x86_64", "amd64"}
-    assert policy.selected_backend({}, provider="ams") == (
+    assert policy.selected_backend(provider="ams") == (
         "byparr" if byparr else "scrapling"
     )
     assert set(pins) <= active.keys()

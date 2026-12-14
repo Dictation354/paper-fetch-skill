@@ -30,7 +30,7 @@ from ..markdown.images import render_markdown_image
 from ..models import AssetProfile, Section
 from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_doi
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..reason_codes import IDENTITY_MISMATCH
@@ -616,13 +616,14 @@ def extract_markdown(
         )
     title = str(html_metadata.get("title") or metadata.get("title") or "")
     markdown, payload = source_section_payload(sections, title=title)
-    diagnostics = HtmlQualityAssessor("rsc").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         {
             **metadata,
             "title": title,
             "abstract": payload["abstract_text"] or metadata.get("abstract"),
         },
+        provider="rsc",
         html_text=html_text,
         title=title,
         final_url=source_url,

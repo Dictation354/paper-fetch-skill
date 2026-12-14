@@ -25,10 +25,11 @@ from ..extraction.markdown_render.sections import (
     source_selector,
 )
 from ..formula.validation import capture_formula_diagnostics
-from ..models import Section, SemanticLosses, normalize_markdown_text
+from ..models import Section, SemanticLosses
+from ..models.markdown import normalize_markdown_text
 from ..provider_catalog import host_matches_domain
 from ..quality.html_availability import (
-    HtmlQualityAssessor,
+    assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
 from ..reason_codes import OFFICIAL_FULL_SIZE_NOT_EXPOSED
@@ -41,52 +42,20 @@ from ._html_authors import (
 )
 from ._html_references import _clean_reference_text, _reference_doi, _reference_year
 from ._reference_doi import reference_doi
-from ._tandf_dom import TANDF_DOM_CHROME_SELECTORS as TANDF_DOM_CHROME_SELECTORS
-from ._tandf_dom import _drop_tandf_formula_previews as _drop_tandf_formula_previews
 from ._tandf_dom import (
-    _normalize_tandf_reference_controls as _normalize_tandf_reference_controls,
+    TANDF_DOM_CHROME_SELECTORS,
+    _drop_tandf_formula_previews,
+    _normalize_tandf_reference_controls,
+    prepare_source_images,
+    tandf_asset_body_container,
+    tandf_before_block_normalization,
 )
-from ._tandf_dom import prepare_source_images as prepare_source_images
 from ._tandf_dom import refine_selected_container as refine_selected_container
-from ._tandf_dom import tandf_asset_body_container as tandf_asset_body_container
-from ._tandf_dom import (
-    tandf_before_block_normalization as tandf_before_block_normalization,
-)
-from ._tandf_page import (
-    _hydrate_tandf_figure_originals as _hydrate_tandf_figure_originals,
-)
+from ._tandf_page import _hydrate_tandf_figure_originals
 from ._tandf_page import prepare_browser_page as prepare_browser_page
 from ._tandf_tables import (
-    _TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT as _TANDF_FETCH_TABLE_CSV_BATCH_SCRIPT,
+    _hydrate_tandf_embedded_tables,
 )
-from ._tandf_tables import (
-    _TANDF_INJECT_TABLE_BATCH_SCRIPT as _TANDF_INJECT_TABLE_BATCH_SCRIPT,
-)
-from ._tandf_tables import _TANDF_MAX_TABLE_CSV_CHARS as _TANDF_MAX_TABLE_CSV_CHARS
-from ._tandf_tables import (
-    _TANDF_READ_EMBEDDED_TABLES_SCRIPT as _TANDF_READ_EMBEDDED_TABLES_SCRIPT,
-)
-from ._tandf_tables import _TANDF_TABLE_BATCH_SIZE as _TANDF_TABLE_BATCH_SIZE
-from ._tandf_tables import (
-    _TANDF_TABLE_DOWNLOAD_SELECTOR as _TANDF_TABLE_DOWNLOAD_SELECTOR,
-)
-from ._tandf_tables import _apply_tandf_table_batch as _apply_tandf_table_batch
-from ._tandf_tables import (
-    _collect_tandf_csv_table_entries as _collect_tandf_csv_table_entries,
-)
-from ._tandf_tables import _fetch_tandf_csv_table_batch as _fetch_tandf_csv_table_batch
-from ._tandf_tables import (
-    _hydrate_tandf_csv_table_batch as _hydrate_tandf_csv_table_batch,
-)
-from ._tandf_tables import (
-    _hydrate_tandf_embedded_tables as _hydrate_tandf_embedded_tables,
-)
-from ._tandf_tables import (
-    _hydrate_tandf_embedded_tables_from_page as _hydrate_tandf_embedded_tables_from_page,
-)
-from ._tandf_tables import _tandf_document_root as _tandf_document_root
-from ._tandf_tables import _tandf_table_deadline as _tandf_table_deadline
-from ._tandf_tables import _tandf_viewer_payload as _tandf_viewer_payload
 from .atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,
     _normalize_inline_formula_image_nodes,
@@ -382,9 +351,10 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     quality_metadata = dict(metadata or {})
     if payload["abstract_text"]:
         quality_metadata["abstract"] = payload["abstract_text"]
-    diagnostics = HtmlQualityAssessor("tandf").assess(
+    diagnostics = assess_html_fulltext_availability(
         markdown,
         quality_metadata,
+        provider="tandf",
         title=title,
         final_url=source_url,
         html_text=html_text,

@@ -44,8 +44,6 @@ if TYPE_CHECKING:
     from ..metadata.types import ProviderMetadata
     from ..models import ArticleModel, AssetProfile
     from ..runtime import RuntimeContext
-    from ._result import ResultAssemblyPolicy
-    from ._waterfall import WaterfallStep
 
 
 def _module_available(module_name: str) -> bool:
@@ -58,7 +56,7 @@ def _module_available(module_name: str) -> bool:
 def restricted_provider_result(
     provider: str, metadata: Mapping[str, Any], failure: Any
 ) -> ProviderFetchResult:
-    from ..models import metadata_only_article
+    from ..models.builders import metadata_only_article
     from ..models.quality import apply_quality_assessment
     from ..models.schema import SourceKind
 
@@ -118,7 +116,6 @@ class ProviderClient:
 
     name = "provider"
     official_provider = True
-    waterfall_steps: tuple[WaterfallStep, ...] = ()
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
         raise ProviderFailure(
@@ -160,14 +157,6 @@ class ProviderClient:
             artifact_store=artifact_store,
             context=context,
         )
-
-    def result_assembly_policy(self) -> ResultAssemblyPolicy:
-        from ._result import ResultAssemblyPolicy
-
-        return ResultAssemblyPolicy()
-
-    def result_provider_name(self, raw_payload: RawFulltextPayload) -> str:
-        return raw_payload.provider or self.name
 
     def _runtime_context(
         self, context: RuntimeContext | None, *, output_dir: Path | None = None
@@ -377,20 +366,8 @@ class ProviderClient:
         *,
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
-        if self.waterfall_steps:
-            from ._waterfall import run_provider_waterfall
-
-            return run_provider_waterfall(
-                self.waterfall_steps,
-                doi,
-                metadata,
-                context=context,
-                client=self,
-                invoke_with_request=True,
-            )
         raise NotImplementedError(
-            f"{self.__class__.__name__} must override fetch_raw_fulltext() "
-            "or declare waterfall_steps."
+            f"{type(self).__name__} must override fetch_raw_fulltext()."
         )
 
     def to_article_model(

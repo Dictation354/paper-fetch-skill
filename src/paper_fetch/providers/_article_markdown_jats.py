@@ -22,24 +22,15 @@ from ._article_markdown_jats_blocks import (
     _element_id,
     _supplementary_entries,
 )
-from ._jats_blocks import _render_blocks as _render_blocks
-from ._jats_blocks import _source_children as _source_children
-from ._jats_body import JatsBodyAvailability as JatsBodyAvailability
-from ._jats_body import JatsExtraction as JatsExtraction
 from ._jats_body import (
+    JatsExtraction,
     _source_sections,
 )
-from ._jats_body import assess_jats_body_availability as assess_jats_body_availability
-from ._jats_front import _front_sections as _front_sections
-from ._jats_front import _note_heading as _note_heading
-from ._jats_metadata import _article_meta as _article_meta
-from ._jats_metadata import _extract_contrib_name as _extract_contrib_name
-from ._jats_metadata import _text_from_first_descendant as _text_from_first_descendant
-from ._jats_metadata import extract_jats_authors as extract_jats_authors
-from ._jats_metadata import extract_jats_metadata as extract_jats_metadata
-from ._jats_references import _reference_doi as _reference_doi
-from ._jats_references import _reference_year as _reference_year
-from ._jats_references import extract_jats_references as extract_jats_references
+from ._jats_metadata import (
+    _article_meta,
+    extract_jats_metadata,
+)
+from ._jats_references import extract_jats_references
 
 
 @formula_document(new_document=True)
@@ -121,12 +112,4 @@ def parse_jats_xml(
     )
 
 
-__all__ = [
-    "JatsBodyAvailability",
-    "JatsExtraction",
-    "assess_jats_body_availability",
-    "extract_jats_authors",
-    "extract_jats_metadata",
-    "extract_jats_references",
-    "parse_jats_xml",
-]
+__all__ = ["parse_jats_xml"]

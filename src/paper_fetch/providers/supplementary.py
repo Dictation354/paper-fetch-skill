@@ -341,7 +341,7 @@ def _xml_candidates(client, doi, metadata):
 
 
 def _elsevier_materials(body, root):
-    from .elsevier import extract_elsevier_asset_references
+    from ._elsevier_assets import extract_elsevier_asset_references
 
     return [
         {
@@ -361,8 +361,8 @@ def _elsevier_materials(body, root):
 
 def _xml_index(client, doi, metadata, context):
     del context
-    from ._article_markdown_jats import extract_jats_metadata
     from ._article_markdown_jats_blocks import _supplementary_entries
+    from ._jats_metadata import extract_jats_metadata
 
     for url in _xml_candidates(client, doi, metadata):
         headers = (
@@ -418,7 +418,7 @@ def _xml_index(client, doi, metadata, context):
 
             assets = _normalize_plos_supplementary_assets(assets)
         if client.name == "frontiers":
-            from .frontiers import _normalize_frontiers_extracted_assets
+            from ._frontiers_assets import _normalize_frontiers_extracted_assets
 
             assets, _ = _normalize_frontiers_extracted_assets(
                 assets,
@@ -556,7 +556,7 @@ def _springer_attachment_scope(html_text: str, source_url: str):
 def inspect_springer_landing(
     client, metadata, result, context, browser_seed=None, *, recovering_cookie=False
 ):
-    from .springer import springer_cookie_error
+    from ._springer_attempt import springer_cookie_error
 
     cookie_error = springer_cookie_error(result.final_url)
     source_url = (
@@ -965,7 +965,7 @@ def fetch_provider_supplementary(
         )
     context.raise_if_cancelled()
     if client.name == "arxiv":
-        from ._arxiv_assets import discover_arxiv_ancillary_assets
+        from ._arxiv_ancillary import discover_arxiv_ancillary_assets
 
         arxiv_id = arxiv_id_from_query(str(metadata.get("arxiv_id") or doi))
         arxiv_id, discovery = discover_arxiv_ancillary_assets(
@@ -1114,7 +1114,7 @@ def fetch_provider_supplementary(
         candidate_headers_filter = None
         sensitive_headers: tuple[str, ...] = ()
         if client.name == "elsevier":
-            from .elsevier import _object_request_headers
+            from ._elsevier_assets import _object_request_headers
 
             download_headers = client._base_headers("*/*")
             candidate_headers_filter = _object_request_headers
