@@ -9,6 +9,10 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
+from ..extraction.html.formula_rules import (
+    FORMULA_IMAGE_ATTRS,
+    FORMULA_IMAGE_SRCSET_ATTRS,
+)
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.markdown_render.sections import (
     contributor_card_fields,
@@ -23,6 +27,7 @@ from ..formula.validation import capture_formula_diagnostics
 from ..markdown.images import render_markdown_image
 from ..models import Section, SemanticLosses
 from ..models.markdown import normalize_markdown_text
+from ..publisher_identity import extract_doi
 from ..quality.html_availability import (
     HtmlQualityAssessor,
     require_source_html_fulltext,
@@ -218,6 +223,10 @@ def _bibliography(article, source_url):
 
 
 def _prepare_objects(root, soup, source_url, losses):
+    # Formula normalization replaces images with Markdown before section rendering.
+    for image in root.select("img[src]"):
+        if image["src"]:
+            image["src"] = urljoin(source_url, image["src"])
     _normalize_display_formula_blocks(root, losses)
     _normalize_inline_math_nodes(root, losses)
     _normalize_inline_formula_image_nodes(root, losses)
@@ -412,10 +421,65 @@ def _figure_assets(html_text, source_url):
     ]
 
 
+def _register_legacy_graphics(body_html_text, source_url, assets):
+    """Use an unambiguous legacy CMS image on its existing source object."""
+    if "/assets/graphic/" not in body_html_text:
+        return
+    page = urlsplit(source_url)
+    doi = extract_doi(page.path.rstrip("/"))
+    hosts = {"pnas.org", "www.pnas.org"}
+    if page.hostname not in hosts or not doi:
+        return
+
+    by_anchor = {
+        (asset["kind"], asset["anchor_key"]): asset
+        for asset in assets
+        if asset.get("anchor_key") and asset.get("section") == "body"
+    }
+    soup = BeautifulSoup(body_html_text, "lxml")
+    preview = ".preview, .thumbnail, .thumb, [data-preview], [data-thumbnail]"
+    for owner in _roots(soup, 'figure.graphic, [role="math"], .display-formula'):
+        images = owner.select("img")
+        if len(images) != 1 or not images[0].get("src"):
+            continue
+        image = images[0]
+        figure = owner.name == "figure"
+        anchor = source_selector(owner if figure and not image.get("id") else image)
+        asset = by_anchor.get(("figure" if figure else "formula", anchor))
+        if not asset or asset.get("full_size_url") or asset.get("figure_page_url"):
+            continue
+
+        url = urljoin(source_url, image["src"])
+        parsed = urlsplit(url)
+        if (
+            url != asset["url"]
+            or parsed.scheme not in {"https", "http"}
+            or parsed.hostname not in hosts
+            or not re.fullmatch(
+                rf"/cms/{re.escape(doi)}/asset/[^/]+/assets/graphic/[^/]+",
+                parsed.path,
+                re.I,
+            )
+            or re.search(r"preview|thumb|small|low[-_]?res", url, re.I)
+            or owner.css.match(preview)
+            or owner.select_one(f"source, {preview}")
+            or image.find_parent("a", href=True)
+        ):
+            continue
+        if any(
+            node.get(attr) and urljoin(source_url, node[attr]) != url
+            for node in (owner, *owner.find_all(True))
+            for attr in (*FORMULA_IMAGE_ATTRS, *FORMULA_IMAGE_SRCSET_ATTRS)
+        ):
+            continue
+        asset["full_size_url"] = url
+        asset.pop("preview_accepted", None)
+
+
 def scoped_asset_extractor(
     body_html_text, source_url, *, asset_profile, supplementary_html_text=None
 ):
-    return extract_scoped_assets_with_policy(
+    assets = extract_scoped_assets_with_policy(
         body_html_text,
         source_url,
         asset_profile=asset_profile,
@@ -425,3 +489,5 @@ def scoped_asset_extractor(
             supplementary_extractor=_supplementary_files,
         ),
     )
+    _register_legacy_graphics(body_html_text, source_url, assets)
+    return assets

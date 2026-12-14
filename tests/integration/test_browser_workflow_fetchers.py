@@ -291,3 +291,101 @@ def test_tandf_image_navigation_preserves_response_bytes_without_dom_event_wait(
         assert result["url"] == target
         assert navigation.call_args.kwargs["wait_until"] == "commit"
         context.close()
+
+
+@pytest.mark.browser
+def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
+    tmp_path, monkeypatch
+):
+    from pathlib import Path
+
+    from paper_fetch.providers.base import ProviderContent
+    from paper_fetch.providers.browser_runtime import BrowserRuntimeConfig
+    from paper_fetch.providers.pnas import PnasClient
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import (
+        AssetContext,
+        discover_content_images,
+        fetch_selected_assets,
+    )
+    from tests.support._browser_workflow_deps import install_browser_workflow_deps
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.wiley_page_assets import png_bytes
+
+    doi = "10.1073/pnas.1222477110"
+    page = f"https://www.pnas.org/doi/full/{doi}"
+    path = f"/cms/{doi}/asset/abc/assets/graphic/eq.gif"
+    target = "https://www.pnas.org" + path
+    fragment = (
+        '<article><section id="bodymatter">'
+        f'<span role="math"><span class="inline-graphic"><img src="{path}"></span></span>'
+        f'<figure class="graphic"><img src="{path.replace("eq.gif", "fig.jpeg")}"></figure>'
+        "</section></article>"
+    )
+    content = ProviderContent(
+        route_kind="html",
+        source_url=page,
+        content_type="text/html",
+        body=fragment.encode(),
+    )
+    transport = FixtureHtmlTransport(
+        {target: http_response(target, b"Denied", "text/html", status_code=403)}
+    )
+    client = PnasClient(transport, {})
+    config = BrowserRuntimeConfig("pnas", doi, tmp_path, True, None)
+    fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
+        browser_context_seed_getter=lambda: {},
+        seed_urls_getter=lambda: [],
+        browser_options=fetcher_context.BrowserDocumentFetcherOptions(
+            runtime_config=config
+        ),
+    )
+    install_browser_workflow_deps(
+        client,
+        load_runtime_config=lambda *a, **kw: config,
+        ensure_runtime_ready=lambda config: None,
+        _build_shared_browser_image_fetcher=lambda **kw: fetcher,
+    )
+    # Isolate navigation after the browser request and in-page fetch fail.
+    monkeypatch.setattr(fetcher, "_payload_from_context_request", lambda url: None)
+    monkeypatch.setattr(fetcher, "_payload_from_page_fetch_url", lambda page, url: None)
+    body = png_bytes(22, 16)
+    with (
+        prepared_browser() as browser,
+        RuntimeContext(
+            env={}, transport=transport, clients={"pnas": client}
+        ) as runtime,
+    ):
+        context = browser.new_context()
+        context.route(
+            "**/*", lambda route: route.fulfill(body=body, content_type="image/png")
+        )
+        fetcher._context = context
+        fetcher._page = context.new_page()
+        assets = discover_content_images(
+            content,
+            provider="pnas",
+            article_identity=doi,
+            client=client,
+            context=runtime,
+        )
+        formula, figure = assets
+        assert figure["kind"] == "figure"
+        result = fetch_selected_assets(
+            AssetContext(
+                doi=doi,
+                provider="pnas",
+                source_url=page,
+                assets=assets,
+                discovery_complete=True,
+            ),
+            asset_ids=[formula["asset_id"]],
+            output_dir=str(tmp_path / "selected"),
+            runtime=runtime,
+        )
+        (saved,) = result["results"]
+        assert saved["status"] == "ok", saved
+        assert saved["asset_id"] == formula["asset_id"]
+        assert saved["download_url"] == target and saved["download_tier"] == "full_size"
+        assert Path(saved["path"]).read_bytes() == body
+        assert [c["url"] for c in transport.calls] == [target]

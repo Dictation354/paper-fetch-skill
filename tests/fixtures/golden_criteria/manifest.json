@@ -30665,6 +30665,19 @@
       },
       "fixture_family": "scenario"
     },
+    "pnas_1222477110": {
+      "doi": "10.1073/pnas.1222477110",
+      "publisher": "pnas",
+      "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.1222477110",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "fixture_family": "scenario",
+      "purpose": "PNAS legacy graphic and formula image URL, ownership and source order replay",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/_scenarios/pnas_1222477110/original.html",
+        "source.json": "tests/fixtures/golden_criteria/_scenarios/pnas_1222477110/source.json"
+      }
+    },
     "oxford_nwae442_html_quality": {
       "doi": "10.1093/nsr/nwae442",
       "publisher": "oxfordacademic",

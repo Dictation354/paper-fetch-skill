@@ -1165,6 +1165,7 @@ Taylor & Francis 的相邻 `.NLM_disp-formula-image`／`.NLM_disp-formula` 属�
 ### 按证据保留出版社图片候选与 arXiv 结构
 
 - ACS／Royal 的原始文章可能只有缩略图、查看器和 `DownloadImage.aspx` 包装；独立查看器中存在直链不能证明文章也有普通直链。保留同图、同 CDN 的解包装检查；ACS 仅使用正文提供的图片候选，Royal 因真实分组 figure 反例保留该路径。原文回归见 `tests/golden/test_requested_template_evidence.py`。
+- PNAS 在公式规范化前按实际文章 URL 解析相对图片地址，保留绝对地址的原域名。旧版正文 `figure.graphic`、`[role=math]` 和独立公式中的唯一源图，只有在 PNAS 官方域名、同篇 DOI 和 `/cms/<DOI>/asset/<标识>/assets/graphic/<文件>` 均匹配时，才登记为 `full_size_url`。显式原图和独立查看页沿用原规则。存在多个来源或预览标记时不提升。小尺寸公式图仍需精确匹配目标并通过图片和占位图校验，计入公式降级。该规则用于新提取与新索引，历史归档保持原样。[原始响应来源与脱敏记录](../tests/fixtures/golden_criteria/_scenarios/pnas_1222477110/source.json) · [正文与索引回放](../tests/golden/test_pnas_source_sections.py) · [构造的边界变体](../tests/unit/test_pnas_source_sections.py)
 - PNAS 仅下载原图，不下载 preview；仍可从已有 figure-page 入口识别原图，并保留原图的浏览器恢复；浏览器 canvas/已加载图片须精确匹配目标 URL，不能以页面上的 preview 替代原图。原图失败按现有失败／远程资产验收报告，不以缩略图冲销。`tests/unit/test_provider_asset_candidate_boundaries.py` 覆盖串行浏览器和普通执行路径。其它 provider 的 preview 契约不变。
 - arXiv HTML frontmatter 和 bibliography 只使用已验证的 LaTeXML 选择器，并通过官方摘要页和 ID 补齐 metadata。
 - Science 原生 canvas 导出字节单独记录 `capture_kind=browser_canvas_export`，HTTP 状态为未知。导出 helper 自带的 status 不能当成真实 HTTP 状态；文章导航 challenge 也不能替代图片请求 challenge。

@@ -537,7 +537,7 @@ def test_wiley_formula_policy_is_per_call(provider, size, tmp_path) -> None:
             calls.clear()
             page.wait_for_timeout.reset_mock()
             result = fetcher(url, asset)
-            small = provider == "wiley" and asset.get("kind") == "formula"
+            small = provider in {"wiley", "pnas"} and asset.get("kind") == "formula"
             target_match = provider == "pnas" or (
                 provider == "wiley" and asset.get("kind") == "figure"
             )
@@ -715,7 +715,7 @@ def test_formula_navigation_policy_is_per_call(provider, tmp_path) -> None:
         for asset in ({"kind": "formula"}, {"kind": "figure"}, {}, {"kind": "formula"}):
             order.reset_mock()
             result = fetcher(url, asset)
-            small = provider == "wiley" and asset.get("kind") == "formula"
+            small = provider in {"wiley", "pnas"} and asset.get("kind") == "formula"
             assert result["body"] == body
             figure = provider == "wiley" and asset.get("kind") == "figure"
             assert page.goto.call_args.kwargs["wait_until"] == (
@@ -727,6 +727,9 @@ def test_formula_navigation_policy_is_per_call(provider, tmp_path) -> None:
             )
             if small:
                 assert readiness.call_args.kwargs["allow_small_formula"] is True
+                assert readiness.call_args.kwargs["require_target_match"] is (
+                    provider == "pnas"
+                )
             if figure:
                 assert readiness.call_args.kwargs["allow_small_formula"] is False
                 assert readiness.call_args.kwargs["require_target_match"] is True

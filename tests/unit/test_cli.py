@@ -3180,3 +3180,48 @@ def test_doctor_catalog_is_shared_and_suggests_only_unique_provider_ids(capsys):
     with unittest.TestCase().assertRaises(SystemExit):
         paper_fetch_cli.main(["doctor", "--provider", "nature"])
     assert "springer" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "doi", ["10.5194/gmd-15-1875-2022", "10.1002/(SICI)1234<1:ABC>3.0.CO;2-X"]
+)
+def test_fetch_single_doi_shorthand(doi):
+    options = ["--output-dir", "papers", "--asset-profile", "body"]
+    standard = parser.parse_cli_command(["fetch", "--query", doi, *options])
+    assert parser.parse_cli_command(["fetch", doi, *options]) == standard
+    assert parser.parse_cli_command(["fetch", *options, doi]) == standard
+
+
+@pytest.mark.parametrize(
+    ("args", "hint"),
+    [
+        ([], "paper-fetch fetch"),
+        (["10.1000/a"], "paper-fetch fetch"),
+        (["--query", "10.1000/a"], "paper-fetch fetch"),
+        (["fetch", "https://doi.org/10.1000/a"], "--query"),
+        (["fetch", "a paper title"], "--query"),
+        (["fetch", "10.1000/a", "--query", "other"], "not allowed"),
+        (["fetch", "--query-file", "missing", "10.1000/a"], "not allowed"),
+        (["fetch", "10.1000/a", "--progress", "none", "10.1000/b"], "--query-file"),
+        (["fetch", "--query-file", "file1", "--query-file", "file2"], "--query-file"),
+        (["fetch", "--query", "a", "--query", "b"], "--query-file"),
+    ],
+)
+def test_invalid_fetch_queries_stop_before_dispatch(args, hint, monkeypatch, capsys):
+    monkeypatch.setattr(
+        paper_fetch_cli, "dispatch_command", lambda cmd: pytest.fail("dispatched")
+    )
+    with pytest.raises(SystemExit) as error:
+        paper_fetch_cli.main(args)
+    output = capsys.readouterr()
+    assert error.value.code == 2 and hint in output.err and not output.out
+
+
+@pytest.mark.parametrize("command", [[], ["fetch"]])
+def test_fetch_examples_are_visible_early(command, capsys):
+    with pytest.raises(SystemExit) as error:
+        paper_fetch_cli.main([*command, "--help"])
+    assert error.value.code == 0
+    lines = capsys.readouterr().out.splitlines()[:30]
+    assert "  paper-fetch fetch 10.5194/gmd-15-1875-2022 --output-dir ./papers" in lines
+    assert "  paper-fetch fetch --query-file dois.txt --output-dir ./papers" in lines

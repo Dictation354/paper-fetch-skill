@@ -246,6 +246,11 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     other_project = tmp_path / "another-project"
     other_project.mkdir()
     other = fetch(other_project)
+    wrong_level = lookup(tmp_path, tmp_path)
+    assert wrong_level.returncode == 1
+    assert json.loads(wrong_level.stdout)["status"] == "not_found"
+    assert wrong_level.stderr.count(".paper-fetch-results") == 1
+    assert not lookup(tmp_path, project).stderr
     assert json.loads(lookup(project, other_project).stdout) == other
 
     other_manifest = Path(other["manifest_path"])
@@ -384,6 +389,13 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     process = lookup("10.1000/example\n")
     assert process.returncode == 0
     assert json.loads(process.stdout) == {**first, "index": 1}
+    command[-1] = str(tmp_path)
+    command.extend(["--output-dir", str(tmp_path)])
+    miss = lookup("10.1000/example\n10.1000/missing\n")
+    assert miss.returncode == 1 and miss.stderr.count(".paper-fetch-results") == 1
+    assert all(
+        json.loads(line)["status"] == "not_found" for line in miss.stdout.splitlines()
+    )
 
 
 def _auth_process(script, path, *args):
@@ -703,3 +715,45 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
             hit["acceptance"]["formula_fallback_count"],
             hit["acceptance"]["formula_missing_count"],
         ) == counts[hit["doi"]]
+
+
+def test_fetch_shorthand_process_and_invalid_arguments(tmp_path):
+    doi = "10.1000/example"
+    script = """
+        from paper_fetch import cli
+        from paper_fetch.cli import fetch_runner
+        from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
+        fetch_runner.resolve_paper = lambda q, **kw: sample_resolved_query(q)
+        fetch_runner.fetch_paper = lambda q, **kw: sample_envelope(modes=set(kw['modes']), doi=q)
+        raise SystemExit(cli.main())
+    """
+    out = tmp_path / "papers"
+
+    def run(*args):
+        return subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                textwrap.dedent(script),
+                *args,
+                "--output-dir",
+                str(out),
+            ],
+            cwd=REPO_ROOT,
+            env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")},
+            capture_output=True,
+            text=True,
+            timeout=15,
+        )
+
+    for args, hint in [
+        ([doi], "paper-fetch fetch"),
+        (["fetch", doi, doi], "--query-file"),
+    ]:
+        failed = run(*args)
+        assert failed.returncode == 2 and hint in failed.stderr and not failed.stdout
+        assert not out.exists()
+    process = run("fetch", doi)
+    assert process.returncode == 0, process.stderr
+    receipt = json.loads(process.stdout)
+    assert receipt["doi"] == doi and Path(receipt["body_path"]).is_file()

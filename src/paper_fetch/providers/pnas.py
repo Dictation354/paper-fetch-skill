@@ -78,6 +78,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         supplement_activate=_activate_attachment,
         target_match_kinds=("*",),
         context_request_first=True,
+        small_formula_images=True,
     ),
     browser_page_policy=BrowserPagePolicy(
         empty_request=_is_sidebar_metrics_url,

@@ -171,3 +171,74 @@ def test_table_asset_requires_an_owned_table_and_keeps_real_images(body_scope):
     )
     assert "Table 1. Counts" in md and "| 42" in md and "Source note." in md
     assert "https://www.pnas.org/cell.png" in md
+
+
+# Constructed variants of the three structures in the 1222477110 response.
+_GRAPHIC = "/cms/10.1073/pnas.1222477110/asset/abc/assets/graphic/pnas.1222477110i1.gif"
+_PAGE = "https://www.pnas.org/doi/full/10.1073/pnas.1222477110"
+
+
+def _body_images(fragment, page=_PAGE):
+    from paper_fetch.providers import _pnas_html
+    from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
+        extract_browser_workflow_asset_html_scopes,
+    )
+
+    body, _ = extract_browser_workflow_asset_html_scopes(
+        f'<article><section id="bodymatter">{fragment}</section></article>',
+        page,
+        "pnas",
+    )
+    return _pnas_html.scoped_asset_extractor(body, page, asset_profile="body")
+
+
+@pytest.mark.parametrize("host", ["pnas.org", "www.pnas.org"])
+def test_single_source_graphics_resolve_against_actual_page(host):
+    absolute = "https://pnas.org" + _GRAPHIC
+    figure = _GRAPHIC.replace("i1.gif", "fig01.jpeg")
+    equation = _GRAPHIC.replace("i1.gif", "eq1.jpeg")
+    rows = _body_images(
+        f'<span role="math"><span class="inline-graphic"><img src="{absolute}"></span></span>'
+        f'<figure class="graphic" id="f1"><img src="{figure}"></figure>'
+        f'<div class="display-formula"><div role="math"><div class="inner"><img src="{equation}"></div></div></div>',
+        _PAGE.replace("www.pnas.org", host),
+    )
+    assert [a["kind"] for a in rows] == ["formula", "figure", "formula"]
+    assert [a["full_size_url"] for a in rows] == [
+        absolute,
+        f"https://{host}{figure}",
+        f"https://{host}{equation}",
+    ]
+    assert rows[1]["anchor_key"] == "#f1"
+
+
+@pytest.mark.parametrize(
+    "fragment",
+    [
+        f'<img src="{_GRAPHIC.replace("1222477110", "1222477111")}">',
+        f'<img src="https://other.test{_GRAPHIC}">',
+        f'<img src="{_GRAPHIC.replace("graphic/", "images/")}">',
+        f'<img src="{_GRAPHIC}?size=small">',
+        f'<span data-src="/alternative.gif"><img src="{_GRAPHIC}"></span>',
+        f'<img class="preview" src="{_GRAPHIC}">',
+        f'<img src="{_GRAPHIC}" srcset="/other.gif 2x">',
+        f'<img src="{_GRAPHIC}"><img src="/other.gif">',
+        f'<picture><source srcset="/other.gif"><img src="{_GRAPHIC}"></picture>',
+        f'<a href="/viewer"><img src="{_GRAPHIC}"></a>',
+    ],
+)
+def test_ambiguous_or_foreign_formula_is_not_an_original(fragment):
+    rows = _body_images(f'<span role="math">{fragment}</span>')
+    assert rows and not any(a.get("full_size_url") for a in rows)
+
+
+def test_legacy_figure_preserves_original_viewer_and_body_scope():
+    url = _GRAPHIC.replace("i1.gif", "fig01.jpeg")
+    explicit, viewer, ordinary = _body_images(
+        f'<figure class="graphic"><img src="{url}" data-original="/full.jpg"></figure>'
+        f'<figure class="graphic"><img src="{url}"><a href="/view">Open in viewer</a></figure>'
+        f'<figure><img src="{url}"></figure>'
+    )
+    assert explicit["full_size_url"] == "https://www.pnas.org/full.jpg"
+    assert viewer["figure_page_url"] == "https://www.pnas.org/view"
+    assert "full_size_url" not in viewer and "full_size_url" not in ordinary

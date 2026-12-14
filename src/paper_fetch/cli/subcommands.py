@@ -48,6 +48,16 @@ if TYPE_CHECKING:
     from ..targeted_assets import AssetContext
 
 
+def _warn_missing_results(command: LookupCommand) -> None:
+    for directory in dict.fromkeys(path.absolute() for path in command.output_dirs):
+        if not (directory / ".paper-fetch-results").is_dir():
+            print(
+                f"lookup: {directory} has no .paper-fetch-results directory. "
+                "Check that --output-dir points to its immediate parent.",
+                file=sys.stderr,
+            )
+
+
 def run_lookup_command(command: LookupCommand) -> int:
     if command.queries:
         misses = False
@@ -60,6 +70,8 @@ def run_lookup_command(command: LookupCommand) -> int:
             if DOI_PATTERN.fullmatch(doi) or SICI_DOI_PATTERN.fullmatch(doi)
         }
         receipts = lookup_receipts(tuple(valid), command.output_dirs)
+        if valid - receipts.keys():
+            _warn_missing_results(command)
         for index, query, doi in queries:
             result: dict[str, Any] = {
                 "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
@@ -82,6 +94,8 @@ def run_lookup_command(command: LookupCommand) -> int:
         if command.doi is not None
         else None
     )
+    if single_receipt is None:
+        _warn_missing_results(command)
     result = (
         single_receipt
         if single_receipt is not None

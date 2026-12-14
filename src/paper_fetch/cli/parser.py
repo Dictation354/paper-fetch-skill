@@ -39,6 +39,12 @@ from .commands import (
     UpdateCommand,
 )
 
+_FETCH_EXAMPLES = """
+Examples:
+  paper-fetch fetch 10.5194/gmd-15-1875-2022 --output-dir ./papers
+  paper-fetch fetch --query-file dois.txt --output-dir ./papers
+  paper-fetch fetch --query 10.5194/gmd-15-1875-2022 --output-dir ./papers"""
+
 _BATCH_CONCURRENCY_HELP = (
     "Maximum concurrent papers for --query-file "
     f"({MIN_BATCH_WORKERS}-{MAX_BATCH_WORKERS}, default %(default)s)."
@@ -124,13 +130,25 @@ def _doctor_provider(value: str) -> str:
     )
 
 
+def _is_doi(value: str) -> bool:
+    return bool(DOI_PATTERN.fullmatch(value) or SICI_DOI_PATTERN.fullmatch(value))
+
+
+def _positional_doi(value: str) -> str:
+    if not _is_doi(value):
+        raise argparse.ArgumentTypeError(
+            "expected a DOI. Use --query for URLs or titles"
+        )
+    return value
+
+
 class _SingleFetchQuery(argparse.Action):
     def __call__(self, parser, namespace, values, option_string=None):
         if option_string == "--doi":
             parser.error("use fetch --query <DOI> to fetch a paper by DOI")
         if getattr(namespace, self.dest, None) is not None:
             parser.error(
-                "fetch accepts --query once; use --query-file for multiple papers"
+                f"fetch accepts {option_string} once. Use --query-file for multiple papers"
             )
         setattr(namespace, self.dest, values)
 
@@ -158,6 +176,13 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     )
     query_group = parser.add_mutually_exclusive_group()
     query_group.add_argument(
+        "positional_doi",
+        metavar="DOI",
+        nargs="?",
+        type=_positional_doi,
+        help="Single DOI shorthand for --query DOI.",
+    )
+    query_group.add_argument(
         "--query",
         action=_SingleFetchQuery,
         default=None,
@@ -179,6 +204,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     )
     query_group.add_argument(
         "--query-file",
+        action=_SingleFetchQuery,
         default=None,
         help="Batch mode: read one DOI, paper landing URL, or title query per line.",
     )
@@ -407,8 +433,10 @@ def _build_parser_bundle() -> tuple[
 ]:
     parser = argparse.ArgumentParser(
         prog="paper-fetch",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         description=(
             "Fetch AI-friendly paper full text and manage browser-backed provider access."
+            + _FETCH_EXAMPLES
         ),
         epilog="Doctor performs static, network-free checks.",
     )
@@ -429,13 +457,16 @@ def _build_parser_bundle() -> tuple[
     fetch_parser = subparsers_action.add_parser(
         "fetch",
         help="Fetch one paper or a query-file batch.",
+        usage="%(prog)s (DOI | --query QUERY | --query-file PATH) [options]",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
         description=(
-            "Fetch AI-friendly full text for a paper by DOI, URL, or title. "
-            "Browser routes use the managed backend for this platform."
+            "Fetch AI-friendly full text for a paper by DOI, URL, or title."
+            "\nBrowser routes use the managed backend for this platform."
+            + _FETCH_EXAMPLES
         ),
         epilog=(
-            "For a retained paper, run paper-fetch lookup --doi DOI --output-dir DIR first. "
-            "To fetch and save a receipt: paper-fetch fetch --query DOI --output-dir DIR > receipt.json. "
+            "For a retained paper, run paper-fetch lookup --doi DOI --output-dir DIR first.\n"
+            "To fetch and save a receipt: paper-fetch fetch --query DOI --output-dir DIR > receipt.json.\n"
             "See `paper-fetch doctor --catalog` for the browser catalog."
         ),
     )
@@ -625,10 +656,7 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
         target != "supplementary"
         or batch_mode
         or not ns.query
-        or not (
-            DOI_PATTERN.fullmatch(normalize_doi(ns.query))
-            or SICI_DOI_PATTERN.fullmatch(normalize_doi(ns.query))
-        )
+        or not _is_doi(normalize_doi(ns.query))
         or artifact_mode == "none"
         or asset_profile == "none"
     ):
@@ -706,9 +734,11 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
 def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
     command_name = str(ns.command)
     if command_name == "fetch":
+        if ns.positional_doi is not None:
+            ns.query = ns.positional_doi
         if ns.query is None and ns.query_file is None:
             raise CliUsageError(
-                "one of the arguments --query --query-file is required",
+                "provide a DOI, --query or --query-file",
                 command="fetch",
             )
         options = resolve_fetch_options(ns)
@@ -730,9 +760,7 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
 
     if command_name == "lookup":
         doi = normalize_doi(ns.doi) if ns.doi is not None else None
-        if doi is not None and not (
-            DOI_PATTERN.fullmatch(doi) or SICI_DOI_PATTERN.fullmatch(doi)
-        ):
+        if doi is not None and not _is_doi(doi):
             raise CliUsageError("--doi requires a valid DOI.", command="lookup")
         output_dirs = tuple(path.expanduser() for path in ns.output_dir)
         if any(path.exists() and not path.is_dir() for path in output_dirs):
@@ -816,5 +844,19 @@ def parse_cli_command(
     """Parse CLI arguments into a strongly typed command object."""
 
     active_parser = parser if parser is not None else build_parser()
-    ns = active_parser.parse_args(list(argv))
+    if (
+        not argv
+        or _is_doi(argv[0])
+        or argv[0] in {"--query", "--query-file", "--output-dir"}
+    ):
+        active_parser.error(
+            "use paper-fetch fetch <DOI> or paper-fetch fetch --query QUERY"
+        )
+    ns, extras = active_parser.parse_known_args(list(argv))
+    if extras:
+        if ns.command == "fetch" and any(_is_doi(arg) for arg in extras):
+            active_parser.error(
+                "fetch accepts one DOI. Use --query-file for multiple papers"
+            )
+        active_parser.error("unrecognized arguments: " + " ".join(extras))
     return _command_from_namespace(ns)

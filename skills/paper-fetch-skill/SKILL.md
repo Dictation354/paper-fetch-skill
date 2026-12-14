@@ -14,6 +14,8 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 | `resolve` / `check` | `--query QUERY` 或 `--query-file PATH`，分别解析身份、探测全文可用性 |
 | `fetch-assets` | `--manifest PATH` 或 `--query QUERY`，按 `--asset-id`、`--asset-url` 或 `--kind` 定向下载 |
 
+单篇 DOI 可简写为 `paper-fetch fetch 10.5194/gmd-15-1875-2022 --output-dir ./papers`。URL、标题和其他查询使用 `--query`。多篇用 `--query-file`，每行一个查询。
+
 ## 项目中先复用，再补缺
 
 1. 仅读正文时先按 DOI 检查项目索引和本地文件。用 `paper-fetch lookup --doi DOI --output-dir DIR`，多篇用一次 `lookup --query-file dois.txt --output-dir DIR`。命中直接读 `body_path`，只把确认缺失的 `not_found` 项交给 `fetch`。缺几张图时用原 `manifest_path` 调用 `fetch-assets`。
@@ -22,7 +24,10 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 ```bash
 paper-fetch fetch --query "$doi" --output-dir ./papers --reuse-existing > receipt.json
 paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing > receipts.jsonl
+jq -c '[.doi, .acceptance.has_fulltext, .target_satisfied, .body_path]' receipt.json
 ```
+
+`lookup` 命中时可读取正文。若 `target_satisfied=false`，`lookup.fulltext_verified=true` 表示正文已核验。`lookup.target_reason=supplementary_evidence_missing` 表示历史归档缺少附件验收记录，不能据此断定附件下载失败。
 
 **保存回执请重定向 stdout。** `--output FILE` 导出论文，默认写 Markdown，即使文件名是 `receipt.json` 也不会写入回执。阅读正文无需加 `--save-markdown`。长期归档请保留 `.paper-fetch-results` 及关联文件。
 

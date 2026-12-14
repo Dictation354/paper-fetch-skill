@@ -202,11 +202,11 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         self.assertTrue(info["availability_diagnostics"]["accepted"])
         self.assertIn(
-            "![Formula](/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m01.jpeg)",
+            "![Formula](https://www.pnas.org/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m01.jpeg)",
             markdown,
         )
         self.assertIn(
-            "![Formula](/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m02.jpeg)",
+            "![Formula](https://www.pnas.org/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m02.jpeg)",
             markdown,
         )
         self.assertIn(
@@ -214,11 +214,11 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             markdown,
         )
         self.assertNotIn(
-            "![Figure 2](/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m02.jpeg)",
+            "![Figure 2](https://www.pnas.org/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m02.jpeg)",
             markdown,
         )
         self.assertNotIn(
-            "![Figure](/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m02.jpeg)",
+            "![Figure](https://www.pnas.org/cms/10.1073/pnas.0810156106/asset/formula/assets/graphic/zpq01009-6960-m02.jpeg)",
             markdown,
         )
 

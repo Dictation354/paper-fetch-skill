@@ -5011,7 +5011,7 @@
     "tests/golden/test_pnas_source_sections.py": {
       "default": {
         "kind": "content",
-        "scope": "PNAS 2406303121 存档中的作者注记、附件和摘要注册控件。",
+        "scope": "PNAS 2406303121 的作者注记、附件和摘要控件，以及 1222477110 的插图、公式与正文位置。",
         "primary": [
           "source"
         ],

@@ -18,12 +18,15 @@
 
 ```bash
 paper-fetch fetch --progress text --query "10.1186/1471-2105-11-421"
-paper-fetch fetch --query DOI --output-dir ./papers
+paper-fetch fetch --query 10.5194/gmd-15-1875-2022 --output-dir ./papers
+paper-fetch fetch 10.5194/gmd-15-1875-2022 --output-dir ./papers
 paper-fetch fetch --query DOI --output - --format markdown
 paper-fetch lookup --doi DOI --output-dir ./papers
 paper-fetch resolve --query "paper title"
 paper-fetch check --query-file queries.txt --batch-concurrency 4
 ```
+
+单篇通用写法为 `paper-fetch fetch --query QUERY`。单个 DOI（含 SICI DOI）可省略 `--query`，放在 `fetch` 的选项前或后。URL、标题和其他查询仍须使用 `--query`。位置 DOI、`--query` 和 `--query-file` 三选一。省略子命令、重复查询参数或传入多个位置 DOI 均在抓取前退出 2。多篇用 `--query-file`。
 
 标题解析先用 Crossref `query.bibliographic` 查询 5 条。没有唯一匹配时再用 `query.title` 查询最多 20 条，按规范化 DOI 去重并重新评分，仍有歧义时返回得分最高的 5 条。对于 `Wind increases leaf water use efficiency Schymanski 2016` 这样的输入，候选元数据须同时印证题名、作者姓氏和年份才能按结构化信息评分。分差不足时仍返回候选。
 
@@ -56,7 +59,7 @@ paper-fetch fetch --query "$doi" --format json --output article.json > receipt.j
 
 回执独立契约为 `paper-fetch/receipt`、`schema_version=2`，顶层保留便捷字段 index/query、identity/doi、status、target_satisfied、error、acceptance（七分面状态、has_fulltext/has_abstract、token_estimate 与 asset_summary）、content_kind、source/acquisition、body_path、section_index_path、manifest_path、diagnostic_paths、image_index_path、output_paths、truncated/truncation_reason 及 fallback_codes/warning_codes/failure_codes。请求资产时，`asset_summary` 包含 `requested`、`profile`、`discovered`、`local`、`full_size`、`accepted_preview`（合格预览）、`fallback_preview`（降级预览）、`failed`、`not_archived` 和 `issue_codes`。路径均为绝对路径。
 
-`status` 表示任务生命周期，`target_satisfied` 与退出码共用目标满足判断。`error` 无异常时为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 及可用的 code，并脱敏。顶层原因码包含去重后的资产验收 issue/failure codes。
+`status` 表示任务生命周期，`fetch` 的 `target_satisfied` 与退出码共用目标满足判断。`error` 无异常时为 null，有异常时投影 status、reason、provider、route、stage、http_status、retryable 及可用的 code，并脱敏。顶层原因码包含去重后的资产验收 issue/failure codes。
 
 完整 trace 和验收细节保存在 manifest 与诊断文件。完整正文落盘后，常规 `diagnostics.json` 保留 `body_path`、正文计数和验收信号。`--artifact-mode all` 同时保留脱敏后的 `body_metrics.text` 和 `body_metrics.abstract_text`。默认正文目标取得全文（包括降级全文）时退出 0。支持独立附件的来源使用 `--asset-profile all` 时，退出 0 还需要随文材料通过验收。仅摘要、元数据或失败退出 1，并保留结果。参数错误退出 2。Springer 的受限交付可在同一 Markdown 中包含已核实的公开段落或附录，此时 `acceptance.has_fulltext` 为 `false`。正文截断标记不表示本地 reader 已读取的范围。
 
@@ -81,7 +84,9 @@ paper-fetch lookup --query-file dois.txt --output-dir ./papers
 
 `lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按原始获取时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。历史回退和续跑复用不改变正文的获取时间。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
 
-`not_found` 仅表示没有通过校验的记录。重新抓取前先按 DOI 核对项目索引和本地文件。长期归档请保留 `.paper-fetch-results` 及关联文件。
+`lookup` 命中表示正文已核验，`target_satisfied` 仍按原请求的严格目标判断。仅在命中且该值为 `false` 时，回执增加 `lookup.fulltext_verified=true`。来源支持随文附件、资产范围为 `all` 且缺少附件验收记录时，另有 `lookup.target_reason=supplementary_evidence_missing`。已有附件失败记录时查看 `acceptance.asset_summary.supplementary`。查询不改写归档，也不放宽 `--reuse-existing` 或 `--resume-run` 的校验。
+
+`not_found` 仅表示没有通过校验的记录。若指定目录下缺少 `.paper-fetch-results`，出现未命中时 stderr 对每个这样的目录提示一次，请将 `--output-dir` 指向该隐藏目录的直接上级。查询不递归搜索子目录。重新抓取前先按 DOI 核对项目索引和本地文件。长期归档请保留 `.paper-fetch-results` 及关联文件。
 
 单篇输出一个 JSON 对象。批量读取 UTF-8 文件中的 DOI，每行一个，跳过空行和 `#` 注释，按输入顺序输出 JSONL。`lookup --query-file` 各项的 `index` 始终为该 DOI 在查询文件中的行号，从 1 开始。无可用结果时返回 `status=not_found` 和 `doi`，批量中的无效 DOI 返回 `status=invalid_doi`。全部命中退出 0，任一项未命中或批量 DOI 无效退出 1，参数错误退出 2。
 
@@ -105,7 +110,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
   --batch-results "$batch_dir/batch-results.jsonl" > "$batch_dir/receipts.jsonl"
 ```
 
-单篇用一次 `fetch --query`，可直接传 DOI。多篇用 `--query-file`，UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
+多篇用 `--query-file`，UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
 
 按规范 DOI 去重抓取，每个输入有独立的 index、query 和 manifest。逐篇回执按完成顺序输出，最终汇总按输入顺序原子保存 schema-v3 记录。默认路径是 `<output-dir>/batch-results.<run_id>.jsonl`。可用 `--batch-results` 指定路径，已存在时需传入新路径或显式使用 `--overwrite`。有未满足目标的项时退出 1。批量入口使用输出目录和汇总路径，单篇的 `--output` 与 `--manifest` 仅适用于单篇。
 

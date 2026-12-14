@@ -98,3 +98,111 @@ def test_body_assets_and_table_one_from_original_html():
     assert (
         table.select_one('[role="doc-footnote"]').get_text(" ", strip=True) in rendered
     )
+
+
+def test_legacy_graphics_in_source_order_and_retained_body(tmp_path):
+    """Source objects come from the saved response. Image downloads are controlled."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.pnas import PnasClient
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import capture_asset_context
+    from tests.golden_criteria import golden_criteria_scenario_dir
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+    from tests.support.wiley_page_assets import png_bytes
+
+    folder = golden_criteria_scenario_dir("pnas_1222477110")
+    source = json.loads((folder / "source.json").read_text())
+    html = (folder / source["file"]).read_bytes()
+    assert hashlib.sha256(html).hexdigest() == source["sha256"]
+    doi, page = source["doi"], source["source_url"]
+    soup = BeautifulSoup(html, "lxml")
+    assert soup.select_one('meta[name="citation_doi"]')["content"] == doi
+    images = soup.select("#bodymatter img")
+    assert len(images) == 32
+    assert len(soup.select("#bodymatter figure.graphic > img")) == 4
+    assert len(soup.select('#bodymatter span[role="math"] .inline-graphic img')) == 27
+    assert soup.select('#bodymatter #eq1 [role="math"] .inner img') == [images[17]]
+    urls = [urljoin(page, img["src"]) for img in images]
+    kinds = ["figure" if img.parent.name == "figure" else "formula" for img in images]
+    orders = {
+        id(node): str(i)
+        for i, node in enumerate(soup.article.select("figure,img,a[href]"))
+    }
+    transport = FixtureHtmlTransport(
+        {
+            url: http_response(
+                url, png_bytes(int(img["width"]), int(img["height"])), "image/png"
+            )
+            for url, img in zip(urls, images, strict=True)
+        }
+    )
+    content = ProviderContent(
+        route_kind="html", source_url=page, content_type="text/html", body=html
+    )
+    raw = RawFulltextPayload(provider="pnas", content=content)
+    client = PnasClient(transport, {})
+    metadata = {"doi": doi}
+    with RuntimeContext(env={}, asset_profile="body", transport=transport) as context:
+        identities = []
+        for local in (False, True):
+            directory = tmp_path / ("local" if local else "remote")
+            downloaded = None
+            if local:
+                result = client.download_related_assets(
+                    doi, metadata, raw, tmp_path, asset_profile="body", context=context
+                )
+                assert not result["asset_failures"]
+                downloaded = result["assets"]
+                assert sorted(c["url"] for c in transport.calls) == sorted(urls)
+                assert all(item["download_tier"] == "full_size" for item in downloaded)
+            model = client.to_article_model(
+                metadata, raw, downloaded_assets=downloaded, context=context
+            )
+            model = article_from_payload(model.to_dict())
+            assert model.quality.semantic_losses.formula_fallback_count == 28
+            assert [a.kind for a in model.assets] == kinds
+            assert [a.original_url for a in model.assets] == urls
+            capture_asset_context(
+                model, content, provider="pnas", client=client, context=context
+            )
+            md = model.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+            save_reading_artifacts(
+                directory,
+                envelope=FetchEnvelope(
+                    doi=doi, source=model.source, article=model, markdown=md
+                ),
+            )
+            rows = json.loads((directory / "images.json").read_text())["assets"]
+            assert [a["full_size_url"] for a in rows] == urls
+            assert [a["source_order"] for a in rows] == [
+                orders[id(img)] for img in images
+            ]
+            assert [a["anchor_key"] for a in rows] == [
+                a.anchor_key for a in model.assets
+            ]
+            assert len({a["asset_id"] for a in rows}) == 32
+            identities.append([(a["anchor_key"], a["asset_id"]) for a in rows])
+            lines = (directory / "body.md").read_text().splitlines()
+            positions = []
+            for img, row, kind, url in zip(images, rows, kinds, urls, strict=True):
+                assert row["kind"] == kind and row["section"] == "body"
+                label = "Formula"
+                if kind == "figure":
+                    assert row["anchor_key"] == "#" + img.parent["id"]
+                    label = "Figure " + str(int(img.parent["id"][3:]))
+                if local:
+                    path = Path(row["path"])
+                    assert path.read_bytes() == transport.responses[url]["body"]
+                    url = "../" + path.relative_to(tmp_path).as_posix()
+                (point,) = row["body_positions"]
+                line, column = point["line"], point["column"]
+                positions.append((line, column))
+                assert lines[line - 1][column - 1 :].startswith(f"![{label}]({url})")
+            assert positions == sorted(positions)
+        assert identities[0] == identities[1]

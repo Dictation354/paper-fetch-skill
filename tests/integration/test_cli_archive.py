@@ -562,13 +562,27 @@ def test_attached_materials_gate_and_resume(archive_fetch, tmp_path, monkeypatch
     assert calls == [DOI]
 
 
-def test_legacy_all_is_readable_but_cannot_supply_strict_all(archive_fetch):
+def test_legacy_all_is_readable_but_cannot_supply_strict_all(archive_fetch, tmp_path):
     results, calls, invoke = archive_fetch
     results[DOI] = ("complete", "Old paper", None)
     args = ("fetch", "--query", DOI, "--asset-profile", "all")
     [legacy] = invoke(*args, code=1)
     [reading] = invoke("lookup", "--doi", DOI)
-    assert reading["body_path"] == legacy["body_path"]
+    assert not legacy["target_satisfied"] and "lookup" not in legacy
+    assert reading == {
+        **legacy,
+        "lookup": {
+            "fulltext_verified": True,
+            "target_reason": "supplementary_evidence_missing",
+        },
+    }
+    queries = tmp_path / "lookup.txt"
+    queries.write_text(DOI + "\n")
+    assert invoke("lookup", "--query-file", str(queries)) == [reading]
+    queries.write_text(DOI + "\n10.1000/missing\ninvalid")
+    hit, missing, invalid = invoke("lookup", "--query-file", str(queries), code=1)
+    assert hit == reading
+    assert missing["status"] == "not_found" and invalid["status"] == "invalid_doi"
     assert "supplementary" not in reading["acceptance"]["asset_summary"]
     [retried] = invoke(*args, "--reuse-existing", code=1)
     assert calls == [DOI, DOI] and "resumed_from" not in retried

@@ -1,0 +1,22 @@
+{
+  "doi": "10.1073/pnas.1222477110",
+  "provider": "pnas",
+  "source_url": "https://www.pnas.org/doi/full/10.1073/pnas.1222477110",
+  "captured_at_utc": "2026-12-13T13:36:32Z",
+  "status_code": 200,
+  "content_type": "text/html;charset=UTF-8",
+  "capture_kind": "http_response_entity",
+  "capture_method": "Brotli-decoded Chromium HTTP cache entry, timestamp from HTTP Date",
+  "original_sha256": "5e2c07e23700b17ddcd607e75840e416afa9c637dda0955568e7b1a396f4c403",
+  "original_size": 236233,
+  "redactions": [
+    "Cloudflare challenge script",
+    "script nonce attributes",
+    "Cloudflare beacon attributes",
+    "request ID",
+    "analytics location, institution and group identifiers"
+  ],
+  "file": "original.html",
+  "size": 234183,
+  "sha256": "86756225c4ce4416a3e8100c035f29a3bdc1e10a46bf7cd764528e01c2788a24"
+}

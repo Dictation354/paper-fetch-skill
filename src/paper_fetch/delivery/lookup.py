@@ -11,6 +11,7 @@ from typing import Any
 from ..arxiv_id import arxiv_base_id, arxiv_id_from_doi, canonical_arxiv_doi
 from ..manifest import ArtifactVerificationStatus, ManifestRecord, parse_manifest_record
 from ..models import TRUNCATION_WARNING
+from ..provider_catalog import accepts_attached_supplementary
 from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..workflow.acceptance import IdentityAcceptanceStatus, OverallAcceptanceStatus
 from ._scoped_fs import read_scoped_file
@@ -135,11 +136,26 @@ def _find_verified_reading_records(
     return results
 
 
+def _verified_receipt(record: ManifestRecord, path: Path) -> dict[str, Any]:
+    receipt = receipt_from_record(record, path)
+    if not receipt["target_satisfied"]:
+        lookup: dict[str, Any] = {"fulltext_verified": True}
+        acceptance = record.acceptance
+        if (
+            acceptance.asset.profile == "all"
+            and accepts_attached_supplementary(acceptance.provenance.source)
+            and acceptance.asset.supplementary is None
+        ):
+            lookup["target_reason"] = "supplementary_evidence_missing"
+        receipt["lookup"] = lookup
+    return receipt
+
+
 def lookup_receipts(
     dois: Sequence[str], output_dirs: Sequence[Path]
 ) -> dict[str, dict[str, Any]]:
     return {
-        doi: receipt_from_record(record, path)
+        doi: _verified_receipt(record, path)
         for doi, (record, path) in _find_verified_reading_records(
             dois, output_dirs
         ).items()
