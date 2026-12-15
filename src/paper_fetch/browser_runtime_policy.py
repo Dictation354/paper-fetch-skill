@@ -12,7 +12,7 @@ CHROMIUM_PROFILE_SUBDIRECTORY = "chromium"
 CHROMIUM_EXECUTABLE_ENV = "SCRAPLING_EXECUTABLE_PATH"
 
 CHROMIUM_PACKAGE_PINS = {
-    "scrapling": "0.5.3",
+    "scrapling": "0.5.4",
     "patchright": "1.64.4",
     "playwright": "1.66.0",
 }

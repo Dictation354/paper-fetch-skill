@@ -33,7 +33,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     staging = tmp_path / "staging"
     site_packages = staging / "runtime" / "Lib" / "site-packages"
     _install_fake_distribution(site_packages, "paper-fetch-skill", "5.6.0")
-    _install_fake_distribution(site_packages, "scrapling", "0.5.3")
+    _install_fake_distribution(site_packages, "scrapling", "0.5.4")
     _install_fake_distribution(site_packages, "patchright", "1.64.4")
     _install_fake_distribution(site_packages, "playwright", "1.66.0")
     _install_fake_distribution(site_packages, "invisible-core", "73.87.0")
@@ -100,7 +100,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                         "engine": "chromium",
                         "provider_backends": {"ams": "byparr"},
                         "package_versions": {
-                            "scrapling": "0.5.3",
+                            "scrapling": "0.5.4",
                             "patchright": "1.64.4",
                             "playwright": "1.66.0",
                             "invisible-core": "73.87.0",
@@ -156,7 +156,7 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     assert {
         (item["name"], item["version"]) for item in dependency["python_packages"]
     } == {
-        ("scrapling", "0.5.3"),
+        ("scrapling", "0.5.4"),
         ("patchright", "1.64.4"),
         ("playwright", "1.66.0"),
         ("invisible-core", "73.87.0"),
@@ -175,7 +175,7 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "backend": "scrapling",
         "engine": "chromium",
         "provider_backends": {"ams": "byparr"},
-        "scrapling_python_package": {"name": "scrapling", "version": "0.5.3"},
+        "scrapling_python_package": {"name": "scrapling", "version": "0.5.4"},
         "patchright_python_package": {"name": "patchright", "version": "1.64.4"},
         "playwright_python_package": {"name": "playwright", "version": "1.66.0"},
         "invisible_core_python_package": {

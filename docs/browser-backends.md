@@ -2,7 +2,7 @@
 
 Linux 和 Windows x86_64 上的 AMS 默认使用 Byparr。macOS 和 ARM 上的 AMS 以及其他出版社使用 Scrapling Chromium。稳定版安装包使用其 Release 标签对应的实现。
 
-`browser` 和 `full` 安装 Scrapling 0.5.3、Patchright 1.64.4 和 Playwright 1.66.0。Linux 和 Windows x86_64 同时安装 `invisible-playwright==0.63.1` 和 `invisible-core==73.87.0`。
+`browser` 和 `full` 安装 Scrapling 0.5.4、Patchright 1.64.4 和 Playwright 1.66.0。Linux 和 Windows x86_64 同时安装 `invisible-playwright==0.63.1` 和 `invisible-core==73.87.0`。
 
 ## Scrapling Chromium
 

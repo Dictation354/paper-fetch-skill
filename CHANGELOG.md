@@ -8,6 +8,15 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.3 - 2026-12-15
+
+- Update Scrapling to 0.5.4 to remove the transitive dependency on `orjson`.
+- Fetch a single DOI with `paper-fetch fetch DOI`. Use `--query` for URLs and titles and `--query-file` for batches.
+- Distinguish verified full text from satisfaction of all original request requirements in `lookup`. On a miss, `lookup.miss_reason` distinguishes an invalid directory, failed archive verification and no matching record.
+- When full text is unavailable, receipts can list each attempt’s failure stage, provider, HTTP status and retry information in execution order under `failure_details`.
+- Improve formula extraction in AMS figure and table captions, MathML recovery for Wiley and original image detection for older PNAS articles. The receipt’s `acceptance.formula_summary` distinguishes native formula images, conversion fallbacks and images of unknown origin. Verified native formula images that pass local file checks no longer lower the quality grade on their own.
+- Import `run_batch` from `paper_fetch.workflow.batch_runner` and acceptance APIs from `paper_fetch.workflow.acceptance`. The `completion_callback` now receives a `BatchItemResult` directly. Import model builders and renderers from `paper_fetch.models.builders` and `paper_fetch.models.render`, respectively.
+
 ## 8.5.2 - 2026-12-13
 
 - Check both full text and supplementary files with `fetch --asset-profile all` across the 20 providers that support standalone supplementary retrieval. Incomplete downloads keep the readable text and saved files and report failure in the receipt. Fix article identity checks for AIP attachments.

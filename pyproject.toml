@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paper-fetch-skill"
-version = "8.5.2"
+version = "8.5.3"
 description = "AI-friendly paper fetch tooling"
 readme = "README.md"
 requires-python = ">=3.11.5"
@@ -57,7 +57,7 @@ browser = [
   "invisible-playwright==0.63.1; (sys_platform == 'linux' or sys_platform == 'win32') and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'amd64')",
   "patchright==1.64.4",
   "playwright==1.66.0",
-  "scrapling[fetchers]==0.5.3",
+  "scrapling[fetchers]==0.5.4",
   "trafilatura>=2.4,<3",
 ]
 pdf = [

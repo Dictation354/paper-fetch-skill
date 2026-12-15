@@ -8,6 +8,15 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.3 - 2026-12-15
+
+- 浏览器组件 Scrapling 升至 0.5.4，移除对 `orjson` 的间接依赖。
+- 单篇 DOI 可直接用 `paper-fetch fetch DOI` 抓取。网址和标题仍使用 `--query`，批量查询使用 `--query-file`。
+- `lookup` 区分正文已核验和原请求的全部目标已满足。未命中时，`lookup.miss_reason` 会区分目录选择错误、归档校验失败和没有记录。
+- 未取得全文时，回执可通过 `failure_details` 按执行顺序列出各次尝试的失败阶段、来源、HTTP 状态和重试信息。
+- 改进 AMS 图表注中的公式提取、Wiley 的 MathML 恢复和旧版 PNAS 文章的原图识别。回执的 `acceptance.formula_summary` 区分原生公式图、转换回退和来源不明的图片。已确认的原生公式图通过本地文件校验后，不再因使用图片而降级。
+- Python 调用方请从 `paper_fetch.workflow.batch_runner` 导入 `run_batch`，从 `paper_fetch.workflow.acceptance` 导入验收接口。`completion_callback` 现在直接接收 `BatchItemResult`。模型构建和渲染函数分别从 `paper_fetch.models.builders` 和 `paper_fetch.models.render` 导入。
+
 ## 8.5.2 - 2026-12-13
 
 - 支持独立附件的 20 个来源在使用 `fetch --asset-profile all` 时同时验收正文和附件。附件不完整时保留可读正文和已下载文件，并在回执中报告失败。修复 AIP 附件的论文身份核对。
