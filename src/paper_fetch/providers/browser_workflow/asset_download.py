@@ -34,6 +34,9 @@ from ..browser_runtime import (
 )
 from .assets import (
     BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
+    _assets_matching_download_failures,
+    _browser_workflow_image_download_candidates,
+    _cached_browser_workflow_assets,
     _discover_browser_workflow_figure_originals,
     _download_asset_match_tokens,
     _merge_download_attempt_results,
@@ -88,7 +91,6 @@ def plan_browser_asset_download(
         html_text=html_text,
         source_url=source_url,
         asset_profile=asset_profile,
-        deps=deps,
     )
     body_assets, supplementary_assets = deps.split_body_and_supplementary_assets(
         article_assets
@@ -100,7 +102,7 @@ def plan_browser_asset_download(
     )
     candidate_builder = (
         partial(
-            deps._browser_workflow_image_download_candidates,
+            _browser_workflow_image_download_candidates,
             direct_original_first=True,
         )
         if bool(profile_policy.direct_figure_page_fallback)
@@ -152,12 +154,12 @@ def retry_failed_browser_assets(
     deps: BrowserWorkflowDeps,
 ) -> BrowserAssetDownloadResult:
     _raise_if_cancelled(recovery.runtime_context)
-    failed_body_assets = deps._assets_matching_download_failures(
+    failed_body_assets = _assets_matching_download_failures(
         plan.body_assets,
         previous.failures,
         retry_scope="body",
     )
-    failed_supplementary_assets = deps._assets_matching_download_failures(
+    failed_supplementary_assets = _assets_matching_download_failures(
         plan.supplementary_assets,
         [
             failure
@@ -179,7 +181,7 @@ def retry_failed_browser_assets(
         return previous
 
     _raise_if_cancelled(recovery.runtime_context)
-    refreshed_seed = deps.refresh_browser_context_seed(
+    refreshed_seed = deps.warm_browser_context(
         _seed_urls_for(recovery, recovery.browser_context_seed),
         publisher=recovery.provider,
         config=recovery.runtime,
@@ -228,12 +230,12 @@ def download_browser_backed_related_assets(
         deps=deps,
     )
     recovery_allowed = bool(
-        deps._assets_matching_download_failures(
+        _assets_matching_download_failures(
             plan.body_assets,
             result.failures,
             retry_scope="body",
         )
-        or deps._assets_matching_download_failures(
+        or _assets_matching_download_failures(
             plan.supplementary_assets,
             result.failures,
             retry_scope="supplementary",
@@ -399,7 +401,6 @@ def _article_assets_from_plan_profile(
     html_text: str,
     source_url: str,
     asset_profile: AssetProfile,
-    deps: BrowserWorkflowDeps,
 ) -> list[dict[str, Any]]:
     if isinstance(profile, Mapping):
         if "assets" in profile:
@@ -414,7 +415,7 @@ def _article_assets_from_plan_profile(
         context = getattr(profile, "context", None)
 
     if client is not None and context is not None:
-        return deps._cached_browser_workflow_assets(
+        return _cached_browser_workflow_assets(
             client,
             html_text,
             source_url,
@@ -537,7 +538,7 @@ def _download_body_assets(
 
     seed_snapshot = attempt_seed_snapshot()
     base_candidate_builder = (
-        plan.candidate_builder or deps._browser_workflow_image_download_candidates
+        plan.candidate_builder or _browser_workflow_image_download_candidates
     )
     if not plan.figure_page_discovery or not plan.preview_fallback:
         base_candidate_builder = partial(
@@ -942,8 +943,6 @@ def _build_attempt_document_fetcher(
         **{assets_kwarg: assets},
         browser_context_seed_getter=lambda: attempt_seed,
         seed_urls_getter=seed_urls_getter,
-        browser_user_agent=attempt_seed.get("browser_user_agent")
-        or getattr(recovery.runtime, "user_agent", None),
         headless=getattr(recovery.runtime, "headless", True),
         browser_config=recovery.runtime,
     )

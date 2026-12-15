@@ -46,14 +46,14 @@ from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
-from ..tracing import download_event, fulltext_event
+from ..tracing import fulltext_event
 from ..utils import empty_asset_results, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import XLINK_HREF, iter_descendants, xml_local_name
 from ._article_markdown_jats import parse_jats_xml
 from ._definitions import PROVIDER_DEFINITIONS
 from ._jats_body import JatsExtraction, assess_jats_body_availability
-from ._payloads import build_provider_payload
+from ._payloads import build_provider_payload, pdf_fallback_artifacts
 from ._pdf_common import (
     PdfFetchFailure,
     default_pdf_headers,
@@ -66,7 +66,6 @@ from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
 from ._registry import ProviderBundle, ProviderRenderPolicy
 from .base import (
-    ProviderArtifacts,
     ProviderClient,
     ProviderFailure,
     ProviderStatusResult,
@@ -1014,31 +1013,7 @@ class PlosClient(ProviderClient):
             article.quality.asset_failures = [dict(item) for item in asset_failures]
         return article
 
-    def describe_artifacts(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-    ) -> ProviderArtifacts:
-        artifacts = super().describe_artifacts(
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-        )
-        content = raw_payload.content
-        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
-            return artifacts
-        pdf_assets = list(content.extracted_assets)
-        return ProviderArtifacts(
-            assets=[*list(artifacts.assets), *pdf_assets],
-            asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
-            skip_trace=[download_event("plos_assets_skipped_text_only")]
-            if not pdf_assets
-            else [],
-        )
+    describe_artifacts = pdf_fallback_artifacts
 
 
 __all__ = ["PlosClient"]

@@ -101,3 +101,4 @@ def test_all_captured_formula_pairs_keep_source_identity_order_and_position():
     formula_assets = [a for a in assets if a["url"] in set(expected)]
     assert [a["url"] for a in formula_assets] == expected
     assert {a["kind"] for a in formula_assets} == {"formula"}
+    assert {a["formula_source"] for a in formula_assets} == {"unknown_image"}

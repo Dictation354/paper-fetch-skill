@@ -24,8 +24,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["tandf"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-TANDF_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "tandf",
+TANDF_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_tandf_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -35,14 +34,8 @@ TANDF_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
 
 
 class TandfClient(browser_workflow.BrowserWorkflowClient):
-    name = TANDF_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = TANDF_BROWSER_PROFILE
-    route_order = (
-        "article_html",
-        "pdf_fallback",
-        "abstract_only",
-        "metadata_only",
-    )
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         normalized_doi = normalize_doi(doi)

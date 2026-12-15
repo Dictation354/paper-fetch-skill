@@ -14,7 +14,6 @@ from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.manifest import build_manifest_record
 from paper_fetch.manifest_writer import write_manifest_record
 from paper_fetch.models import Asset, FetchEnvelope, Metadata
-from paper_fetch.providers._html_references import extract_numbered_references_from_html
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -309,11 +308,13 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         for doi, expected_tokens in cases:
             with self.subTest(doi=doi):
-                html = golden_criteria_asset(doi, "original.html").read_text(
-                    encoding="utf-8"
+                _, info = self._extract_fixture_markdown(
+                    golden_criteria_asset(doi, "original.html"),
+                    f"https://onlinelibrary.wiley.com/doi/full/{doi}",
+                    "wiley",
+                    doi,
                 )
-
-                references = extract_numbered_references_from_html(html)
+                references = info["references"]
 
                 self.assertGreater(len(references), 20)
                 for token in expected_tokens:

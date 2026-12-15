@@ -32,6 +32,7 @@ from ..extraction.html.landing import (
     LandingRedirectLimitExceeded,
     fetch_landing_html,
 )
+from ..failure import FailureDiagnostics
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_MIME_TYPE,
@@ -64,7 +65,6 @@ from ..runtime import RuntimeContext
 from ..tracing import (
     TraceContext,
     TraceEvent,
-    download_event,
     fulltext_event,
     trace_event,
 )
@@ -86,7 +86,7 @@ from ._article_markdown_copernicus import (
     parse_copernicus_xml,
 )
 from ._definitions import PROVIDER_DEFINITIONS
-from ._payloads import build_provider_payload
+from ._payloads import build_provider_payload, pdf_fallback_artifacts
 from ._pdf_common import (
     PdfFetchFailure,
     default_pdf_headers,
@@ -106,7 +106,6 @@ from ._waterfall import (
     run_provider_waterfall,
 )
 from .base import (
-    ProviderArtifacts,
     ProviderClient,
     ProviderContent,
     ProviderFailure,
@@ -141,6 +140,34 @@ class CopernicusLandingAttempt:
     pdf_candidates: list[str]
     warnings: list[str] | None = None
     events: list[TraceEvent] | None = None
+
+
+def _transport_failure(exc: RequestFailure) -> ProviderFailure:
+    failure = map_request_failure(exc)
+    if exc.status_code is None and exc.retryable is None:
+        return failure.with_updates(retryable=None)
+    return failure
+
+
+def _failure_event(
+    route: str, failure: ProviderFailure, *, attempt: int | None = None
+) -> TraceEvent:
+    facts = failure.diagnostics
+    return trace_event(
+        "fulltext",
+        f"copernicus_{route}",
+        "fail",
+        code=failure.code if route == "xml" else None,
+        context=TraceContext(
+            provider="copernicus",
+            route=route,
+            attempt=attempt,
+            http_status=facts.http_status,
+            error_category=facts.error_category,
+            retryable=facts.retryable,
+            retry_after_seconds=failure.retry_after_seconds,
+        ),
+    )
 
 
 def _candidate_urls(doi: str, *, templates: tuple[str, ...]) -> list[str]:
@@ -284,7 +311,7 @@ class CopernicusClient(ProviderClient):
                 f"Copernicus landing retrieval exceeded {self.landing_max_redirects} redirects.",
             ) from exc
         except RequestFailure as exc:
-            raise map_request_failure(exc) from exc
+            raise _transport_failure(exc) from exc
 
     def _doi_derived_landing_attempt(
         self,
@@ -327,7 +354,7 @@ class CopernicusClient(ProviderClient):
             ),
             warnings=[warning, *landing_failure.warnings],
             events=[
-                fulltext_event(self.name, "fail", route="landing"),
+                _failure_event("landing", landing_failure),
                 *landing_failure.trace,
             ],
         )
@@ -411,7 +438,7 @@ class CopernicusClient(ProviderClient):
                 retry_on_transient=True,
             )
         except RequestFailure as exc:
-            raise map_request_failure(exc) from exc
+            raise _transport_failure(exc) from exc
         body = bytes(response.get("body") or b"")
         response_url = urllib.parse.urljoin(
             url, normalize_text(str(response.get("url") or "")) or url
@@ -552,13 +579,19 @@ class CopernicusClient(ProviderClient):
             combined = combine_provider_failures(
                 [(label, failure) for label, failure in failures]
             )
-            raise ProviderFailure(
-                combined.code,
-                "Copernicus XML route was not usable. " + combined.message,
+            raise combined.with_updates(
+                message="Copernicus XML route was not usable. " + combined.message,
+                provider=self.name,
+                route="xml",
+                stage="fulltext",
                 warnings=[*list(attempt.warnings or []), *combined.warnings],
                 trace=[
                     *list(attempt.events or []),
                     *combined.trace,
+                    *(
+                        _failure_event("xml", failure, attempt=i)
+                        for i, (_, failure) in enumerate(failures, 1)
+                    ),
                 ],
             )
         raise ProviderFailure(NO_RESULT, "Copernicus XML route did not run.")
@@ -599,21 +632,39 @@ class CopernicusClient(ProviderClient):
             ).fetch(attempt.pdf_candidates)
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
+            facts = FailureDiagnostics(
+                provider=self.name,
+                stage="fulltext",
+                route="direct_pdf",
+                http_status=exc.details.get("status"),
+                error_category=exc.details.get("error_category"),
+                retryable=exc.details.get("retryable"),
+            )
             raise ProviderFailure(
                 NO_RESULT,
                 exc.message,
+                diagnostics=facts,
+                retry_after_seconds=exc.details.get("retry_after_seconds"),
                 trace=[
                     trace_event(
                         "fulltext",
                         "copernicus_pdf_transport",
                         "fail",
-                        code=exc.kind,
-                        message=exc.message,
+                        code=details.get("code", exc.kind),
+                        message=exc.message if details is exc.details else None,
                         context=TraceContext(
                             provider=self.name,
                             route="direct_pdf",
-                            duration_ms=exc.details.get("download_ms"),
+                            attempt=i,
+                            http_status=details.get("status"),
+                            error_category=details.get("error_category"),
+                            retryable=details.get("retryable"),
+                            retry_after_seconds=details.get("retry_after_seconds"),
+                            duration_ms=details.get("download_ms"),
                         ),
+                    )
+                    for i, details in enumerate(
+                        [*exc.details.get("candidate_transfers", []), exc.details], 1
                     )
                 ],
             ) from exc
@@ -993,31 +1044,7 @@ class CopernicusClient(ProviderClient):
             article.quality.asset_failures = [dict(item) for item in asset_failures]
         return article
 
-    def describe_artifacts(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-    ) -> ProviderArtifacts:
-        artifacts = super().describe_artifacts(
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-        )
-        content = raw_payload.content
-        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
-            return artifacts
-        pdf_assets = list(content.extracted_assets)
-        return ProviderArtifacts(
-            assets=[*list(artifacts.assets), *pdf_assets],
-            asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
-            skip_trace=[download_event("copernicus_assets_skipped_text_only")]
-            if not pdf_assets
-            else [],
-        )
+    describe_artifacts = pdf_fallback_artifacts
 
 
 __all__ = ["CopernicusClient", "ProviderContent", "RawFulltextPayload"]

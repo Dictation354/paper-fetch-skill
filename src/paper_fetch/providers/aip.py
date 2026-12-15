@@ -55,8 +55,7 @@ AIP_SUPPLEMENTARY_TEXT_TOKENS = (
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-AIP_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "aip",
+AIP_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_aip_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -66,7 +65,7 @@ AIP_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
 
 
 class AipClient(browser_workflow.BrowserWorkflowClient):
-    name = AIP_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = AIP_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:

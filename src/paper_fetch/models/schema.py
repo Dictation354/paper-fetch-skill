@@ -295,6 +295,24 @@ class SemanticLosses:
     formula_missing_count: int = 0
     formula_diagnostics: list[dict[str, Any]] = field(default_factory=list)
 
+    @property
+    def rejected_tex_count(self) -> int:
+        return sum(
+            bool(d.get("source_tex")) and (bool(d.get("backend")) or not d["valid"])
+            for d in self.formula_diagnostics
+        )
+
+    @property
+    def degraded_formulas(self) -> bool:
+        accepted = {
+            d["asset_id"]
+            for d in self.formula_diagnostics
+            if d.get("asset_id")
+            and d.get("formula_source") == "native_image"
+            and d.get("formula_local")
+        }
+        return self.formula_fallback_count > len(accepted)
+
 
 @dataclass
 class Quality:

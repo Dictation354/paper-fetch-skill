@@ -133,7 +133,7 @@ def test_provider_waterfall_state_failure_helpers_return_labelled_failures() -> 
     )
 
 
-def test_artifact_store_applies_skip_trace_without_skip_warning() -> None:
+def test_artifact_store_applies_skip_trace() -> None:
     with tempfile.TemporaryDirectory() as tmpdir:
         store = ArtifactStore.from_download_dir(
             Path(tmpdir), artifact_mode="markdown-assets"

@@ -23,6 +23,45 @@ from ..shared import source_selector
 from .dom import _soup_attr_url
 
 
+def formula_image_source(media: Tag, noise_profile: str | None = None) -> str:
+    """Only an explicit formula object can establish a native bitmap."""
+    owner = (
+        next(
+            (
+                parent
+                for parent in media.parents
+                if is_formula_container(parent, noise_profile=noise_profile)
+            ),
+            media,
+        )
+        if media.name == "img"
+        else media
+    )
+    expressions = (
+        [owner]
+        if owner.name == "math"
+        else owner.select(
+            "math, tex-math, script[type^='math/'], .mathjax-tex, [data-paper-fetch-mathml]"
+        )
+    )
+    if expressions:
+        populated = any(
+            n.get_text(strip=True)
+            or n.get("alttext")
+            or n.get("data-paper-fetch-mathml")
+            for n in expressions
+        )
+        return "structured" if populated else "unknown_image"
+    if (
+        media.name == "img"
+        and is_formula_container(owner, noise_profile=noise_profile)
+        and not owner.select_one("mjx-container, .MathJax")
+        and not media.get("data-formula-source")
+    ):
+        return "native_image"
+    return "unknown_image"
+
+
 def _looks_like_formula_image(
     tag: Any,
     url: str,
@@ -100,9 +139,7 @@ def extract_formula_assets(
     for node in _formula_asset_candidate_nodes(soup, noise_profile=noise_profile):
         if not isinstance(node, Tag):
             continue
-        url = formula_image_url_from_node(
-            node, include_adjacent=True
-        ) or _soup_attr_url(
+        url = formula_image_url_from_node(node) or _soup_attr_url(
             node,
             *FORMULA_IMAGE_ATTRS,
             *FORMULA_IMAGE_SRCSET_ATTRS,
@@ -141,6 +178,7 @@ def extract_formula_assets(
             {
                 "kind": "formula",
                 "anchor_key": key,
+                "formula_source": formula_image_source(media, noise_profile),
                 **(
                     {"source_order": media["data-paper-fetch-order"]}
                     if media.has_attr("data-paper-fetch-order")

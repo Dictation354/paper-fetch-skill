@@ -4,13 +4,15 @@ from pathlib import Path
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope, Quality, RenderOptions
+from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.plos import PlosClient
 from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
-from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
+from paper_fetch.workflow.rendering import (
+    rewrite_markdown_asset_links,
+)
 from tests.support._paper_fetch_support import FixtureHtmlTransport
 
 DOI = "10.1371/journal.pcbi.1234567"
@@ -85,7 +87,6 @@ def test_plos_same_endpoint_formulas_keep_exact_identity_with_partial_download(
                 quality=Quality(has_fulltext=True),
             ),
             target_path=tmp_path / "article.md",
-            render=RenderOptions(asset_profile=profile),
         )
         assert [i.url for i in iter_markdown_images(saved)] == [
             f"e00{i}.png" if i <= downloaded_count else url

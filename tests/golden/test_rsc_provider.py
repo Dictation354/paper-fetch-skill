@@ -15,7 +15,7 @@ from paper_fetch.extraction.image_payloads import image_dimensions_from_bytes
 from paper_fetch.providers._pdf_common import (
     PdfFetchFailure,
     pdf_fetch_result_from_bytes,
-    render_pdf_markdown,
+    render_pdf_markdown_result,
 )
 from paper_fetch.providers.browser_runtime import (
     BrowserFetchedHtml,
@@ -272,10 +272,27 @@ def test_rsc_abstract_headings_notes_and_formulas_keep_source_content(doi):
     ]
     assert [heading for heading in rendered_headings if heading in headings] == headings
 
+    from paper_fetch.providers import _rsc_html
+
+    body, supplements = _rsc_html.extract_asset_html_scopes(
+        fixture.raw_path.read_text(), fixture.source_url
+    )
+    assets = _rsc_html.extract_scoped_assets(
+        body,
+        fixture.source_url,
+        asset_profile="body",
+        supplementary_html_text=supplements,
+    )
+    native = {
+        urlsplit(a["url"]).path
+        for a in assets
+        if a.get("formula_source") == "native_image"
+    }
     for original in source.select(".formula-wrap"):
         number = original.select_one(":scope > .label").get_text(strip=True)
         formula = original.select_one(".disp-formula")
         if image := formula.select_one("img"):
+            assert urlsplit(image["data-src"]).path in native
             name = urlsplit(image["data-src"]).path.rsplit("/", 1)[-1]
             assert f"![Formula](body_assets/{name}) {number}" in markdown.splitlines()
         else:
@@ -396,7 +413,7 @@ def test_rsc_pdf_replay_validates_bytes_identity_and_converter_passthrough(
     assert (
         article.sections[0].text
         == content.markdown_text
-        == render_pdf_markdown(pdf_path)
+        == render_pdf_markdown_result(pdf_path).markdown_text
     )
 
     for body, doi, reason in [

@@ -66,9 +66,10 @@ from ..models import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
-from ..service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
+from ..service import PaperFetchFailure, fetch_paper
 from ..version import package_version
 from ..workflow.batch_routing import (
+    CliBatchItem,
     expected_doi_from_query,
     initial_provider_lane,
     provider_lane_from_resolved,
@@ -77,13 +78,9 @@ from ..workflow.batch_runner import (
     BatchFailure,
     BatchItemResult,
 )
-from ..workflow.batch_session import (
-    BatchExecutionSession,
-    CliBatchItem,
-    resolve_batch_identity,
-)
+from ..workflow.batch_session import BatchExecutionSession
 from ..workflow.execution_slots import profile_wait
-from ..workflow.routing import resolve_query_with_session_cache
+from ..workflow.resolution import resolve_query_with_session_cache
 from .commands import (
     BatchFetchCommand,
     CliUsageError,
@@ -198,9 +195,7 @@ def _ensure_cli_query_auth(
         return
     lane = initial_provider_lane(query)
     if lane in {"ams", "generic"}:
-        resolved = resolve_query_with_session_cache(
-            query, resolver=resolve_paper, context=context
-        )
+        resolved = resolve_query_with_session_cache(query, context=context)
         if provider_lane_from_resolved(resolved) == "ams":
             _ensure_cli_ams_auth(options, context)
     context.set_session_cache(("cli", "auth-checked", query), True)
@@ -283,12 +278,7 @@ def _run_single_fetch_with_context(
             ),
             copy_value=False,
         )
-    strategy = FetchStrategy(
-        allow_metadata_only_fallback=True,
-        asset_profile=options.asset_profile,
-        require_local_body_assets=options.require_local_body_assets,
-        require_full_size_body_assets=options.require_full_size_body_assets,
-    )
+    strategy = options.fetch_strategy()
     render = options.render_options()
 
     def fetch() -> FetchEnvelope:
@@ -510,7 +500,6 @@ def run_batch_fetch(
     ):
         session = BatchExecutionSession(
             batch_context,
-            items,
             asset_profile=options.asset_profile,
             cancelled=progress.is_cancelled,
             report=progress.emit,
@@ -592,17 +581,12 @@ def run_batch_fetch(
 
                 stats = session.execute(
                     [item for item in items if item.index not in pending],
-                    resolve=lambda item: resolve_batch_identity(
-                        item,
-                        resolver=resolve_paper,
-                        context=session.contexts[item.index],
-                    ),
-                    fetch=lambda item: _run_batch_item(
+                    fetch=lambda item, context: _run_batch_item(
                         item,
                         options=options,
                         output_dir=output_dir,
                         runtime_env=runtime_env,
-                        context=session.contexts[item.index],
+                        context=context,
                         deps=deps,
                         auth_failures=session.auth_failures,
                         archive_index=archive_index,

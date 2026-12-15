@@ -8,6 +8,7 @@ from unittest import mock
 from paper_fetch import service
 from paper_fetch.auth import ams_profile_path
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
+from paper_fetch.workflow import resolution
 from tests.support._paper_fetch_support import FixtureProvider
 from tests.support.publisher_profiles import write_verified_ams_profile
 
@@ -41,7 +42,7 @@ def _fetch_through_service(
             write_verified_ams_profile(ams_profile_path(runtime_env))
             stack.enter_context(mock.patch.object(client, "env", runtime_env))
         stack.enter_context(
-            mock.patch.object(service, "resolve_paper", return_value=resolved)
+            mock.patch.object(resolution, "resolve_paper", return_value=resolved)
         )
         stack.enter_context(
             mock.patch.object(client, "fetch_metadata", return_value=metadata)

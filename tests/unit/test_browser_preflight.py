@@ -71,13 +71,6 @@ def _fake_markdown(markdown_title: str = "Sample"):
     return cached_markdown
 
 
-def _preflight_deps(markdown_title: str = "Sample"):
-    return replace(
-        default_browser_workflow_deps(),
-        _cached_browser_workflow_markdown=_fake_markdown(markdown_title),
-    )
-
-
 def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> None:
     monkeypatch.setattr(
         "paper_fetch.browser_runtime_policy.engine_name", lambda: "scrapling"
@@ -155,11 +148,6 @@ def test_browser_preflight_adds_provider_storage_path_for_chromium(
             browser_preflight,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
-        ),
-        mock.patch.object(
-            browser_preflight,
-            "default_browser_workflow_deps",
-            side_effect=_preflight_deps,
         ),
         mock.patch.object(
             html_extraction,
@@ -367,11 +355,6 @@ def test_browser_preflight_uses_custom_target_and_disables_storage_write(
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            browser_preflight,
-            "default_browser_workflow_deps",
-            side_effect=_preflight_deps,
-        ),
-        mock.patch.object(
             html_extraction,
             "_cached_browser_workflow_markdown",
             side_effect=_fake_markdown("Custom sample"),
@@ -525,11 +508,6 @@ def test_browser_preflight_uses_provider_html_candidates_for_aip(
             side_effect=fetch_html_with_browser,
         ),
         mock.patch.object(
-            browser_preflight,
-            "default_browser_workflow_deps",
-            side_effect=_preflight_deps,
-        ),
-        mock.patch.object(
             html_extraction,
             "_cached_browser_workflow_markdown",
             side_effect=_fake_markdown("AIP sample"),
@@ -589,11 +567,6 @@ def test_browser_preflight_uses_provider_html_candidates_for_royal_society(
             browser_preflight,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
-        ),
-        mock.patch.object(
-            browser_preflight,
-            "default_browser_workflow_deps",
-            side_effect=_preflight_deps,
         ),
         mock.patch.object(
             html_extraction,
@@ -659,11 +632,6 @@ def test_browser_preflight_records_failure_and_continues(tmp_path: Path) -> None
             browser_preflight,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
-        ),
-        mock.patch.object(
-            browser_preflight,
-            "default_browser_workflow_deps",
-            side_effect=_preflight_deps,
         ),
         mock.patch.object(
             html_extraction,
@@ -780,7 +748,7 @@ def test_browser_preflight_does_not_use_pdf_fallback(tmp_path: Path) -> None:
 
     def preflight_deps_without_pdf():
         return replace(
-            _preflight_deps(),
+            default_browser_workflow_deps(),
             fetch_seeded_browser_pdf_payload=fail_pdf_fallback,
         )
 

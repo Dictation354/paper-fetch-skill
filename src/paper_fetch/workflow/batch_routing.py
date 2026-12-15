@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
-from dataclasses import replace
-from typing import Any, Protocol, TypeVar, cast
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
 
 from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_doi
 from ..provider_catalog import provider_batch_concurrency, provider_names
@@ -15,30 +14,23 @@ from ..publisher_identity import (
     infer_provider_from_url,
     normalize_doi,
 )
+from ..resolve.query import ResolvedQuery
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from .session_cache import RESOLVED_QUERY_KEY
+from .resolution import resolve_query_with_session_cache
 
 GENERIC_BATCH_LANE = "generic"
 
 
-class _BatchRoutingItem(Protocol):
-    """Minimum item facts shared by CLI batch routing."""
+@dataclass(frozen=True, slots=True)
+class CliBatchItem:
+    """One 1-based CLI input plus its statically inferred scheduling lane."""
 
-    @property
-    def index(self) -> int: ...
-
-    @property
-    def query(self) -> str: ...
-
-    @property
-    def lane_key(self) -> str: ...
-
-    @property
-    def canonical_doi(self) -> str | None: ...
-
-
-_BatchRoutingItemT = TypeVar("_BatchRoutingItemT", bound=_BatchRoutingItem)
+    index: int
+    query: str
+    lane_key: str
+    attempt: int = 1
+    canonical_doi: str | None = None
 
 
 def expected_doi_from_query(query: str) -> str | None:
@@ -58,83 +50,43 @@ def initial_provider_lane(query: str) -> str:
     return infer_provider_from_doi(expected_doi_from_query(query)) or GENERIC_BATCH_LANE
 
 
-def provider_lane_from_resolved(resolved: object) -> str | None:
+def provider_lane_from_resolved(resolved: ResolvedQuery) -> str | None:
     """Derive the actual provider lane from a resolved-query result."""
 
-    if isinstance(resolved, Mapping):
-        provider_hint = str(resolved.get("provider_hint") or "").strip().lower()
-        landing_url = str(resolved.get("landing_url") or "")
-        doi = str(resolved.get("doi") or "")
-    else:
-        provider_hint = (
-            str(getattr(resolved, "provider_hint", "") or "").strip().lower()
-        )
-        landing_url = str(getattr(resolved, "landing_url", "") or "")
-        doi = str(getattr(resolved, "doi", "") or "")
     return (
-        provider_hint
-        or infer_provider_from_url(landing_url)
-        or infer_provider_from_doi(doi)
+        (resolved.provider_hint or "").strip().lower()
+        or infer_provider_from_url(resolved.landing_url)
+        or infer_provider_from_doi(resolved.doi)
     )
-
-
-def resolve_provider_lane(
-    query: str,
-    *,
-    initial_lane: str,
-    context: RuntimeContext,
-    resolver: Callable[..., Any],
-) -> str:
-    """Resolve a generic lane and prime the item's resolution session cache."""
-
-    if initial_lane != GENERIC_BATCH_LANE:
-        return initial_lane
-    resolved = resolver(query, context=context)
-    cache_key = RESOLVED_QUERY_KEY.materialize(normalize_text(query) or str(query))
-    context.set_session_cache(cache_key, resolved)
-    return provider_lane_from_resolved(resolved) or initial_lane
 
 
 def resolve_batch_item_routing(
-    item: _BatchRoutingItemT,
-    *,
-    context: RuntimeContext,
-    resolver: Callable[..., Any],
-) -> _BatchRoutingItemT:
-    """Resolve one item's lane and backfill its cached canonical DOI."""
+    item: CliBatchItem, *, context: RuntimeContext
+) -> CliBatchItem:
+    """Resolve generic inputs once for both scheduling and DOI deduplication."""
 
+    if item.lane_key != GENERIC_BATCH_LANE:
+        return item
     try:
-        lane_key = resolve_provider_lane(
-            item.query,
-            initial_lane=item.lane_key,
-            context=context,
-            resolver=resolver,
-        )
+        resolved = resolve_query_with_session_cache(item.query, context=context)
     except Exception:
         # The fetch attempt remains the owner of resolution errors and diagnostics.
         return item
-    resolved = context.get_session_cache(
-        RESOLVED_QUERY_KEY.materialize(normalize_text(item.query) or item.query)
-    )
-    if isinstance(resolved, Mapping):
-        resolved_doi = resolved.get("doi")
-    else:
-        resolved_doi = getattr(resolved, "doi", None)
-    canonical_doi = normalize_doi(str(resolved_doi or "")) or item.canonical_doi
-    return cast(
-        _BatchRoutingItemT,
-        replace(cast(Any, item), lane_key=lane_key, canonical_doi=canonical_doi),
+    return replace(
+        item,
+        lane_key=provider_lane_from_resolved(resolved) or item.lane_key,
+        canonical_doi=normalize_doi(resolved.doi) or item.canonical_doi,
     )
 
 
 def deduplicate_batch_items(
-    items: list[_BatchRoutingItemT],
-) -> tuple[list[_BatchRoutingItemT], dict[int, tuple[_BatchRoutingItemT, ...]]]:
+    items: list[CliBatchItem],
+) -> tuple[list[CliBatchItem], dict[int, tuple[CliBatchItem, ...]]]:
     """Keep the first item for each canonical DOI and group its fan-out items."""
 
-    representatives: list[_BatchRoutingItemT] = []
-    owner_by_doi: dict[str, _BatchRoutingItemT] = {}
-    duplicates: dict[int, list[_BatchRoutingItemT]] = {}
+    representatives: list[CliBatchItem] = []
+    owner_by_doi: dict[str, CliBatchItem] = {}
+    duplicates: dict[int, list[CliBatchItem]] = {}
     for item in items:
         doi = normalize_doi(item.canonical_doi or "")
         if not doi:
@@ -152,9 +104,9 @@ def deduplicate_batch_items(
 
 
 def fanout_batch_items(
-    item: _BatchRoutingItemT,
-    duplicates_by_owner: Mapping[int, tuple[_BatchRoutingItemT, ...]],
-) -> tuple[_BatchRoutingItemT, ...]:
+    item: CliBatchItem,
+    duplicates_by_owner: Mapping[int, tuple[CliBatchItem, ...]],
+) -> tuple[CliBatchItem, ...]:
     """Return an executed item followed by its original-order logical duplicates."""
 
     return (item, *duplicates_by_owner.get(item.index, ()))
@@ -173,6 +125,7 @@ def provider_lane_limit(lane: object, *, global_limit: int) -> int:
 
 __all__ = [
     "GENERIC_BATCH_LANE",
+    "CliBatchItem",
     "deduplicate_batch_items",
     "expected_doi_from_query",
     "fanout_batch_items",
@@ -180,5 +133,4 @@ __all__ = [
     "provider_lane_from_resolved",
     "provider_lane_limit",
     "resolve_batch_item_routing",
-    "resolve_provider_lane",
 ]

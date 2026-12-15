@@ -36,8 +36,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["royalsocietypublishing"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-ROYAL_SOCIETY_BROWSER_PROFILE = browser_workflow.make_browser_profile(
-    "royalsocietypublishing",
+ROYAL_SOCIETY_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=royal_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -55,13 +54,8 @@ def _is_royal_society_url(value: str | None) -> bool:
 
 
 class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
-    name = ROYAL_SOCIETY_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = ROYAL_SOCIETY_BROWSER_PROFILE
-    route_order = (
-        "article_html",
-        "pdf_fallback",
-        "metadata_only",
-    )
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         normalized_doi = normalize_doi(doi)

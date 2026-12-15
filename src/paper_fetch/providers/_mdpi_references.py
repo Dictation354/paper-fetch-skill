@@ -5,10 +5,9 @@ from __future__ import annotations
 import re
 from urllib.parse import quote
 
-from bs4 import BeautifulSoup, NavigableString, Tag
+from bs4 import NavigableString, Tag
 
 from ..extraction.html.inline import render_html_inline_node
-from ..extraction.html.parsing import choose_parser
 from ..models.markdown import NUMBERED_REFERENCE_PATTERN
 from ..utils import extend_unique, normalize_text
 from ._html_references import _reference_doi
@@ -136,11 +135,7 @@ def take_keywords(container: Tag) -> list[str]:
     return keywords
 
 
-def extract_keywords(html_text: str) -> list[str]:
-    return take_keywords(BeautifulSoup(html_text, choose_parser()))
-
-
 __all__ = [
-    "extract_keywords",
     "extract_references",
+    "take_keywords",
 ]

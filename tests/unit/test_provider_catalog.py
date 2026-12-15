@@ -26,7 +26,6 @@ from paper_fetch.provider_catalog import (
     default_asset_profile_for_provider,
     default_asset_profile_for_source,
     is_official_provider,
-    known_article_source_names,
     matching_provider_domain,
     official_provider_names,
     provider_api_url_template,
@@ -249,11 +248,10 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertIsNone(provider_for_source("unknown_source"))
         self.assertIsNone(provider_for_source(None))
 
-    def test_known_article_source_names_include_all_source_keys(self) -> None:
-        self.assertEqual(known_article_source_names(), frozenset(SOURCE_PROVIDER_MAP))
-
     def test_source_kind_literal_matches_known_article_sources(self) -> None:
-        self.assertEqual(frozenset(get_args(SourceKind)), known_article_source_names())
+        self.assertEqual(
+            frozenset(get_args(SourceKind)), frozenset(SOURCE_PROVIDER_MAP)
+        )
 
     def test_sources_by_provider_are_derived_from_source_provider_map(self) -> None:
         expected = {}

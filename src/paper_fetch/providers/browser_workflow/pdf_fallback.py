@@ -29,7 +29,6 @@ def fetch_seeded_browser_pdf_payload(
     pdf_candidates: list[str],
     html_candidates: list[str],
     landing_page_url: str | None,
-    user_agent: str,
     browser_context_seed: Mapping[str, Any] | None,
     html_failure_reason: str | None,
     html_failure_message: str | None,
@@ -42,7 +41,6 @@ def fetch_seeded_browser_pdf_payload(
     context: RuntimeContext | None = None,
     deps: BrowserWorkflowDeps | None = None,
 ) -> RawFulltextPayload:
-    del user_agent
     if context is not None:
         context.raise_if_cancelled()
     active_deps = deps or default_browser_workflow_deps()
@@ -54,21 +52,12 @@ def fetch_seeded_browser_pdf_payload(
         provider == "science"
         and html_failure_reason == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
     )
-    context_warmer = active_deps.warm_browser_context
-    if active_deps.pdf_browser_context_seed is not active_deps.warm_browser_context:
-        from ..browser_runtime.api import (
-            warm_browser_context as default_warm_browser_context,
-        )
-
-        if active_deps.warm_browser_context is default_warm_browser_context:
-            context_warmer = active_deps.pdf_browser_context_seed
-
     if browser_only or http_only or provider == "elsevier":
         # Reuse the HTML session and let the PDF fetcher install its listener
         # before navigating to a URL that may start a download.
         pdf_context_seed = dict(browser_context_seed or {})
     else:
-        pdf_context_seed = context_warmer(
+        pdf_context_seed = active_deps.warm_browser_context(
             pdf_candidates,
             publisher=provider,
             config=runtime,

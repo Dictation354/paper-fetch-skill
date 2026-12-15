@@ -87,6 +87,85 @@ def complete_article(
     return "loaded"
 
 
+def recover_document_mathml(
+    html: str, *, response: Any, page: Any, source_url: str, doi: str, deadline: float
+) -> str:
+    """Match a lazy MathJax node only to its own main-document image pair."""
+    from playwright.sync_api import Error as PlaywrightError
+
+    from ..extraction.html.signals import detect_html_block
+    from ..publisher_identity import normalize_doi
+    from ..quality.access_boundary import confirmed_paywall, html_paywall_diagnostics
+    from .browser_runtime.navigation import call_browser_operation
+
+    if (
+        "fallback__mathEquation" not in html
+        or not doi
+        or urllib.parse.urldefrag(getattr(response, "url", ""))[0]
+        != urllib.parse.urldefrag(source_url)[0]
+        or response.request.resource_type != "document"
+        or response.request.frame is not page.main_frame
+        or not response.request.is_navigation_request()
+    ):
+        return html
+
+    def article_scope(soup):
+        tag = soup.select_one('meta[name="citation_doi"][content]')
+        if tag and normalize_doi(tag["content"]) == normalize_doi(doi):
+            return _content_scope(soup)
+        return None
+
+    rendered = BeautifulSoup(html, choose_parser())
+    scope = article_scope(rendered)
+    if not scope:
+        return html
+    restore_runtime_mathml(scope)
+    prepare_source_images(scope, source_url)
+    targets = [
+        n for n in scope.select("math[data-altimg]") if not n.get_text(strip=True)
+    ]
+    if not targets:
+        return html
+    try:
+        raw = call_browser_operation(response, "body", deadline=deadline).decode(
+            "utf-8"
+        )
+    except (PlaywrightError, TimeoutError, UnicodeDecodeError):
+        return html
+    document = BeautifulSoup(raw, choose_parser())
+    original = article_scope(document)
+    if (
+        original is None
+        or confirmed_paywall(
+            html_paywall_diagnostics(
+                raw, metadata={"doi": doi}, provider="wiley", source_url=source_url
+            )
+        )
+        or detect_html_block(
+            document.title.get_text() if document.title else "",
+            document.get_text(" ", strip=True),
+            200,
+            include_paywall_text=False,
+            html_text=raw,
+        )
+    ):
+        return html
+    prepare_source_images(original, source_url)
+    candidates = original.select("math[data-altimg]")
+    counts = Counter(n["data-altimg"] for n in candidates)
+    positions = Counter(n["data-altimg"] for n in scope.select("math[data-altimg]"))
+    originals = {n["data-altimg"]: n for n in candidates if n.get_text(strip=True)}
+    recovered = 0
+    for target in targets:
+        url = target["data-altimg"]
+        if counts[url] == positions[url] == 1 and url in originals:
+            native = originals[url]
+            native["data-paper-fetch-source"] = source_selector(target)
+            target.replace_with(native.extract())
+            recovered += 1
+    return str(rendered) if recovered else html
+
+
 def prepare_source_images(container: Any, source_url: str) -> None:
     """Bind official Wiley images before formula rendering or asset discovery."""
     for fallback in container.select(".fallback__mathEquation[data-altimg]"):
@@ -326,8 +405,8 @@ def _prepare_source_objects(scope, source_url, losses):
         _normalize_inline_math_nodes,
     )
 
-    prepare_source_images(scope, source_url)
     wiley_before_block_normalization(scope)
+    prepare_source_images(scope, source_url)
     _normalize_display_formula_blocks(scope, losses)
     _normalize_inline_math_nodes(scope, losses)
     _normalize_inline_formula_image_nodes(scope, losses)
@@ -779,7 +858,22 @@ def extract_supplementary_assets(
 
 def extract_formula_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
     soup = BeautifulSoup(html_text, choose_parser())
+    restore_runtime_mathml(soup)
     prepare_source_images(soup, source_url)
+    # Legacy Wiley prose identifies bare equation images with an official
+    # media URN. Require the same article and equation key in the asset name.
+    for image in soup.select('img[alt^="urn:x-wiley:"][src]'):
+        identifier = re.fullmatch(
+            r"urn:x-wiley:[^:]+:media:([^:]+):(\1-math-\d+)", image["alt"]
+        )
+        url = urllib.parse.urlsplit(image["src"])
+        if (
+            identifier
+            and url.hostname == urllib.parse.urlsplit(source_url).hostname
+            and url.path.startswith("/cms/asset/")
+            and url.path.rsplit("/", 1)[-1].rsplit(".", 1)[0] == identifier[2]
+        ):
+            image["class"] = [*image.get("class", []), "inline-formula"]
     return extract_generic_formula_assets(
         str(soup),
         source_url,

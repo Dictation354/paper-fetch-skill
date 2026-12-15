@@ -98,7 +98,7 @@ def bootstrap_browser_workflow(
     preferred_html_candidate = _preferred_html_candidate_from_landing_page(
         normalized_doi,
         landing_page_url,
-        hosts=profile.hosts,
+        hosts=profile.catalog.domains,
     )
     logger.debug(
         "browser_workflow_candidates provider=%s doi=%s preferred_hit=%s first_candidate=%s candidate_count=%s",

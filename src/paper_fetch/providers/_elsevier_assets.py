@@ -41,6 +41,7 @@ from ._asset_retry import (
 from ._elsevier_objects import (
     elsevier_asset_priority,
     extract_elsevier_object_references,
+    resolve_elsevier_formula_locator,
 )
 from ._elsevier_xml import elsevier_xml_root_from_payload, first_xml_child_text
 from ._elsevier_xml_rules import (
@@ -94,6 +95,15 @@ def extract_elsevier_asset_references(
     if root is None:
         return []
 
+    from ..extraction.xml_formulas import xml_formula_image_source
+
+    formula_sources = {
+        key: xml_formula_image_source(node)
+        for node in root.iter()
+        if isinstance(node.tag, str)
+        and xml_local_name(node.tag) in {"formula", "inline-formula"}
+        and (key := resolve_elsevier_formula_locator(node))
+    }
     mathml_alt_images = {
         infer_elsevier_asset_group_key(str(element.get("altimg")))
         for element in root.iter()
@@ -110,6 +120,15 @@ def extract_elsevier_asset_references(
         # index used by formula fallback remains intact.
         if key[1] in mathml_alt_images:
             return
+        if key[1] in formula_sources:
+            # Attachments may classify the same fx object as appendix artwork.
+            key = ("image", key[1])
+            reference.update(
+                asset_type="image",
+                kind="formula",
+                anchor_key=key[1],
+                formula_source=formula_sources[key[1]],
+            )
         existing = references_by_key.get(key)
         if existing is None or priority < existing[0]:
             references_by_key[key] = (priority, reference)
@@ -361,7 +380,8 @@ def download_elsevier_related_assets(
         normalized_assets = [
             {
                 **dict(reference),
-                "kind": elsevier_asset_result_kind(reference.get("asset_type")),
+                "kind": reference.get("kind")
+                or elsevier_asset_result_kind(reference.get("asset_type")),
                 "heading": _elsevier_asset_heading(reference),
                 "caption": "",
                 "section": elsevier_asset_result_section(reference.get("asset_type")),

@@ -9,7 +9,6 @@ from pathlib import Path
 from typing import Any, cast
 
 from ...config import (
-    build_browser_user_agent,
     build_publisher_user_agent,
     resolve_asset_download_concurrency,
 )
@@ -37,8 +36,9 @@ from ...reason_codes import (
     REDIRECTED_TO_ABSTRACT,
 )
 from ...runtime import RuntimeContext
-from ...tracing import download_event, fulltext_event, trace_event
+from ...tracing import TraceContext, fulltext_event, trace_event
 from ...utils import empty_asset_results, normalize_text, provider_display_name
+from .._payloads import pdf_fallback_artifacts
 from .._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
     extract_pdf_url_from_crossref,
@@ -47,13 +47,13 @@ from .._pdf_common import PdfFetchFailure
 from .._waterfall import WaterfallStep, run_provider_waterfall
 from ..base import (
     PreparedFetchResultPayload,
-    ProviderArtifacts,
     ProviderClient,
     ProviderFailure,
     RawFulltextPayload,
 )
 from ..browser_runtime import merge_browser_context_seeds
 from ..browser_runtime.types import fulltext_browser_config
+from . import html_extraction
 from .article import (
     _finalize_abstract_only_provider_article,
     browser_workflow_article_from_payload,
@@ -91,7 +91,6 @@ _BROWSER_WORKFLOW_ACCESS_FAILURE_REASONS = frozenset(
 class BrowserWorkflowClient(ProviderClient):
     name = "browser_workflow"
     profile: ProviderBrowserProfile | None = None
-    route_order: tuple[str, ...] = ()
 
     def __init__(
         self,
@@ -102,7 +101,6 @@ class BrowserWorkflowClient(ProviderClient):
         self.transport = transport
         self.env = dict(env)
         self.user_agent = build_publisher_user_agent(env)
-        self.browser_user_agent = build_browser_user_agent(env)
         self.deps = deps or default_browser_workflow_deps()
 
     def probe_status(self):
@@ -170,9 +168,8 @@ class BrowserWorkflowClient(ProviderClient):
         return profile
 
     def provider_label(self) -> str:
-        profile = self.profile
-        if profile is not None and profile.label:
-            return profile.label
+        if self.profile is not None:
+            return self.profile.catalog.display_name
         return provider_display_name(self.name)
 
     def _direct_http_asset_mode(self, seed: Mapping[str, Any]) -> bool:
@@ -230,7 +227,6 @@ class BrowserWorkflowClient(ProviderClient):
                 metadata.get("landing_page_url") or content.source_url or ""
             )
             or None,
-            user_agent=self.user_agent,
             browser_context_seed=dict(content.browser_context_seed),
             html_failure_reason=html_failure_reason,
             html_failure_message=html_failure_message,
@@ -245,29 +241,13 @@ class BrowserWorkflowClient(ProviderClient):
         )
 
     def html_candidates(self, doi: str, metadata: ProviderMetadata) -> list[str]:
-        profile = self.require_profile()
-        landing_page_url = str(metadata.get("landing_page_url") or "") or None
         return build_browser_workflow_html_candidates(
-            doi,
-            landing_page_url,
-            hosts=profile.hosts,
-            base_hosts=profile.base_hosts,
-            path_templates=profile.html_path_templates,
+            self.require_profile().catalog, doi, metadata.get("landing_page_url")
         )
 
     def pdf_candidates(self, doi: str, metadata: ProviderMetadata) -> list[str]:
-        profile = self.require_profile()
-        crossref_pdf_url = extract_pdf_url_from_crossref(metadata)
         return build_browser_workflow_pdf_candidates(
-            doi,
-            crossref_pdf_url,
-            hosts=profile.hosts,
-            base_hosts=profile.base_hosts,
-            path_templates=profile.pdf_path_templates,
-            crossref_pdf_position=profile.crossref_pdf_position,
-            base_seed_url=crossref_pdf_url
-            if profile.crossref_pdf_position == 0
-            else None,
+            self.require_profile().catalog, doi, extract_pdf_url_from_crossref(metadata)
         )
 
     def pdf_candidates_from_html(
@@ -292,11 +272,10 @@ class BrowserWorkflowClient(ProviderClient):
         metadata: ProviderMetadata,
     ) -> tuple[str, dict[str, Any]]:
         profile = self.require_profile()
-        publisher = normalize_text(profile.markdown_publisher) or profile.name
         return self.deps.extract_atypon_browser_workflow_markdown(
             html_text,
             final_url,
-            publisher,
+            profile.catalog.name,
             metadata=metadata,
         )
 
@@ -370,7 +349,6 @@ class BrowserWorkflowClient(ProviderClient):
                     pdf_candidates=bootstrap.pdf_candidates,
                     html_candidates=bootstrap.html_candidates,
                     landing_page_url=bootstrap.landing_page_url,
-                    user_agent=self.user_agent,
                     browser_context_seed=bootstrap.browser_context_seed,
                     html_failure_reason=bootstrap.html_failure_reason,
                     html_failure_message=bootstrap.html_failure_message,
@@ -413,6 +391,9 @@ class BrowserWorkflowClient(ProviderClient):
                                 "fail",
                                 code=bootstrap.html_failure_reason,
                                 message=bootstrap.html_failure_message,
+                                context=TraceContext(
+                                    provider=self.name, route="browser_html"
+                                ),
                             )
                         ]
                         if bootstrap.html_failure_reason
@@ -425,6 +406,9 @@ class BrowserWorkflowClient(ProviderClient):
                             "fail",
                             code=exc.kind,
                             message=exc.message,
+                            context=TraceContext(
+                                provider=self.name, route="browser_pdf"
+                            ),
                         )
                     ],
                 ) from exc
@@ -463,7 +447,7 @@ class BrowserWorkflowClient(ProviderClient):
         metadata: Mapping[str, Any],
         context: RuntimeContext,
     ) -> tuple[str, Mapping[str, Any]]:
-        return self.deps._cached_browser_workflow_markdown(
+        return html_extraction._cached_browser_workflow_markdown(
             self,
             html_text,
             source_url,
@@ -693,17 +677,11 @@ class BrowserWorkflowClient(ProviderClient):
         )
 
     def _browser_asset_image_fetcher(self, context: RuntimeContext, **request):
-        profile = self.profile
-        if (
-            not request["attempt_body_assets"]
-            or profile is None
-            or not profile.shared_browser_image_fetcher
-        ):
+        if not request["attempt_body_assets"] or self.profile is None:
             return None
         fetcher = self.deps._build_shared_browser_image_fetcher(
             browser_context_seed_getter=request["browser_context_seed_getter"],
             seed_urls_getter=request["seed_urls_getter"],
-            browser_user_agent=request["browser_user_agent"],
             headless=request["headless"],
             runtime_context=context,
             use_runtime_shared_browser=True,
@@ -719,17 +697,11 @@ class BrowserWorkflowClient(ProviderClient):
         return _MemoizedImageDocumentFetcher(fetcher)
 
     def _browser_asset_file_fetcher(self, context: RuntimeContext, **request):
-        profile = self.profile
-        if (
-            not request["attempt_supplementary_assets"]
-            or profile is None
-            or not profile.shared_browser_image_fetcher
-        ):
+        if not request["attempt_supplementary_assets"] or self.profile is None:
             return None
         return self.deps._build_shared_browser_file_fetcher(
             browser_context_seed_getter=request["browser_context_seed_getter"],
             seed_urls_getter=request["seed_urls_getter"],
-            browser_user_agent=request["browser_user_agent"],
             headless=request["headless"],
             runtime_context=context,
             use_runtime_shared_browser=True,
@@ -737,7 +709,6 @@ class BrowserWorkflowClient(ProviderClient):
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",
             ),
-            thread_local=True,
         )
 
     def to_article_model(
@@ -768,28 +739,4 @@ class BrowserWorkflowClient(ProviderClient):
             context=context,
         )
 
-    def describe_artifacts(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-    ) -> ProviderArtifacts:
-        artifacts = super().describe_artifacts(
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-        )
-        content = raw_payload.content
-        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
-            return artifacts
-        pdf_assets = list(content.extracted_assets)
-        return ProviderArtifacts(
-            assets=[*list(artifacts.assets), *pdf_assets],
-            asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
-            skip_trace=[download_event(f"{self.name}_assets_skipped_text_only")]
-            if not pdf_assets
-            else [],
-        )
+    describe_artifacts = pdf_fallback_artifacts

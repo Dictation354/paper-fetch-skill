@@ -403,7 +403,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
         self.assertTrue(
             mocked_file_builder.call_args.kwargs["use_runtime_shared_browser"]
         )
-        self.assertTrue(mocked_file_builder.call_args.kwargs["thread_local"])
         self.assert_direct_asset_attempted(transport)
         shared_image_fetcher.assert_called_once()
         shared_file_fetcher.assert_called_once()
@@ -762,36 +761,37 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 _build_shared_browser_image_fetcher=mock.Mock(
                     return_value=shared_fetcher
                 ),
-                _cached_browser_workflow_assets=mock.Mock(
-                    return_value=[
-                        {
-                            "kind": "figure",
-                            "heading": "Figure 1",
-                            "caption": "Figure 1 caption",
-                            "url": full_size_url,
-                            "preview_url": preview_url_one,
-                            "full_size_url": full_size_url,
-                            "section": "body",
-                        },
-                        {
-                            "kind": "figure",
-                            "heading": "Figure 2",
-                            "caption": "Figure 2 caption",
-                            "url": full_size_url,
-                            "preview_url": preview_url_two,
-                            "full_size_url": full_size_url,
-                            "section": "body",
-                        },
-                    ]
-                ),
             )
-            result = client.download_related_assets(
-                SCIENCE_SAMPLE.doi,
-                {"doi": SCIENCE_SAMPLE.doi, "title": SCIENCE_SAMPLE.title},
-                raw_payload,
-                Path(tmpdir),
-                asset_profile="body",
-            )
+            with mock.patch(
+                "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+                return_value=[
+                    {
+                        "kind": "figure",
+                        "heading": "Figure 1",
+                        "caption": "Figure 1 caption",
+                        "url": full_size_url,
+                        "preview_url": preview_url_one,
+                        "full_size_url": full_size_url,
+                        "section": "body",
+                    },
+                    {
+                        "kind": "figure",
+                        "heading": "Figure 2",
+                        "caption": "Figure 2 caption",
+                        "url": full_size_url,
+                        "preview_url": preview_url_two,
+                        "full_size_url": full_size_url,
+                        "section": "body",
+                    },
+                ],
+            ):
+                result = client.download_related_assets(
+                    SCIENCE_SAMPLE.doi,
+                    {"doi": SCIENCE_SAMPLE.doi, "title": SCIENCE_SAMPLE.title},
+                    raw_payload,
+                    Path(tmpdir),
+                    asset_profile="body",
+                )
 
         mocked_fetch.assert_not_called()
         self.assertEqual(shared_fetcher.call_count, 1)
@@ -897,7 +897,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                refresh_browser_context_seed=refresh,
+                warm_browser_context=refresh,
                 _build_shared_browser_file_fetcher=mock.Mock(return_value=fetcher),
             )
             result = client.download_related_assets(

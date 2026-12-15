@@ -11,14 +11,10 @@ from paper_fetch.providers import (
     _ams_markdown,
     _pnas_html,
     _science_html,
-    _script_json,
     browser_workflow,
 )
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
-    build_html_candidates,
-    build_pdf_candidates,
-    preferred_html_candidate_from_landing_page,
     publisher_profile,
     site_rule_for_publisher,
 )
@@ -26,17 +22,18 @@ from paper_fetch.providers._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
     extract_pdf_url_from_crossref,
 )
+from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.ams import AmsClient
-from paper_fetch.providers.annualreviews import ANNUALREVIEWS_BROWSER_PROFILE
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-from paper_fetch.providers.iop import IOP_BROWSER_PROFILE
-from paper_fetch.providers.mdpi import MDPI_BROWSER_PROFILE, MdpiClient
-from paper_fetch.providers.pnas import PnasClient
-from paper_fetch.providers.royalsocietypublishing import (
-    ROYAL_SOCIETY_BROWSER_PROFILE,
+from paper_fetch.providers.browser_workflow.shared import (
+    build_browser_workflow_html_candidates,
+    build_browser_workflow_pdf_candidates,
+    preferred_html_candidate_from_landing_page,
 )
+from paper_fetch.providers.mdpi import MdpiClient
+from paper_fetch.providers.pnas import PnasClient
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.tracing import trace_event
@@ -55,8 +52,12 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         for provider in ("acs", "aip", "wiley", "science", "pnas"):
             with self.subTest(provider=provider):
                 candidates = [
-                    *build_html_candidates(provider, doi),
-                    *build_pdf_candidates(provider, doi, None),
+                    *build_browser_workflow_html_candidates(
+                        PROVIDER_CATALOG[provider], doi, None
+                    ),
+                    *build_browser_workflow_pdf_candidates(
+                        PROVIDER_CATALOG[provider], doi, None
+                    ),
                 ]
                 self.assertTrue(candidates)
                 for candidate in candidates:
@@ -88,27 +89,19 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         self.assertTrue(
             set(ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES) <= set(PROVIDER_CATALOG)
         )
-        with self.assertRaisesRegex(
-            ValueError, "Unsupported Atypon browser-workflow HTML publisher"
-        ):
-            build_html_candidates("springer", "10.1007/example")
 
-    def test_all_browser_profiles_derive_routing_fields_from_catalog(self) -> None:
-        profiles = [
-            ScienceClient.profile,
-            PnasClient.profile,
-            WileyClient.profile,
-            AmsClient.profile,
-            AcsClient.profile,
-            AipClient.profile,
-            MDPI_BROWSER_PROFILE,
-            IOP_BROWSER_PROFILE,
-            ANNUALREVIEWS_BROWSER_PROFILE,
-            ROYAL_SOCIETY_BROWSER_PROFILE,
-        ]
-        for profile in profiles:
-            with self.subTest(provider=profile.name):
-                browser_workflow.validate_browser_profile_catalog_sync(profile)
+    def test_all_browser_profiles_use_the_catalog_spec(self) -> None:
+        for name in (
+            *ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
+            "mdpi",
+            "annualreviews",
+            "royalsocietypublishing",
+            "rsc",
+            "essoar",
+        ):
+            with self.subTest(provider=name):
+                client = provider_bundle(name).client_factory(None, {})
+                self.assertIs(client.require_profile().catalog, PROVIDER_CATALOG[name])
 
     def test_atypon_profiles_register_provider_owned_callbacks(self) -> None:
         for name in ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES:
@@ -250,14 +243,14 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
 
     def test_candidate_builders_match_expected_priority(self) -> None:
         self.assertEqual(
-            build_html_candidates("science", SCIENCE_SAMPLE.doi)[:2],
+            ScienceClient(None, {}).html_candidates(SCIENCE_SAMPLE.doi, {})[:2],
             [
                 f"https://www.science.org/doi/full/{SCIENCE_SAMPLE.doi}",
                 f"https://www.science.org/doi/{SCIENCE_SAMPLE.doi}",
             ],
         )
         self.assertEqual(
-            build_pdf_candidates("science", SCIENCE_SAMPLE.doi, None)[:3],
+            ScienceClient(None, {}).pdf_candidates(SCIENCE_SAMPLE.doi, {})[:3],
             [
                 f"https://www.science.org/doi/epdf/{SCIENCE_SAMPLE.doi}",
                 f"https://www.science.org/doi/pdf/{SCIENCE_SAMPLE.doi}",
@@ -265,14 +258,14 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            build_html_candidates("pnas", PNAS_SAMPLE.doi)[:2],
+            PnasClient(None, {}).html_candidates(PNAS_SAMPLE.doi, {})[:2],
             [
                 f"https://www.pnas.org/doi/full/{PNAS_SAMPLE.doi}",
                 f"https://www.pnas.org/doi/{PNAS_SAMPLE.doi}",
             ],
         )
         self.assertEqual(
-            build_pdf_candidates("pnas", PNAS_SAMPLE.doi, None)[:3],
+            PnasClient(None, {}).pdf_candidates(PNAS_SAMPLE.doi, {})[:3],
             [
                 f"https://www.pnas.org/doi/epdf/{PNAS_SAMPLE.doi}",
                 f"https://www.pnas.org/doi/pdf/{PNAS_SAMPLE.doi}?download=true",
@@ -292,7 +285,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         self.assertTrue(mdpi_readiness.wait_for_article_body)
         self.assertIsNone(mdpi_readiness.selector)
         self.assertEqual(
-            build_pdf_candidates("wiley", WILEY_SAMPLE.doi, None)[:4],
+            WileyClient(None, {}).pdf_candidates(WILEY_SAMPLE.doi, {})[:4],
             [
                 f"https://onlinelibrary.wiley.com/doi/epdf/{WILEY_SAMPLE.doi}",
                 f"https://onlinelibrary.wiley.com/doi/pdf/{WILEY_SAMPLE.doi}",
@@ -305,19 +298,21 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             "https://journals.ametsoc.org/view/journals/clim/37/24/JCLI-D-23-0738.1.xml"
         )
         self.assertEqual(
-            build_html_candidates("ams", ams_doi, ams_landing),
+            AmsClient(None, {}).html_candidates(
+                ams_doi, {"landing_page_url": ams_landing}
+            ),
             [ams_landing],
         )
-        self.assertEqual(build_pdf_candidates("ams", ams_doi, None), [])
+        self.assertEqual(AmsClient(None, {}).pdf_candidates(ams_doi, {}), [])
         self.assertEqual(
-            build_html_candidates("acs", ACS_SAMPLE.doi)[:2],
+            AcsClient(None, {}).html_candidates(ACS_SAMPLE.doi, {})[:2],
             [
                 f"https://pubs.acs.org/doi/full/{ACS_SAMPLE.doi}",
                 f"https://pubs.acs.org/doi/{ACS_SAMPLE.doi}",
             ],
         )
         self.assertEqual(
-            build_pdf_candidates("acs", ACS_SAMPLE.doi, None)[:3],
+            AcsClient(None, {}).pdf_candidates(ACS_SAMPLE.doi, {})[:3],
             [
                 f"https://pubs.acs.org/doi/epdf/{ACS_SAMPLE.doi}",
                 f"https://pubs.acs.org/doi/pdf/{ACS_SAMPLE.doi}",
@@ -325,14 +320,14 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             ],
         )
         self.assertEqual(
-            build_html_candidates("aip", AIP_SAMPLE.doi)[:2],
+            AipClient(None, {}).html_candidates(AIP_SAMPLE.doi, {})[:2],
             [
                 f"https://pubs.aip.org/doi/full/{AIP_SAMPLE.doi}",
                 f"https://pubs.aip.org/doi/{AIP_SAMPLE.doi}",
             ],
         )
         self.assertEqual(
-            build_pdf_candidates("aip", AIP_SAMPLE.doi, None)[:2],
+            AipClient(None, {}).pdf_candidates(AIP_SAMPLE.doi, {})[:2],
             [
                 f"https://pubs.aip.org/doi/epdf/{AIP_SAMPLE.doi}",
                 f"https://pubs.aip.org/doi/pdf/{AIP_SAMPLE.doi}",
@@ -361,8 +356,11 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                         else []
                     ),
                 }
-                self.assertEqual(client.profile.name, provider)
-                expected_html_candidates = build_html_candidates(provider, doi)
+                self.assertEqual(client.profile.catalog.name, provider)
+                catalog = PROVIDER_CATALOG[provider]
+                expected_html_candidates = build_browser_workflow_html_candidates(
+                    catalog, doi, None
+                )
                 if provider == "pnas":
                     expected_html_candidates = [
                         f"https://www.pnas.org/doi/full/{doi}",
@@ -374,7 +372,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     client.pdf_candidates(doi, metadata),
-                    build_pdf_candidates(provider, doi, pdf_url),
+                    build_browser_workflow_pdf_candidates(catalog, doi, pdf_url),
                 )
 
     def test_ams_client_uses_explicit_pdf_candidates_without_atypon_default_pdf_paths(
@@ -427,7 +425,14 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             f"http://onlinelibrary.wiley.com/wol1/doi/{WILEY_SAMPLE.doi}/fullpdf",
         )
         self.assertEqual(
-            build_pdf_candidates("wiley", WILEY_SAMPLE.doi, crossref_pdf_url)[:5],
+            WileyClient(None, {}).pdf_candidates(
+                WILEY_SAMPLE.doi,
+                {
+                    "fulltext_links": [
+                        {"url": crossref_pdf_url, "content_type": "unspecified"}
+                    ]
+                },
+            )[:5],
             [
                 f"https://onlinelibrary.wiley.com/doi/epdf/{WILEY_SAMPLE.doi}",
                 f"http://onlinelibrary.wiley.com/wol1/doi/{WILEY_SAMPLE.doi}/fullpdf",
@@ -498,8 +503,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                     client._article_source_for_route(route_kind="html"), article_source
                 )
                 self.assertEqual(client.provider_label(), label)
-                self.assertEqual(client.profile.markdown_publisher, markdown_publisher)
-                self.assertTrue(client.profile.shared_browser_image_fetcher)
+                self.assertEqual(client.profile.catalog.name, markdown_publisher)
 
         self.assertNotIn(
             "article_source_name",
@@ -594,7 +598,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             wiley_extract_authors(wiley_dom_only_html), ["Ada Author", "Grace Author"]
         )
 
-    def test_script_json_helpers_extract_balanced_payloads(self) -> None:
+    def test_science_author_extractor_reads_balanced_assignment(self) -> None:
         html = """
         <html><script>
           AAASdataLayer = {"page":{"pageInfo":{"author":"Ada Lovelace|Grace Hopper","note":"};if("}}};
@@ -608,10 +612,6 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         assert science_extract_authors is not None
         self.assertEqual(
             science_extract_authors(html), ["Ada Lovelace", "Grace Hopper"]
-        )
-        self.assertEqual(
-            _script_json.extract_function_call_json(html, "dataLayer.push"),
-            {"event": "article", "authors": ["Ada Lovelace"]},
         )
 
     def test_profile_author_fallback_populates_article_metadata(self) -> None:
@@ -643,18 +643,17 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         self.assertEqual(article.metadata.authors, ["Ada Lovelace", "Grace Hopper"])
 
     def test_html_candidates_prioritize_matching_landing_page_url(self) -> None:
-        candidates = build_html_candidates(
-            "science",
+        candidates = ScienceClient(None, {}).html_candidates(
             SCIENCE_SAMPLE.doi,
-            landing_page_url=f"https://science.org/doi/{SCIENCE_SAMPLE.doi}",
+            {"landing_page_url": f"https://science.org/doi/{SCIENCE_SAMPLE.doi}"},
         )
 
         self.assertEqual(candidates[0], f"https://science.org/doi/{SCIENCE_SAMPLE.doi}")
         self.assertEqual(
             preferred_html_candidate_from_landing_page(
-                "science",
                 SCIENCE_SAMPLE.doi,
                 f"https://science.org/doi/{SCIENCE_SAMPLE.doi}",
+                hosts=PROVIDER_CATALOG["science"].domains,
             ),
             f"https://science.org/doi/{SCIENCE_SAMPLE.doi}",
         )
@@ -667,17 +666,16 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         )
 
     def test_html_candidates_ignore_non_matching_landing_page_url(self) -> None:
-        candidates = build_html_candidates(
-            "pnas",
+        candidates = PnasClient(None, {}).html_candidates(
             PNAS_SAMPLE.doi,
-            landing_page_url=f"https://example.com/doi/{PNAS_SAMPLE.doi}",
+            {"landing_page_url": f"https://example.com/doi/{PNAS_SAMPLE.doi}"},
         )
 
         self.assertIsNone(
             preferred_html_candidate_from_landing_page(
-                "pnas",
                 PNAS_SAMPLE.doi,
                 f"https://example.com/doi/{PNAS_SAMPLE.doi}",
+                hosts=PROVIDER_CATALOG["pnas"].domains,
             )
         )
         self.assertEqual(

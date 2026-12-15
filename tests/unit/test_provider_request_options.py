@@ -824,7 +824,6 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 "browser_user_agent": "UnitTestAgent/1.0"
             },
             seed_urls_getter=lambda: [],
-            browser_user_agent="UnitTestAgent/1.0",
             use_runtime_shared_browser=False,
         )
 
@@ -1703,7 +1702,6 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 "browser_final_url": article_url,
             },
             seed_urls_getter=lambda: [article_url],
-            browser_user_agent="Mozilla/5.0",
         )
         fetcher._ensure_context = mock.Mock(return_value=object())
         fetcher._sync_context_cookies = mock.Mock()

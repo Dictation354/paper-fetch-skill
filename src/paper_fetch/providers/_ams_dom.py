@@ -13,6 +13,7 @@ from ..extraction.html.formula_rules import (
     MATHML_SCRIPT_TYPES,
     _candidate_urls,
     is_display_formula_node,
+    is_formula_container,
     mathml_element_from_html_node,
 )
 from ..extraction.html.inline import render_html_inline_node
@@ -71,7 +72,9 @@ def prepare_source_images(container: Any, source_url: str) -> None:
             if value.startswith("/view/") or (
                 value
                 and not value.startswith("#")
-                and node.find_parent(class_="tableWrap") is None
+                and (
+                    node.find_parent(class_="tableWrap") is None or _formula_image(node)
+                )
             ):
                 node[attr] = urljoin(source_url, value)
 
@@ -282,6 +285,10 @@ def _ams_raw_inline_markdown_from_node(node: Any) -> str | None:
         from ..extraction.markdown_render.sections import _raw_inline_markdown_from_node
 
         return _raw_inline_markdown_from_node(node)
+    if name == "inline-formula" and node.find("img"):
+        from ..extraction.markdown_render.formulas import render_html_formula_container
+
+        return render_html_formula_container(node)
     if name == "inline-formula":
         math_node = node.find("math")
         if isinstance(math_node, Tag):
@@ -634,9 +641,7 @@ def take_ams_keywords(container: Tag, source_url: str) -> list[str]:
     return terms
 
 
-def _normalize_ams_dom(
-    container: Any, *, source_sections: bool = False, source_url: str = ""
-) -> None:
+def _prepare_ams_dom(container: Any, source_url: str) -> None:
     for paragraph in container.select("div.p"):
         paragraph["role"] = "paragraph"
     for paragraph in container.select("p"):
@@ -676,8 +681,13 @@ def _normalize_ams_dom(
     for formula in container.select(
         "inline-formula, .inline-formula, div.formula, .disp-formula"
     ):
-        if html_formula_latex_from_node(formula) or formula.find("math"):
-            continue
+        # The expanded AMS rendition lives inside the same image wrapper.
+        for popover in formula.select(".image-wrapper > pf-box.generic-popover"):
+            preview = popover.parent.find("img", recursive=False)
+            original = popover.select_one("img[data-image-src]")
+            if preview and original:
+                preview["data-full-size"] = original["data-image-src"]
+                popover.decompose()
         for image in formula.select("img"):
             urls = list(
                 dict.fromkeys(
@@ -685,11 +695,29 @@ def _normalize_ams_dom(
                     for candidate in _candidate_urls(image)
                     if urlsplit(url := urljoin(source_url, candidate)).scheme
                     in {"http", "https"}
-                    and urlsplit(url).path != "/skin/site/img/Blank.svg"
+                    and not (
+                        urlsplit(url).path.startswith("/skin/")
+                        and urlsplit(url).path.endswith(
+                            ("/img/Blank.svg", "/img/Blank.png")
+                        )
+                    )
                 )
             )
+            if not urls:
+                image.decompose()
+                continue
             if len(urls) > 1:
                 image["data-ams-formula-urls"] = " ".join(urls)
+
+
+def _normalize_ams_dom(
+    container: Any, *, source_sections: bool = False, source_url: str = ""
+) -> None:
+    _prepare_ams_dom(container, source_url)
+    _finish_ams_dom(container, source_sections=source_sections, source_url=source_url)
+
+
+def _finish_ams_dom(container: Tag, *, source_sections: bool, source_url: str) -> None:
     if not source_sections:
         _normalize_ams_figure_captions(container)
     _normalize_ams_table_captions(container)
@@ -712,10 +740,18 @@ def _ams_gallery_href(node: Any) -> str:
     return ""
 
 
+def _formula_image(image: Tag) -> bool:
+    return any(
+        is_formula_container(n, noise_profile="ams") for n in (image, *image.parents)
+    )
+
+
 def _ams_full_image_src(node: Any) -> str:
     if not isinstance(node, Tag):
         return ""
     for image in node.find_all("img"):
+        if _formula_image(image):
+            continue
         candidate = normalize_text(str(image.get("data-image-src") or ""))
         if "/full-" in candidate.lower() or "/full/" in candidate.lower():
             return candidate
@@ -729,7 +765,8 @@ def _ams_inline_image(node: Any) -> Any:
         if not isinstance(image, Tag):
             continue
         if (
-            image.find_parent("pf-box") is not None
+            _formula_image(image)
+            or image.find_parent("pf-box") is not None
             or image.find_parent(attrs={"data-popover": True}) is not None
         ):
             continue

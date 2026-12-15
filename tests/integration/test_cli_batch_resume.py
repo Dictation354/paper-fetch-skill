@@ -198,7 +198,8 @@ def fetch(query, *, context, modes, **kwargs):
         )
     return result
 
-fetch_runner.resolve_paper = resolve
+from paper_fetch.workflow import resolution
+resolution.resolve_paper = resolve
 fetch_runner.fetch_paper = fetch
 ams_auth = root / 'ams-auth'
 

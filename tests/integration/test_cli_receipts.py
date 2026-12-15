@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from paper_fetch.workflow import resolution
 from tests.paths import REPO_ROOT
 
 
@@ -189,7 +190,7 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     envelope = sample_envelope(modes={"article", "markdown"}, doi=doi)
     monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **k: envelope)
     monkeypatch.setattr(
-        fetch_runner, "resolve_paper", lambda query, **k: sample_resolved_query(query)
+        resolution, "resolve_paper", lambda query, **k: sample_resolved_query(query)
     )
     monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
 
@@ -248,7 +249,9 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     other = fetch(other_project)
     wrong_level = lookup(tmp_path, tmp_path)
     assert wrong_level.returncode == 1
-    assert json.loads(wrong_level.stdout)["status"] == "not_found"
+    assert (
+        json.loads(wrong_level.stdout)["lookup"]["miss_reason"] == "invalid_output_dir"
+    )
     assert wrong_level.stderr.count(".paper-fetch-results") == 1
     assert not lookup(tmp_path, project).stderr
     assert json.loads(lookup(project, other_project).stdout) == other
@@ -283,7 +286,15 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
 
     elsewhere = lookup(other_project)
     assert elsewhere.returncode == 1
-    assert json.loads(elsewhere.stdout) == {"status": "not_found", "doi": doi}
+    assert json.loads(elsewhere.stdout) == {
+        "status": "not_found",
+        "doi": doi,
+        "lookup": {"miss_reason": "verification_failed"},
+    }
+    assert (
+        json.loads(lookup(other_project, tmp_path).stdout)["lookup"]["miss_reason"]
+        == "invalid_output_dir"
+    )
     Path(previous["body_path"]).unlink()
     miss = lookup()
     assert miss.returncode == 1
@@ -312,7 +323,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
         ),
     )
     monkeypatch.setattr(
-        fetch_runner,
+        resolution,
         "resolve_paper",
         lambda query, **kwargs: sample_resolved_query(query),
     )
@@ -384,6 +395,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
         "index": 5,
         "doi": "10.1000/missing",
         "status": "not_found",
+        "lookup": {"miss_reason": "no_record"},
     }
     assert last == {**first, "index": 6}
     process = lookup("10.1000/example\n")
@@ -537,7 +549,8 @@ def test_batch_manifest_is_readable_before_completion_and_after_cancel(tmp_path)
                     context.raise_if_cancelled()
                     time.sleep(0.01)
             return sample_envelope(modes={"article", "markdown"}, doi=query)
-        fetch_runner.resolve_paper = resolve
+        from paper_fetch.workflow import resolution
+        resolution.resolve_paper = resolve
         fetch_runner.fetch_paper = fetch
         fetch_runner.build_runtime_env = lambda: {}
         raise SystemExit(cli.main(sys.argv[1:]))
@@ -628,13 +641,18 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
             losses = env.quality.semantic_losses
             if query.endswith("fallback"):
                 losses.formula_fallback_count = 3
+                losses.formula_diagnostics = [
+                    dict(asset_id=str(i), formula_source=source, formula_local=False)
+                    for i, source in enumerate(("native_image","unknown_image","conversion_fallback"))
+                ]
             if query.endswith("missing"):
                 losses.formula_missing_count = 2
             return env
 
         fetch_runner.build_runtime_env = lambda: {}
         fetch_runner.fetch_paper = fetch
-        fetch_runner.resolve_paper = lambda query, **kw: sample_resolved_query(query)
+        from paper_fetch.workflow import resolution
+        resolution.resolve_paper = lambda query, **kw: sample_resolved_query(query)
         raise SystemExit(cli.main())
     """)
     )
@@ -663,6 +681,17 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
         fields = ("formula_fallback_count", "formula_missing_count")
         for facet in (canonical, receipt["acceptance"]):
             assert tuple(facet[key] for key in fields) == counts[receipt["doi"]]
+        if receipt["doi"].endswith("fallback"):
+            assert (
+                record["acceptance"]["content"]["formula_summary"]
+                == receipt["acceptance"]["formula_summary"]
+                == {
+                    "native_image": 1,
+                    "native_image_local": 0,
+                    "conversion_fallback": 1,
+                    "unknown_image": 1,
+                }
+            )
         assert record["schema_version"] == 3 and receipt["schema_version"] == 2
 
     historical = None
@@ -723,7 +752,8 @@ def test_fetch_shorthand_process_and_invalid_arguments(tmp_path):
         from paper_fetch import cli
         from paper_fetch.cli import fetch_runner
         from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
-        fetch_runner.resolve_paper = lambda q, **kw: sample_resolved_query(q)
+        from paper_fetch.workflow import resolution
+        resolution.resolve_paper = lambda q, **kw: sample_resolved_query(q)
         fetch_runner.fetch_paper = lambda q, **kw: sample_envelope(modes=set(kw['modes']), doi=q)
         raise SystemExit(cli.main())
     """

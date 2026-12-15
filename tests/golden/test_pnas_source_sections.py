@@ -171,6 +171,19 @@ def test_legacy_graphics_in_source_order_and_retained_body(tmp_path):
             capture_asset_context(
                 model, content, provider="pnas", client=client, context=context
             )
+            from paper_fetch.artifacts import ArtifactStore
+
+            ArtifactStore.from_download_dir(tmp_path).audit_article_assets(
+                model, asset_profile="body"
+            )
+            evidence = [
+                d
+                for d in model.quality.semantic_losses.formula_diagnostics
+                if d.get("asset_id")
+            ]
+            assert len(evidence) == 28
+            assert {d["formula_source"] for d in evidence} == {"native_image"}
+            assert {d["formula_local"] for d in evidence} == {local}
             md = model.to_ai_markdown(max_tokens="full_text", asset_profile="body")
             save_reading_artifacts(
                 directory,

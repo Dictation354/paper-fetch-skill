@@ -98,4 +98,57 @@ def test_gcb16758_asset_pipeline_keeps_all_official_formula_urls(filename, tmp_p
         context.close()
     formulas = [asset for asset in assets if asset["kind"] == "formula"]
     assert [asset["url"] for asset in formulas] == expected
+    if filename == "002-rendered-dom.html":
+        assert {a["formula_source"] for a in formulas} == {"unknown_image"}
     assert [asset["preview_url"] for asset in formulas] == expected
+
+
+def test_wiley_owned_response_restores_only_the_26_matching_expressions():
+    from types import SimpleNamespace
+
+    from paper_fetch.providers._wiley_html import recover_document_mathml
+
+    folder = (
+        REPO_ROOT
+        / "tests/fixtures/golden_criteria/10.1111_gcb.16758/acquisition/problem-fixes-2026-09-18-p02"
+    )
+    original = (folder / "native-mathml-dom.html").read_bytes()
+    html = (folder / "002-rendered-dom.html").read_text()
+    url = "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.16758"
+    page = SimpleNamespace(main_frame=object())
+    request = SimpleNamespace(
+        frame=page.main_frame,
+        resource_type="document",
+        is_navigation_request=lambda: True,
+    )
+    response = SimpleNamespace(url=url, request=request, body=lambda: original)
+
+    def recover():
+        return recover_document_mathml(
+            html,
+            response=response,
+            page=page,
+            source_url=url,
+            doi="10.1111/gcb.16758",
+            deadline=float("inf"),
+        )
+
+    native = BeautifulSoup(original.decode(), "lxml")
+    expected = [
+        (m["location"], m.get_text(strip=True)) for m in native.find_all("math")
+    ]
+    assert len(expected) == 26
+    recovered = recover()
+    restored = BeautifulSoup(recovered, "lxml")
+    assert [
+        (m.get("location"), m.get_text(strip=True)) for m in restored.find_all("math")
+    ] == expected
+    markdown, _ = WileyClient(None, {}).extract_markdown(
+        recovered, url, metadata={"doi": "10.1111/gcb.16758"}
+    )
+    assert "gcb16758-math-" not in markdown and "[Formula unavailable]" not in markdown
+    response.body = lambda: original.replace(b"10.1111/gcb.16758", b"10.1111/gcb.16759")
+    assert recover() == html
+    request.frame = object()
+    response.body = lambda: pytest.fail("foreign response")
+    assert recover() == html

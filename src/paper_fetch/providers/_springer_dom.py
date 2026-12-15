@@ -28,9 +28,7 @@ from ..extraction.html.assets import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import (
-    BACK_MATTER_HEADINGS,
     SUPPLEMENTARY_BACK_MATTER_HEADINGS,
-    heading_category,
     normalize_section_title,
 )
 from ..extraction.html.ui_tokens import (
@@ -138,23 +136,12 @@ SPRINGER_TABLE_IMAGE_REJECT_URL_TOKENS = (
     "social",
     "verify.nature.com",
 )
-SPRINGER_NON_SUPPLEMENTARY_BACK_MATTER_HEADINGS = (
-    BACK_MATTER_HEADINGS - SUPPLEMENTARY_BACK_MATTER_HEADINGS
-)
-# BACK_MATTER_HEADINGS also includes references, acknowledgements, disclosures,
-# and similar prose sections; those are not downloadable supplementary scopes.
-SPRINGER_SUPPLEMENTARY_SECTION_TITLES = frozenset(
-    (
-        BACK_MATTER_HEADINGS
-        | {EXTENDED_DATA_LABEL, f"{EXTENDED_DATA_LABEL} figures and tables"}
-    )
-    - SPRINGER_NON_SUPPLEMENTARY_BACK_MATTER_HEADINGS
-)
 SPRINGER_EXTENDED_DATA_SECTION_TITLES = frozenset(
     {EXTENDED_DATA_LABEL, f"{EXTENDED_DATA_LABEL} figures and tables"}
 )
-SPRINGER_SOURCE_DATA_SECTION_TITLES = frozenset({SPRINGER_NATURE_SOURCE_DATA_LABEL})
-SPRINGER_SOURCE_DATA_TITLE_PREFIX = SPRINGER_NATURE_SOURCE_DATA_LABEL
+SPRINGER_SUPPLEMENTARY_SECTION_TITLES = (
+    SUPPLEMENTARY_BACK_MATTER_HEADINGS | SPRINGER_EXTENDED_DATA_SECTION_TITLES
+)
 SPRINGER_PEER_REVIEW_TOKENS = (
     "peer review",
     "peer reviewer report",
@@ -297,18 +284,6 @@ def _springer_is_descendant_of(node: Any, ancestor: Any) -> bool:
     return False
 
 
-def _springer_is_supplementary_like_section_title(title_key: str) -> bool:
-    normalized_title = normalize_section_title(title_key)
-    if not normalized_title:
-        return False
-    if normalized_title in SPRINGER_EXTENDED_DATA_SECTION_TITLES:
-        return True
-    return (
-        normalized_title in SPRINGER_SUPPLEMENTARY_SECTION_TITLES
-        and heading_category("h2", normalized_title) == "references_or_back_matter"
-    )
-
-
 def _springer_collect_asset_sections(
     nodes: Iterable[Tag], *, structured: bool = False
 ) -> tuple[list[Any], list[Any]]:
@@ -333,10 +308,10 @@ def _springer_collect_asset_sections(
             for existing in [*supplementary_sections, *source_data_sections]
         ):
             continue
-        if normalize_section_title(title_key) in SPRINGER_SOURCE_DATA_SECTION_TITLES:
+        if title_key == SPRINGER_NATURE_SOURCE_DATA_LABEL:
             source_data_sections.append(node)
             continue
-        if _springer_is_supplementary_like_section_title(title_key):
+        if title_key in SPRINGER_SUPPLEMENTARY_SECTION_TITLES:
             supplementary_sections.append(node)
 
     return supplementary_sections, source_data_sections

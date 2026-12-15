@@ -23,12 +23,12 @@ from ..manifest_writer import (
     serialize_manifest_record,
 )
 from ..reason_codes import ERROR
+from ..workflow.batch_routing import CliBatchItem
 from ..workflow.batch_runner import (
     BatchFailure,
     BatchItemResult,
     BatchItemStatus,
 )
-from ..workflow.batch_session import CliBatchItem
 from .archive import paper_grade
 from .batch_resume import load_resumable_record, verify_record_outputs
 from .contracts import (

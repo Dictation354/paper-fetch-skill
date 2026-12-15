@@ -8,8 +8,7 @@ from unittest import mock
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch import cli, service
-from paper_fetch.cli import fetch_runner
+from paper_fetch import cli
 from paper_fetch.delivery.acceptance_payloads import compact_acceptance_payload
 from paper_fetch.http import HttpTransport
 from paper_fetch.manifest import parse_manifest_record
@@ -19,6 +18,7 @@ from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime import BrowserRuntimeFailure
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow import supplementary as supplementary_workflow
 from tests.golden_criteria import golden_criteria_asset
 
@@ -195,8 +195,7 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
             query=query, query_kind="doi", doi=doi, provider_hint="springer"
         )
 
-    monkeypatch.setattr(service, "resolve_paper", resolver)
-    monkeypatch.setattr(fetch_runner, "resolve_paper", resolver)
+    monkeypatch.setattr(resolution, "resolve_paper", resolver)
     monkeypatch.setattr(
         supplementary_workflow,
         "fetch_metadata_for_resolved_query",

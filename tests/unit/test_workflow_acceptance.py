@@ -8,6 +8,9 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
 import paper_fetch.provider_catalog as provider_catalog_module
+from paper_fetch.artifacts import ArtifactStore
+from paper_fetch.delivery.receipts import receipt_from_record
+from paper_fetch.manifest import build_manifest_record, parse_manifest_record
 from paper_fetch.models import (
     AcquisitionProvenance,
     Asset,
@@ -15,9 +18,10 @@ from paper_fetch.models import (
     AssetQualitySummary,
     SemanticLosses,
 )
-from paper_fetch.models.codec import envelope_from_payload
+from paper_fetch.models.codec import article_from_payload, envelope_from_payload
 from paper_fetch.models.quality import QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION
 from paper_fetch.reason_codes import METADATA_ONLY, NO_ACCESS, RATE_LIMITED
+from paper_fetch.targeted_assets import image_index
 from paper_fetch.tracing import TraceContext, trace_event
 from paper_fetch.workflow.acceptance import (
     FETCH_ACCEPTANCE_SCHEMA_VERSION,
@@ -34,6 +38,7 @@ from paper_fetch.workflow.acceptance import (
     fetch_acceptance_json_schema,
     parse_fetch_acceptance_report,
 )
+from tests.support.wiley_page_assets import png_bytes
 from tests.support.workflow_acceptance import _envelope
 
 
@@ -1024,3 +1029,166 @@ def test_identity_failure_requires_evidence_of_mismatch(
         identity_status=explicit,
     )
     assert report.identity.status == expected
+
+
+@pytest.mark.parametrize(
+    "source", ["native_image", "conversion_fallback", "unknown_image"]
+)
+@pytest.mark.parametrize(
+    "state", ["local", "preview", "absent", "placeholder", "remote"]
+)
+def test_formula_image_acceptance_round_trip(tmp_path, source, state):
+    path = tmp_path / "eq.png"
+    if state == "placeholder":
+        path.write_bytes(b"bad")
+    elif state != "absent":
+        path.write_bytes(png_bytes())
+    url = "https://example.org/eq.png"
+    asset = Asset(
+        kind="formula",
+        heading="Formula",
+        original_url=url,
+        anchor_key="eq1",
+        path=str(path) if state != "remote" else None,
+        preview_accepted=state == "preview",
+        download_tier="preview" if state == "preview" else "full_size",
+    )
+    envelope = _envelope(
+        assets=[asset], losses=SemanticLosses(formula_fallback_count=1)
+    )
+    article = envelope.article
+    article.sections[0].text += f" ![Formula]({url})"
+    article.diagnostics.update(
+        image_provider="elsevier",
+        image_index=image_index(
+            [
+                dict(
+                    kind="formula",
+                    url=url,
+                    anchor_key="eq1",
+                    formula_source=source,
+                    path=asset.path,
+                )
+            ]
+        ),
+    )
+    store = ArtifactStore.from_download_dir(tmp_path)
+    profile = "none" if state == "remote" else "body"
+    for _ in range(2):
+        store.audit_article_assets(article, asset_profile=profile)
+    restored = article_from_payload(article.to_dict())
+    envelope.article = restored
+    envelope.quality = restored.quality
+    accepted = source == "native_image" and state in {"local", "preview"}
+    assert ("formula_fallback_present" not in restored.quality.flags) == accepted
+    assert (restored.quality.confidence == "high") == accepted
+    assert len(restored.quality.semantic_losses.formula_diagnostics) == 1
+    for strict in [False, True]:
+        record = build_manifest_record(
+            tool_version="8.5.2",
+            index=1,
+            attempt=1,
+            query=article.doi,
+            request_parameters={},
+            asset_profile=profile,
+            envelope=envelope,
+            require_full_size_body_assets=strict,
+        )
+        receipt = receipt_from_record(
+            parse_manifest_record(record.model_dump(mode="json")),
+            tmp_path / "manifest.json",
+        )
+        result = receipt["acceptance"]
+        assert result["formula_fallback_count"] == 1
+        assert result["formula_summary"] == dict(
+            native_image=int(source == "native_image"),
+            native_image_local=int(accepted),
+            conversion_fallback=int(source == "conversion_fallback"),
+            unknown_image=int(source == "unknown_image"),
+        )
+        assert ("formula_fallback" not in receipt["warning_codes"]) == accepted
+        assert (result["overall"] == "complete") == (
+            accepted and (not strict or state != "preview")
+        )
+
+
+def test_old_formula_loss_without_evidence_stays_degraded(tmp_path):
+    envelope = _envelope(losses=SemanticLosses(formula_fallback_count=1))
+    record = build_manifest_record(
+        tool_version="8.5.2",
+        index=1,
+        attempt=1,
+        query=envelope.doi,
+        request_parameters={},
+        asset_profile="none",
+        envelope=envelope,
+    )
+    payload = record.model_dump(mode="json")
+    payload["acceptance"]["content"].pop("formula_summary")
+    receipt = receipt_from_record(
+        parse_manifest_record(payload), tmp_path / "manifest.json"
+    )
+    assert "formula_summary" not in receipt["acceptance"]
+    assert receipt["acceptance"]["overall"] == "degraded"
+
+
+@pytest.mark.parametrize("content", ["abstract_only", "metadata_only", "fulltext"])
+def test_receipt_reports_only_failed_routes_before_limited_results(tmp_path, content):
+    trace = [
+        trace_event(
+            "metadata",
+            "crossref",
+            "fail",
+            context=TraceContext(provider="crossref", http_status=404),
+        ),
+        trace_event(
+            "fulltext",
+            "ams_html",
+            "fail",
+            code="empty_html_attempts",
+            message="private",
+            context=TraceContext(provider="ams", route="browser_html"),
+        ),
+        trace_event(
+            "fulltext",
+            "ams_pdf_transport",
+            "fail",
+            code="empty_pdf_attempts",
+            context=TraceContext(provider="ams", route="browser_pdf"),
+        ),
+        trace_event(
+            "fulltext",
+            "ams",
+            "fail",
+            context=TraceContext(provider="ams", http_status=404),
+        ),
+    ]
+    envelope = _envelope(content, trace=trace)
+    record = build_manifest_record(
+        tool_version="8.5.2",
+        index=1,
+        attempt=1,
+        query=envelope.doi,
+        request_parameters={},
+        asset_profile="none",
+        envelope=envelope,
+    )
+    receipt = receipt_from_record(record, tmp_path / "manifest.json")
+    if content == "fulltext":
+        assert "failure_details" not in receipt
+    else:
+        assert receipt["failure_details"] == [
+            dict(stage="metadata", provider="crossref", http_status=404),
+            dict(
+                stage="fulltext",
+                provider="ams",
+                route="browser_html",
+                code="empty_html_attempts",
+            ),
+            dict(
+                stage="fulltext",
+                provider="ams",
+                route="browser_pdf",
+                code="empty_pdf_attempts",
+            ),
+        ]

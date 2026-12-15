@@ -21,13 +21,11 @@ from .diagnostics import (
 from .file import (
     _build_shared_browser_file_fetcher,
     _SharedBrowserFileDocumentFetcher,
-    _ThreadLocalSharedBrowserFileDocumentFetcher,
 )
 from .image import (
     _IMAGE_DOCUMENT_FETCH_TIMEOUT_MS,
     _build_shared_browser_image_fetcher,
     _SharedBrowserImageDocumentFetcher,
-    _ThreadLocalSharedBrowserImageDocumentFetcher,
 )
 from .memo import _MemoizedFigurePageFetcher, _MemoizedImageDocumentFetcher
 from .readiness import (
@@ -49,8 +47,6 @@ __all__ = [
     "_SharedBrowserFileDocumentFetcher",
     "_SharedBrowserImageDocumentFetcher",
     "_SharedBrowserPageSession",
-    "_ThreadLocalSharedBrowserFileDocumentFetcher",
-    "_ThreadLocalSharedBrowserImageDocumentFetcher",
     "_build_shared_browser_file_fetcher",
     "_build_shared_browser_image_fetcher",
     "_choose_browser_seed_url",

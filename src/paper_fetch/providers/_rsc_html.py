@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html._metadata import parse_html_metadata, raw_html_meta_values
 from ..extraction.html.assets.figures import _figure_assets_from_soup_node
+from ..extraction.html.assets.formulas import formula_image_source
 from ..extraction.html.assets.silverchair import silverchair_download_image_url
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.object_links import prepare_retained_object_links
@@ -230,6 +231,11 @@ def extract_scoped_assets(
         assets.append(
             dict(
                 kind=kind,
+                **(
+                    {"formula_source": formula_image_source(image)}
+                    if kind == "formula"
+                    else {}
+                ),
                 heading=label.get_text(strip=True) if label else kind.title(),
                 url=url,
                 preview_url=url,
@@ -327,7 +333,12 @@ def _render_display_formulas(body: Tag, soup: BeautifulSoup, source_url: str) ->
         number = label.get_text(strip=True) if label else ""
         image = formula.select_one("img.content-image[src]")
         if image is not None and (url := _content_image_url(image, source_url)):
-            rendered = render_markdown_image("formula", number, url)
+            from ..extraction.markdown_render.formulas import (
+                render_html_formula_container,
+            )
+
+            image["src"] = url
+            rendered = render_html_formula_container(formula).strip()
         elif formula.find(["math", "tex-math", "script"]):
             continue
         else:

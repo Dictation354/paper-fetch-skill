@@ -316,7 +316,7 @@ resolve
   - HTML 候选优先已知 PII 页面，再尝试 landing URL 与 DOI resolver。正文导航正常加载图片、字体和媒体，headed/headless 策略一致。专用解析器保留作者、摘要、Highlights、关键词、`#body` 章节、附录、声明、图表、参考文献及补充材料；MathJax 原始 MathML 在页面准备钩子中绑定回对应渲染节点，再交共享转换器。
   - 浏览器 PDF 优先当前论文页面的下载控件，再尝试同 PII `/pdfft`；排除参考文献与推荐论文链接。HTML、图片、附件和 PDF 复用同一请求上下文。页面/CDN 不携带 API key；资产默认为 `none`。
   - CALS 表格通过共享 XML/grid normalizer 解析 `colspec`、多层 `<thead>`、`colname`、`namest/nameend` 和 `morerows`；同一表题下的多个 `tgroup` 使用各自列定义独立解析并按源顺序输出多个网格。可安全展开的跨度只记录正常规范化，不触发布局降级；仅冲突/不规则的分组退成可读列表，并按真实失败分组分别聚合 fallback/layout 质量信号。
-  - `<formula><link locator="fx*">` 会映射到 `<objects>` 中同 ref 的最高优先级官方公式图片；已下载资源优先使用本地相对路径，`asset_profile=none` 保留官方远程 URL。该路径是无 OCR 的保真 fallback，记录 `formula_fallback` 并保持总体 `degraded`，只有 locator 无匹配且无数学表达时才记录 `formula_missing`。
+  - `<formula><link locator="fx*">` 会映射到 `<objects>` 中同 ref 的最高优先级官方公式图片；已下载资源优先使用本地相对路径，`asset_profile=none` 保留官方远程 URL。该路径是无 OCR 的保真 fallback，计入 `formula_fallback_count`，已确认的原生图片通过本地文件审计后免除此项降级，只有 locator 无匹配且无数学表达时才记录 `formula_missing`。
   - 两条 PDF fallback 成功时均公开 `source="elsevier_pdf"`，以 `pdf_api` / `browser_pdf` 区分获取路径。XML/PDF representation 的 `404/406/415` 经既有请求错误映射为 `no_result`；PII 成功轨迹为 `fulltext:elsevier_xml_pii_ok`，PDF API 与最终 fallback 分别保留对应轨迹。
 - `springer`
   - 固定顺序是 `direct HTML -> direct HTTP PDF -> abstract-only / metadata-only`。

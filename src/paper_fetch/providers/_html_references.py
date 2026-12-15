@@ -7,9 +7,8 @@ import re
 from typing import Any
 from urllib.parse import unquote
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
-from ..extraction.html.parsing import choose_parser
 from ..utils import normalize_text
 from ._reference_doi import reference_doi
 
@@ -165,14 +164,8 @@ def _clean_reference_text(text: str) -> str:
     return normalize_text(text)
 
 
-def _reference_text(node: Any, *, content_selector: str | None = None) -> str:
-    content_node = node.select_one(content_selector) if content_selector else None
-    if content_node is None:
-        content_node = _reference_content_node(node)
-    return _reference_content_text(content_node)
-
-
-def _reference_content_text(content_node: Tag) -> str:
+def _reference_text(node: Tag) -> str:
+    content_node = _reference_content_node(node)
     if not isinstance(content_node, Tag):
         return ""
     clone = copy.deepcopy(content_node)
@@ -224,40 +217,3 @@ def _candidate_reference_nodes(soup: Any) -> list[Any]:
         if matches:
             return matches
     return []
-
-
-def extract_numbered_references_from_html(
-    html_text: str,
-) -> list[dict[str, str | None]]:
-    if not normalize_text(html_text):
-        return []
-
-    soup = BeautifulSoup(html_text, choose_parser())
-    return extract_numbered_references_from_soup(soup)
-
-
-def extract_numbered_references_from_soup(
-    soup: Any, *, content_selector: str | None = None
-) -> list[dict[str, str | None]]:
-    references: list[dict[str, str | None]] = []
-    seen: set[tuple[str, str]] = set()
-
-    for index, node in enumerate(_candidate_reference_nodes(soup), start=1):
-        label = _reference_label(node, fallback_index=index)
-        raw = _reference_text(node, content_selector=content_selector)
-        if not raw:
-            continue
-        key = (label or "", raw)
-        if key in seen:
-            continue
-        seen.add(key)
-        references.append(
-            {
-                "label": label or None,
-                "raw": raw,
-                "doi": _reference_doi(node),
-                "year": _reference_year(node, raw),
-            }
-        )
-
-    return references

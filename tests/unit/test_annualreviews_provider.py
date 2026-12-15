@@ -75,8 +75,6 @@ def test_landing_html_and_article_html_candidates_cover_manifest_route() -> None
 
 def test_abstract_only_and_metadata_only_contract_are_provider_managed() -> None:
     # route-contract: abstract_only metadata_only provider-managed degradation after HTML/PDF failure
-    assert "abstract_only" in AnnualreviewsClient.route_order
-    assert "metadata_only" in AnnualreviewsClient.route_order
     assert PROVIDER_CATALOG["annualreviews"].provider_managed_abstract_only is True
 
 

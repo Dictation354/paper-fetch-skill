@@ -72,7 +72,7 @@ def _structured_latex_from_math_node(node: Tag, *, display_mode: bool) -> str:
 
 
 def _formula_image_url_from_node(node: Tag) -> str:
-    return formula_image_url_from_node(node, include_adjacent=True)
+    return formula_image_url_from_node(node)
 
 
 def _looks_like_formula_image_node(node: Tag) -> bool:
@@ -263,7 +263,12 @@ def _inline_math_replacement_target(node: Tag) -> Tag:
     # Native TeX can be a sibling of the presentation MathML. Replace their
     # shared formula wrapper once instead of converting its MathML first.
     for parent in node.parents:
-        if is_formula_container(parent) and html_formula_latex_from_node(parent):
+        if parent.name in {"p", "li", "td", "section", "article"}:
+            break
+        if is_formula_container(parent) and (
+            html_formula_latex_from_node(parent)
+            or (parent.find("img") and len(parent.find_all("math")) == 1)
+        ):
             return parent
     for current in (
         node.find_parent("mjx-container"),
@@ -295,7 +300,7 @@ def _normalize_inline_math_nodes(
                 _raw_markdown_node(target, render_inline_latex_markdown(latex))
             )
             continue
-        image = _formula_image_markdown(math_node)
+        image = _formula_image_markdown(target) or _formula_image_markdown(math_node)
         if losses is not None:
             if image:
                 losses.formula_fallback_count += 1
@@ -329,11 +334,14 @@ def _normalize_inline_formula_image_nodes(
 
 def _latex_from_nearest_formula_container(node: Tag) -> str:
     current: Tag | None = node
-    depth = 0
-    while isinstance(current, Tag) and depth < 6:
-        latex = html_formula_latex_from_node(current)
-        if latex:
-            return latex
-        current = current.parent if isinstance(current.parent, Tag) else None
-        depth += 1
+    while isinstance(current, Tag) and current.name not in {
+        "p",
+        "li",
+        "td",
+        "section",
+        "article",
+    }:
+        if is_formula_container(current):
+            return html_formula_latex_from_node(current)
+        current = current.parent
     return ""

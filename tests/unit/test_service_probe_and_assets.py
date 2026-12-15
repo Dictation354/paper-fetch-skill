@@ -3,6 +3,7 @@ from __future__ import annotations
 from unittest import mock
 
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -74,7 +75,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     }
 
                     with mock.patch.object(
-                        paper_fetch, "resolve_paper", return_value=resolved
+                        resolution, "resolve_paper", return_value=resolved
                     ):
                         envelope = _fetch_paper(
                             resolved.query,
@@ -134,8 +135,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             ),
             ("pnas", "10.1073/pnas.test", "https://www.pnas.org/doi/10.1073/pnas.test"),
         ]
-        original_resolve = paper_fetch.resolve_paper
-        try:
+        with mock.patch.object(resolution, "resolve_paper") as resolve:
             for provider_name, doi, landing_url in cases:
                 with self.subTest(provider=provider_name):
                     related_asset_calls: list[str] = []
@@ -147,9 +147,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                         provider_hint=provider_name,
                         confidence=1.0,
                     )
-                    paper_fetch.resolve_paper = (
-                        lambda *args, _resolved=resolved, **kwargs: _resolved
-                    )
+                    resolve.return_value = resolved
                     with tempfile.TemporaryDirectory() as tmpdir:
                         envelope = _fetch_paper(
                             doi,
@@ -201,8 +199,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
 
                     self.assertIsNotNone(envelope.article)
                     self.assertEqual(related_asset_calls, ["body"])
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
     def test_fetch_paper_explicit_asset_profile_none_disables_scoped_provider_asset_downloads(
         self,
@@ -215,9 +211,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             provider_hint="science",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 envelope = _fetch_paper(
                     resolved.query,
@@ -263,8 +257,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                         },
                     ),
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIn(
             trace_facts(
@@ -284,9 +276,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             provider_hint="science",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 preview_path = Path(tmpdir) / "figure-preview.png"
                 preview_path.write_bytes(b"preview")
@@ -340,8 +330,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                         },
                     ),
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertTrue(
             any(
@@ -367,9 +355,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             provider_hint="science",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 preview_path = Path(tmpdir) / "figure-preview.png"
                 preview_path.write_bytes(b"preview")
@@ -425,8 +411,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                         },
                     ),
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIn(
             trace_facts(trace_event("download", "science_assets_preview", "accepted")),
@@ -452,9 +436,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             doi="10.1000/license",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             result = _probe_has_fulltext(
                 "10.1000/license",
                 context=RuntimeContext(
@@ -472,8 +454,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(result.state, "likely_yes")
         self.assertEqual(result.doi, "10.1000/license")
@@ -488,9 +468,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             doi="10.1000/fulltext",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             result = _probe_has_fulltext(
                 "10.1000/fulltext",
                 context=RuntimeContext(
@@ -510,8 +488,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(result.state, "likely_yes")
         self.assertEqual(result.evidence, ["crossref_fulltext_link"])
@@ -523,9 +499,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             doi="10.1016/test",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             result = _probe_has_fulltext(
                 "10.1016/test",
                 context=RuntimeContext(
@@ -555,8 +529,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(result.state, "likely_yes")
         self.assertEqual(result.title, "Official Elsevier Article")
@@ -569,9 +541,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             doi="10.48550/arxiv.2605.06663",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             result = _probe_has_fulltext(
                 "10.48550/arxiv.2605.06663",
                 context=RuntimeContext(
@@ -589,8 +559,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(result.state, "likely_yes")
         self.assertEqual(result.title, "Official arXiv Article")
@@ -604,9 +572,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             landing_url="https://example.test/article",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             result = _probe_has_fulltext(
                 "https://example.test/article",
                 context=RuntimeContext(
@@ -626,8 +592,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     env={"PAPER_FETCH_SKILL_USER_AGENT": "unit-test"},
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(result.state, "likely_yes")
         self.assertEqual(result.title, "Landing Page Article")
@@ -640,9 +604,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             doi="10.1007/test",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             result = _probe_has_fulltext(
                 "10.1007/test",
                 context=RuntimeContext(
@@ -676,8 +638,6 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     },
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(result.state, "unknown")
         self.assertEqual(result.evidence, [])

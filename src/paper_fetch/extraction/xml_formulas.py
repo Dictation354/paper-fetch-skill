@@ -122,11 +122,7 @@ def _mathml_formula_result(
         internal = selected.backend == "internal_mathml"
         return FormulaRenderResult(
             method="internal_mathml" if internal else f"mathml:{selected.backend}",
-            status="fallback" if internal else "ok",
-            fallback_kind="fallback" if internal else None,
-            note="Formula used the internal MathML fallback renderer."
-            if internal
-            else None,
+            status="ok",
             expression=selected.final_latex,
         )
     return FormulaRenderResult(
@@ -147,11 +143,33 @@ def render_mathml_expression(element: ET.Element | None) -> str:
     return render_presentation_mathml(element)
 
 
-def _formula_image_asset(image_url: str, label: str | None) -> dict[str, str]:
+def xml_formula_image_source(element: ET.Element) -> str:
+    expressions = [
+        n
+        for n in element.iter()
+        if isinstance(n.tag, str) and xml_local_name(n.tag) in {"math", "tex-math"}
+    ]
+    if expressions:
+        return (
+            "structured"
+            if any(
+                "".join(n.itertext()).strip() or n.get("alttext") for n in expressions
+            )
+            else "unknown_image"
+        )
+    if xml_local_name(element.tag) in {"inline-formula", "disp-formula", "formula"}:
+        return "native_image"
+    return "unknown_image"
+
+
+def _formula_image_asset(
+    element: ET.Element, image_url: str, label: str | None
+) -> dict[str, str]:
     normalized_label = normalize_compact_text(label)
     heading = f"Formula {normalized_label}" if normalized_label else "Formula"
     return {
         "kind": "formula",
+        "formula_source": xml_formula_image_source(element),
         "key": image_url,
         "anchor_key": image_url,
         "heading": heading,
@@ -190,7 +208,7 @@ def render_inline_formula_result(
             note="Formula used the publisher formula image fallback.",
             label=normalize_compact_text(label),
             image_url=image_url,
-            assets=[_formula_image_asset(image_url, label)],
+            assets=[_formula_image_asset(element, image_url, label)],
         )
     literal = normalize_compact_text(
         render_literal_inline_text(element, skip_local_names={"label"})
@@ -366,7 +384,7 @@ def render_display_formula_result(
         label=normalize_compact_text(label),
         image_url=image_url or None,
         expression=expression,
-        assets=[_formula_image_asset(image_url, label)] if image_url else [],
+        assets=[_formula_image_asset(element, image_url, label)] if image_url else [],
     )
 
 

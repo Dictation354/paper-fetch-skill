@@ -169,12 +169,12 @@ def test_check_provider_transport_failure_retains_probe_diagnostics():
         "10.1016/example",
         script="""
             import sys
-            from paper_fetch import cli, service
+            from paper_fetch import cli
             from paper_fetch.cli import subcommands
             from paper_fetch.http import RequestFailure
             from paper_fetch.runtime import RuntimeContext
             from paper_fetch.resolve.query import ResolvedQuery
-            from paper_fetch.workflow.routing import probe_has_fulltext
+            from paper_fetch.workflow import resolution
 
             class Provider:
                 def fetch_metadata(self, query):
@@ -184,7 +184,7 @@ def test_check_provider_transport_failure_retains_probe_diagnostics():
                 return ResolvedQuery(query, "doi", doi=query, provider_hint="elsevier")
 
             subcommands.RuntimeContext = lambda **kw: RuntimeContext(env={}, clients={"elsevier": Provider()}, **kw)
-            service.probe_has_fulltext = lambda query, context: probe_has_fulltext(query, context=context, resolve_paper_fn=resolve)
+            resolution.resolve_paper = resolve
             raise SystemExit(cli.main(sys.argv[1:]))
         """,
     )

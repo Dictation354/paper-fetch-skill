@@ -83,7 +83,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                refresh_browser_context_seed=mocked_warm,
+                warm_browser_context=mocked_warm,
                 _build_shared_browser_image_fetcher=mocked_builder,
             )
             result = client.download_related_assets(
@@ -188,10 +188,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 deps=browser_workflow_deps(
                     load_runtime_config=mock.Mock(return_value=runtime),
                     ensure_runtime_ready=mock.Mock(),
-                    _cached_browser_workflow_assets=mock.Mock(
-                        return_value=[figure_asset, supplementary_asset]
-                    ),
-                    refresh_browser_context_seed=mocked_warm,
+                    warm_browser_context=mocked_warm,
                     download_assets=mocked_download_assets,
                     _build_shared_browser_file_fetcher=mock.Mock(
                         return_value=mock.Mock(requires_caller_thread=True)
@@ -210,13 +207,17 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 route="html",
                 browser_context_seed={"browser_final_url": article_url},
             )
-            result = client.download_related_assets(
-                doi,
-                {"doi": doi, "title": "Retry Supplement"},
-                raw_payload,
-                Path(tmpdir),
-                asset_profile="all",
-            )
+            with mock.patch(
+                "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+                return_value=[figure_asset, supplementary_asset],
+            ):
+                result = client.download_related_assets(
+                    doi,
+                    {"doi": doi, "title": "Retry Supplement"},
+                    raw_payload,
+                    Path(tmpdir),
+                    asset_profile="all",
+                )
 
         mocked_warm.assert_called_once()
         figure_calls = [
@@ -340,10 +341,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 deps=browser_workflow_deps(
                     load_runtime_config=mock.Mock(return_value=runtime),
                     ensure_runtime_ready=mock.Mock(),
-                    _cached_browser_workflow_assets=mock.Mock(
-                        return_value=[first_figure, second_figure, supplementary_asset]
-                    ),
-                    refresh_browser_context_seed=mocked_warm,
+                    warm_browser_context=mocked_warm,
                     download_assets=mocked_download_assets,
                     _build_shared_browser_file_fetcher=mock.Mock(
                         return_value=mock.Mock(requires_caller_thread=True)
@@ -362,13 +360,17 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 route="html",
                 browser_context_seed={"browser_final_url": article_url},
             )
-            result = client.download_related_assets(
-                doi,
-                {"doi": doi, "title": "Retry Figure"},
-                raw_payload,
-                Path(tmpdir),
-                asset_profile="all",
-            )
+            with mock.patch(
+                "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+                return_value=[first_figure, second_figure, supplementary_asset],
+            ):
+                result = client.download_related_assets(
+                    doi,
+                    {"doi": doi, "title": "Retry Figure"},
+                    raw_payload,
+                    Path(tmpdir),
+                    asset_profile="all",
+                )
 
         mocked_warm.assert_called_once()
         figure_calls = [

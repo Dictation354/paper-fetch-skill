@@ -149,7 +149,7 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                refresh_browser_context_seed=mocked_warm,
+                warm_browser_context=mocked_warm,
                 _build_shared_browser_image_fetcher=mocked_builder,
             )
             result = client.download_related_assets(
@@ -195,7 +195,6 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
                 "browser_final_url": figure_page_url,
             },
             seed_urls_getter=lambda: [figure_page_url],
-            browser_user_agent="Mozilla/5.0",
         )
         fetcher._ensure_page = mock.Mock(return_value=object())
         fetcher._sync_context_cookies = mock.Mock()

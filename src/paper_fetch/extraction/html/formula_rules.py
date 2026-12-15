@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from typing import Any
 
-from bs4 import Tag
+from bs4 import NavigableString, Tag
 
 from ...utils import normalize_text
 from ...xml_security import XmlParseFailure, parse_mathml_fragment
@@ -263,26 +263,22 @@ def _candidate_urls(tag: Any) -> list[str]:
     return urls
 
 
-def formula_image_url_from_node(node: Any, *, include_adjacent: bool = False) -> str:
+def formula_image_url_from_node(node: Any) -> str:
     if not isinstance(node, Tag):
         return ""
     tags_to_check: list[Tag] = [node]
     tags_to_check.extend(tag for tag in node.find_all(True) if isinstance(tag, Tag))
 
-    if include_adjacent:
+    # A Wiley fallback span and the immediately following MathML are a
+    # single representation pair. Never search neighboring paragraphs.
+    if node.name == "math" and not node.get("location"):
         previous = node.previous_sibling
-        while previous is not None:
-            if isinstance(previous, Tag):
-                tags_to_check.append(previous)
-                break
+        while isinstance(previous, NavigableString) and not previous.strip():
             previous = previous.previous_sibling
-
-        following = node.next_sibling
-        while following is not None:
-            if isinstance(following, Tag):
-                tags_to_check.append(following)
-                break
-            following = following.next_sibling
+        if isinstance(previous, Tag) and previous.css.match(
+            ".fallback__mathEquation[data-altimg]"
+        ):
+            tags_to_check.append(previous)
 
     for tag in tags_to_check:
         for candidate in _candidate_urls(tag):

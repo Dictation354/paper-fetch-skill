@@ -148,11 +148,12 @@ def test_generic_caption_subset_is_not_sufficient_source_identity():
 def test_localization_keeps_occurrence_label_through_file_rendering(
     tmp_path, alt, expected
 ):
-    from paper_fetch.models import RenderOptions
     from paper_fetch.models.builders import article_from_markdown
     from paper_fetch.models.markdown import iter_markdown_images
     from paper_fetch.models.render import rewrite_markdown_asset_links as bind_images
-    from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
+    from paper_fetch.workflow.rendering import (
+        rewrite_markdown_asset_links,
+    )
 
     path = tmp_path / "shared.png"
     path.write_bytes(b"local asset boundary")
@@ -179,7 +180,6 @@ def test_localization_keeps_occurrence_label_through_file_rendering(
             quality=Quality(has_fulltext=True),
         ),
         target_path=tmp_path / "article.md",
-        render=RenderOptions(),
     )
     assert [(i.alt, i.url) for i in iter_markdown_images(rendered)] == [
         ("Figure 1", "shared.png"),

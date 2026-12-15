@@ -89,8 +89,7 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 WILEY_TDM_CLIENT_TOKEN_ENV_VAR = "WILEY_TDM_CLIENT_TOKEN"
 WILEY_TDM_API_TEMPLATE_NAME = "tdm_pdf"
 
-WILEY_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "wiley",
+WILEY_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_wiley_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(figure_page_discovery=False),
@@ -206,7 +205,7 @@ def _fetch_wiley_tdm_pdf_result(
 
 
 class WileyClient(browser_workflow.BrowserWorkflowClient):
-    name = WILEY_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = WILEY_BROWSER_PROFILE
 
     def __init__(
@@ -237,7 +236,6 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
             assets=request["attempt_body_assets"],
             browser_context_seed_getter=request["browser_context_seed_getter"],
             seed_urls_getter=request["seed_urls_getter"],
-            browser_user_agent=request["browser_user_agent"],
             headless=request["headless"],
             runtime_context=context,
             browser_options=BrowserDocumentFetcherOptions(
@@ -431,7 +429,6 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 pdf_candidates=bootstrap.pdf_candidates,
                 html_candidates=bootstrap.html_candidates,
                 landing_page_url=bootstrap.landing_page_url,
-                user_agent=self.user_agent,
                 browser_context_seed=bootstrap.browser_context_seed,
                 html_failure_reason=bootstrap.html_failure_reason,
                 html_failure_message=bootstrap.html_failure_message,

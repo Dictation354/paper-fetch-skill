@@ -23,10 +23,6 @@ class RecordedStreamTransport:
         limit = getattr(options.request_policy, "max_response_bytes", None)
         if limit is not None and len(body) > limit:
             raise RequestFailure(None, "Response exceeded byte limit", url=url)
-        if options.on_response_headers:
-            options.on_response_headers(
-                response.get("url", url), response.get("headers", {})
-            )
         if options.on_content_length:
             options.on_content_length(len(body))
         if options.on_chunk:

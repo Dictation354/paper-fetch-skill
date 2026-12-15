@@ -5,6 +5,7 @@ from unittest import mock
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.protocols import FulltextProvider
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -44,9 +45,7 @@ class ServiceRuntimeTests(unittest.TestCase):
             return original_fetch_metadata(query)
 
         crossref.fetch_metadata = counted_fetch_metadata
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             context = RuntimeContext(
                 env={},
                 transport=FixtureHtmlTransport(
@@ -77,8 +76,6 @@ class ServiceRuntimeTests(unittest.TestCase):
                 strategy=paper_fetch.FetchStrategy(asset_profile="none"),
                 context=context,
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(probe.evidence, ["crossref_license"])
         self.assertIsNotNone(envelope.article)
@@ -95,9 +92,7 @@ class ServiceRuntimeTests(unittest.TestCase):
             confidence=1.0,
         )
         captured_metadata: list[dict[str, object]] = []
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             context = RuntimeContext(
                 env={"PAPER_FETCH_SKILL_USER_AGENT": "unit-test"},
                 transport=FixtureHtmlTransport(
@@ -139,8 +134,6 @@ class ServiceRuntimeTests(unittest.TestCase):
                 strategy=paper_fetch.FetchStrategy(asset_profile="none"),
                 context=context,
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(probe.evidence, ["landing_page_citation_pdf_url"])
         self.assertIsNotNone(envelope.article)
@@ -190,9 +183,7 @@ class ServiceRuntimeTests(unittest.TestCase):
             provider.fetch_metadata = counted_fetch_metadata
             return provider
 
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             different_context_counter = {"count": 0}
             first_context = RuntimeContext(
                 env={},
@@ -231,8 +222,6 @@ class ServiceRuntimeTests(unittest.TestCase):
                     clients={"crossref": counting_crossref(contextless_counter)},
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(different_context_counter["count"], 2)
         self.assertEqual(contextless_counter["count"], 2)
@@ -252,12 +241,14 @@ class ServiceRuntimeTests(unittest.TestCase):
         asset_output_dirs: list[Path | None] = []
         runtime_transport = HttpTransport()
         runtime_env = {"CROSSREF_MAILTO": "runtime@example.test"}
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda query, *, context=None: (
+        with mock.patch.object(
+            resolution,
+            "resolve_paper",
+            side_effect=lambda query, *, context=None: (
                 captured.update({"transport": context.transport, "env": context.env})
                 or resolved
-            )
+            ),
+        ):
             with tempfile.TemporaryDirectory() as tmpdir:
                 context = RuntimeContext(
                     env=runtime_env,
@@ -290,8 +281,6 @@ class ServiceRuntimeTests(unittest.TestCase):
                     strategy=paper_fetch.FetchStrategy(asset_profile="body"),
                     context=context,
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIsNotNone(envelope.article)
         self.assertIs(captured["transport"], runtime_transport)

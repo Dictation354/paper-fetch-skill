@@ -10,13 +10,13 @@ from .providers.base import ProviderFailure
 from .providers.registry import build_clients
 from .resolve.query import ResolvedQuery, StructuredResolveRequest
 from .runtime import RuntimeContext
+from .workflow import resolution
 from .workflow.fulltext import fetch_article
 from .workflow.metadata import (
     fetch_metadata_for_resolved_query,
     merge_primary_secondary_metadata,
 )
 from .workflow.rendering import build_fetch_envelope
-from .workflow.resolution import resolve_paper as workflow_resolve_paper
 from .workflow.routing import (
     probe_has_fulltext as workflow_probe_has_fulltext,
 )
@@ -48,7 +48,7 @@ def resolve_paper(
     owns_runtime = context is None
     runtime = context or RuntimeContext()
     try:
-        return workflow_resolve_paper(query, context=runtime)
+        return resolution.resolve_paper(query, context=runtime)
     finally:
         if owns_runtime:
             runtime.close()
@@ -62,11 +62,7 @@ def probe_has_fulltext(
     owns_runtime = context is None
     runtime = context or RuntimeContext()
     try:
-        return workflow_probe_has_fulltext(
-            query,
-            context=runtime,
-            resolve_paper_fn=resolve_paper,
-        )
+        return workflow_probe_has_fulltext(query, context=runtime)
     finally:
         if owns_runtime:
             runtime.close()
@@ -95,7 +91,6 @@ def fetch_paper(
                     strategy=strategy or FetchStrategy(),
                     context=runtime,
                     modes=set(modes or DEFAULT_OUTPUT_MODES),
-                    resolve_paper_fn=resolve_paper,
                 )
             requested_modes = set(modes or DEFAULT_OUTPUT_MODES)
             active_strategy = strategy or FetchStrategy()
@@ -115,7 +110,6 @@ def fetch_paper(
                     query,
                     strategy=active_strategy,
                     context=runtime,
-                    resolve_paper_fn=resolve_paper,
                 )
                 runtime.raise_if_cancelled()
                 if not article.source.endswith("_pdf") and not (

@@ -39,6 +39,7 @@ from paper_fetch.providers.browser_workflow.profile import (
 from paper_fetch.quality.access_boundary import CONFIRMED_PAYWALL
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.fulltext import (
     _ProviderAttemptOutputs,
@@ -278,7 +279,7 @@ def test_local_images_need_no_authentication(environment, tmp_path):
 def cli_boundary(monkeypatch, environment):
     monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: environment)
     monkeypatch.setattr(
-        fetch_runner,
+        resolution,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(
             query=q,

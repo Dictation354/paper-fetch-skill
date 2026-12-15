@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from unittest import mock
+
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -20,9 +23,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
         official_article = sample_article()
         official_article.source = "elsevier_xml"
         official_article.quality.has_fulltext = True
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1016/test",
                 clients={
@@ -61,8 +62,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_xml")
         self.assertTrue(article.quality.has_fulltext)
@@ -82,54 +81,52 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             confidence=1.0,
         )
         official_article = sample_article()
-        original_resolve = paper_fetch.resolve_paper
         service_logger = logging.getLogger("paper_fetch.service")
         original_level = service_logger.level
         handler = RecordCaptureHandler()
         service_logger.addHandler(handler)
         service_logger.setLevel(logging.DEBUG)
         try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
-            fetch_paper_model(
-                "10.1016/test",
-                clients={
-                    "elsevier": FixtureProvider(
-                        metadata={
-                            "provider": "elsevier",
-                            "official_provider": True,
-                            "doi": "10.1016/test",
-                            "title": "Example Article",
-                            "landing_page_url": "https://example.test/article",
-                            "fulltext_links": [],
-                            "references": [],
-                        },
-                        raw_payload=RawFulltextPayload(
-                            provider="elsevier",
-                            content=ProviderContent(
-                                route_kind="raw",
-                                source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                content_type="text/xml",
-                                body=b"<xml/>",
+            with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
+                fetch_paper_model(
+                    "10.1016/test",
+                    clients={
+                        "elsevier": FixtureProvider(
+                            metadata={
+                                "provider": "elsevier",
+                                "official_provider": True,
+                                "doi": "10.1016/test",
+                                "title": "Example Article",
+                                "landing_page_url": "https://example.test/article",
+                                "fulltext_links": [],
+                                "references": [],
+                            },
+                            raw_payload=RawFulltextPayload(
+                                provider="elsevier",
+                                content=ProviderContent(
+                                    route_kind="raw",
+                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
+                                    content_type="text/xml",
+                                    body=b"<xml/>",
+                                ),
                             ),
+                            article=official_article,
                         ),
-                        article=official_article,
-                    ),
-                    "crossref": FixtureProvider(
-                        metadata={
-                            "provider": "crossref",
-                            "official_provider": False,
-                            "doi": "10.1016/test",
-                            "title": "Example Article",
-                            "authors": ["Alice Example"],
-                            "landing_page_url": "https://example.test/article",
-                            "fulltext_links": [],
-                            "references": [],
-                        }
-                    ),
-                },
-            )
+                        "crossref": FixtureProvider(
+                            metadata={
+                                "provider": "crossref",
+                                "official_provider": False,
+                                "doi": "10.1016/test",
+                                "title": "Example Article",
+                                "authors": ["Alice Example"],
+                                "landing_page_url": "https://example.test/article",
+                                "fulltext_links": [],
+                                "references": [],
+                            }
+                        ),
+                    },
+                )
         finally:
-            paper_fetch.resolve_paper = original_resolve
             service_logger.removeHandler(handler)
             service_logger.setLevel(original_level)
 
@@ -176,9 +173,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             title="Example Article",
         )
         official_article = sample_article()
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 resolved.query,
                 clients={
@@ -216,8 +211,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_xml")
         self.assertTrue(article.quality.has_fulltext)
@@ -276,12 +269,8 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                 }
 
         provider = PiiAwareProvider()
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(resolved.query, clients={"elsevier": provider})
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(
             provider.metadata_queries, [{"doi": None, "pii": "S0959378017300134"}]
@@ -331,7 +320,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                 "asset_failures": [],
             }
 
-        original_resolve = paper_fetch.resolve_paper
         raw_payload = _typed_payload(
             provider="elsevier",
             source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
@@ -340,8 +328,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             route_kind="official",
             reason="Downloaded full text from the official Elsevier API.",
         )
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1016/test",
@@ -378,8 +365,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                 asset_dir = Path(tmpdir) / "10.1016_test_assets"
                 self.assertTrue((asset_dir / "figure-1.png").exists())
                 self.assertTrue((asset_dir / "supplement.pdf").exists())
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIn(
             trace_facts(
@@ -415,9 +400,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             related_asset_calls.append(doi)
             return {}
 
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1016/test",
@@ -460,8 +443,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(related_asset_calls, [])
         self.assertNotIn(
@@ -489,9 +470,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             related_asset_calls.append(asset_profile)
             return {}
 
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1016/test",
@@ -533,8 +512,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(related_asset_calls, [])
         self.assertIn(
@@ -555,9 +532,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1016/test",
@@ -601,8 +576,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_xml")
         self.assertIn(
@@ -628,9 +601,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1016/test",
@@ -672,8 +643,6 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_xml")
         self.assertIn(
@@ -699,9 +668,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 with self.assertRaises(AttributeError):
                     fetch_paper_model(
@@ -746,5 +713,3 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
                             ),
                         },
                     )
-        finally:
-            paper_fetch.resolve_paper = original_resolve

@@ -148,7 +148,6 @@ class ProviderSpec:
     env_requirements: tuple[str, ...] = ()
     batch_concurrency: int | None = None
     routes: tuple[ProviderRouteSpec, ...] = ()
-    browser_home_url: str = "about:blank"
 
     def __post_init__(self) -> None:
         if not isinstance(self.sources, tuple):

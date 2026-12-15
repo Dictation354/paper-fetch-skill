@@ -63,7 +63,7 @@ def setup_fetcher(browser, monkeypatch, assets, *, mode="success", runtime=None)
             route.fulfill(content_type="image/png", body=bodies.get(path, b""))
 
     context.route(ROOT + "/**", route)
-    factory = Mock(return_value=(None, None, context))
+    factory = Mock(return_value=(None, context))
     monkeypatch.setattr(
         "paper_fetch.providers.browser_workflow.fetchers.context._new_browser_context",
         factory,
@@ -294,7 +294,7 @@ def test_local_server_challenge_redirect_preserves_original_bytes(browser, monke
     context = browser.new_context()
     monkeypatch.setattr(
         "paper_fetch.providers.browser_workflow.fetchers.context._new_browser_context",
-        lambda **kw: (None, None, context),
+        lambda **kw: (None, context),
     )
     url = f"http://127.0.0.1:{server.server_port}/image.png"
     asset = formula(url)

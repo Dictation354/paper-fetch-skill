@@ -22,7 +22,7 @@ from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
-from ..tracing import download_event, fulltext_event
+from ..tracing import fulltext_event
 from ..utils import normalize_text
 from ._definitions import PROVIDER_DEFINITIONS
 from ._frontiers_assets import (
@@ -43,7 +43,7 @@ from ._frontiers_routes import (
 from ._frontiers_xml import (
     _fetch_xml_payload,
 )
-from ._payloads import build_provider_payload
+from ._payloads import build_provider_payload, pdf_fallback_artifacts
 from ._pdf_common import (
     PdfFetchFailure,
     default_pdf_headers,
@@ -56,7 +56,6 @@ from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
 from ._registry import ProviderBundle
 from .base import (
-    ProviderArtifacts,
     ProviderClient,
     ProviderFailure,
     ProviderStatusResult,
@@ -439,31 +438,7 @@ class FrontiersClient(ProviderClient):
                 asset.url = asset.original_url or asset.source_url
         return article
 
-    def describe_artifacts(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-    ) -> ProviderArtifacts:
-        artifacts = super().describe_artifacts(
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-        )
-        content = raw_payload.content
-        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
-            return artifacts
-        pdf_assets = list(content.extracted_assets)
-        return ProviderArtifacts(
-            assets=[*list(artifacts.assets), *pdf_assets],
-            asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
-            skip_trace=[download_event("frontiers_assets_skipped_text_only")]
-            if not pdf_assets
-            else [],
-        )
+    describe_artifacts = pdf_fallback_artifacts
 
 
 __all__ = ["FrontiersClient"]

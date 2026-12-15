@@ -83,7 +83,7 @@ def test_credentialed_browser_asset_cross_origin_uses_native_context_without_rou
     with mock.patch.object(
         fetcher_context,
         "_new_browser_context",
-        return_value=(None, None, context),
+        return_value=(None, context),
     ):
         result = fetcher(asset_url, {"kind": "supplementary"})
 
@@ -122,12 +122,11 @@ def test_browser_file_fetcher_returns_browser_owned_bytes() -> None:
     request_client.get.assert_called_once()
 
 
-def test_threaded_image_fetcher_records_browser_context_exception_diagnostic() -> None:
+def test_image_fetcher_records_browser_context_exception_diagnostic() -> None:
     image_url = "https://example.test/figure.png"
     fetcher = browser_workflow._build_shared_browser_image_fetcher(
         browser_context_seed_getter=lambda: {"browser_user_agent": "UnitTestAgent/1.0"},
         seed_urls_getter=lambda: [],
-        browser_user_agent="UnitTestAgent/1.0",
         use_runtime_shared_browser=False,
     )
 
@@ -304,7 +303,7 @@ def test_serial_image_and_file_fetchers_share_ready_article_page_until_owner_clo
         ],
         "browser_final_url": article_url,
     }
-    image_fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
+    image_fetcher = image_fetchers._build_shared_browser_image_fetcher(
         browser_context_seed_getter=lambda: seed,
         seed_urls_getter=lambda: [article_url],
         runtime_context=runtime_context,
@@ -318,7 +317,7 @@ def test_serial_image_and_file_fetchers_share_ready_article_page_until_owner_clo
             "dimensions": {"width": 1, "height": 1},
         }
     )
-    file_fetcher = file_fetchers._SharedBrowserFileDocumentFetcher(
+    file_fetcher = file_fetchers._build_shared_browser_file_fetcher(
         browser_context_seed_getter=lambda: seed,
         seed_urls_getter=lambda: [article_url],
         runtime_context=runtime_context,
@@ -327,8 +326,12 @@ def test_serial_image_and_file_fetchers_share_ready_article_page_until_owner_clo
     with mock.patch.object(
         fetcher_context,
         "_new_browser_context",
-        return_value=(manager, None, context),
+        return_value=(manager, context),
     ) as new_context:
+        assert (
+            image_fetcher.requires_caller_thread and file_fetcher.requires_caller_thread
+        )
+        assert context.new_page_calls == 0
         image_result = image_fetcher(image_url, {"kind": "figure"})
         file_result = file_fetcher(
             file_url,
@@ -426,7 +429,7 @@ def test_shared_page_session_closes_partial_context_when_page_creation_fails() -
     with mock.patch.object(
         fetcher_context,
         "_new_browser_context",
-        return_value=(manager, None, context),
+        return_value=(manager, context),
     ):
         result = fetcher(image_url, {"kind": "figure"})
 
@@ -946,15 +949,8 @@ def test_wiley_panel_re_resolves_control_after_redraw(remaining_ms, readiness_se
     )
 
 
-@pytest.mark.parametrize(
-    "factory",
-    [
-        image_fetchers._SharedBrowserImageDocumentFetcher,
-        image_fetchers._ThreadLocalSharedBrowserImageDocumentFetcher,
-    ],
-)
-def test_image_fetcher_memo_preserves_actual_chromium_backend(factory):
-    fetcher = factory(
+def test_image_fetcher_memo_preserves_actual_chromium_backend():
+    fetcher = image_fetchers._build_shared_browser_image_fetcher(
         browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
     )
     memo = browser_workflow._MemoizedImageDocumentFetcher(fetcher)

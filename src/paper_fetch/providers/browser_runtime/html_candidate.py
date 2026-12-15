@@ -493,6 +493,21 @@ def _complete_full_html_candidate(
             f"{candidate.backend_name} returned empty publisher HTML.",
         )
 
+    if (
+        candidate.publisher == "wiley"
+        and status == 200
+        and not candidate.supplementary_index
+    ):
+        from .._wiley_html import recover_document_mathml
+
+        html = recover_document_mathml(
+            html,
+            response=response,
+            page=candidate.page,
+            source_url=final_url,
+            doi=candidate.config.doi,
+            deadline=deadline,
+        )
     candidate.diagnostics["duration_seconds"] = round(
         time.monotonic() - candidate.started_at, 3
     )

@@ -29,6 +29,8 @@ from paper_fetch.providers.base import (
     ProviderFailure,
     RawFulltextPayload,
 )
+from paper_fetch.providers.ieee import IeeeClient
+from paper_fetch.providers.pnas import PnasClient
 from paper_fetch.reason_codes import (
     ERROR,
     NO_ACCESS,
@@ -64,6 +66,38 @@ def _pdf_payload(provider: str) -> RawFulltextPayload:
             body=body,
         ),
     )
+
+
+@pytest.mark.parametrize(
+    "client_type",
+    [
+        plos_provider.PlosClient,
+        frontiers_provider.FrontiersClient,
+        copernicus_provider.CopernicusClient,
+        elsevier_provider.ElsevierClient,
+        IeeeClient,
+        PnasClient,
+    ],
+)
+def test_pdf_fallback_keeps_asset_order_and_failures(client_type):
+    client = client_type(transport=mock.Mock(), env={})
+    payload = _pdf_payload(client.name)
+    empty = client.describe_artifacts(payload)
+    assert empty.text_only and not empty.allow_related_assets
+    assert empty.skip_trace == [
+        trace_event("download", f"{client.name}_assets_skipped_text_only", "info")
+    ]
+
+    payload.content.extracted_assets.append({"path": "figure.png"})
+    result = client.describe_artifacts(
+        payload,
+        downloaded_assets=[{"path": "paper.pdf"}],
+        asset_failures=[{"reason": "timeout"}],
+    )
+    assert result.assets == [{"path": "paper.pdf"}, {"path": "figure.png"}]
+    assert result.asset_failures == [{"reason": "timeout"}]
+    assert not result.text_only and not result.allow_related_assets
+    assert not result.skip_trace
 
 
 @pytest.mark.parametrize("code", PDF_FAILURE_CODES)

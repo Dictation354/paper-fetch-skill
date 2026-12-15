@@ -22,7 +22,7 @@ from ..browser_preflight import (
 )
 from ..catalog_payload import provider_catalog_payload
 from ..config import build_runtime_env
-from ..delivery.lookup import lookup_receipt, lookup_receipts
+from ..delivery.lookup import lookup_receipts
 from ..delivery.manifest_io import _error_payload
 from ..delivery.receipts import CLI_RECEIPT_SCHEMA_VERSION, public_diagnostics
 from ..diagnostics import doctor_payload
@@ -48,14 +48,39 @@ if TYPE_CHECKING:
     from ..targeted_assets import AssetContext
 
 
-def _warn_missing_results(command: LookupCommand) -> None:
-    for directory in dict.fromkeys(path.absolute() for path in command.output_dirs):
+def _lookup_results(
+    command: LookupCommand, dois: set[str]
+) -> dict[str, dict[str, Any]]:
+    seen: set[str] = set()
+    results = lookup_receipts(tuple(dois), command.output_dirs, seen=seen)
+    missing = dois - results.keys()
+    if not missing:
+        return results
+    invalid = False
+    for directory in dict.fromkeys(
+        path.expanduser().absolute() for path in command.output_dirs
+    ):
         if not (directory / ".paper-fetch-results").is_dir():
+            invalid = True
             print(
                 f"lookup: {directory} has no .paper-fetch-results directory. "
                 "Check that --output-dir points to its immediate parent.",
                 file=sys.stderr,
             )
+    for doi in missing:
+        reason = (
+            "invalid_output_dir"
+            if invalid
+            else "verification_failed"
+            if doi in seen
+            else "no_record"
+        )
+        results[doi] = {
+            "status": "not_found",
+            "doi": doi,
+            "lookup": {"miss_reason": reason},
+        }
+    return results
 
 
 def run_lookup_command(command: LookupCommand) -> int:
@@ -69,9 +94,7 @@ def run_lookup_command(command: LookupCommand) -> int:
             for _, _, doi in queries
             if DOI_PATTERN.fullmatch(doi) or SICI_DOI_PATTERN.fullmatch(doi)
         }
-        receipts = lookup_receipts(tuple(valid), command.output_dirs)
-        if valid - receipts.keys():
-            _warn_missing_results(command)
+        receipts = _lookup_results(command, valid)
         for index, query, doi in queries:
             result: dict[str, Any] = {
                 "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
@@ -81,28 +104,16 @@ def run_lookup_command(command: LookupCommand) -> int:
             if doi not in valid:
                 result.update(query=query, doi=None, status="invalid_doi")
                 misses = True
-            elif receipt := receipts.get(doi):
-                result = {**receipt, "index": index}
             else:
-                result.update(doi=doi, status="not_found")
-                misses = True
+                result.update(receipts[doi], index=index)
+                misses |= result["status"] == "not_found"
             sys.stdout.write(json.dumps(result, ensure_ascii=False) + "\n")
         return int(misses)
 
-    single_receipt = (
-        lookup_receipt(command.doi, command.output_dirs)
-        if command.doi is not None
-        else None
-    )
-    if single_receipt is None:
-        _warn_missing_results(command)
-    result = (
-        single_receipt
-        if single_receipt is not None
-        else {"status": "not_found", "doi": command.doi}
-    )
+    assert command.doi is not None
+    result = _lookup_results(command, {command.doi})[command.doi]
     sys.stdout.write(json.dumps(result, ensure_ascii=False) + "\n")
-    return 0 if single_receipt is not None else 1
+    return int(result["status"] == "not_found")
 
 
 def run_resolution_command(command: ResolutionCommand) -> int:

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ...provider_catalog import host_matches_domain
+from ...provider_contracts import ProviderSpec
 from ...quality import html_profiles as _html_profiles
 from ...utils import extend_unique, normalize_text
 
@@ -58,12 +59,6 @@ class BrowserWorkflowDeps:
     _build_shared_browser_file_fetcher: Callable[..., Any]
     _build_shared_browser_image_fetcher: Callable[..., Any]
     extract_atypon_browser_workflow_markdown: Callable[..., Any]
-    pdf_browser_context_seed: Callable[..., Any]
-    refresh_browser_context_seed: Callable[..., Any]
-    _cached_browser_workflow_markdown: Callable[..., Any]
-    _cached_browser_workflow_assets: Callable[..., Any]
-    _assets_matching_download_failures: Callable[..., Any]
-    _browser_workflow_image_download_candidates: Callable[..., Any]
 
 
 @functools.cache
@@ -83,17 +78,11 @@ def default_browser_workflow_deps() -> BrowserWorkflowDeps:
         probe_runtime_status,
         warm_browser_context,
     )
-    from .assets import (
-        _assets_matching_download_failures,
-        _browser_workflow_image_download_candidates,
-        _cached_browser_workflow_assets,
-    )
     from .bootstrap import bootstrap_browser_workflow
     from .fetchers import (
         _build_shared_browser_file_fetcher,
         _build_shared_browser_image_fetcher,
     )
-    from .html_extraction import _cached_browser_workflow_markdown
     from .pdf_fallback import fetch_seeded_browser_pdf_payload
 
     return BrowserWorkflowDeps(
@@ -110,12 +99,6 @@ def default_browser_workflow_deps() -> BrowserWorkflowDeps:
         _build_shared_browser_file_fetcher=_build_shared_browser_file_fetcher,
         _build_shared_browser_image_fetcher=_build_shared_browser_image_fetcher,
         extract_atypon_browser_workflow_markdown=extract_atypon_browser_workflow_markdown,
-        pdf_browser_context_seed=warm_browser_context,
-        refresh_browser_context_seed=warm_browser_context,
-        _cached_browser_workflow_markdown=_cached_browser_workflow_markdown,
-        _cached_browser_workflow_assets=_cached_browser_workflow_assets,
-        _assets_matching_download_failures=_assets_matching_download_failures,
-        _browser_workflow_image_download_candidates=_browser_workflow_image_download_candidates,
     )
 
 
@@ -175,25 +158,22 @@ def format_doi_path_template(template: str, doi: str) -> str:
 
 
 def build_browser_workflow_html_candidates(
-    doi: str,
-    landing_page_url: str | None,
-    *,
-    hosts: tuple[str, ...],
-    base_hosts: tuple[str, ...],
-    path_templates: tuple[str, ...],
+    catalog: ProviderSpec, doi: str, landing_page_url: str | None
 ) -> list[str]:
     candidates: list[str] = []
     preferred_candidate = preferred_html_candidate_from_landing_page(
         doi,
         landing_page_url,
-        hosts=hosts,
+        hosts=catalog.domains,
     )
     if preferred_candidate:
         extend_unique(candidates, [preferred_candidate])
     for base in build_base_urls(
-        hosts=hosts, base_hosts=base_hosts, landing_page_url=landing_page_url
+        hosts=catalog.domains,
+        base_hosts=catalog.base_domains,
+        landing_page_url=landing_page_url,
     ):
-        for template in path_templates:
+        for template in catalog.html_path_templates:
             extend_unique(
                 candidates, [f"{base}{format_doi_path_template(template, doi)}"]
             )
@@ -201,20 +181,16 @@ def build_browser_workflow_html_candidates(
 
 
 def build_browser_workflow_pdf_candidates(
-    doi: str,
-    crossref_pdf_url: str | None,
-    *,
-    hosts: tuple[str, ...],
-    base_hosts: tuple[str, ...],
-    path_templates: tuple[str, ...],
-    crossref_pdf_position: int,
-    base_seed_url: str | None = None,
+    catalog: ProviderSpec, doi: str, crossref_pdf_url: str | None
 ) -> list[str]:
+    base_seed_url = crossref_pdf_url if catalog.crossref_pdf_position == 0 else None
     generated_candidates: list[str] = []
     for base in build_base_urls(
-        hosts=hosts, base_hosts=base_hosts, landing_page_url=base_seed_url
+        hosts=catalog.domains,
+        base_hosts=catalog.base_domains,
+        landing_page_url=base_seed_url,
     ):
-        for template in path_templates:
+        for template in catalog.pdf_path_templates:
             extend_unique(
                 generated_candidates,
                 [f"{base}{format_doi_path_template(template, doi)}"],
@@ -226,7 +202,7 @@ def build_browser_workflow_pdf_candidates(
 
     candidates: list[str] = []
     inserted = False
-    insert_at = max(crossref_pdf_position, 0)
+    insert_at = max(catalog.crossref_pdf_position, 0)
     for index, candidate in enumerate(generated_candidates):
         if index == insert_at:
             extend_unique(candidates, [crossref_candidate])

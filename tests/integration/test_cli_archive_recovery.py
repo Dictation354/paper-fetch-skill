@@ -11,6 +11,7 @@ from paper_fetch.cli import fetch_runner
 from paper_fetch.http import HttpTransport
 from paper_fetch.providers import _springer_assets, _springer_html, springer
 from paper_fetch.resolve.query import ResolvedQuery
+from paper_fetch.workflow import resolution
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.supplementary import DOI, META, URL, envelope, html_page
 from tests.support.workflow_acceptance import _envelope
@@ -36,7 +37,7 @@ def test_fetch_rejects_multiple_queries_and_delivers_each_batch_item(
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     monkeypatch.setattr(
-        fetch_runner,
+        resolution,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(query=q, query_kind="doi", doi=q),
     )

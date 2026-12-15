@@ -106,7 +106,6 @@ class ProviderArtifacts:
     asset_failures: list[dict[str, Any]] = field(default_factory=list)
     allow_related_assets: bool = True
     text_only: bool = False
-    skip_warning: str | None = None
     skip_trace: list[TraceEvent] = field(default_factory=list)
 
 

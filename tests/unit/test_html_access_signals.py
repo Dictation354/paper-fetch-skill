@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 
 from paper_fetch.extraction.html.signals import (
-    ACCESS_GATE_LABELS,
     ACCESS_GATE_PATTERNS,
     ASSET_ACCESS_BLOCK_LABELS,
     MARKDOWN_ACCESS_NOISE_LABELS,
@@ -20,7 +19,6 @@ from paper_fetch.quality.html_signals import (
     AAAS_DATALAYER_PATTERN,
     DATALAYER_SCHEMAS,
     WILEY_SIGNAL_SET,
-    authorless_heading_signatures_for_provider,
     evaluate_datalayer_blocking_signals,
     load_provider_datalayer,
 )
@@ -237,15 +235,9 @@ class HtmlAccessSignalsTests(unittest.TestCase):
 
         self.assertEqual(matched_access_gate_patterns(text), [])
         self.assertIsNone(detect_html_block("Example article", text, 200))
-        self.assertIn("access provided by", ACCESS_GATE_LABELS)
         self.assertIn("access provided by", MARKDOWN_ACCESS_NOISE_LABELS)
         self.assertNotIn("access provided by", ACCESS_GATE_PATTERNS)
 
-    def test_access_gate_labels_feed_markdown_noise_and_asset_blocking_vocabularies(
-        self,
-    ) -> None:
-        self.assertIn("access provided by", ACCESS_GATE_LABELS)
-        self.assertIn("access provided by", MARKDOWN_ACCESS_NOISE_LABELS)
         self.assertIn("view access options", MARKDOWN_ACCESS_NOISE_LABELS)
         self.assertIn("access denied", ASSET_ACCESS_BLOCK_LABELS)
 
@@ -302,14 +294,6 @@ class HtmlAccessSignalsTests(unittest.TestCase):
 
     def test_science_provider_reuses_quality_datalayer_pattern(self) -> None:
         self.assertIs(_science_html.AAAS_DATALAYER_PATTERN, AAAS_DATALAYER_PATTERN)
-
-    def test_authorless_quality_signatures_are_provider_owned(self) -> None:
-        springer_signatures = authorless_heading_signatures_for_provider("springer")
-        wiley_signatures = authorless_heading_signatures_for_provider("wiley")
-
-        self.assertTrue(springer_signatures)
-        self.assertIn("the question", springer_signatures[0])
-        self.assertEqual(wiley_signatures, ())
 
 
 if __name__ == "__main__":

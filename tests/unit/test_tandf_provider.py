@@ -19,8 +19,6 @@ from paper_fetch.provider_catalog import (
 )
 from paper_fetch.providers import _tandf_html, _tandf_page, _tandf_tables
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    build_html_candidates,
-    build_pdf_candidates,
     publisher_profile,
 )
 from paper_fetch.providers._registry import provider_bundle
@@ -89,12 +87,12 @@ def test_tandf_candidates_cover_html_pdf_and_same_site_landing_url() -> None:
         "/doi/epdf/{doi}",
         "/doi/pdf/{doi}",
     )
-    assert build_html_candidates("tandf", STRUCTURE_DOI) == [
+    assert client.html_candidates(STRUCTURE_DOI, {}) == [
         f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}",
         f"https://www.tandfonline.com/doi/abs/{STRUCTURE_DOI}",
         f"https://www.tandfonline.com/doi/{STRUCTURE_DOI}",
     ]
-    assert build_pdf_candidates("tandf", STRUCTURE_DOI, None) == [
+    assert client.pdf_candidates(STRUCTURE_DOI, {}) == [
         f"https://www.tandfonline.com/doi/epdf/{STRUCTURE_DOI}",
         f"https://www.tandfonline.com/doi/pdf/{STRUCTURE_DOI}",
     ]
@@ -144,15 +142,9 @@ def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
     """
 
     assert isinstance(client, BrowserWorkflowClient)
-    assert client.profile.name == "tandf"
+    assert client.profile.catalog.name == "tandf"
     assert client._article_source_for_route(route_kind="html") == "tandf_html"
     assert client.provider_label() == "Taylor & Francis Online"
-    assert client.route_order == (
-        "article_html",
-        "pdf_fallback",
-        "abstract_only",
-        "metadata_only",
-    )
     assert client.profile.fallback_author_extractor is not None
     assert client.profile.fallback_author_extractor(html) == [
         "Ada Lovelace",

@@ -15,7 +15,7 @@ from ..tracing import (
 )
 from .fulltext import _ranked_fulltext_provider_candidates
 from .metadata import fetch_metadata_for_resolved_query
-from .routing import resolve_query_with_session_cache
+from .resolution import resolve_query_with_session_cache
 from .types import PaperFetchFailure
 
 
@@ -42,12 +42,10 @@ def render_supplementary_index(result) -> str:
     return "\n".join(lines) + ("\n" if lines else "")
 
 
-def fetch_supplementary(query, *, strategy, context, modes, resolve_paper_fn):
+def fetch_supplementary(query, *, strategy, context, modes):
     context.fetch_trace = []
     context.report_progress("stage", stage="identity")
-    resolved = resolve_query_with_session_cache(
-        query, resolver=resolve_paper_fn, context=context
-    )
+    resolved = resolve_query_with_session_cache(query, context=context)
     resolution_event = resolve_event(
         resolved.query_kind, duration_ms=getattr(resolved, "duration_ms", None)
     )

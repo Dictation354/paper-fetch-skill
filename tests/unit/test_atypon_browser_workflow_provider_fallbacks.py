@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
+from paper_fetch.providers.iop import IopClient
+from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.tracing import trace_event
 from tests.support._atypon_browser_workflow_provider_support import *
 from tests.support.trace import trace_facts
@@ -10,6 +13,40 @@ from tests.support.trace import trace_facts
 
 
 class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTestCase):
+    def test_html_failure_precedes_pdf_fallback(self) -> None:
+        for client_type, doi in (
+            (AnnualreviewsClient, "10.1146/annurev.pp.19.060168.001235"),
+            (IopClient, "10.1088/1748-9326/aa9f73"),
+            (TandfClient, "10.1080/15481603.2026.2667034"),
+        ):
+            with self.subTest(doi=doi), tempfile.TemporaryDirectory() as tmpdir:
+                client = client_type(None, {})
+                routes = mock.Mock()
+                routes.html.side_effect = browser_runtime.BrowserRuntimeFailure(
+                    "insufficient_body", "Empty HTML shell"
+                )
+                routes.pdf.side_effect = browser_workflow.PdfFetchFailure(
+                    "pdf_download_failed", "PDF unavailable"
+                )
+                install_browser_workflow_deps(
+                    client,
+                    load_runtime_config=mock.Mock(
+                        return_value=self._runtime_config(tmpdir, client.name, doi)
+                    ),
+                    ensure_runtime_ready=mock.Mock(),
+                    fetch_html_with_browser=routes.html,
+                    fetch_seeded_browser_pdf_payload=routes.pdf,
+                )
+                with self.assertRaisesRegex(ProviderFailure, "PDF unavailable"):
+                    client.fetch_raw_fulltext(doi, {"doi": doi})
+                self.assertEqual(
+                    [call[0] for call in routes.method_calls], ["html", "pdf"]
+                )
+                self.assertEqual(
+                    routes.pdf.call_args.kwargs["html_failure_reason"],
+                    "insufficient_body",
+                )
+
     def test_science_provider_falls_back_to_pdf_with_browser_seed(self) -> None:
         client = science_provider.ScienceClient(transport=None, env={})
         with tempfile.TemporaryDirectory() as tmpdir:

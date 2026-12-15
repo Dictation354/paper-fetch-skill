@@ -37,9 +37,6 @@ from paper_fetch.providers import (
     _wiley_html,
 )
 from paper_fetch.providers import (
-    _atypon_browser_workflow_profiles as atypon_browser_workflow_profiles,
-)
-from paper_fetch.providers import (
     acs as acs_provider,
 )
 from paper_fetch.providers import (
@@ -90,6 +87,7 @@ from paper_fetch.providers import (
     wiley as wiley_provider,
 )
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
+from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
@@ -1406,10 +1404,10 @@ def _lightweight_atypon_browser_workflow_summary(
         ),
     }
     extract_authors, blocking_fallback_signals = browser_helpers[fixture.provider]
-    candidate_urls = atypon_browser_workflow_profiles.build_html_candidates(
-        fixture.provider,
+    client = provider_bundle(fixture.provider).client_factory(None, {})
+    candidate_urls = client.html_candidates(
         fixture.doi,
-        fixture.landing_url,
+        {"landing_page_url": fixture.landing_url},
     )
     return {
         "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),

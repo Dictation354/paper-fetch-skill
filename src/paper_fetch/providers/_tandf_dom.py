@@ -121,6 +121,14 @@ def _prefer_mathml_over_formula_placeholders(container: Any) -> None:
                 if label is not None:
                     label.extract()
                 if image is not None and image.get("src") != "//:0":
+                    image["data-paper-fetch-formula-source"] = (
+                        "structured"
+                        if any(
+                            n.get_text(strip=True)
+                            for n in sibling.select("math, tex-math")
+                        )
+                        else "unknown_image"
+                    )
                     image.extract()
                 else:
                     image = BeautifulSoup("<math></math>", choose_parser()).math

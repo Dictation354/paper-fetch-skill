@@ -181,7 +181,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 
 能力边界由 `paper_fetch.providers.protocols` 表达：`MetadataProvider` 和 `FulltextProvider` 用于 workflow typing；`ProviderClient` 是 provider 可继承的 convenience base class。
 
-provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 调用 `FulltextProvider.fetch_result()` 时传入 `artifact_store=` 与 `context=`，context 继续传给 raw fulltext、abstract-only recovery、related assets 和 `to_article_model`，使同一次 fetch 内可 memo 派生 payload 并复用 runtime browser。需要原始 payload 用 `fetch_raw_fulltext()`，需要完整结果用 `fetch_result()`。`RawFulltextPayload` 不提供 `metadata` 兼容视图；route、markdown_text、warnings、trace、diagnostics 等结构化字段必须由 typed fields 传入。`ProviderContent` 唯一持有正文 URL、类型、字节、合并 metadata 与本地复制状态；raw payload 上的同名扩展兼容属性只是投影，不保存副本。
+provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 调用 `FulltextProvider.fetch_result()` 时传入 `artifact_store=` 与 `context=`，context 继续传给 raw fulltext、abstract-only recovery、related assets 和 `to_article_model`，使同一次 fetch 内可 memo 派生 payload 并复用 runtime browser。需要原始 payload 用 `fetch_raw_fulltext()`，需要完整结果用 `fetch_result()`。`RawFulltextPayload` 不提供 `metadata` 兼容视图；route、markdown_text、warnings、trace、diagnostics 等结构化字段必须由 typed fields 传入。`ProviderContent` 唯一持有正文 URL、类型、字节、合并 metadata 与本地复制状态，通过 `RawFulltextPayload.content` 访问。
 
 `ProviderClient.fetch_result()` 统一委托 `providers._result.assemble_provider_result()`。组装过程核验身份和访问权限，下载前记录 warnings 和 trace，在同一资产预算内处理下载。资产异常写入警告和 trace。正文对象未变且没有新增资产或失败记录时复用临时文章。完成后恢复请求原有的资产配置和存储。多路线 provider 按声明顺序调用 `WaterfallStep.run(state)`，保留各路线的条件、身份核验和失败记录。
 
@@ -191,7 +191,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 ### 8. Runtime / Artifact / Cache 边界
 
-`RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 管理 child 所有权、规范 DOI 分组、representative 结果复制及取消屏障；去重仅限当前批次，每个输入仍有终态。
+`RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 在复用和续跑过滤后按需创建子上下文。按规范 DOI 分组后释放重复项的解析上下文，代表项保留解析缓存。同组输入只读共享本批次的获取结果，各自生成终态记录和回执。
 
 - `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context，不共享可变 DOM。
 - browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用平台对应的后端。Linux x86_64 和 Windows x86_64 上的 AMS 使用 Byparr，其他组合使用 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。

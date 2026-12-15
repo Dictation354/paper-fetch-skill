@@ -428,6 +428,15 @@ def build_article_structure(
     body_node = first_descendant(root, "body")
     markdown_path = xml_path.with_suffix(".md")
     formula_image_lookup = elsevier_formula_asset_lookup(root, assets, markdown_path)
+    from ._elsevier_objects import resolve_elsevier_formula_locator
+
+    for inline in iter_descendants(root, "inline-formula"):
+        locator = resolve_elsevier_formula_locator(inline)
+        if (
+            locator in formula_image_lookup
+            and first_descendant(inline, "inline-graphic") is None
+        ):
+            ET.SubElement(inline, "inline-graphic", href=formula_image_lookup[locator])
     table_lookup, table_entries = elsevier_table_registry(root, assets, markdown_path)
     figure_lookup, figure_entries = elsevier_figure_registry(
         root, assets, markdown_path

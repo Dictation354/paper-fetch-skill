@@ -7,7 +7,6 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from re import Pattern
-from types import MappingProxyType
 from typing import Any
 
 from bs4 import BeautifulSoup
@@ -33,25 +32,6 @@ HTML_STRUCTURE_MARKERS = (
     *_attr_markers("data-article-access", "full"),
     *_attr_markers("data-article-access-type", "full"),
     *_attr_markers("id", "bodymatter"),
-)
-# SITE_UI_COPY_REGRESSION_MARKER: site-owned UI copy; rerun extraction rules
-# when publisher text changes.
-NATURE_RESEARCH_BRIEFING_HEADING_SIGNATURE = (
-    "the question",
-    "the discovery",
-    "the implications",
-    "expert opinion",
-    "behind the paper",
-    "from the editor",
-)
-PROVIDER_AUTHORLESS_HEADING_SIGNATURES: Mapping[str, tuple[tuple[str, ...], ...]] = (
-    MappingProxyType(
-        {
-            "springer": (NATURE_RESEARCH_BRIEFING_HEADING_SIGNATURE,),
-            "springer_nature": (NATURE_RESEARCH_BRIEFING_HEADING_SIGNATURE,),
-            "nature": (NATURE_RESEARCH_BRIEFING_HEADING_SIGNATURE,),
-        }
-    )
 )
 AAAS_DATALAYER_PATTERN = provider_datalayer_assignment_pattern("AAASdataLayer")
 PNAS_DATALAYER_PATTERN = provider_datalayer_assignment_pattern("PNASdataLayer")
@@ -432,18 +412,6 @@ IEEE_AVAILABILITY_OVERRIDES = AvailabilityOverrides(
         ),
     )
 )
-
-
-def _normalize_provider_key(value: str | None) -> str:
-    return " ".join(str(value or "").strip().lower().replace("-", "_").split())
-
-
-def authorless_heading_signatures_for_provider(
-    provider_name: str | None,
-) -> tuple[tuple[str, ...], ...]:
-    return PROVIDER_AUTHORLESS_HEADING_SIGNATURES.get(
-        _normalize_provider_key(provider_name), ()
-    )
 
 
 def dedupe_signals(values: list[str]) -> list[str]:

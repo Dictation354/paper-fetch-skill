@@ -16,7 +16,7 @@ Unix 离线安装的默认入口为 `~/.local/bin/paper-fetch`。各命令的 `-
 
 `--query-file PATH` 接受 UTF-8 文件，每行一个查询。`fetch` 按规范 DOI 去重，每项保留独立索引和回执。`--batch-concurrency` 最多 16。`--batch-results PATH` 指定汇总文件，默认在输出目录下写入 `batch-results.<run_id>.jsonl`。`--resume-run RUN_ID` 依据原输出目录和原抓取参数校验已完成项，其余项执行新抓取。
 
-跨目录阅读时用 `paper-fetch lookup --query-file dois.txt --output-dir ./papers --output-dir ./archive > lookup.jsonl`。每行一个 DOI，按原始获取时间查找已验收且正文、章节索引校验通过的全文。退出 1 时仍逐行处理结果。命中读取 `body_path`，`invalid_doi` 单独核对，`not_found` 再查项目索引和本地文献。仅将确认缺失的 DOI 写入 `missing.txt`，文件非空时执行 `paper-fetch fetch --query-file missing.txt --output-dir ./papers --reuse-existing > receipts.jsonl`。
+跨目录阅读时用 `paper-fetch lookup --query-file dois.txt --output-dir ./papers --output-dir ./archive > lookup.jsonl`。每行一个 DOI，按原始获取时间查找已验收且正文、章节索引校验通过的全文。退出 1 时仍逐行处理结果。命中读取 `body_path`，`invalid_doi` 单独核对，`not_found` 检查 `lookup.miss_reason`。每个目录应直接包含 `.paper-fetch-results`。`invalid_output_dir` 先修正目录，`verification_failed` 表示已有匹配归档未通过校验，`no_record` 表示有效目录没有匹配记录。仅将确认缺失的 DOI 写入 `missing.txt`，文件非空时执行 `paper-fetch fetch --query-file missing.txt --output-dir ./papers --reuse-existing > receipts.jsonl`。
 
 ## 进度与取消
 

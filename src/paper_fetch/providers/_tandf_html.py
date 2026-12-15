@@ -404,8 +404,11 @@ def _body_assets(root: Tag, source_url: str) -> list[dict[str, Any]]:
                 ).strip()
             assets.append(asset)
     for formula in root.select(".NLM_disp-formula, .NLM_disp-formula-image"):
-        if formula.select_one("img[src]"):
+        if image := formula.select_one("img[src]"):
             for asset in html_assets.extract_formula_assets(str(formula), source_url):
+                asset["formula_source"] = image.get(
+                    "data-paper-fetch-formula-source", "unknown_image"
+                )
                 asset["anchor_key"] = source_selector(formula)
                 asset["render_state"] = "inline"
                 assets.append(asset)

@@ -15,8 +15,6 @@ from paper_fetch.provider_catalog import (
 )
 from paper_fetch.providers import _aip_html, browser_runtime
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    build_html_candidates,
-    build_pdf_candidates,
     publisher_profile,
 )
 from paper_fetch.providers._registry import provider_bundle
@@ -143,11 +141,11 @@ def test_aip_candidates_cover_article_html_pdf_fallback_and_landing_url() -> Non
 
     assert provider_html_path_templates("aip") == ("/doi/full/{doi}", "/doi/{doi}")
     assert provider_pdf_path_templates("aip") == ("/doi/epdf/{doi}", "/doi/pdf/{doi}")
-    assert build_html_candidates("aip", AIP_STRUCTURE_DOI)[:2] == [
+    assert client.html_candidates(AIP_STRUCTURE_DOI, {})[:2] == [
         f"https://pubs.aip.org/doi/full/{AIP_STRUCTURE_DOI}",
         f"https://pubs.aip.org/doi/{AIP_STRUCTURE_DOI}",
     ]
-    assert build_pdf_candidates("aip", AIP_STRUCTURE_DOI, None)[:2] == [
+    assert client.pdf_candidates(AIP_STRUCTURE_DOI, {})[:2] == [
         f"https://pubs.aip.org/doi/epdf/{AIP_STRUCTURE_DOI}",
         f"https://pubs.aip.org/doi/pdf/{AIP_STRUCTURE_DOI}",
     ]
@@ -178,7 +176,7 @@ def test_aip_browser_client_profile_and_author_fallback() -> None:
     """
 
     assert isinstance(client, BrowserWorkflowClient)
-    assert client.profile.name == "aip"
+    assert client.profile.catalog.name == "aip"
     assert client._article_source_for_route(route_kind="html") == "aip_html"
     assert client.provider_label() == "AIP Publishing"
     assert client.profile.fallback_author_extractor is not None

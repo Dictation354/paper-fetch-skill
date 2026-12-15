@@ -424,17 +424,12 @@ def download_ieee_assets_with_browser(
             discovery_fetcher = deps._build_shared_browser_file_fetcher(
                 browser_context_seed_getter=lambda: seed,
                 seed_urls_getter=lambda: seed_urls,
-                browser_user_agent=normalize_text(
-                    str(seed.get("browser_user_agent") or "")
-                )
-                or None,
                 headless=browser_runtime_config.headless,
                 runtime_context=runtime_context,
                 use_runtime_shared_browser=True,
                 browser_options=BrowserDocumentFetcherOptions(
                     runtime_config=browser_runtime_config
                 ),
-                thread_local=False,
             )
             try:
                 response = discovery_fetcher(
@@ -529,7 +524,6 @@ def download_ieee_assets_with_browser(
             deps._build_shared_browser_image_fetcher(
                 browser_context_seed_getter=request["browser_context_seed_getter"],
                 seed_urls_getter=request["seed_urls_getter"],
-                browser_user_agent=request.get("browser_user_agent"),
                 headless=request.get("headless", True),
                 runtime_context=runtime_context,
                 use_runtime_shared_browser=True,
@@ -552,7 +546,6 @@ def download_ieee_assets_with_browser(
         fetcher = deps._build_shared_browser_file_fetcher(
             browser_context_seed_getter=request["browser_context_seed_getter"],
             seed_urls_getter=request["seed_urls_getter"],
-            browser_user_agent=request.get("browser_user_agent"),
             headless=request.get("headless", True),
             runtime_context=runtime_context,
             use_runtime_shared_browser=True,
@@ -560,7 +553,6 @@ def download_ieee_assets_with_browser(
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",
             ),
-            thread_local=True,
         )
         fetcher.browser_backend = browser_runtime_config.backend
         return fetcher

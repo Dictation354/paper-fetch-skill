@@ -27,9 +27,47 @@ from paper_fetch.logging_utils import emit_structured_log
 from paper_fetch.models import ArticleModel, Asset, Metadata, RenderOptions
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.tracing import trace_event
-from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
+from paper_fetch.workflow import resolution
+from paper_fetch.workflow.rendering import (
+    rewrite_markdown_asset_links,
+    save_markdown_to_disk,
+)
 from tests.support._paper_fetch_support import build_envelope, sample_article
 from tests.support.trace import trace_facts
+
+
+def test_saved_pdf_links_preserve_labels_and_reject_ambiguous_basenames(tmp_path):
+    article = sample_article()
+    article.source = "example_pdf"
+    article.assets = []
+    for folder in ("first", "second"):
+        path = tmp_path / folder / "same.png"
+        path.parent.mkdir()
+        path.touch()
+        article.assets.append(
+            Asset(
+                kind="figure",
+                heading="Figure",
+                path=str(path),
+                url=f"https://publisher.test/{folder}/same.png",
+            )
+        )
+    article.assets[0].original_url = "https://publisher.test/old/second.png"
+    article.assets[1].url = "https://publisher.test/new/second.png"
+    markdown = (
+        '![Exact](https://publisher.test/first/same.png "title")\n'
+        "![Ambiguous](https://cdn.test/same.png)\n"
+        "![Original](https://cdn.test/second.png)"
+    )
+    assert rewrite_markdown_asset_links(
+        markdown,
+        build_envelope(article, include_markdown=False),
+        target_path=tmp_path / "article.md",
+    ) == (
+        '![Exact](first/same.png "title")\n'
+        "![Ambiguous](https://cdn.test/same.png)\n"
+        "![Original](second/same.png)"
+    )
 
 
 @pytest.mark.parametrize(
@@ -1374,10 +1412,10 @@ class CliTests(unittest.TestCase):
             self.assertIn(str(figure_path), envelope.markdown)
             self.assertIn(str(supplement_path), envelope.markdown)
 
-            delivery_io.save_markdown_to_disk(
+            save_markdown_to_disk(
                 envelope,
                 output_dir=output_dir,
-                render=RenderOptions(asset_profile="all"),
+                request_label="--save-markdown",
             )
 
             rendered = (output_dir / "Example_et_al_2026_Example_Article.md").read_text(
@@ -1412,10 +1450,10 @@ class CliTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir) / "downloads"
-            delivery_io.save_markdown_to_disk(
+            save_markdown_to_disk(
                 envelope,
                 output_dir=output_dir,
-                render=RenderOptions(),
+                request_label="--save-markdown",
             )
 
             self.assertFalse(
@@ -1551,7 +1589,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="all"),
             )
 
             self.assertIn("![Figure 1](10.1016_test_assets/figure-1.png)", rewritten)
@@ -1603,7 +1640,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn("![Figure 1](10.1016_test_assets/figure-1.png)", rewritten)
@@ -1647,7 +1683,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn(
@@ -1694,7 +1729,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn("![Figure 1](body_assets/figure-1.png)", rewritten)
@@ -1740,7 +1774,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn(
@@ -1791,7 +1824,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown,
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
         self.assertEqual(
@@ -1819,7 +1851,6 @@ class CliTests(unittest.TestCase):
             envelope.markdown,
             envelope,
             target_path=Path("output/article.md"),
-            render=RenderOptions(asset_profile="body"),
         )
 
         self.assertEqual(
@@ -1847,7 +1878,6 @@ class CliTests(unittest.TestCase):
                     envelope.markdown,
                     envelope,
                     target_path=Path("output/article.md"),
-                    render=RenderOptions(asset_profile="body"),
                 )
 
                 self.assertEqual(rewritten, envelope.markdown)
@@ -1906,7 +1936,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn(
@@ -1961,7 +1990,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "10.1073_pnas.1219683110.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn(
@@ -2010,7 +2038,6 @@ class CliTests(unittest.TestCase):
                 envelope.markdown or "",
                 envelope,
                 target_path=output_dir / "article.md",
-                render=RenderOptions(asset_profile="body"),
             )
 
             self.assertIn("![Figure 1](10.1016_test_assets/figure-1.png)", rewritten)
@@ -2494,7 +2521,7 @@ class CliTests(unittest.TestCase):
                 mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
                 mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 mock.patch.object(
-                    fetch_runner, "resolve_paper", side_effect=fake_resolve
+                    resolution, "resolve_paper", side_effect=fake_resolve
                 ),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
@@ -2594,7 +2621,7 @@ class CliTests(unittest.TestCase):
 
             with (
                 mock.patch.object(
-                    fetch_runner,
+                    resolution,
                     "resolve_paper",
                     return_value=paper_fetch.ResolvedQuery(
                         query="url", query_kind="url"
@@ -2741,7 +2768,7 @@ class CliTests(unittest.TestCase):
                 mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
                 mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
                 mock.patch.object(
-                    fetch_runner, "resolve_paper", side_effect=fake_resolve
+                    resolution, "resolve_paper", side_effect=fake_resolve
                 ),
                 contextlib.redirect_stdout(stdout),
                 contextlib.redirect_stderr(stderr),
@@ -2856,7 +2883,7 @@ class CliTests(unittest.TestCase):
                     side_effect=fake_fetch,
                 ),
                 mock.patch.object(
-                    fetch_runner,
+                    resolution,
                     "resolve_paper",
                     side_effect=fake_resolve,
                 ),
@@ -2970,7 +2997,7 @@ class CliTests(unittest.TestCase):
             try:
                 with (
                     mock.patch.object(
-                        fetch_runner,
+                        resolution,
                         "resolve_paper",
                         side_effect=fetch_runner.fetch_paper,
                     ),

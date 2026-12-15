@@ -11,6 +11,7 @@ from paper_fetch.manifest import ManifestRecord, build_manifest_record
 from paper_fetch.models import AssetQualitySummary, SemanticLosses
 from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.tracing import TraceContext, trace_event
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support.fetch_fixtures import sample_resolved_query
 from tests.support.workflow_acceptance import _envelope
@@ -102,7 +103,7 @@ def test_cli_and_manifest_adapters_share_acceptance_contract(
     with (
         mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
         mock.patch.object(
-            fetch_runner,
+            resolution,
             "resolve_paper",
             return_value=sample_resolved_query(query),
         ),

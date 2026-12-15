@@ -249,7 +249,7 @@ def test_provider_readiness_waits_for_slow_body_within_remaining_budget(
     trace = {}
     result = wait_for_browser_html_readiness(
         Page(),
-        publisher=profile.name,
+        publisher=profile.catalog.name,
         readiness=BrowserHtmlReadiness(wait_for_article_body=True),
         wait_seconds=8,
         timeout_ms=int((request_budget + 10.0) * 1000),
@@ -281,7 +281,7 @@ def test_rsc_body_selector_uses_readiness_limit_or_shorter_request_deadline(
     trace = {}
     wait_for_browser_html_readiness(
         page,
-        publisher=profile.name,
+        publisher=profile.catalog.name,
         readiness=profile.html_readiness,
         wait_seconds=8,
         timeout_ms=request_remaining_ms + 10_000,

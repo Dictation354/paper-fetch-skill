@@ -68,6 +68,7 @@ QUALITY_FLAG_TABLE_SEMANTIC_LOSS = "table_semantic_loss"
 
 
 QUALITY_FLAG_FORMULA_FALLBACK_PRESENT = "formula_fallback_present"
+FORMULA_FALLBACK_WARNING = "Some formulas required degraded fallback rendering."
 
 
 QUALITY_FLAG_FORMULA_MISSING_PRESENT = "formula_missing_present"
@@ -734,8 +735,8 @@ def _semantic_loss_warning_messages(losses: SemanticLosses) -> list[str]:
         warnings.append(
             "Some tables were flattened lossily for Markdown output; merged-cell structure was not preserved exactly."
         )
-    if losses.formula_fallback_count:
-        warnings.append("Some formulas required degraded fallback rendering.")
+    if losses.degraded_formulas:
+        warnings.append(FORMULA_FALLBACK_WARNING)
     if losses.formula_missing_count:
         warnings.append(
             "Some formulas could not be converted faithfully and were replaced with explicit placeholders."
@@ -746,13 +747,28 @@ def _semantic_loss_warning_messages(losses: SemanticLosses) -> list[str]:
 def update_formula_fallback_quality(article: ArticleModel) -> None:
     """Apply late formula diagnostics without repeating the body assessment."""
     quality = article.quality
-    if QUALITY_FLAG_FORMULA_FALLBACK_PRESENT not in quality.flags:
+    losses = quality.semantic_losses
+    quality.warnings = [w for w in quality.warnings if w != FORMULA_FALLBACK_WARNING]
+    quality.flags = [
+        f for f in quality.flags if f != QUALITY_FLAG_FORMULA_FALLBACK_PRESENT
+    ]
+    if losses.degraded_formulas:
         quality.flags.append(QUALITY_FLAG_FORMULA_FALLBACK_PRESENT)
-    for warning in _semantic_loss_warning_messages(quality.semantic_losses):
+    if (
+        losses.formula_missing_count
+        and QUALITY_FLAG_FORMULA_MISSING_PRESENT not in quality.flags
+    ):
+        quality.flags.append(QUALITY_FLAG_FORMULA_MISSING_PRESENT)
+    for warning in _semantic_loss_warning_messages(losses):
         if warning not in quality.warnings:
             quality.warnings.append(warning)
-    if quality.confidence == "high":
-        quality.confidence = "medium"
+    if quality.confidence != "low":
+        quality.confidence = _resolve_quality_confidence(
+            content_kind=quality.content_kind,
+            flags=quality.flags,
+            semantic_losses=losses,
+            diagnostics=None,
+        )
 
 
 def _resolve_quality_confidence(
@@ -782,7 +798,7 @@ def _resolve_quality_confidence(
         QUALITY_FLAG_WEAK_BODY_STRUCTURE in normalized_flags
         or semantic_losses.table_fallback_count > 0
         or semantic_losses.table_semantic_loss_count > 0
-        or semantic_losses.formula_fallback_count > 0
+        or semantic_losses.degraded_formulas
         or semantic_losses.formula_missing_count > 0
     ):
         return "medium"
@@ -825,7 +841,7 @@ def apply_quality_assessment(
         flags.append(QUALITY_FLAG_TABLE_LAYOUT_DEGRADED)
     if losses.table_semantic_loss_count > 0:
         flags.append(QUALITY_FLAG_TABLE_SEMANTIC_LOSS)
-    if losses.formula_fallback_count > 0:
+    if losses.degraded_formulas:
         flags.append(QUALITY_FLAG_FORMULA_FALLBACK_PRESENT)
     if losses.formula_missing_count > 0:
         flags.append(QUALITY_FLAG_FORMULA_MISSING_PRESENT)

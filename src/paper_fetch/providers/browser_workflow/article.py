@@ -244,7 +244,7 @@ def browser_workflow_article_from_payload(
         )
         if (
             not extracted_assets
-            and client.name in {"wiley", "science", "pnas"}
+            and client.name in {"wiley", "science", "pnas", "ams"}
             and content.body
         ):
             try:

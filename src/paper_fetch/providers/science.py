@@ -23,8 +23,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["science"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-SCIENCE_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "science",
+SCIENCE_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_science_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -35,7 +34,7 @@ SCIENCE_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
 
 
 class ScienceClient(browser_workflow.BrowserWorkflowClient):
-    name = SCIENCE_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = SCIENCE_BROWSER_PROFILE
 
 

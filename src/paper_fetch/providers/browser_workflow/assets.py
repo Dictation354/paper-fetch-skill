@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from ...extraction.html.assets import (
@@ -184,7 +184,7 @@ BROWSER_WORKFLOW_ASSET_RETRY_POLICY = AssetRetryPolicy(
 
 def _assets_matching_download_failures(
     assets: list[dict[str, Any]],
-    failures: list[Mapping[str, Any]],
+    failures: Sequence[Mapping[str, Any]],
     *,
     retry_scope: str,
 ) -> list[dict[str, Any]]:

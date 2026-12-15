@@ -87,7 +87,7 @@ def _structured_warning_codes(
         codes.append("table_layout_degraded")
     if losses.table_semantic_loss_count:
         codes.append("table_semantic_loss")
-    if losses.formula_fallback_count:
+    if losses.degraded_formulas:
         codes.append("formula_fallback")
     if losses.formula_missing_count:
         codes.append("formula_missing")

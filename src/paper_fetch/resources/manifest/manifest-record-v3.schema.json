@@ -305,6 +305,17 @@
     },
     "ContentAcceptanceFacet": {
       "properties": {
+        "formula_summary": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FormulaSummary"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "has_abstract": {
           "title": "Has Abstract",
           "type": "boolean"
@@ -433,6 +444,38 @@
       ],
       "title": "FetchAcceptanceStatus",
       "type": "string"
+    },
+    "FormulaSummary": {
+      "properties": {
+        "conversion_fallback": {
+          "minimum": 0,
+          "title": "Conversion Fallback",
+          "type": "integer"
+        },
+        "native_image": {
+          "minimum": 0,
+          "title": "Native Image",
+          "type": "integer"
+        },
+        "native_image_local": {
+          "minimum": 0,
+          "title": "Native Image Local",
+          "type": "integer"
+        },
+        "unknown_image": {
+          "minimum": 0,
+          "title": "Unknown Image",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "native_image",
+        "native_image_local",
+        "conversion_fallback",
+        "unknown_image"
+      ],
+      "title": "FormulaSummary",
+      "type": "object"
     },
     "IdentityAcceptanceFacet": {
       "properties": {

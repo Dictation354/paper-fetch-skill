@@ -216,7 +216,6 @@ class _PreparedRequest:
     max_redirects: int = DEFAULT_MAX_REDIRECTS
     allowed_hosts: tuple[str, ...] | None = None
     sensitive_headers: tuple[str, ...] = ()
-    response_headers_observer: Callable[[str, Any], None] | None = None
     request_headers_provider: (
         Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
     ) = None
@@ -273,7 +272,6 @@ class HttpStreamOptions:
     validate_response: Callable[[int, Mapping[str, str]], None] | None = None
     claim_rate_retry: Callable[[], bool] | None = None
     on_retry: Callable[[RetryDecision], None] | None = None
-    on_response_headers: Callable[[str, Any], None] | None = None
     request_headers_provider: (
         Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
     ) = None
@@ -513,7 +511,6 @@ class HttpTransport:
         retry_on_transient: bool | None = None,
         transient_retries: int | None = None,
         request_policy: HttpRequestPolicy | None = None,
-        response_headers_observer: Callable[[str, Any], None] | None = None,
         request_headers_provider: (
             Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
         ) = None,
@@ -549,7 +546,6 @@ class HttpTransport:
             max_redirects=max(0, int(policy.max_redirects)),
             allowed_hosts=policy.allowed_hosts,
             sensitive_headers=policy.sensitive_headers,
-            response_headers_observer=response_headers_observer,
             request_headers_provider=request_headers_provider,
         )
         return _EffectiveRequestConfig(
@@ -666,8 +662,6 @@ class HttpTransport:
                 timing_seconds["connect_to_headers"] += max(
                     0.0, time.monotonic() - connect_started_at
                 )
-            if request.response_headers_observer is not None:
-                request.response_headers_observer(current_url, response.headers)
             status = int(getattr(response, "status", 0) or 0)
             location = next(
                 (
@@ -1183,7 +1177,6 @@ class HttpTransport:
             retry_on_transient=options.retry_on_transient,
             transient_retries=options.transient_retries,
             request_policy=options.request_policy,
-            response_headers_observer=options.on_response_headers,
             request_headers_provider=options.request_headers_provider,
         )
 

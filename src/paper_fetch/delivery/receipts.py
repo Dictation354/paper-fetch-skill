@@ -19,7 +19,7 @@ from ..manifest import (
     ManifestOutputArtifactSpec,
     ManifestRecord,
 )
-from ..models import FetchEnvelope, RenderOptions
+from ..models import FetchEnvelope
 from ..models.markdown import iter_markdown_images, source_image_matches
 from ..models.tokens import TRUNCATION_WARNING
 from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
@@ -290,7 +290,7 @@ def save_reading_artifacts(
     markdown = None
     if envelope is not None and envelope.markdown is not None:
         markdown = rewrite_markdown_asset_links(
-            envelope.markdown, envelope, target_path=body, render=RenderOptions()
+            envelope.markdown, envelope, target_path=body
         )
         store.write_text_file(body, markdown)
         sections = store.write_json_file(
@@ -458,6 +458,64 @@ def _receipt_error(error: ManifestError | None) -> dict[str, Any] | None:
     )
 
 
+_FAILURE_FIELDS = {
+    "stage",
+    "provider",
+    "route",
+    "code",
+    "http_status",
+    "error_category",
+    "retryable",
+    "retry_after_seconds",
+}
+
+
+def _failure_details(record: ManifestRecord) -> list[dict[str, Any]]:
+    if record.acceptance.content.has_fulltext or record.acceptance.target != "paper":
+        return []
+    details: list[dict[str, Any]] = []
+    for event in record.trace:
+        if event.outcome not in {
+            "fail",
+            "error",
+            "not_usable",
+            "unavailable",
+            "not_configured",
+            "rate_limited",
+            "abstract_only",
+        }:
+            continue
+        item = event.model_dump(include=_FAILURE_FIELDS, exclude_none=True)
+        if event.outcome in {"not_configured", "rate_limited", "abstract_only"}:
+            item.setdefault("code", event.outcome)
+        if not item.keys() - {"stage", "provider", "route"}:
+            continue
+        # Waterfall and provider summaries follow the original route event.
+        if event.attempt_id and any(
+            d.get("route") == event.route
+            and d["stage"] == event.stage
+            and (not event.provider or d.get("provider") == event.provider)
+            for d in details
+        ):
+            continue
+        if not event.route and any(
+            d.get("provider") == event.provider
+            and d["stage"] == event.stage
+            and d.get("route")
+            for d in details
+        ):
+            continue
+        if item not in details or event.attempt is not None:
+            details.append(item)
+    if record.error:
+        error = record.error.model_dump(include=_FAILURE_FIELDS, exclude_none=True)
+        if error.keys() - {"stage", "provider", "route"} and not any(
+            all(d.get(k) == v for k, v in error.items()) for d in details
+        ):
+            details.append(error)
+    return details
+
+
 def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any]:
     def paths(*kinds: str) -> list[str]:
         return [
@@ -470,6 +528,7 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
     sections = section_index_artifact(record)
     truncated = TRUNCATION_WARNING in record.warnings
     provenance = record.acceptance.provenance
+    failures = _failure_details(record)
     return {
         "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
         "contract": "paper-fetch/receipt",
@@ -535,6 +594,7 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         "fallback_codes": list(provenance.fallback_codes),
         "warning_codes": list(provenance.warning_codes),
         "failure_codes": list(provenance.failure_codes),
+        **({"failure_details": failures} if failures else {}),
     }
 
 

@@ -32,7 +32,6 @@ from .context import (
     _BaseBrowserDocumentFetcher,
     _browser_response_headers,
     _browser_response_status,
-    _ThreadLocalSharedDocumentFetcher,
 )
 from .diagnostics import (
     _image_fetch_failure_reason,
@@ -165,7 +164,6 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         *,
         browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
         seed_urls_getter: Callable[[], list[str]],
-        browser_user_agent: str | None = None,
         headless: bool = True,
         min_width: int = 80,
         min_height: int = 80,
@@ -176,7 +174,6 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         super().__init__(
             browser_context_seed_getter=browser_context_seed_getter,
             seed_urls_getter=seed_urls_getter,
-            browser_user_agent=browser_user_agent,
             headless=headless,
             runtime_context=runtime_context,
             use_runtime_shared_browser=use_runtime_shared_browser,
@@ -889,60 +886,20 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         }
 
 
-class _ThreadLocalSharedBrowserImageDocumentFetcher(_ThreadLocalSharedDocumentFetcher):
-    browser_backend = _SharedBrowserImageDocumentFetcher.browser_backend
-
-    def __init__(
-        self,
-        *,
-        browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
-        seed_urls_getter: Callable[[], list[str]],
-        browser_user_agent: str | None = None,
-        headless: bool = True,
-        min_width: int = 80,
-        min_height: int = 80,
-        runtime_context: RuntimeContext | None = None,
-        use_runtime_shared_browser: bool = True,
-        browser_options: BrowserDocumentFetcherOptions | None = None,
-    ) -> None:
-        self._browser_config = (
-            browser_options.runtime_config if browser_options is not None else None
-        )
-        requires_caller_thread = True
-        super().__init__(
-            log_event="browser_workflow_image_fetcher_thread_created",
-            requires_caller_thread=requires_caller_thread,
-            close_after_call=not requires_caller_thread,
-            fetcher_factory=lambda: _SharedBrowserImageDocumentFetcher(
-                browser_context_seed_getter=browser_context_seed_getter,
-                seed_urls_getter=seed_urls_getter,
-                browser_user_agent=browser_user_agent,
-                headless=headless,
-                min_width=min_width,
-                min_height=min_height,
-                runtime_context=runtime_context,
-                use_runtime_shared_browser=use_runtime_shared_browser,
-                browser_options=browser_options,
-            ),
-        )
-
-
 def _build_shared_browser_image_fetcher(
     *,
     browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
     seed_urls_getter: Callable[[], list[str]],
-    browser_user_agent: str | None = None,
     headless: bool = True,
     min_width: int = 80,
     min_height: int = 80,
     runtime_context: RuntimeContext | None = None,
     use_runtime_shared_browser: bool = True,
     browser_options: BrowserDocumentFetcherOptions | None = None,
-) -> _ThreadLocalSharedBrowserImageDocumentFetcher:
-    return _ThreadLocalSharedBrowserImageDocumentFetcher(
+) -> _SharedBrowserImageDocumentFetcher:
+    return _SharedBrowserImageDocumentFetcher(
         browser_context_seed_getter=browser_context_seed_getter,
         seed_urls_getter=seed_urls_getter,
-        browser_user_agent=browser_user_agent,
         headless=headless,
         min_width=min_width,
         min_height=min_height,

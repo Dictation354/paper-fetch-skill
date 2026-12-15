@@ -2,7 +2,7 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -309,14 +309,22 @@ def test_wiley_small_formula_and_figure_use_http_without_page_navigation(
         client,
         load_runtime_config=Mock(return_value=runtime),
         ensure_runtime_ready=Mock(),
-        refresh_browser_context_seed=refresh,
-        _cached_browser_workflow_assets=Mock(return_value=assets),
+        warm_browser_context=refresh,
         fetch_html_with_browser=figure_page,
     )
     with RuntimeContext(env={}) as context:
-        result = client.download_related_assets(
-            "10.1111/test", {}, raw, tmp_path, asset_profile=profile, context=context
-        )
+        with patch(
+            "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+            return_value=assets,
+        ):
+            result = client.download_related_assets(
+                "10.1111/test",
+                {},
+                raw,
+                tmp_path,
+                asset_profile=profile,
+                context=context,
+            )
     assert transport.request.call_count == (0 if profile == "none" else 2)
     refresh.assert_not_called()
     figure_page.assert_not_called()
@@ -406,7 +414,7 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
         image_fetcher_factory=lambda **kwargs: fetcher,
         file_fetcher_factory=lambda **kwargs: None,
         download_settings={"transport": transport},
-        deps=browser_workflow_deps(refresh_browser_context_seed=refresh),
+        deps=browser_workflow_deps(warm_browser_context=refresh),
     )
     assert len(result["assets"]) == 1
     preview = result["assets"][0]
@@ -608,7 +616,7 @@ def test_initial_cookies_never_overwrite_updated_browser_state(monkeypatch):
     fetcher._browser_context_seed_getter = lambda: {"browser_cookies": cookies}
     context = Mock()
     page = context.new_page.return_value
-    factory = Mock(return_value=(None, None, context))
+    factory = Mock(return_value=(None, context))
     monkeypatch.setattr(
         "paper_fetch.providers.browser_workflow.fetchers.context._new_browser_context",
         factory,

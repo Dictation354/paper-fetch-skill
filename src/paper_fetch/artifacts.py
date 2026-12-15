@@ -445,11 +445,9 @@ class ArtifactStore:
             )
             return
         skip_trace_events = artifacts.skip_trace
-        if artifacts.skip_warning:
-            extend_unique(warnings, [artifacts.skip_warning])
         if skip_trace_events:
             extend_trace(events, skip_trace_events)
-        if artifacts.skip_warning or artifacts.text_only:
+        if artifacts.text_only:
             return
         if artifacts.assets:
             extend_trace(
@@ -508,9 +506,10 @@ class ArtifactStore:
         asset_failures: Sequence[Mapping[str, Any]] | None = None,
         archive_enabled: bool | None = None,
     ) -> AssetQualitySummary:
-        """Attach a pure, read-only asset audit without changing text quality."""
+        """Audit files before deciding whether native formula images are local."""
 
         from .quality.assets import build_asset_quality_summary
+        from .quality.formulas import audit_formula_images
 
         summary = build_asset_quality_summary(
             article.assets,
@@ -528,6 +527,7 @@ class ArtifactStore:
             base_dir=self.download_dir,
         )
         article.quality.asset_summary = summary
+        audit_formula_images(article)
         return summary
 
 

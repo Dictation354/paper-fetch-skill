@@ -49,8 +49,10 @@ def build_article_from_fixture(fixture):
 
 def persisted_fixture_markdown(fixture, article):
     """Use the production persistence rewrite relative to this baseline's directory."""
-    from paper_fetch.models import FetchEnvelope, RenderOptions
-    from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
+    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.workflow.rendering import (
+        rewrite_markdown_asset_links,
+    )
     from tests.golden_criteria import golden_criteria_asset
 
     markdown = article.to_ai_markdown(
@@ -65,7 +67,4 @@ def persisted_fixture_markdown(fixture, article):
             quality=Quality(has_fulltext=True),
         ),
         target_path=golden_criteria_asset(fixture.doi, "extracted.md"),
-        render=RenderOptions(
-            include_refs="all", asset_profile="all", max_tokens="full_text"
-        ),
     )

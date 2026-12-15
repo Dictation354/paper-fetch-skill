@@ -116,7 +116,6 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 pdf_candidates=[pdf_url],
                 html_candidates=[article_url],
                 landing_page_url=article_url,
-                user_agent="UnitTest/1.0",
                 browser_context_seed={},
                 html_failure_reason="html_blocked",
                 html_failure_message="HTML blocked",
@@ -127,7 +126,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                     }
                 },
                 deps=browser_workflow_deps(
-                    pdf_browser_context_seed=mocked_warm,
+                    warm_browser_context=mocked_warm,
                     fetch_pdf_with_browser=mocked_fetch_pdf,
                 ),
             )
@@ -929,7 +928,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 _pdf_common, "_render_transparent_pdf_markdown"
             ) as mocked_transparent,
         ):
-            result = _pdf_common.render_pdf_markdown(pdf_path)
+            result = _pdf_common.render_pdf_markdown_result(pdf_path).markdown_text
 
         self.assertEqual(result, default_markdown)
         mocked_stats.assert_not_called()
@@ -1301,7 +1300,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 return_value=legacy_markdown,
             ) as mocked_transparent,
         ):
-            result = _pdf_common.render_pdf_markdown(pdf_path)
+            result = _pdf_common.render_pdf_markdown_result(pdf_path).markdown_text
 
         self.assertEqual(result, legacy_markdown)
         mocked_transparent.assert_called_once_with(pdf_path)
@@ -1331,7 +1330,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             ) as mocked_transparent,
         ):
             with self.assertRaises(_pdf_common.PdfFetchFailure) as ctx:
-                _pdf_common.render_pdf_markdown(Path("short.pdf"))
+                _pdf_common.render_pdf_markdown_result(Path("short.pdf"))
 
         self.assertEqual(ctx.exception.kind, "insufficient_pdf_markdown")
         mocked_transparent.assert_not_called()
@@ -1356,7 +1355,9 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 _pdf_common, "_render_transparent_pdf_markdown"
             ) as mocked_transparent,
         ):
-            result = _pdf_common.render_pdf_markdown(Path("empty.pdf"))
+            result = _pdf_common.render_pdf_markdown_result(
+                Path("empty.pdf")
+            ).markdown_text
 
         self.assertEqual(result, "")
         mocked_transparent.assert_not_called()
@@ -1390,7 +1391,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
             ),
         ):
             with self.assertRaises(_pdf_common.PdfFetchFailure) as ctx:
-                _pdf_common.render_pdf_markdown(Path("legacy-ieee.pdf"))
+                _pdf_common.render_pdf_markdown_result(Path("legacy-ieee.pdf"))
 
         self.assertEqual(ctx.exception.kind, "insufficient_pdf_markdown")
         self.assertTrue(ctx.exception.details["legacy_license_only"])

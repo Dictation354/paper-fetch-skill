@@ -16,8 +16,6 @@ from paper_fetch.provider_catalog import (
 )
 from paper_fetch.providers import _acs_html
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    build_html_candidates,
-    build_pdf_candidates,
     publisher_profile,
 )
 from paper_fetch.providers._registry import provider_bundle
@@ -74,6 +72,7 @@ def test_acs_provider_bundle_declares_routing_and_browser_workflow() -> None:
 
 
 def test_acs_provider_candidates_use_acs_publications_base_host() -> None:
+    client = AcsClient(None, {})
     assert provider_base_domains("acs") == ("pubs.acs.org",)
     assert provider_html_path_templates("acs") == ("/doi/full/{doi}", "/doi/{doi}")
     assert provider_pdf_path_templates("acs") == (
@@ -81,11 +80,11 @@ def test_acs_provider_candidates_use_acs_publications_base_host() -> None:
         "/doi/pdf/{doi}",
         "/doi/pdf/{doi}?download=true",
     )
-    assert build_html_candidates("acs", ACS_SAMPLE_DOI)[:2] == [
+    assert client.html_candidates(ACS_SAMPLE_DOI, {})[:2] == [
         f"https://pubs.acs.org/doi/full/{ACS_SAMPLE_DOI}",
         ACS_SAMPLE_LANDING,
     ]
-    assert build_pdf_candidates("acs", ACS_SAMPLE_DOI, None)[:3] == [
+    assert client.pdf_candidates(ACS_SAMPLE_DOI, {})[:3] == [
         f"https://pubs.acs.org/doi/epdf/{ACS_SAMPLE_DOI}",
         f"https://pubs.acs.org/doi/pdf/{ACS_SAMPLE_DOI}",
         f"https://pubs.acs.org/doi/pdf/{ACS_SAMPLE_DOI}?download=true",
@@ -115,7 +114,7 @@ def test_acs_browser_client_profile_and_author_fallback() -> None:
     """
 
     assert isinstance(client, BrowserWorkflowClient)
-    assert client.profile.name == "acs"
+    assert client.profile.catalog.name == "acs"
     assert client._article_source_for_route(route_kind="html") == "acs"
     assert client.provider_label() == "ACS"
     assert (

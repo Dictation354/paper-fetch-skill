@@ -8,6 +8,7 @@ from typing import Literal
 
 from ..artifacts import ArtifactMode
 from ..models.schema import AssetProfile, MaxTokensMode, OutputMode, RenderOptions
+from ..workflow.types import FetchStrategy
 
 FetchTarget = Literal["paper", "supplementary"]
 IncludeRefsMode = Literal["none", "top10", "all"]
@@ -67,6 +68,14 @@ class FetchExecutionOptions:
     output_plan: FetchOutputPlan = FetchOutputPlan()
     reuse_manifest: Path | None = None
     reuse_existing: bool = False
+
+    def fetch_strategy(self) -> FetchStrategy:
+        return FetchStrategy(
+            allow_metadata_only_fallback=True,
+            asset_profile=self.asset_profile,
+            require_local_body_assets=self.require_local_body_assets,
+            require_full_size_body_assets=self.require_full_size_body_assets,
+        )
 
     def render_options(self) -> RenderOptions:
         return RenderOptions(

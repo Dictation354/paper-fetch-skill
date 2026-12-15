@@ -645,7 +645,11 @@ def elsevier_formula_asset_lookup(
     resolved: dict[str, str] = {}
     for locator in elsevier_formula_locators(root):
         asset = asset_lookup.get(locator)
-        link = resolve_elsevier_asset_link(markdown_path, asset)
+        link = (
+            str(asset["path"])
+            if asset and asset.get("path") and asset.get("kind") == "formula"
+            else resolve_elsevier_asset_link(markdown_path, asset)
+        )
         if not link:
             official_object = object_lookup.get(locator)
             link = normalize_text(str((official_object or {}).get("source_url") or ""))

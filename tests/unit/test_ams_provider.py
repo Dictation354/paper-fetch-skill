@@ -925,3 +925,104 @@ def test_ams_formula_candidates_and_missing_objects_round_trip(tmp_path, scope):
         assert quality.semantic_losses.formula_missing_count == 0
         assert all(a["path"] in md for a in result["assets"]), (result["assets"], md)
         assert inline not in md and display not in md
+
+
+@pytest.mark.parametrize(
+    "scope", ['id="articleBody"', 'id="contentRoot"', 'class="component-content-html"']
+)
+def test_ams_caption_formula_ownership(scope, tmp_path):
+    from paper_fetch.delivery.receipts import _image_body_positions
+    from paper_fetch.models.render import rewrite_markdown_asset_blocks
+    from paper_fetch.targeted_assets import image_index
+
+    prose = "Wave activity is calculated at each latitude and longitude. " * 14
+    formula = '<inline-formula><img src="/view/shared.gif"></inline-formula>'
+    html = f"""<article {scope}><section id="s"><h2>1. Introduction</h2>
+    <p>{prose} Body {formula}.</p>
+    <figure id="fig1"><img src="/view/f1.jpg" alt="Fig. 1.">
+    <div class="figure-text-wrapper"><figcaption>Fig. 1.</figcaption>
+    <p>First {formula} then {formula} end.</p></div></figure>
+    <div class="formula" id="e1"><div class="image-wrapper">
+    <img data-image-src="/view/small.gif" src="/skin/hash/img/Blank.svg">
+    <pf-box class="generic-popover"><img data-image-src="/view/big.gif"></pf-box>
+    </div></div><div class="tableWrap" id="t1"><span class="tableWrapLabel">Table 1.</span>
+    <div class="tableWrapCaption"><p>Table note {formula} here.</p></div>
+    <img src="/view/t1.jpg" alt="Table 1."></div><p>{prose}</p></section></article>"""
+    markdown, _ = extract_atypon_browser_workflow_markdown(
+        html, AMS_LANDING_URL, "ams", metadata={"title": AMS_TITLE, "doi": AMS_DOI}
+    )
+    body, _ = extract_browser_workflow_asset_html_scopes(html, AMS_LANDING_URL, "ams")
+    assets = image_index(
+        _ams_assets.scoped_asset_extractor(body, AMS_LANDING_URL, asset_profile="body"),
+        article_identity=AMS_DOI,
+    )
+    assert [a["kind"] for a in assets if a["kind"] != "formula"] == ["figure", "table"]
+    formulas = [a for a in assets if a["kind"] == "formula"]
+    assert len(formulas) == len({a["asset_id"] for a in formulas}) == 5
+    assert [url.split("/")[-1] for url in formulas[3]["formula_urls"]] == [
+        "big.gif",
+        "small.gif",
+    ]
+    for i, asset in enumerate(formulas):
+        asset["path"] = f"local-{i}.gif"
+    (local,) = rewrite_markdown_asset_blocks([markdown], formulas)
+    assert "First ![Formula](local-1.gif) then ![Formula](local-2.gif) end." in local
+    assert "Table note ![Formula](local-4.gif) here." in local
+    for text in (markdown, local):
+        rows = _image_body_positions(formulas, text, body=tmp_path / "body.md")
+        assert all(len(row["body_positions"]) == 1 for row in rows)
+        assert text.count("![Formula]") == 5
+
+    # Assemble the partial download through the same cached HTML route as fetch.
+    from paper_fetch.artifacts import ArtifactStore
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import capture_asset_context
+    from tests.support.wiley_page_assets import png_bytes
+
+    client = AmsClient(None, {})
+    metadata = {"doi": AMS_DOI, "title": AMS_TITLE}
+    with RuntimeContext(env={}, asset_profile="body") as context:
+        raw = RawFulltextPayload(
+            "ams",
+            ProviderContent(
+                route_kind="html",
+                source_url=AMS_LANDING_URL,
+                content_type="text/html",
+                body=html.encode(),
+                merged_metadata=metadata,
+            ),
+        )
+        raw = client.ensure_html_markdown(raw, metadata, context=context)
+        for i, asset in enumerate(formulas):
+            file = tmp_path / f"formula-{i}.png"
+            file.write_bytes(png_bytes(40 + i, 20))
+            asset["path"] = str(file)
+        for downloaded in (None, formulas):
+            article = client.to_article_model(
+                metadata, raw, downloaded_assets=downloaded, context=context
+            )
+            capture_asset_context(
+                article, raw.content, provider="ams", client=client, context=context
+            )
+            ArtifactStore.from_download_dir(tmp_path).audit_article_assets(
+                article, asset_profile="body"
+            )
+            restored = article_from_payload(article.to_dict())
+            output = restored.to_ai_markdown(
+                asset_profile="body", max_tokens="full_text"
+            )
+            assert output.count("![Formula]") == 5
+            assert output.count("First ![Formula]") == 1
+            losses = restored.quality.semantic_losses
+            assert (
+                losses.formula_fallback_count == 5 and losses.formula_missing_count == 0
+            )
+            evidence = [d for d in losses.formula_diagnostics if d.get("asset_id")]
+            assert [d["asset_id"] for d in evidence] == [
+                a["asset_id"] for a in formulas
+            ]
+            assert {d["formula_source"] for d in evidence} == {"native_image"}
+            assert {d["formula_local"] for d in evidence} == {bool(downloaded)}
+            assert losses.degraded_formulas != bool(downloaded)

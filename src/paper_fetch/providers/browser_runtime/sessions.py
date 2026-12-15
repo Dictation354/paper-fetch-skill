@@ -23,10 +23,8 @@ class BrowserSessions:
         config: Any,
         *,
         runtime_context: RuntimeContext,
-        **context_kwargs: Any,
     ) -> Any:
         """Borrow the publisher's thread-affine persistent context."""
-        del context_kwargs
         from .api import create_runtime_manager
         from .profile import profile_path
 

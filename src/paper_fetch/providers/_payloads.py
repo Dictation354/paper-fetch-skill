@@ -6,8 +6,16 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..models.schema import Section
-from ..tracing import TraceEvent
-from .base import ProviderContent, ProviderFailure, RawFulltextPayload
+from ..reason_codes import PDF_FALLBACK
+from ..tracing import TraceEvent, download_event
+from ..utils import normalize_text
+from .base import (
+    ProviderArtifacts,
+    ProviderClient,
+    ProviderContent,
+    ProviderFailure,
+    RawFulltextPayload,
+)
 
 
 def provider_failure_diagnostics(
@@ -71,4 +79,36 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
     )
 
 
-__all__ = ["build_provider_payload", "provider_failure_diagnostics"]
+def pdf_fallback_artifacts(
+    self: ProviderClient,
+    raw_payload: RawFulltextPayload,
+    *,
+    downloaded_assets: list[Mapping[str, Any]] | None = None,
+    asset_failures: list[Mapping[str, Any]] | None = None,
+) -> ProviderArtifacts:
+    artifacts = ProviderClient.describe_artifacts(
+        self,
+        raw_payload,
+        downloaded_assets=downloaded_assets,
+        asset_failures=asset_failures,
+    )
+    content = raw_payload.content
+    if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
+        return artifacts
+    pdf_assets = content.extracted_assets
+    return ProviderArtifacts(
+        assets=[*artifacts.assets, *pdf_assets],
+        asset_failures=artifacts.asset_failures,
+        allow_related_assets=False,
+        text_only=not pdf_assets,
+        skip_trace=[]
+        if pdf_assets
+        else [download_event(f"{self.name}_assets_skipped_text_only")],
+    )
+
+
+__all__ = [
+    "build_provider_payload",
+    "pdf_fallback_artifacts",
+    "provider_failure_diagnostics",
+]

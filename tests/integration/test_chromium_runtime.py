@@ -298,11 +298,9 @@ def test_controller_killed_reaps_chromium_and_preserves_external_browser(
 
 @pytest.mark.parametrize("provider", ["pnas", "elsevier"])
 def test_owned_shared_session_collects_original_asset_bytes_and_cleans_processes(
-    prepared, site, monkeypatch, tmp_path, provider
+    prepared, site, tmp_path, provider
 ):
     base, assets, calls = site
-    _set_home(monkeypatch, "pnas", base + "/")
-    _set_home(monkeypatch, "elsevier", base + "/")
     config = replace(_config(tmp_path, provider), timeout_ms=180000)
     with RuntimeContext(env={}, asset_profile="all") as runtime:
         result = fetch_html_with_browser(
@@ -365,11 +363,8 @@ def test_owned_shared_session_collects_original_asset_bytes_and_cleans_processes
     assert manager.context is None and manager.browser is None and not work.exists()
 
 
-def test_api_ok_does_not_accept_verification_page(
-    prepared, site, monkeypatch, tmp_path
-):
+def test_api_ok_does_not_accept_verification_page(prepared, site, tmp_path):
     base, _, _ = site
-    _set_home(monkeypatch, "pnas", base + "/")
     with RuntimeContext(env={}) as runtime:
         with pytest.raises(BrowserRuntimeFailure):
             fetch_html_with_browser(
@@ -386,13 +381,9 @@ def test_api_ok_does_not_accept_verification_page(
 
 
 def test_native_profile_restores_persistent_credentials_in_fresh_owned_chromium(
-    prepared, site, monkeypatch, tmp_path
+    prepared, tmp_path
 ):
-    base, _, _ = site
-    config = replace(
-        _config(tmp_path),
-    )
-    _set_home(monkeypatch, "pnas", "https://www.pnas.org/")
+    config = _config(tmp_path)
 
     def attach(context):
         page = context.new_page()
@@ -439,7 +430,6 @@ def test_cancellation_stops_owned_browser_tree(prepared, site, monkeypatch, tmp_
     from paper_fetch.http import RequestCancelledError
 
     base, _, _ = site
-    _set_home(monkeypatch, "pnas", base + "/")
     runtime = RuntimeContext(env={})
     config = _config(tmp_path)
     context = runtime.new_browser_context_for_runtime_config(config)
@@ -474,7 +464,7 @@ def test_cancellation_stops_owned_browser_tree(prepared, site, monkeypatch, tmp_
     ids=["direct", "popup_redirect"],
 )
 def test_native_pdf_click_uses_download_bytes_in_same_chromium(
-    prepared, site, monkeypatch, tmp_path, article, href
+    prepared, site, tmp_path, article, href
 ):
     from paper_fetch.providers.browser_workflow.fetchers.context import (
         BrowserDocumentFetcherOptions,
@@ -484,7 +474,6 @@ def test_native_pdf_click_uses_download_bytes_in_same_chromium(
     )
 
     base, assets, calls = site
-    _set_home(monkeypatch, "pnas", base + "/")
     config = _config(tmp_path)
     with RuntimeContext(env={}) as runtime:
         context = runtime.new_browser_context_for_runtime_config(config)
@@ -668,7 +657,6 @@ def test_elsevier_pdf_route_downloads_in_owned_context_without_http_lane(
             pdf_candidates=[url],
             html_candidates=[url.split("/pdfft")[0]],
             landing_page_url=None,
-            user_agent="test",
             context=runtime,
             browser_context_seed={
                 "browser_final_url": url.split("/pdfft")[0],
@@ -692,20 +680,7 @@ def test_elsevier_pdf_route_downloads_in_owned_context_without_http_lane(
         assert context._paper_fetch_navigator.config.provider == "elsevier"
 
 
-def _set_home(monkeypatch, provider, url):
-    from dataclasses import replace
-
-    from paper_fetch import provider_catalog
-
-    catalog = dict(provider_catalog.PROVIDER_CATALOG)
-    catalog[provider] = replace(catalog[provider], browser_home_url=url)
-    monkeypatch.setattr(provider_catalog, "PROVIDER_CATALOG", catalog)
-
-
-@pytest.mark.parametrize("state_mode", ["native"])
-def test_shared_context_modes_preserve_state_and_real_responses(
-    prepared, site, tmp_path, state_mode
-):
+def test_native_context_preserves_state_and_real_responses(prepared, site, tmp_path):
     from paper_fetch.providers.browser_runtime.context import open_browser_context
     from paper_fetch.providers.browser_runtime.navigation import context_get
 
@@ -735,22 +710,20 @@ def test_shared_context_modes_preserve_state_and_real_responses(
         for path, (mime, body) in assets.items():
             fetched = context_get(context, base + path, timeout=10000)
             assert fetched.body() == body and fetched.headers["content-type"] == mime
-        if state_mode == "native":
-            assert owner.manager.context is context
-            assert context._paper_fetch_navigator.native_profile == owner.path
+        assert owner.manager.context is context
+        assert context._paper_fetch_navigator.native_profile == owner.path
     finally:
         owner.close()
-    if state_mode == "native":
-        owner, context = open_browser_context(config)
-        try:
-            page = context.new_page()
-            navigate_page(
-                page, base + "/article", wait_until="domcontentloaded", timeout_ms=10000
-            )
-            assert page.evaluate("localStorage.getItem('replay')") == "native-value"
-            assert any(item["name"] == "replay" for item in context.cookies())
-        finally:
-            owner.close()
+    owner, context = open_browser_context(config)
+    try:
+        page = context.new_page()
+        navigate_page(
+            page, base + "/article", wait_until="domcontentloaded", timeout_ms=10000
+        )
+        assert page.evaluate("localStorage.getItem('replay')") == "native-value"
+        assert any(item["name"] == "replay" for item in context.cookies())
+    finally:
+        owner.close()
 
 
 def test_challenged_get_recovers_once_in_same_context(prepared, site, tmp_path):

@@ -20,7 +20,6 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
-from paper_fetch.providers._html_references import extract_numbered_references_from_html
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.tracing import trace_event
@@ -196,7 +195,10 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         </section>
         """
 
-        references = extract_numbered_references_from_html(html)
+        references = _springer_markdown.extract_html_payload(
+            f'<article><div class="c-article-body">{html}</div></article>',
+            "https://www.nature.com/articles/example",
+        )["references"]
 
         self.assertEqual(
             references,
@@ -1064,3 +1066,16 @@ def test_caption_metadata_keeps_figure_action_words_in_authored_text():
     assert asset["caption"].split() == (
         "How a Full size image was evaluated using a PowerPoint slide".split()
     )
+
+
+def test_nature_media_key_requires_its_article_and_respects_empty_mathml():
+    url = "//media.springernature.com/lw30/springer-static/image/art%3A10.1038%2Fnature12915/MediaObjects/41586_2014_BFnature12915_IEq65_HTML.jpg"
+    html = f'<p><img src="{url}"><span class="inline-formula"><math></math><img src="{url}"></span></p>'
+    images = _springer_assets.extract_formula_assets(
+        html, "https://www.nature.com/articles/nature12915"
+    )
+    assert [a["formula_source"] for a in images] == ["native_image", "unknown_image"]
+    images = _springer_assets.extract_formula_assets(
+        html, "https://www.nature.com/articles/other"
+    )
+    assert [a["formula_source"] for a in images] == ["unknown_image", "unknown_image"]

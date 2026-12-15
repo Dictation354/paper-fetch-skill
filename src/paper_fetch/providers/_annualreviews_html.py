@@ -645,13 +645,13 @@ def _extract_assets_from_scopes(
     formula_assets = extract_formula_assets(
         body_html, source_url, noise_profile="annualreviews"
     )
-    renditions = {asset["url"]: asset for asset in formula_assets if asset.get("url")}
+    renditions = {asset["anchor_key"]: asset for asset in formula_assets}
     for image in soup.select(
         ".disp-formula img[src], img.inline-formula[src], img.inline-equation[src]"
     ):
         url = urljoin(source_url, str(image["src"]))
         details = renditions.get(
-            url,
+            source_selector(image),
             {"kind": "formula", "heading": "Formula", "section": "body", "url": url},
         )
         assets.append(

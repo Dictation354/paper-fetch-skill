@@ -11,13 +11,16 @@ from bs4 import BeautifulSoup, Tag
 from ..common_patterns import TABLE_LABEL_PATTERN
 from ..extraction.html.assets import extract_formula_assets
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.shared import mark_asset_sources
 from ..image_tools import source_image_format_from_payload
 from ..utils import normalize_text
 from ._ams_dom import (
     _ams_full_image_src,
     _ams_gallery_href,
     _ams_inline_image,
+    _finish_ams_dom,
     _normalize_ams_dom,
+    _prepare_ams_dom,
     _render_ams_inline_text,
 )
 from ._ams_markdown import _normalize_ams_label_text
@@ -135,6 +138,7 @@ def _extract_ams_table_assets(html_text: str, source_url: str) -> list[dict[str,
         caption = _table_caption_text(node, label)
         asset: dict[str, str] = {
             "kind": "table",
+            "render_state": "inline",
             "heading": label or "Table",
             "caption": caption,
             "url": absolute,
@@ -166,6 +170,7 @@ def _extract_ams_figure_assets(html_text: str, source_url: str) -> list[dict[str
             _absolute_url(
                 source_url,
                 primary.get("data-full-size")
+                or primary.get("data-image-src")
                 or primary.get("data-src")
                 or primary.get("src"),
             )
@@ -173,6 +178,10 @@ def _extract_ams_figure_assets(html_text: str, source_url: str) -> list[dict[str
             else ""
         )
         for asset in extracted:
+            if primary and asset["url"] == primary_url:
+                asset["render_state"] = "inline"
+                if primary.has_attr("data-paper-fetch-order"):
+                    asset["source_order"] = primary["data-paper-fetch-order"]
             if dom_id:
                 asset["dom_id"] = str(dom_id)
                 if len(extracted) == 1:
@@ -204,6 +213,7 @@ def _extract_ams_formula_assets(
         for asset in assets:
             urls = candidates.get(asset["anchor_key"])
             if urls and len(urls) > 1:
+                asset["full_size_url"] = urls[0]
                 asset["preview_url"] = urls[-1]
                 asset["formula_urls"] = urls
     return assets
@@ -278,9 +288,19 @@ def scoped_asset_extractor(
     # This entry also accepts a full saved landing. Gallery tabs contain
     # explicit copies of the same article objects under different wrappers.
     soup = BeautifulSoup(body_html_text, choose_parser())
-    source = soup.select_one(".container-fulltext-display") or soup
+    source = (
+        soup.select_one(".container-fulltext-display")
+        or soup.select_one("#contentRoot")
+        or soup.select_one("#articleBody")
+        or soup
+    )
     _bind_figure_downloads(source, source_url)
-    _normalize_ams_dom(source, source_url=source_url)
+    mark_asset_sources(source)
+    _prepare_ams_dom(source, source_url)
+    # Caption normalization consumes the inline nodes. Discover their media
+    # on the prepared source, before building the separate figure/table DOM.
+    formulas = _extract_ams_formula_assets(str(source), source_url)
+    _finish_ams_dom(source, source_sections=False, source_url=source_url)
     normalized_body_html = str(source)
     table_assets = _extract_ams_table_assets(normalized_body_html, source_url)
     body = BeautifulSoup(normalized_body_html, choose_parser())
@@ -299,7 +319,7 @@ def scoped_asset_extractor(
         ),
         policy=HtmlAssetExtractionPolicy(
             figure_extractor=_extract_ams_figure_assets,
-            formula_extractor=_extract_ams_formula_assets,
+            formula_extractor=lambda *_: formulas,
             supplementary_extractor=_extract_ams_supplementary_assets,
         ),
     )

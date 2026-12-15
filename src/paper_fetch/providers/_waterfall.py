@@ -73,7 +73,6 @@ class WaterfallStep:
     continue_codes: tuple[str, ...] = DEFAULT_WATERFALL_CONTINUE_CODES
     failure_warning: str | WarningFactory | None = None
     success_warning: str | None = None
-    include_failure_trail_on_success: bool = True
     condition: StepCondition | None = None
     route_name: str | None = None
 
@@ -131,46 +130,22 @@ def _failure_with_state(
     failure: ProviderFailure,
     state: ProviderWaterfallState,
 ) -> ProviderFailure:
-    warnings: list[str] = []
-    events: list[TraceEvent] = []
+    warnings = list(state.warnings)
+    _append_unique_text(warnings, failure.warnings)
     missing_env: list[str] = []
     retry_after_values: list[int] = []
-    state_trace: list[TraceEvent] = []
-
-    _append_unique_text(warnings, state.warnings)
-    _append_unique_text(warnings, failure.warnings)
-    extend_trace(events, state.initial_events)
-    extend_trace(events, state.failure_events)
-    extend_trace(events, failure.trace)
-    for _label, state_failure in state.failures:
-        _append_unique_text(missing_env, state_failure.missing_env)
-        state_trace = merge_trace(state_trace, state_failure.trace)
-        if state_failure.retry_after_seconds is not None:
-            retry_after_values.append(state_failure.retry_after_seconds)
-    _append_unique_text(missing_env, failure.missing_env)
-    if failure.retry_after_seconds is not None:
-        retry_after_values.append(failure.retry_after_seconds)
-    trace = list(state_trace)
-    if (
-        failure.trace
-        and failure.trace != state_trace
-        and all(
-            failure is not state_failure for _label, state_failure in state.failures
-        )
-    ):
-        trace = merge_trace(trace, failure.trace)
-
+    failures = [item for _, item in state.failures]
+    failures.append(failure)
+    for item in failures:
+        _append_unique_text(missing_env, item.missing_env)
+        if item.retry_after_seconds is not None:
+            retry_after_values.append(item.retry_after_seconds)
     return failure.with_updates(
-        retry_after_seconds=max(retry_after_values) if retry_after_values else None,
+        retry_after_seconds=max(retry_after_values, default=None),
         missing_env=missing_env,
         warnings=warnings,
-        trace=merge_trace(events, trace),
+        trace=merge_trace(state.initial_events, state.failure_events, failure.trace),
     )
-
-
-def _default_final_failure(state: ProviderWaterfallState) -> ProviderFailure:
-    combined = combine_provider_failures(state.failures)
-    return _failure_with_state(combined, state)
 
 
 def run_provider_waterfall(
@@ -259,27 +234,10 @@ def run_provider_waterfall(
         if not payload.content.route_name:
             payload.content = replace(payload.content, route_name=successful_route_name)
 
-        events: list[TraceEvent] = []
-        if step.success_events:
-            events = list(state.initial_events)
-            if step.include_failure_trail_on_success:
-                extend_trace(events, state.failure_events)
-            extend_trace(events, list(step.success_events))
-        elif state.events:
-            events = list(state.events)
-            extend_trace(events, payload.trace)
-        prior_failure_trace = [
-            event for _label, failure in state.failures for event in failure.trace
-        ]
-        payload.trace = (
-            merge_trace(
-                events,
-                merge_trace(prior_failure_trace, payload.trace),
-            )
-            if events
-            else merge_trace(prior_failure_trace, payload.trace)
-        )
         payload.trace = merge_trace(
+            state.initial_events,
+            state.failure_events,
+            step.success_events,
             payload.trace,
             [
                 trace_event(
@@ -307,6 +265,10 @@ def run_provider_waterfall(
         raise ProviderFailure(
             NO_RESULT, "Provider waterfall did not run any retrieval steps."
         )
-    raise _failure_with_state(
-        (final_failure_factory or _default_final_failure)(state), state
+    if final_failure_factory is not None:
+        raise _failure_with_state(final_failure_factory(state), state)
+    combined = combine_provider_failures(state.failures)
+    raise combined.with_updates(
+        warnings=state.warnings,
+        trace=merge_trace(state.initial_events, combined.trace),
     )

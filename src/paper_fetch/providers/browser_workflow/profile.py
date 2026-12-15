@@ -7,19 +7,11 @@ from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any
 
 from ...config import BROWSER_TIMEOUT_MS_ENV_VAR
-from ...provider_catalog import (
-    provider_base_domains,
-    provider_crossref_pdf_position,
-    provider_domains,
-    provider_html_path_templates,
-    provider_pdf_path_templates,
-)
-from ...utils import provider_display_name
 from ..base import ProviderFailure, RawFulltextPayload
 from ..browser_runtime import BrowserHtmlReadiness
 
 if TYPE_CHECKING:
-    from ...provider_catalog import ProviderSpec
+    from ...provider_contracts import ProviderSpec
     from ...runtime import RuntimeContext
 
 
@@ -78,16 +70,8 @@ DEFAULT_BROWSER_WORKFLOW_POLICY = BrowserWorkflowPolicy()
 
 @dataclass(frozen=True)
 class ProviderBrowserProfile:
-    name: str
-    label: str
-    hosts: tuple[str, ...]
-    base_hosts: tuple[str, ...]
-    html_path_templates: tuple[str, ...]
-    pdf_path_templates: tuple[str, ...]
-    crossref_pdf_position: int
-    markdown_publisher: str
+    catalog: ProviderSpec
     fallback_author_extractor: Callable[[str], list[str]] | None
-    shared_browser_image_fetcher: bool
     html_readiness: BrowserHtmlReadiness | None = None
     policy: BrowserWorkflowPolicy = DEFAULT_BROWSER_WORKFLOW_POLICY
     scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
@@ -115,90 +99,9 @@ def supplementary_browser_budget(
     return config
 
 
-def make_browser_profile(
-    name: str,
-    *,
-    catalog: ProviderSpec,
-    fallback_author_extractor: Callable[[str], list[str]] | None,
-    html_readiness: BrowserHtmlReadiness | None = None,
-    markdown_publisher: str | None = None,
-    shared_browser_image_fetcher: bool = True,
-    policy: BrowserWorkflowPolicy = DEFAULT_BROWSER_WORKFLOW_POLICY,
-    scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None,
-) -> ProviderBrowserProfile:
-    """Build catalog-owned routing fields plus provider-specific extraction hooks."""
-
-    return ProviderBrowserProfile(
-        name=name,
-        label=catalog.display_name,
-        hosts=catalog.domains,
-        base_hosts=catalog.base_domains,
-        html_path_templates=catalog.html_path_templates,
-        pdf_path_templates=catalog.pdf_path_templates,
-        crossref_pdf_position=catalog.crossref_pdf_position,
-        markdown_publisher=markdown_publisher or name,
-        fallback_author_extractor=fallback_author_extractor,
-        shared_browser_image_fetcher=shared_browser_image_fetcher,
-        html_readiness=html_readiness,
-        policy=policy,
-        scoped_asset_extractor=scoped_asset_extractor,
-    )
-
-
-def make_atypon_browser_profile(
-    name: str,
-    *,
-    catalog: ProviderSpec,
-    fallback_author_extractor: Callable[[str], list[str]],
-    html_readiness: BrowserHtmlReadiness | None = None,
-    policy: BrowserWorkflowPolicy = DEFAULT_BROWSER_WORKFLOW_POLICY,
-) -> ProviderBrowserProfile:
-    return make_browser_profile(
-        name,
-        catalog=catalog,
-        fallback_author_extractor=fallback_author_extractor,
-        html_readiness=html_readiness,
-        policy=policy,
-    )
-
-
-def browser_profile_catalog_mismatches(
-    profile: ProviderBrowserProfile,
-) -> tuple[str, ...]:
-    expected = {
-        "label": provider_display_name(profile.name),
-        "hosts": provider_domains(profile.name),
-        "base_hosts": provider_base_domains(profile.name),
-        "html_path_templates": provider_html_path_templates(profile.name),
-        "pdf_path_templates": provider_pdf_path_templates(profile.name),
-        "crossref_pdf_position": provider_crossref_pdf_position(profile.name),
-    }
-    mismatches = [
-        field_name
-        for field_name, expected_value in expected.items()
-        if getattr(profile, field_name) != expected_value
-    ]
-    return tuple(mismatches)
-
-
-def validate_browser_profile_catalog_sync(
-    profile: ProviderBrowserProfile,
-) -> None:
-    mismatches = browser_profile_catalog_mismatches(profile)
-    if mismatches:
-        raise ValueError(
-            f"Browser profile {profile.name!r} is out of sync with the provider "
-            f"catalog: {', '.join(mismatches)}"
-        )
-
-
 __all__ = [
     "DEFAULT_BROWSER_WORKFLOW_POLICY",
     "BrowserWorkflowBootstrapResult",
     "BrowserWorkflowPolicy",
     "ProviderBrowserProfile",
-    "browser_profile_catalog_mismatches",
-    "make_atypon_browser_profile",
-    "make_browser_profile",
-    "validate_browser_profile_catalog_sync",
 ]

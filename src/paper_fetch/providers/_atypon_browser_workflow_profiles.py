@@ -9,23 +9,9 @@ from importlib import import_module
 from types import ModuleType
 from typing import Any
 
-from ..provider_catalog import (
-    provider_base_domains,
-    provider_crossref_pdf_position,
-    provider_domains,
-    provider_html_path_templates,
-    provider_pdf_path_templates,
-)
 from ..quality import html_profiles as _html_profiles
 from ..utils import normalize_text
 from . import _ams_assets, _ams_dom, _ams_markdown
-from .browser_workflow.shared import (
-    build_browser_workflow_html_candidates,
-    build_browser_workflow_pdf_candidates,
-)
-from .browser_workflow.shared import (
-    preferred_html_candidate_from_landing_page as _preferred_html_candidate_from_landing_page,
-)
 
 DEFAULT_SITE_RULE = _html_profiles.DEFAULT_SITE_RULE
 
@@ -34,10 +20,7 @@ __all__ = [
     "DEFAULT_SITE_RULE",
     "GENERIC_PROFILE",
     "PublisherProfile",
-    "build_html_candidates",
-    "build_pdf_candidates",
     "noise_profile_for_publisher",
-    "preferred_html_candidate_from_landing_page",
     "publisher_profile",
     "site_rule_for_publisher",
 ]
@@ -45,8 +28,6 @@ __all__ = [
 
 @dataclass(frozen=True)
 class PublisherProfile:
-    name: str
-    hosts: tuple[str, ...]
     extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
     refine_selected_container: Callable[..., Any] | None = None
     extract_asset_html_scopes: Callable[..., tuple[str, str]] | None = None
@@ -67,14 +48,6 @@ ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES = (
 )
 
 
-def _unsupported_atypon_publisher_message(route_kind: str, publisher: str) -> str:
-    supported = ", ".join(ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES)
-    return (
-        f"Unsupported Atypon browser-workflow {route_kind} publisher: {publisher!r}. "
-        f"Supported provider-catalog names: {supported}."
-    )
-
-
 @cache
 def _publisher_module(publisher: str | None) -> ModuleType | None:
     normalized = normalize_text(publisher or "").lower()
@@ -85,22 +58,7 @@ def _publisher_module(publisher: str | None) -> ModuleType | None:
     return import_module(f"._{normalized}_html", package=__package__)
 
 
-def preferred_html_candidate_from_landing_page(
-    publisher: str,
-    doi: str,
-    landing_page_url: str | None,
-) -> str | None:
-    normalized = normalize_text(publisher).lower()
-    if _publisher_module(normalized) is None:
-        return None
-    return _preferred_html_candidate_from_landing_page(
-        doi,
-        landing_page_url,
-        hosts=provider_domains(normalized),
-    )
-
-
-GENERIC_PROFILE = PublisherProfile(name="generic", hosts=tuple())
+GENERIC_PROFILE = PublisherProfile()
 
 
 def publisher_profile(publisher: str | None) -> PublisherProfile:
@@ -110,16 +68,12 @@ def publisher_profile(publisher: str | None) -> PublisherProfile:
         return GENERIC_PROFILE
     if normalized == "ams":
         return PublisherProfile(
-            name=normalized,
-            hosts=provider_domains(normalized),
             extract_source_markdown=_ams_markdown.extract_source_markdown,
             refine_selected_container=_ams_dom.refine_selected_container,
             extract_asset_html_scopes=_ams_assets.extract_asset_html_scopes,
             scoped_asset_extractor=_ams_assets.scoped_asset_extractor,
         )
     return PublisherProfile(
-        name=normalized,
-        hosts=provider_domains(normalized),
         extract_source_markdown=getattr(module, "extract_source_markdown", None),
         refine_selected_container=getattr(module, "refine_selected_container", None),
         extract_asset_html_scopes=getattr(module, "extract_asset_html_scopes", None),
@@ -134,38 +88,3 @@ def site_rule_for_publisher(publisher: str | None) -> dict[str, Any]:
 
 def noise_profile_for_publisher(publisher: str | None) -> str:
     return _html_profiles.noise_profile_for_publisher(publisher)
-
-
-def build_html_candidates(
-    publisher: str, doi: str, landing_page_url: str | None = None
-) -> list[str]:
-    normalized = normalize_text(publisher).lower()
-    if _publisher_module(normalized) is None:
-        raise ValueError(_unsupported_atypon_publisher_message("HTML", publisher))
-    return build_browser_workflow_html_candidates(
-        doi,
-        landing_page_url,
-        hosts=provider_domains(normalized),
-        base_hosts=provider_base_domains(normalized),
-        path_templates=provider_html_path_templates(normalized),
-    )
-
-
-def build_pdf_candidates(
-    publisher: str, doi: str, crossref_pdf_url: str | None
-) -> list[str]:
-    normalized = normalize_text(publisher).lower()
-    if _publisher_module(normalized) is None:
-        raise ValueError(_unsupported_atypon_publisher_message("PDF", publisher))
-    if normalized == "ams":
-        return []
-    crossref_pdf_position = provider_crossref_pdf_position(normalized)
-    return build_browser_workflow_pdf_candidates(
-        doi,
-        crossref_pdf_url,
-        hosts=provider_domains(normalized),
-        base_hosts=provider_base_domains(normalized),
-        path_templates=provider_pdf_path_templates(normalized),
-        crossref_pdf_position=crossref_pdf_position,
-        base_seed_url=crossref_pdf_url if crossref_pdf_position == 0 else None,
-    )

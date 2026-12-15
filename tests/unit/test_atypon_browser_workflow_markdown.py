@@ -5,7 +5,7 @@ import unittest
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers._html_references import extract_numbered_references_from_html
+from paper_fetch.providers._science_html import finalize_extraction
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -52,7 +52,8 @@ def test_numbered_bibliography_preserves_citations_and_skips_empty_content(attri
     </section>
     <div class="biblioentry"><div class="citation-content">Outside bibliography.</div></div>
     """
-    assert extract_numbered_references_from_html(html) == [
+    _, info = finalize_extraction(html, "https://www.science.org/", "", {})
+    assert info["references"] == [
         {
             "label": "7",
             "raw": "A. Author, A source title. *Journal* **2**, 3–9 (2024).",
@@ -89,7 +90,8 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         </section>
         """
 
-        references = extract_numbered_references_from_html(html)
+        _, info = finalize_extraction(html, "https://www.science.org/", "", {})
+        references = info["references"]
 
         self.assertEqual(
             references,

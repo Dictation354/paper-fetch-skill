@@ -26,6 +26,7 @@ def test_every_source_equation_gif_has_one_discovered_asset():
     formulas = [a for a in assets if "/eq-075625-" in a.get("url", "")]
     assert {a["url"] for a in formulas} == expected
     assert len(formulas) == len(expected)
+    assert {a["formula_source"] for a in formulas} == {"native_image"}
     assert all(a["kind"] == "formula" for a in formulas)
     cleaned, _ = _annualreviews_html.extract_asset_html_scopes(raw, source_url)
     assert all(

@@ -97,19 +97,6 @@ def extract_assignment_json(text: str, assignment: str | Pattern[str]) -> Any | 
     return loads_json(balanced_payload)
 
 
-def extract_function_call_json(
-    text: str, function_name: str | Pattern[str]
-) -> Any | None:
-    if isinstance(function_name, str):
-        match = re.search(rf"\b{re.escape(function_name)}\s*\(", text)
-    else:
-        match = function_name.search(text)
-    if not match:
-        return None
-    balanced_payload = extract_balanced_json(text, start_index=match.end())
-    return loads_json(balanced_payload)
-
-
 def _matches_filter(value: str, pattern: str | Pattern[str] | None) -> bool:
     if pattern is None:
         return True

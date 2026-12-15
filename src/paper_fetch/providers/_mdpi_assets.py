@@ -22,7 +22,7 @@ from ..models.markdown import (
     image_references_match,
     iter_markdown_images,
 )
-from ..utils import extend_unique, normalize_text
+from ..utils import normalize_text
 from ._mdpi_dom import (
     MDPI_NOISE_PROFILE,
     _mark_article_regions,
@@ -69,22 +69,6 @@ def mark_inline_assets(markdown_text: str, assets: list[Any], source: str) -> No
             for inline_candidate in inline_candidates
         ):
             asset.render_state = "inline"
-
-
-def extract_pdf_urls(html_text: str, source_url: str | None = None) -> list[str]:
-    soup = BeautifulSoup(html_text, choose_parser())
-    urls: list[str] = []
-    for selector, attr in (
-        ("meta[name='citation_pdf_url']", "content"),
-        ("link[type='application/pdf']", "href"),
-        ("a[href$='/pdf']", "href"),
-        ("a[href*='/pdf?']", "href"),
-    ):
-        for node in soup.select(selector):
-            value = normalize_text(str(node.get(attr) or ""))
-            if value:
-                extend_unique(urls, [urllib.parse.urljoin(source_url or "", value)])
-    return urls
 
 
 def mdpi_pdf_url_from_landing_url(url: str | None) -> str | None:
@@ -261,7 +245,6 @@ def _bind_explicit_cdn_download_urls(
 
 
 __all__ = [
-    "extract_pdf_urls",
     "extract_scoped_html_assets",
     "mark_inline_assets",
     "mdpi_pdf_url_from_landing_url",

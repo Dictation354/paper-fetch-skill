@@ -26,7 +26,6 @@ from .context import (
     _BaseBrowserDocumentFetcher,
     _browser_response_headers,
     _browser_response_status,
-    _ThreadLocalSharedDocumentFetcher,
     runtime_article_page_session,
 )
 
@@ -37,7 +36,6 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         *,
         browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
         seed_urls_getter: Callable[[], list[str]],
-        browser_user_agent: str | None = None,
         headless: bool = True,
         runtime_context: RuntimeContext | None = None,
         use_runtime_shared_browser: bool = True,
@@ -50,7 +48,6 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         super().__init__(
             browser_context_seed_getter=browser_context_seed_getter,
             seed_urls_getter=seed_urls_getter,
-            browser_user_agent=browser_user_agent,
             headless=headless,
             runtime_context=runtime_context,
             use_runtime_shared_browser=use_runtime_shared_browser,
@@ -245,59 +242,18 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         }
 
 
-class _ThreadLocalSharedBrowserFileDocumentFetcher(_ThreadLocalSharedDocumentFetcher):
-    def __init__(
-        self,
-        *,
-        browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
-        seed_urls_getter: Callable[[], list[str]],
-        browser_user_agent: str | None = None,
-        headless: bool = True,
-        runtime_context: RuntimeContext | None = None,
-        use_runtime_shared_browser: bool = True,
-        browser_options: BrowserDocumentFetcherOptions | None = None,
-    ) -> None:
-        requires_caller_thread = True
-        super().__init__(
-            log_event="browser_workflow_file_fetcher_thread_created",
-            requires_caller_thread=requires_caller_thread,
-            close_after_call=not requires_caller_thread,
-            fetcher_factory=lambda: _SharedBrowserFileDocumentFetcher(
-                browser_context_seed_getter=browser_context_seed_getter,
-                seed_urls_getter=seed_urls_getter,
-                browser_user_agent=browser_user_agent,
-                headless=headless,
-                runtime_context=runtime_context,
-                use_runtime_shared_browser=use_runtime_shared_browser,
-                browser_options=browser_options,
-            ),
-        )
-
-
 def _build_shared_browser_file_fetcher(
     *,
     browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
     seed_urls_getter: Callable[[], list[str]],
-    browser_user_agent: str | None = None,
     headless: bool = True,
     runtime_context: RuntimeContext | None = None,
     use_runtime_shared_browser: bool = True,
-    thread_local: bool = False,
     browser_options: BrowserDocumentFetcherOptions | None = None,
-) -> _ThreadLocalSharedBrowserFileDocumentFetcher | _SharedBrowserFileDocumentFetcher:
-    fetcher_cls: (
-        type[_ThreadLocalSharedBrowserFileDocumentFetcher]
-        | type[_SharedBrowserFileDocumentFetcher]
-    )
-    fetcher_cls = (
-        _ThreadLocalSharedBrowserFileDocumentFetcher
-        if thread_local
-        else _SharedBrowserFileDocumentFetcher
-    )
-    return fetcher_cls(
+) -> _SharedBrowserFileDocumentFetcher:
+    return _SharedBrowserFileDocumentFetcher(
         browser_context_seed_getter=browser_context_seed_getter,
         seed_urls_getter=seed_urls_getter,
-        browser_user_agent=browser_user_agent,
         headless=headless,
         runtime_context=runtime_context,
         use_runtime_shared_browser=use_runtime_shared_browser,

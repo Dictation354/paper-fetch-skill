@@ -67,7 +67,7 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
 
         def second(_state):
             calls.append("second")
-            return _payload(markers=[])
+            return _payload(markers=[trace_event("fulltext", "pdf_body", "ok")])
 
         def third(_state):
             calls.append("third")
@@ -88,32 +88,24 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
                     success_warning="pdf success",
                 ),
                 WaterfallStep(label="unused", run=third),
-            ]
+            ],
+            initial_events=[trace_event("fulltext", "landing", "ok")],
         )
 
         self.assertEqual(calls, ["first", "second"])
         self.assertEqual(
             payload.warnings, ["first warning", "trying pdf", "pdf success"]
         )
-        self.assertTrue(
-            all(
-                event
-                in trace_facts(
-                    [
-                        trace_event(event.stage, event.component, event.outcome)
-                        for event in payload.trace
-                        if trace_event(event.stage, event.component, event.outcome)
-                    ]
-                )
-                for event in trace_facts(
-                    [
-                        trace_event("fulltext", "template_html", "fail"),
-                        trace_event("fulltext", "template_pdf", "ok"),
-                        trace_event("fulltext", "html", "fail"),
-                        trace_event("fulltext", "pdf", "ok"),
-                    ]
-                )
-            )
+        self.assertEqual(
+            [(event.stage, event.component, event.outcome) for event in payload.trace],
+            [
+                ("fulltext", "landing", "ok"),
+                ("fulltext", "html", "fail"),
+                ("fulltext", "template_html", "fail"),
+                ("fulltext", "template_pdf", "ok"),
+                ("fulltext", "pdf_body", "ok"),
+                ("fulltext", "pdf", "ok"),
+            ],
         )
 
     def test_runner_combines_failures_when_all_steps_fail(self) -> None:
@@ -123,20 +115,36 @@ class ProviderWaterfallRunnerTests(unittest.TestCase):
                     WaterfallStep(
                         label="html",
                         run=lambda _state: (_ for _ in ()).throw(
-                            ProviderFailure("no_result", "HTML failed.")
+                            ProviderFailure(
+                                "rate_limited",
+                                "HTML failed.",
+                                retry_after_seconds=12,
+                                missing_env=["A"],
+                                warnings=["retry"],
+                            )
                         ),
                         failure_event=trace_event("fulltext", "template_html", "fail"),
                     ),
                     WaterfallStep(
                         label="pdf",
                         run=lambda _state: (_ for _ in ()).throw(
-                            ProviderFailure("no_result", "PDF failed.")
+                            ProviderFailure(
+                                "no_result",
+                                "PDF failed.",
+                                retry_after_seconds=4,
+                                missing_env=["A", "B"],
+                                warnings=["retry", "done"],
+                            )
                         ),
                         failure_event=trace_event("fulltext", "template_pdf", "fail"),
                     ),
-                ]
+                ],
+                initial_warnings=["start"],
             )
 
+        self.assertEqual(raised.exception.retry_after_seconds, 12)
+        self.assertEqual(raised.exception.missing_env, ["A", "B"])
+        self.assertEqual(raised.exception.warnings, ["start", "retry", "done"])
         self.assertEqual(raised.exception.code, "no_result")
         self.assertIn("html: HTML failed.", raised.exception.message)
         self.assertIn("pdf: PDF failed.", raised.exception.message)

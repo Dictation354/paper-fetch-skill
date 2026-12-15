@@ -18,8 +18,20 @@ description: "获取、下载或核验指定论文全文或补充材料，或探
 
 ## 项目中先复用，再补缺
 
-1. 仅读正文时先按 DOI 检查项目索引和本地文件。用 `paper-fetch lookup --doi DOI --output-dir DIR`，多篇用一次 `lookup --query-file dois.txt --output-dir DIR`。命中直接读 `body_path`，只把确认缺失的 `not_found` 项交给 `fetch`。缺几张图时用原 `manifest_path` 调用 `fetch-assets`。
-2. 按指定设置归档时，单篇和批量都优先用 `--reuse-existing`。同一批查询放在一个文件中。需要刷新时省略该参数。
+仅读正文时先按 DOI 检查项目索引和本地文件。每个 `--output-dir` 必须指向 `.paper-fetch-results` 的直接父目录。可同时查询主库和按需论文库。
+
+```bash
+paper-fetch lookup --doi "$doi" --output-dir ./papers --output-dir ./on-demand
+paper-fetch lookup --query-file dois.txt --output-dir ./papers --output-dir ./on-demand
+```
+
+命中直接读 `body_path`，缺图时用原 `manifest_path` 调用 `fetch-assets`。对 `status=not_found` 按 `lookup.miss_reason` 处理。
+
+- `invalid_output_dir` 先修正目录再查，避免直接重新抓取。
+- `verification_failed` 已有匹配归档未通过身份、验收或文件校验，不能直接复用。
+- `no_record` 在有效目录中没有匹配记录，用 `fetch` 补缺。
+
+按指定设置归档时，单篇和批量都优先用 `--reuse-existing`。同一批查询放在一个文件中。需要刷新时省略该参数。
 
 ```bash
 paper-fetch fetch --query "$doi" --output-dir ./papers --reuse-existing > receipt.json
@@ -27,7 +39,7 @@ paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing >
 jq -c '[.doi, .acceptance.has_fulltext, .target_satisfied, .body_path]' receipt.json
 ```
 
-`lookup` 命中时可读取正文。若 `target_satisfied=false`，`lookup.fulltext_verified=true` 表示正文已核验。`lookup.target_reason=supplementary_evidence_missing` 表示历史归档缺少附件验收记录，不能据此断定附件下载失败。
+`lookup` 命中时可读取正文。若 `target_satisfied=false`，`lookup.fulltext_verified=true` 表示正文已核验。`lookup.target_reason=supplementary_evidence_missing` 表示历史归档缺少附件验收记录，不能据此断定附件下载失败。仅读正文时仍可复用 `body_path`。
 
 **保存回执请重定向 stdout。** `--output FILE` 导出论文，默认写 Markdown，即使文件名是 `receipt.json` 也不会写入回执。阅读正文无需加 `--save-markdown`。长期归档请保留 `.paper-fetch-results` 及关联文件。
 

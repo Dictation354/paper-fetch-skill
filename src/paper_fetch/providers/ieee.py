@@ -51,7 +51,7 @@ from ..reason_codes import (
 )
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
-from ..tracing import TraceEvent, download_event, fulltext_event
+from ..tracing import TraceEvent, fulltext_event
 from ..utils import normalize_text
 from . import _ieee_browser_html as ieee_browser_html
 from . import _ieee_html as ieee_html
@@ -69,6 +69,7 @@ from ._ieee_routes import landing_route_name
 from ._ieee_supplement_click import find_ieee_missing_link
 from ._payloads import (
     build_provider_payload,
+    pdf_fallback_artifacts,
 )
 from ._payloads import (
     provider_failure_diagnostics as _provider_failure_diagnostics,
@@ -92,7 +93,6 @@ from ._waterfall import (
     run_provider_waterfall,
 )
 from .base import (
-    ProviderArtifacts,
     ProviderClient,
     ProviderContent,
     ProviderFailure,
@@ -849,32 +849,7 @@ class IeeeClient(ProviderClient):
             asset_failures=asset_failures,
         )
 
-    def describe_artifacts(
-        self,
-        raw_payload: _RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-    ) -> ProviderArtifacts:
-        artifacts = super().describe_artifacts(
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-        )
-        content = raw_payload.content
-        if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
-            return artifacts
-        pdf_assets = list(content.extracted_assets)
-        skip_trace = (
-            [] if pdf_assets else [download_event("ieee_assets_skipped_text_only")]
-        )
-        return ProviderArtifacts(
-            assets=[*list(artifacts.assets), *pdf_assets],
-            asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
-            skip_trace=skip_trace,
-        )
+    describe_artifacts = pdf_fallback_artifacts
 
 
 def _landing_identity(html: str, url: str, number: str) -> LandingIdentity:

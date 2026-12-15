@@ -29,8 +29,7 @@ def _is_sidebar_metrics_url(url: str) -> bool:
     )
 
 
-PNAS_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "pnas",
+PNAS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_pnas_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
@@ -43,7 +42,7 @@ PNAS_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
 
 
 class PnasClient(browser_workflow.BrowserWorkflowClient):
-    name = PNAS_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = PNAS_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata) -> list[str]:

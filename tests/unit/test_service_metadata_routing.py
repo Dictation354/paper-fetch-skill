@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from unittest import mock
 from unittest.mock import Mock
 
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.protocols import MetadataProvider
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -173,9 +175,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         )
         official_article = sample_article()
         official_article.doi = resolved.doi
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = _fetch_paper(
                 "10.1006/jaer.1996.0085",
                 modes={"article"},
@@ -220,8 +220,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     }
                 ),
             ).article
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         assert article is not None
         self.assertEqual(article.source, "elsevier_xml")
@@ -255,9 +253,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         )
         official_article = sample_article()
         official_article.doi = resolved.doi
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1006/jaer.1996.0085",
                 clients={
@@ -290,8 +286,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_xml")
         self.assertTrue(article.quality.has_fulltext)
@@ -320,9 +314,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             envelope = _fetch_paper(
                 "10.1016/test",
                 modes={"article"},
@@ -366,8 +358,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         assert envelope.article is not None
         self.assertEqual(envelope.article.source, "crossref_meta")
@@ -398,9 +388,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         official_article = sample_article()
         official_article.doi = resolved.doi
         official_article.source = "wiley_browser"
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             envelope = _fetch_paper(
                 "10.1111/test",
                 modes={"markdown"},
@@ -436,8 +424,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(
             set(envelope.to_dict().keys()),
@@ -472,9 +458,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             confidence=1.0,
         )
         official_article = sample_article()
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             without_metadata = _fetch_paper(
                 "10.1016/test",
                 modes={"article"},
@@ -557,8 +541,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIsNone(without_metadata.metadata)
         self.assertIsNotNone(with_metadata.metadata)
@@ -577,9 +559,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             provider_hint=None,
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1000/test",
                 clients={
@@ -597,8 +577,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     )
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertEqual(article.quality.content_kind, "abstract_only")
@@ -624,9 +602,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with self.assertRaises(paper_fetch.PaperFetchFailure):
                 _fetch_paper(
                     "10.1016/test",
@@ -665,8 +641,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                         }
                     ),
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
     def test_fulltext_tries_second_ranked_official_provider_after_no_result(
         self,
@@ -683,9 +657,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         springer_article = sample_article()
         springer_article.doi = doi
         springer_article.source = "springer_html"
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 doi,
                 clients={
@@ -721,8 +693,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "springer_html")
         self.assertIn(
@@ -784,9 +754,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             ),
             article=springer_article,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 doi,
                 clients={
@@ -805,8 +773,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     "springer": second,
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "springer_html")
         self.assertEqual(second.raw_calls, 1)
@@ -852,9 +818,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             metadata={"provider": "springer", "doi": doi},
             raw_error=AssertionError("weak second provider must not be attempted"),
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 doi,
                 clients={
@@ -873,8 +837,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     "springer": second,
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertEqual(second.raw_calls, 0)

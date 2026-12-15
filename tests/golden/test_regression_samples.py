@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 from dataclasses import replace
+from unittest import mock
 
 from paper_fetch import service as paper_fetch
 from paper_fetch.extraction.html._metadata import parse_html_metadata
@@ -39,6 +40,7 @@ from paper_fetch.providers.base import (
     RawFulltextPayload,
 )
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.paths import FIXTURE_DIR
 from tests.provider_benchmark_samples import (
     WILEY_PDF_FALLBACK_SAMPLE,
@@ -420,18 +422,18 @@ class RegressionSampleTests(unittest.TestCase):
             raw_payload=raw_payload,
             article_factory=provider_client.to_article_model,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: (
-                paper_fetch.ResolvedQuery(
-                    query=sample.doi,
-                    query_kind="doi",
-                    doi=sample.doi,
-                    landing_url=sample.landing_url,
-                    provider_hint=provider_name,
-                    confidence=1.0,
-                )
-            )
+        with mock.patch.object(
+            resolution,
+            "resolve_paper",
+            return_value=paper_fetch.ResolvedQuery(
+                query=sample.doi,
+                query_kind="doi",
+                doi=sample.doi,
+                landing_url=sample.landing_url,
+                provider_hint=provider_name,
+                confidence=1.0,
+            ),
+        ):
             return fetch_article(
                 sample.doi,
                 strategy=paper_fetch.FetchStrategy(),
@@ -442,8 +444,6 @@ class RegressionSampleTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
     def test_wiley_bilingual_fixture_preserves_parallel_abstract_sections(self) -> None:
         self._assert_bilingual_fixture_case("wiley")
@@ -564,8 +564,7 @@ class RegressionSampleTests(unittest.TestCase):
                 self.assertNotIn("(ref.)", markdown)
 
     def test_paper_fetch_uses_springer_html_provider_for_nature_samples(self) -> None:
-        original_resolve = paper_fetch.resolve_paper
-        try:
+        with mock.patch.object(resolution, "resolve_paper") as resolve:
             for sample in NATURE_HTML_SAMPLES:
                 with self.subTest(doi=sample["doi"]):
                     resolved = paper_fetch.ResolvedQuery(
@@ -576,9 +575,7 @@ class RegressionSampleTests(unittest.TestCase):
                         provider_hint="springer",
                         confidence=1.0,
                     )
-                    paper_fetch.resolve_paper = (
-                        lambda *args, _resolved=resolved, **kwargs: _resolved
-                    )
+                    resolve.return_value = resolved
 
                     transport = FixtureTransport(
                         {
@@ -621,8 +618,6 @@ class RegressionSampleTests(unittest.TestCase):
                         trace_facts(trace_event("fulltext", "springer_html", "ok")),
                         trace_facts(article.trace),
                     )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
     def test_paper_fetch_uses_elsevier_xml_fixture_for_positive_sample(self) -> None:
         sample = ELSEVIER_SAMPLE
@@ -659,19 +654,18 @@ class RegressionSampleTests(unittest.TestCase):
             article_factory=real_elsevier_client.to_article_model,
         )
 
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: (
-                paper_fetch.ResolvedQuery(
-                    query=sample.doi,
-                    query_kind="doi",
-                    doi=sample.doi,
-                    landing_url=sample.landing_url,
-                    provider_hint="elsevier",
-                    confidence=1.0,
-                )
-            )
-
+        with mock.patch.object(
+            resolution,
+            "resolve_paper",
+            return_value=paper_fetch.ResolvedQuery(
+                query=sample.doi,
+                query_kind="doi",
+                doi=sample.doi,
+                landing_url=sample.landing_url,
+                provider_hint="elsevier",
+                confidence=1.0,
+            ),
+        ):
             article = fetch_article(
                 sample.doi,
                 strategy=paper_fetch.FetchStrategy(),
@@ -682,8 +676,6 @@ class RegressionSampleTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_xml")
         self.assertEqual(article.metadata.title, metadata["title"])
@@ -1023,19 +1015,18 @@ class RegressionSampleTests(unittest.TestCase):
             "HTTP 404 for https://api.elsevier.com/content/article/doi/10.1016%2Fj.solener.2024.01.001?view=FULL",
         )
 
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: (
-                paper_fetch.ResolvedQuery(
-                    query=doi,
-                    query_kind="doi",
-                    doi=doi,
-                    landing_url=landing_url,
-                    provider_hint="elsevier",
-                    confidence=1.0,
-                )
-            )
-
+        with mock.patch.object(
+            resolution,
+            "resolve_paper",
+            return_value=paper_fetch.ResolvedQuery(
+                query=doi,
+                query_kind="doi",
+                doi=doi,
+                landing_url=landing_url,
+                provider_hint="elsevier",
+                confidence=1.0,
+            ),
+        ):
             article = fetch_article(
                 doi,
                 strategy=paper_fetch.FetchStrategy(),
@@ -1052,8 +1043,6 @@ class RegressionSampleTests(unittest.TestCase):
                     }
                 ),
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertFalse(article.quality.has_fulltext)

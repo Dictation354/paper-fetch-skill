@@ -38,6 +38,7 @@ from ..extraction.html.assets.figures import _direct_image_link
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import normalize_section_title
 from ..extraction.html.shared import ordered_image_scope, source_selector
+from ..extraction.html.ui_tokens import SPRINGER_NATURE_SOURCE_DATA_LABEL
 from ..http.headers import header_value
 from ..http.ranges import RangeDownloads
 from ..http.transport import HttpTransport
@@ -49,7 +50,6 @@ from ._html_asset_engine import (
 from ._springer_dom import (
     SPRINGER_EXTENDED_DATA_SECTION_TITLES,
     SPRINGER_PEER_REVIEW_TOKENS,
-    SPRINGER_SOURCE_DATA_TITLE_PREFIX,
     SPRINGER_TABLE_LABEL_PATTERN,
     _springer_collect_asset_sections,
     _springer_expected_table_number,
@@ -188,10 +188,22 @@ def extract_springer_table_image_url(
 
 
 def extract_formula_assets(html_text: str, source_url: str) -> list[dict[str, str]]:
+    # In old Nature prose the publisher's MediaObjects key identifies
+    # the inline image. Keep the enclosing formula's MathML authoritative.
+    if "_IEq" in html_text:
+        soup = BeautifulSoup(html_text, choose_parser())
+        article = urllib.parse.urlsplit(source_url).path.rstrip("/").rsplit("/", 1)[-1]
+        for image in soup.select('img[src*="_IEq"]'):
+            url = urllib.parse.urlsplit(image["src"])
+            if url.hostname == "media.springernature.com" and re.search(
+                rf"/springer-static/image/art%3A10\.\d+%2F{re.escape(article)}/MediaObjects/[^/]+_IEq\d+_HTML\.(?:jpg|png|gif)$",
+                url.path,
+                re.I,
+            ):
+                image["class"] = [*image.get("class", []), "inline-formula"]
+        html_text = str(soup)
     return extract_generic_formula_assets(
-        html_text,
-        source_url,
-        noise_profile="springer_nature",
+        html_text, source_url, noise_profile="springer_nature"
     )
 
 
@@ -351,7 +363,7 @@ def extract_supplementary_assets(
 
 def _springer_asset_is_source_data(text: str) -> bool:
     normalized = normalize_section_title(text)
-    return bool(normalized) and normalized.startswith(SPRINGER_SOURCE_DATA_TITLE_PREFIX)
+    return bool(normalized) and normalized.startswith(SPRINGER_NATURE_SOURCE_DATA_LABEL)
 
 
 def _springer_asset_is_peer_review(text: str) -> bool:

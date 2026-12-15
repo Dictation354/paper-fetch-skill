@@ -28,8 +28,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["annualreviews"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-ANNUALREVIEWS_BROWSER_PROFILE = browser_workflow.make_browser_profile(
-    "annualreviews",
+ANNUALREVIEWS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_annualreviews_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -47,15 +46,8 @@ def _is_annualreviews_url(value: str | None) -> bool:
 
 
 class AnnualreviewsClient(browser_workflow.BrowserWorkflowClient):
-    name = ANNUALREVIEWS_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = ANNUALREVIEWS_BROWSER_PROFILE
-    route_order = (
-        "landing_html",
-        "article_html",
-        "pdf_fallback",
-        "abstract_only",
-        "metadata_only",
-    )
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         normalized_doi = normalize_doi(doi)

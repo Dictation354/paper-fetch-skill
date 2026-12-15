@@ -232,6 +232,7 @@ def discover_content_images(
 def _xml_image_assets(
     body: bytes, source_url: str, provider: str
 ) -> list[dict[str, Any]]:
+    from .extraction.xml_formulas import xml_formula_image_source
     from .providers._article_markdown_common import iter_children, render_inline_text
     from .providers._article_markdown_jats_blocks import (
         _figure_entries,
@@ -249,7 +250,8 @@ def _xml_image_assets(
         return [
             {
                 **item,
-                "kind": elsevier_asset_result_kind(item.get("asset_type")),
+                "kind": item.get("kind")
+                or elsevier_asset_result_kind(item.get("asset_type")),
                 "url": item.get("source_url"),
                 "heading": item.get("source_ref") or "Image",
             }
@@ -269,15 +271,18 @@ def _xml_image_assets(
     assets = []
     parents = {child: parent for parent in root.iter() for child in parent}
 
-    def image_kind(node):
+    def image_fields(node):
         kind = "figure"
         while (node := parents.get(node)) is not None:
             name = local_name(node)
             if name in {"disp-formula", "inline-formula"}:
-                return "formula"
+                return {
+                    "kind": "formula",
+                    "formula_source": xml_formula_image_source(node),
+                }
             if name in {"table-wrap", "table"}:
                 kind = "table"
-        return kind
+        return {"kind": kind}
 
     figure_number = 0
     represented = set()
@@ -298,7 +303,7 @@ def _xml_image_assets(
             )
             for representation, entry in entries.items():
                 if representation is not None:
-                    entry["kind"] = image_kind(node)
+                    entry.update(image_fields(node))
                     panels[representation] = entry
                     represented.update(_graphic_nodes(representation))
         elif node in panels:
@@ -309,7 +314,7 @@ def _xml_image_assets(
                 continue
             assets.append(
                 {
-                    "kind": image_kind(node),
+                    **image_fields(node),
                     "heading": node.get("id") or name,
                     "anchor_key": node.get("id") or f"jats:{name}:{ordinal}",
                     "url": urljoin(source_url, href),

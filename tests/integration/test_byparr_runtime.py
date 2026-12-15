@@ -2,7 +2,6 @@
 
 import pytest
 
-from paper_fetch import provider_catalog
 from paper_fetch.browser_runtime_policy import selected_backend
 from paper_fetch.providers.browser_runtime.api import (
     fetch_html_with_browser,
@@ -67,11 +66,6 @@ def test_ams_native_byparr_navigation_download_and_block(
         )
 
     base = local_responses(respond)
-    from dataclasses import replace
-
-    catalog = dict(provider_catalog.PROVIDER_CATALOG)
-    catalog["ams"] = replace(catalog["ams"], browser_home_url=base + "/")
-    monkeypatch.setattr(provider_catalog, "PROVIDER_CATALOG", catalog)
     env = {
         "XDG_DATA_HOME": str(tmp_path),
         "BROWSER_TIMEZONE": "UTC",

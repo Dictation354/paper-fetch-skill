@@ -24,10 +24,7 @@ from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..runtime import RuntimeContext
 from ..service import PaperFetchFailure
 from ..workflow.acceptance import IdentityAcceptanceStatus, evaluate_fetch_acceptance
-from ..workflow.rendering import rewrite_markdown_asset_links
-from ..workflow.rendering import (
-    save_markdown_to_disk as save_markdown_to_disk_for_target,
-)
+from ..workflow.rendering import rewrite_markdown_asset_links, save_markdown_to_disk
 from .contracts import (
     FetchExecutionOptions,
     FetchOutputConflict,
@@ -96,7 +93,6 @@ def deliver_output(
     emit: Callable[[str], object],
 ) -> SingleFetchResult:
     plan = options.output_plan
-    render_options = options.render_options()
     archive_source = None
     output_hashes: dict[Path, str] = {}
     output_copy_dir = output_dir
@@ -166,7 +162,6 @@ def deliver_output(
                             envelope.markdown or "",
                             envelope,
                             target_path=target,
-                            render=render_options,
                         ),
                     )
                     written = store.write_text_file(target, rewritten, **kwargs)
@@ -183,10 +178,9 @@ def deliver_output(
     try:
         if plan.save_markdown_to_disk:
             context.raise_if_cancelled()
-            saved_markdown_path = save_markdown_to_disk_for_target(
+            saved_markdown_path = save_markdown_to_disk(
                 envelope,
                 output_dir=output_copy_dir,
-                render=render_options,
                 request_label="--save-markdown",
                 overwrite=plan.overwrite,
                 commit_guard=context.commit_guard,
@@ -207,7 +201,6 @@ def deliver_output(
                     envelope,
                     output_dir=output_copy_dir,
                     output_format=plan.output_format,
-                    render=render_options,
                     overwrite=plan.overwrite,
                     fallback_query=query,
                     commit_guard=context.commit_guard,
@@ -226,7 +219,6 @@ def deliver_output(
                         envelope.markdown or "",
                         envelope,
                         target_path=explicit_target,
-                        render=render_options,
                     )
                     if plan.output != "-" and plan.output_format in {"markdown", "both"}
                     else None

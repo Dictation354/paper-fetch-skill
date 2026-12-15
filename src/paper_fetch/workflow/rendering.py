@@ -14,7 +14,7 @@ from ..acquisition import is_pdf_article
 from ..artifacts import ArtifactStore
 from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
 from ..markdown.images import render_markdown_image, short_image_alt
-from ..models import ArticleModel, FetchEnvelope, OutputMode, RenderOptions
+from ..models import ArticleModel, Asset, FetchEnvelope, OutputMode, RenderOptions
 from ..models.markdown import (
     image_reference_basename,
     image_reference_candidates,
@@ -37,7 +37,6 @@ from ..utils import (
     format_paper_stem,
     is_http_url,
     normalize_text,
-    sanitize_filename,
 )
 from .types import effective_asset_profile
 
@@ -72,101 +71,48 @@ def relative_asset_link(value: str | None, *, target_path: Path) -> str | None:
     return urllib.parse.quote(relative.as_posix(), safe="/._-")
 
 
-def _local_asset_lookup_by_basename(
-    article: ArticleModel | None,
-    *,
-    target_path: Path,
-) -> dict[str, tuple[str, Any]]:
-    if article is None:
-        return {}
-
-    candidates: dict[str, tuple[str, Any]] = {}
-    ambiguous: set[str] = set()
-    for asset in article.assets:
-        relative_path = relative_asset_link(asset.path, target_path=target_path)
-        if relative_path is None:
-            continue
-        basenames = {Path(str(asset.path or "")).name}
-        source_url = str(asset.url or "").strip()
-        if source_url:
-            basenames.add(
-                image_reference_basename(
-                    urllib.parse.unquote(urllib.parse.urlparse(source_url).path)
-                )
-            )
-        for basename in basenames:
-            if not basename:
-                continue
-            value = (relative_path, asset)
-            existing = candidates.get(basename)
-            if existing is None:
-                candidates[basename] = value
-            elif existing[0] != relative_path:
-                ambiguous.add(basename)
-
-    return {
-        basename: path
-        for basename, path in candidates.items()
-        if basename not in ambiguous
-    }
-
-
 def _asset_field(asset: Any, field: str) -> str | None:
     if isinstance(asset, Mapping):
         return normalize_text(asset.get(field)) or None
     return normalize_text(getattr(asset, field, None)) or None
 
 
+_AssetLookup = dict[str, tuple[str, Asset] | None]
+
+
 def _local_asset_lookups(
-    article: ArticleModel | None,
-    *,
-    target_path: Path,
-) -> tuple[dict[str, tuple[str, Any]], dict[str, tuple[str, Any]]]:
-    if article is None:
-        return {}, {}
+    article: ArticleModel, *, target_path: Path
+) -> tuple[_AssetLookup, _AssetLookup, _AssetLookup]:
+    exact: _AssetLookup = {}
+    basenames: _AssetLookup = {}
+    original_names: _AssetLookup = {}
 
-    exact: dict[str, tuple[str, Any]] = {}
-    exact_ambiguous: set[str] = set()
-    basenames: dict[str, tuple[str, Any]] = {}
-    basename_ambiguous: set[str] = set()
+    def add(lookup: _AssetLookup, key: str, path: str, asset: Asset) -> None:
+        if not key:
+            return
+        existing = lookup.setdefault(key, (path, asset))
+        if existing and existing[0] != path:
+            lookup[key] = None  # Ambiguous even if a later asset matches one path.
+
     for asset in article.assets:
-        relative_path = relative_asset_link(
-            _asset_field(asset, "path"), target_path=target_path
-        )
-        if relative_path is None:
+        path = relative_asset_link(asset.path, target_path=target_path)
+        if path is None:
             continue
-        candidates: set[str] = set()
         for field in MARKDOWN_ASSET_REFERENCE_FIELDS:
-            candidates |= image_reference_candidates(_asset_field(asset, field))
-        for candidate in candidates:
-            value = (relative_path, asset)
-            existing = exact.get(candidate)
-            if existing is None:
-                exact[candidate] = value
-            elif existing[0] != relative_path:
-                exact_ambiguous.add(candidate)
+            for candidate in image_reference_candidates(_asset_field(asset, field)):
+                add(exact, candidate, path, asset)
+                add(basenames, image_reference_basename(candidate), path, asset)
 
-            basename = image_reference_basename(candidate)
-            if not basename:
-                continue
-            existing_basename = basenames.get(basename)
-            if existing_basename is None:
-                basenames[basename] = value
-            elif existing_basename[0] != relative_path:
-                basename_ambiguous.add(basename)
+        # Remote links can still match an unambiguous file or original URL
+        # when another asset's preview or download alias shares its basename.
+        add(original_names, Path(str(asset.path)).name, path, asset)
+        if asset.url:
+            url_path = urllib.parse.unquote(
+                urllib.parse.urlparse(asset.url.strip()).path
+            )
+            add(original_names, image_reference_basename(url_path), path, asset)
 
-    return (
-        {
-            candidate: path
-            for candidate, path in exact.items()
-            if candidate not in exact_ambiguous
-        },
-        {
-            basename: path
-            for basename, path in basenames.items()
-            if basename not in basename_ambiguous
-        },
-    )
+    return exact, basenames, original_names
 
 
 def _remote_asset_basename(destination: str) -> str | None:
@@ -211,36 +157,25 @@ def rewrite_markdown_asset_links(
     envelope: FetchEnvelope,
     *,
     target_path: Path,
-    render: RenderOptions,
 ) -> str:
     article = envelope.article
     if not markdown or article is None:
         return markdown
 
-    preserve_pdf = is_pdf_article(envelope.article)
-    local_assets_by_basename = _local_asset_lookup_by_basename(
-        envelope.article, target_path=target_path
-    )
-    local_assets_by_reference, local_assets_by_candidate_basename = (
-        _local_asset_lookups(
-            envelope.article,
-            target_path=target_path,
-        )
+    preserve_pdf = is_pdf_article(article)
+    exact, basenames, original_names = _local_asset_lookups(
+        article, target_path=target_path
     )
 
-    def local_image(destination: str) -> tuple[str | None, Any | None]:
+    def local_image(destination: str) -> tuple[str | None, Asset | None]:
         candidates = image_reference_candidates(destination)
         for candidate in candidates:
-            if candidate in local_assets_by_reference:
-                return local_assets_by_reference[candidate]
-        for candidate in candidates:
-            if match := local_assets_by_candidate_basename.get(
-                image_reference_basename(candidate)
-            ):
+            if match := exact.get(candidate):
                 return match
-        if match := local_assets_by_basename.get(
-            _remote_asset_basename(destination) or ""
-        ):
+        for candidate in candidates:
+            if match := basenames.get(image_reference_basename(candidate)):
+                return match
+        if match := original_names.get(_remote_asset_basename(destination) or ""):
             return match
         return relative_asset_link(destination, target_path=target_path), None
 
@@ -248,27 +183,6 @@ def rewrite_markdown_asset_links(
         prefix = match.group(1)
         destination = match.group(2)
         relative_path = relative_asset_link(destination, target_path=target_path)
-        if relative_path is None and prefix.startswith("!["):
-            destination_candidates = image_reference_candidates(destination)
-            for candidate in destination_candidates:
-                match_value = local_assets_by_reference.get(candidate)
-                if match_value is not None:
-                    relative_path = match_value[0]
-                    break
-            if relative_path is None:
-                for candidate in destination_candidates:
-                    match_value = local_assets_by_candidate_basename.get(
-                        image_reference_basename(candidate)
-                    )
-                    if match_value is not None:
-                        relative_path = match_value[0]
-                        break
-            if relative_path is None:
-                match_value = local_assets_by_basename.get(
-                    _remote_asset_basename(destination) or ""
-                )
-                if match_value is not None:
-                    relative_path = match_value[0]
         if relative_path is None:
             if preserve_pdf:
                 return match.group(0)
@@ -360,18 +274,7 @@ def rewrite_markdown_asset_links(
     )
 
 
-def _markdown_filename(
-    envelope: FetchEnvelope, *, markdown_filename: str | None = None
-) -> str:
-    requested = normalize_text(markdown_filename)
-    if requested:
-        requested_path = Path(requested)
-        if requested_path.name != requested:
-            raise ValueError("markdown_filename must be a file name, not a path.")
-        suffix = requested_path.suffix or ".md"
-        stem = requested_path.stem if requested_path.suffix else requested_path.name
-        return f"{sanitize_filename(stem or 'article')}{suffix}"
-
+def _markdown_filename(envelope: FetchEnvelope) -> str:
     meta = (
         envelope.article.metadata if envelope.article is not None else envelope.metadata
     )
@@ -396,8 +299,6 @@ def save_markdown_to_disk(
     envelope: FetchEnvelope,
     *,
     output_dir: Path,
-    render: RenderOptions,
-    markdown_filename: str | None = None,
     request_label: str = "save_markdown",
     overwrite: bool = True,
     commit_guard: Callable[[], None] | None = None,
@@ -425,14 +326,12 @@ def save_markdown_to_disk(
         )
         return None
 
-    target = output_dir / _markdown_filename(
-        envelope, markdown_filename=markdown_filename
-    )
+    target = output_dir / _markdown_filename(envelope)
     writer = write_text or ArtifactStore.from_download_dir(output_dir).write_text_file
     writer(
         target,
         rewrite_markdown_asset_links(
-            envelope.markdown or "", envelope, target_path=target, render=render
+            envelope.markdown or "", envelope, target_path=target
         ),
         encoding="utf-8",
         overwrite=overwrite,

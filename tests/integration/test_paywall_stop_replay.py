@@ -3,7 +3,7 @@
 import json
 from unittest import mock
 
-from paper_fetch import cli, service
+from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.providers.browser_runtime import (
     BrowserFetchedHtml,
@@ -12,6 +12,7 @@ from paper_fetch.providers.browser_runtime import (
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
+from paper_fetch.workflow import resolution
 from tests.block_fixtures import iter_block_samples
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support._paper_fetch_support import RecordingTransport
@@ -69,7 +70,7 @@ def test_confirmed_subscription_stops_and_saves_cli_core(monkeypatch, tmp_path, 
     client.download_related_assets = forbidden
     monkeypatch.setattr(RuntimeContext, "get_clients", lambda self: {"tandf": client})
     monkeypatch.setattr(
-        service,
+        resolution,
         "resolve_paper",
         lambda *a, **k: ResolvedQuery(
             query=fixture.doi,

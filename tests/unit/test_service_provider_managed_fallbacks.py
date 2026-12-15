@@ -19,6 +19,7 @@ from paper_fetch.providers.base import (
     RawFulltextPayload,
 )
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._paper_fetch_support import (
     FixtureProvider,
     fetch_paper_model,
@@ -108,9 +109,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1016/test",
                 allow_downloads=False,
@@ -138,8 +137,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertIn(
@@ -211,9 +208,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         client = elsevier_provider.ElsevierClient(
             transport=mock.Mock(), env={"ELSEVIER_API_KEY": "secret"}
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with (
                 mock.patch.object(
                     client,
@@ -247,8 +242,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         "crossref": FixtureProvider(metadata=metadata),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "elsevier_pdf")
         self.assertTrue(article.quality.has_fulltext)
@@ -313,9 +306,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         client = elsevier_provider.ElsevierClient(
             transport=mock.Mock(), env={"ELSEVIER_API_KEY": "secret"}
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with (
                 mock.patch.object(
                     client,
@@ -354,8 +345,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         "crossref": FixtureProvider(metadata=metadata),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertFalse(article.quality.has_fulltext)
@@ -395,9 +384,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
             provider_hint="springer",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1038/test",
                 allow_downloads=False,
@@ -425,8 +412,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertIn(
@@ -510,11 +495,9 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         trace_event("fulltext", f"{provider_name}", "abstract_only")
                     ],
                 )
-                original_resolve = paper_fetch.resolve_paper
-                try:
-                    paper_fetch.resolve_paper = (
-                        lambda *args, resolved=resolved, **kwargs: resolved
-                    )
+                with mock.patch.object(
+                    resolution, "resolve_paper", return_value=resolved
+                ):
                     article = fetch_paper_model(
                         resolved.doi or "",
                         allow_downloads=False,
@@ -531,8 +514,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                             "crossref": FixtureProvider(metadata=metadata),
                         },
                     )
-                finally:
-                    paper_fetch.resolve_paper = original_resolve
 
                 self.assertEqual(article.source, source_name)
                 self.assertEqual(article.quality.content_kind, "abstract_only")
@@ -625,11 +606,9 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                     warnings=["Provider metadata-only warning."],
                     trace=[trace_event("fulltext", f"{provider_name}_html", "fail")],
                 )
-                original_resolve = paper_fetch.resolve_paper
-                try:
-                    paper_fetch.resolve_paper = (
-                        lambda *args, resolved=resolved, **kwargs: resolved
-                    )
+                with mock.patch.object(
+                    resolution, "resolve_paper", return_value=resolved
+                ):
                     article = fetch_paper_model(
                         resolved.doi or "",
                         allow_downloads=False,
@@ -646,8 +625,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                             "crossref": FixtureProvider(metadata=metadata),
                         },
                     )
-                finally:
-                    paper_fetch.resolve_paper = original_resolve
 
                 self.assertEqual(article.source, "crossref_meta")
                 self.assertEqual(article.quality.content_kind, "abstract_only")
@@ -707,7 +684,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 trace_event("fulltext", "elsevier_pdf_fallback", "ok"),
             ],
         )
-        original_resolve = paper_fetch.resolve_paper
         provider_client = elsevier_provider.ElsevierClient(
             transport=mock.Mock(), env={}
         )
@@ -716,8 +692,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 "Elsevier PDF fallback should skip asset downloads."
             )
         )
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with (
                 tempfile.TemporaryDirectory() as tmpdir,
                 mock.patch.object(
@@ -748,8 +723,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         "crossref": FixtureProvider(metadata=metadata),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         asset_download.assert_not_called()
         self.assertEqual(article.source, "elsevier_pdf")
@@ -800,7 +773,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 trace_event("fulltext", "springer_pdf_fallback", "ok"),
             ],
         )
-        original_resolve = paper_fetch.resolve_paper
         provider_client = springer_provider.SpringerClient(
             transport=mock.Mock(), env={}
         )
@@ -809,8 +781,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 "Springer PDF fallback should skip asset downloads."
             )
         )
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with (
                 tempfile.TemporaryDirectory() as tmpdir,
                 mock.patch.object(
@@ -843,8 +814,6 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         "crossref": FixtureProvider(metadata=metadata),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         asset_download.assert_not_called()
         self.assertEqual(article.source, "springer_pdf")

@@ -118,3 +118,14 @@ def test_wiley_fallback_does_not_cross_prose_or_an_unrelated_wrapper():
     _normalize_inline_math_nodes(soup, losses)
     assert soup.get_text().count("[Formula unavailable]") == 2
     assert losses.formula_missing_count == 2
+
+
+def test_bare_wiley_formula_requires_matching_official_media_key():
+    source = """<p>
+    <img alt="urn:x-wiley:13541013:media:gcb16011:gcb16011-math-0001" src="/cms/asset/one/gcb16011-math-0001.png">
+    <img alt="urn:x-wiley:13541013:media:gcb16011:gcb16011-math-0002" src="/cms/asset/two/gcb16011-math-0003.png">
+    </p>"""
+    assert [a["formula_source"] for a in extract_formula_assets(source, SOURCE)] == [
+        "native_image",
+        "unknown_image",
+    ]

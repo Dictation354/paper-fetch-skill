@@ -19,6 +19,7 @@ from paper_fetch.models import (
 )
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.service import HasFulltextProbeResult, PaperFetchFailure
+from paper_fetch.workflow import resolution
 from tests.support.asset_delivery_scenarios import GIF, asset_state
 from tests.support.workflow_acceptance import _envelope
 
@@ -28,7 +29,7 @@ def isolated(monkeypatch):
     monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
     monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: _envelope())
     monkeypatch.setattr(
-        fetch_runner,
+        resolution,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(query=q, query_kind="doi", doi=q),
     )
@@ -342,7 +343,7 @@ def test_resolve_and_check_map_inputs_without_body_fetch(
     source = tmp_path / "queries.txt"
     source.write_text("10.1000/first\n10.1000/second\n")
     monkeypatch.setattr(
-        service,
+        resolution,
         "resolve_paper",
         lambda q, **kw: ResolvedQuery(query=q, query_kind="doi", doi=q),
     )

@@ -36,8 +36,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["iop"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-IOP_BROWSER_PROFILE = browser_workflow.make_browser_profile(
-    "iop",
+IOP_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_iop_html.extract_authors,
     scoped_asset_extractor=_iop_html.extract_scoped_html_assets,
@@ -118,14 +117,8 @@ def _dedupe_iop_index_urls(values: Sequence[str]) -> list[tuple[str, str]]:
 
 
 class IopClient(browser_workflow.BrowserWorkflowClient):
-    name = IOP_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = IOP_BROWSER_PROFILE
-    route_order = (
-        "article_html",
-        "pdf_fallback",
-        "abstract_only",
-        "metadata_only",
-    )
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         normalized_doi = normalize_doi(doi)
@@ -257,10 +250,6 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
         index_fetcher = self.deps._build_shared_browser_file_fetcher(
             browser_context_seed_getter=lambda: browser_context_seed,
             seed_urls_getter=lambda: list(seed_urls),
-            browser_user_agent=(
-                normalize_text(str(getattr(runtime, "user_agent", None) or ""))
-                or self.browser_user_agent
-            ),
             headless=bool(getattr(runtime, "headless", True)),
             runtime_context=context,
             use_runtime_shared_browser=True,

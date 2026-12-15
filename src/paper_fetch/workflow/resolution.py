@@ -11,6 +11,8 @@ from ..providers.base import map_request_failure
 from ..resolve.query import ResolvedQuery, StructuredResolveRequest, resolve_query
 from ..runtime import RuntimeContext
 from ..tracing import resolve_event
+from ..utils import normalize_text
+from .session_cache import RESOLVED_QUERY_KEY, cached_call
 
 
 def resolve_paper(
@@ -42,3 +44,16 @@ def resolve_paper(
         raise exc.with_updates(trace=[*exc.trace, event]) from error
     resolved.duration_ms = round((perf_counter() - started) * 1000, 3)
     return resolved
+
+
+def resolve_query_with_session_cache(
+    query: str,
+    *,
+    context: RuntimeContext,
+) -> ResolvedQuery:
+    return cached_call(
+        RESOLVED_QUERY_KEY,
+        (normalize_text(query) or str(query),),
+        context,
+        lambda: resolve_paper(query, context=context),
+    )

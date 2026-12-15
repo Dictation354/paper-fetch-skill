@@ -67,6 +67,17 @@ def test_markdown_review_loop_formula_references_and_abstract_only_fixture() -> 
         "10.1111/gcb.16998"
     )
 
+    from paper_fetch.providers._wiley_html import extract_formula_assets
+
+    source = golden_criteria_asset("10.1111/gcb.15322", "original.html").read_text()
+    images = extract_formula_assets(
+        source, "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.15322"
+    )
+    assert len(images) == 11
+    assert all(
+        a["formula_source"] == "native_image" and a["url"] in formula_markdown
+        for a in images
+    )
     assert "![Formula]" in formula_markdown
     assert "## Abstract" in references_markdown
     assert len(references_extraction["references"]) >= 70

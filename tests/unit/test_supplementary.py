@@ -5,7 +5,6 @@ from unittest import mock
 import pytest
 
 from paper_fetch import service
-from paper_fetch.models import RenderOptions
 from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.providers.base import ProviderClient, ProviderFailure
 from paper_fetch.providers.browser_runtime import BrowserFetchedHtml
@@ -16,6 +15,7 @@ from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.providers.supplementary import _xml_index
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.rendering import save_markdown_to_disk
 from tests.support._paper_fetch_support import RecordingTransport
@@ -181,7 +181,7 @@ def test_index_save_and_serialization_round_trip(tmp_path):
     from paper_fetch.workflow.supplementary import render_supplementary_index
 
     result.markdown = render_supplementary_index(result.supplementary)
-    saved = save_markdown_to_disk(result, output_dir=tmp_path, render=RenderOptions())
+    saved = save_markdown_to_disk(result, output_dir=tmp_path)
     assert saved.name.endswith("_supplementary.md")
     assert "S1" in saved.read_text()
     loaded = envelope_from_payload(result.to_dict())
@@ -357,9 +357,7 @@ def test_supplementary_metadata_failure_keeps_resolved_doi_and_collected_trace(
 
     resolved = sample_resolved_query(DOI)
     event = trace_event("metadata", "crossref", "fail", code="not_supported")
-    monkeypatch.setattr(
-        workflow, "resolve_query_with_session_cache", lambda *a, **k: resolved
-    )
+    monkeypatch.setattr(resolution, "resolve_paper", lambda *a, **k: resolved)
 
     def fail(*args, context, **kwargs):
         context.fetch_trace.append(event)
@@ -373,7 +371,6 @@ def test_supplementary_metadata_failure_keeps_resolved_doi_and_collected_trace(
                 strategy=service.FetchStrategy(),
                 context=context,
                 modes={"markdown"},
-                resolve_paper_fn=mock.Mock(),
             )
     assert caught.value.doi == DOI
     assert event in caught.value.trace

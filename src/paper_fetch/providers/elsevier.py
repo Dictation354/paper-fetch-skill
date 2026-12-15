@@ -41,7 +41,7 @@ from ..reason_codes import (
     RATE_LIMITED,
 )
 from ..runtime import RuntimeContext
-from ..tracing import download_event, fulltext_event
+from ..tracing import fulltext_event
 from ..utils import (
     dedupe_authors,
     normalize_text,
@@ -74,8 +74,6 @@ from ._waterfall import (
     run_provider_waterfall,
 )
 from .base import (
-    ProviderArtifacts,
-    ProviderClient,
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
@@ -93,8 +91,7 @@ _ELSEVIER_PII_RETRYABLE_CODES = frozenset({ERROR, RATE_LIMITED, IDENTITY_MISMATC
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 
-ELSEVIER_BROWSER_PROFILE = browser_workflow.make_browser_profile(
-    "elsevier",
+ELSEVIER_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_elsevier_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
@@ -108,7 +105,7 @@ ELSEVIER_BROWSER_PROFILE = browser_workflow.make_browser_profile(
 
 
 class ElsevierClient(browser_workflow.BrowserWorkflowClient):
-    name = "elsevier"
+    name = _PROVIDER_SPEC.name
     profile = ELSEVIER_BROWSER_PROFILE
 
     _fetch_official_pdf_payload = _elsevier_api._fetch_official_pdf_payload
@@ -208,11 +205,9 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
         return self.deps._build_shared_browser_file_fetcher(
             browser_context_seed_getter=request["browser_context_seed_getter"],
             seed_urls_getter=request["seed_urls_getter"],
-            browser_user_agent=request["browser_user_agent"],
             headless=request["headless"],
             runtime_context=context,
             use_runtime_shared_browser=True,
-            thread_local=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",
@@ -275,7 +270,6 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     pdf_candidates=bootstrap.pdf_candidates,
                     html_candidates=bootstrap.html_candidates,
                     landing_page_url=bootstrap.landing_page_url,
-                    user_agent=self.user_agent,
                     browser_context_seed=bootstrap.browser_context_seed,
                     html_failure_reason=bootstrap.html_failure_reason,
                     html_failure_message=bootstrap.html_failure_message,
@@ -643,7 +637,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     xml_article_metadata["authors"] = dedupe_authors(
                         [*structure.authors, *existing_authors]
                     )
-                return article_from_structure(
+                article = article_from_structure(
                     source="elsevier_xml",
                     metadata=xml_article_metadata,
                     doi=doi or None,
@@ -665,6 +659,19 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     inline_figure_keys=sorted(structure.used_figure_keys),
                     inline_table_keys=sorted(structure.used_table_keys),
                 )
+                from ..models.builders import _asset_from_entry
+
+                for item in pseudo_assets:
+                    if item.get("kind") == "formula":
+                        article.assets.append(
+                            _asset_from_entry(
+                                item,
+                                kind="formula",
+                                heading_fallback="Formula",
+                                render_state="inline",
+                            )
+                        )
+                return article
         if raw_payload.content.content_type.startswith("text/"):
             try:
                 text = raw_payload.content.body.decode("utf-8", errors="replace")
@@ -691,34 +698,6 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             doi=doi or None,
             warnings=warnings,
             trace=trace,
-        )
-
-    def describe_artifacts(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        downloaded_assets: list[Mapping[str, Any]] | None = None,
-        asset_failures: list[Mapping[str, Any]] | None = None,
-    ) -> ProviderArtifacts:
-        artifacts = ProviderClient.describe_artifacts(
-            self,
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-            asset_failures=asset_failures,
-        )
-        content = raw_payload.content
-        route = normalize_text(content.route_kind).lower()
-        if route != PDF_FALLBACK:
-            return artifacts
-        pdf_assets = list(content.extracted_assets)
-        return ProviderArtifacts(
-            assets=[*list(artifacts.assets), *pdf_assets],
-            asset_failures=list(artifacts.asset_failures),
-            allow_related_assets=False,
-            text_only=not pdf_assets,
-            skip_trace=[download_event("elsevier_assets_skipped_text_only")]
-            if not pdf_assets
-            else [],
         )
 
 

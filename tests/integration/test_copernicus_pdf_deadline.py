@@ -14,7 +14,7 @@ from paper_fetch.http.url_policy import SafeRemoteUrlPolicy, ValidatedRemoteUrl
 from paper_fetch.providers import copernicus
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.workflow import fulltext
+from paper_fetch.workflow import fulltext, resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.types import FetchStrategy
 from tests.support._paper_fetch_support import fulltext_pdf_bytes
@@ -104,7 +104,7 @@ def test_copernicus_pdf_fallback_uses_fulltext_deadline(
             "landing_page_url": landing,
         }
         monkeypatch.setattr(
-            service,
+            resolution,
             "resolve_paper",
             lambda query, **_: ResolvedQuery(
                 query=query,

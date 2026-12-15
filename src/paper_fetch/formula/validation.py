@@ -146,18 +146,24 @@ def formula_diagnostics() -> list[dict[str, Any]]:
 
 
 def capture_formula_diagnostics(losses, *, count_fallbacks: bool = False) -> None:
+    selections = formula_diagnostics()
+    if not selections:
+        return
     previous = {
         (d["node_id"], d["source_tex"], d["final_latex"])
         for d in losses.formula_diagnostics
+        if "source_tex" in d
     }
-    losses.formula_diagnostics = formula_diagnostics()
+    losses.formula_diagnostics = selections + [
+        d for d in losses.formula_diagnostics if "asset_id" in d
+    ]
     if count_fallbacks:
         losses.formula_fallback_count += sum(
             bool(item["source_tex"])
             and (bool(item["backend"]) or not item["valid"])
             and (item["node_id"], item["source_tex"], item["final_latex"])
             not in previous
-            for item in losses.formula_diagnostics
+            for item in selections
         )
 
 

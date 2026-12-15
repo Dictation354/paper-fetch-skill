@@ -368,6 +368,17 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def test_elsevier_regression_42_uses_two_official_formula_images(self) -> None:
         doi = "10.1016/j.uclim.2019.100528"
+        assets = _elsevier_assets.extract_elsevier_asset_references(
+            _load_elsevier_golden_xml(doi)
+        )
+        self.assertEqual(
+            [
+                (a["anchor_key"], a["formula_source"])
+                for a in assets
+                if a.get("kind") == "formula"
+            ],
+            [("fx1", "native_image"), ("fx2", "native_image")],
+        )
         structure = _build_elsevier_golden_structure(doi)
 
         assert structure is not None

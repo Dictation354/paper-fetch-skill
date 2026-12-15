@@ -29,9 +29,8 @@ _DEFINITION = PROVIDER_DEFINITIONS["essoar"]
 
 
 class EssoarClient(browser_workflow.BrowserWorkflowClient):
-    name = "essoar"
-    profile = browser_workflow.make_browser_profile(
-        name,
+    name = _DEFINITION.catalog.name
+    profile = browser_workflow.ProviderBrowserProfile(
         catalog=_DEFINITION.catalog,
         fallback_author_extractor=None,
         html_readiness=BrowserHtmlReadiness(
@@ -120,7 +119,6 @@ class EssoarClient(browser_workflow.BrowserWorkflowClient):
                 pdf_candidates=[pdf],
                 html_candidates=[page.final_url],
                 landing_page_url=page.final_url,
-                user_agent=self.user_agent,
                 browser_context_seed=page.browser_context_seed,
                 html_failure_reason=None,
                 html_failure_message=None,

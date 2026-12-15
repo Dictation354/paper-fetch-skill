@@ -41,9 +41,7 @@ _SESSION_CACHE_MISSING = object()
 def build_http_transport_for_context(
     env: Mapping[str, str],
     *,
-    download_dir: Path | None,
     cancel_check: Callable[[], bool] | None,
-    artifact_mode: ArtifactMode = DEFAULT_ARTIFACT_MODE,
 ) -> HttpTransport:
     from .http import HttpTransportOptions
 
@@ -102,13 +100,6 @@ class RuntimeCommitGuard:
 
 
 @dataclass
-class SharedRuntimeResources:
-    """Connection resources borrowed by child requests."""
-
-    transport: HttpTransport
-
-
-@dataclass
 class BatchProviderState:
     wiley_navigation_timeouts: dict[tuple[Path, str], float] = field(
         default_factory=dict
@@ -153,7 +144,6 @@ class RuntimeContext:
     _browser_sessions: BrowserSessions = field(
         default_factory=BrowserSessions, init=False, repr=False
     )
-    _resources: SharedRuntimeResources = field(init=False, repr=False)
     _owns_transport: bool = field(default=False, init=False, repr=False)
     _closed: bool = field(default=False, init=False, repr=False)
     _commit_guard: RuntimeCommitGuard = field(init=False, repr=False)
@@ -212,12 +202,8 @@ class RuntimeContext:
         if self.transport is None:
             self.transport = build_http_transport_for_context(
                 self.env,
-                download_dir=self.download_dir,
                 cancel_check=self.cancel_check,
-                artifact_mode=self.artifact_mode,
             )
-
-        self._resources = SharedRuntimeResources(self.transport)
 
     def get_clients(self) -> Mapping[str, object]:
         with self._clients_lock:
@@ -274,7 +260,6 @@ class RuntimeContext:
             progress_callback=progress_callback,
             batch_providers=batch_providers,
         )
-        child._resources = self._resources
         child._inherited_fetch_browser_preparation = (
             fetch_browser_preparation.get() or self._inherited_fetch_browser_preparation
         )
@@ -371,11 +356,9 @@ class RuntimeContext:
             raise TimeoutError("Request deadline exceeded.")
         return max(minimum_ms, min(maximum_ms, int(remaining * 1000)))
 
-    def new_browser_context_for_runtime_config(
-        self, config: Any, **context_kwargs: Any
-    ) -> Any:
+    def new_browser_context_for_runtime_config(self, config: Any) -> Any:
         return self._browser_sessions.new_browser_context_for_runtime_config(
-            config, runtime_context=self, **context_kwargs
+            config, runtime_context=self
         )
 
     def refresh_browser_profiles(self) -> None:

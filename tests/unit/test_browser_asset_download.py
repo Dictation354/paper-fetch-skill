@@ -1432,7 +1432,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         )
         mocked_download_assets = mock.Mock(return_value=retry_body_result)
         deps = browser_workflow_deps(
-            refresh_browser_context_seed=mocked_warm,
+            warm_browser_context=mocked_warm,
             download_assets=mocked_download_assets,
         )
 
@@ -1514,7 +1514,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         )
         mocked_download_assets = mock.Mock()
         deps = browser_workflow_deps(
-            refresh_browser_context_seed=mocked_warm,
+            warm_browser_context=mocked_warm,
             download_assets=mocked_download_assets,
         )
 

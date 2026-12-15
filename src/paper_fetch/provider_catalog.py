@@ -190,8 +190,7 @@ def compile_route_execution_policy(
         )
     timeout_seconds = int(route.timeout_seconds or _default_route_timeout(route))
     concurrency = int(route.concurrency or 1)
-    qps_values = (float(route.qps),) if route.qps is not None else ()
-    qps = min(qps_values) if qps_values else None
+    qps = float(route.qps) if route.qps is not None else None
     transient_categories = tuple(
         dict.fromkeys(
             category
@@ -490,20 +489,6 @@ def ordered_provider_specs() -> tuple[ProviderSpec, ...]:
     return tuple(sorted(PROVIDER_CATALOG.values(), key=lambda spec: spec.status_order))
 
 
-def identity_ordered_provider_specs() -> tuple[ProviderSpec, ...]:
-    """Return deterministic identity precedence for the conflict-free catalog."""
-
-    return tuple(
-        sorted(
-            PROVIDER_CATALOG.values(),
-            key=lambda spec: (
-                spec.status_order,
-                spec.name,
-            ),
-        )
-    )
-
-
 def provider_names() -> tuple[str, ...]:
     return tuple(spec.name for spec in ordered_provider_specs())
 
@@ -576,10 +561,6 @@ def provider_render_policy_for_source(source_name: str | None) -> Any | None:
         return provider_bundle(provider_name).render_policy
     except KeyError:
         return None
-
-
-def known_article_source_names() -> frozenset[str]:
-    return frozenset(SOURCE_PROVIDER_MAP)
 
 
 def default_asset_profile_for_source(source_name: str | None) -> AssetDefault:

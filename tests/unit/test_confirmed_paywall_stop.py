@@ -26,6 +26,7 @@ from paper_fetch.quality.access_boundary import (
     raise_for_paywall,
 )
 from paper_fetch.service import build_fetch_envelope
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support._paper_fetch_support import RecordingTransport, http_response
 from tests.support.reviewed_block_provider_paths import _fetch_through_service
@@ -345,7 +346,7 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
         confidence=1.0,
     )
     with (
-        mock.patch.object(service, "resolve_paper", return_value=resolved),
+        mock.patch.object(resolution, "resolve_paper", return_value=resolved),
         mock.patch.object(
             fulltext,
             "_ranked_fulltext_provider_candidates",

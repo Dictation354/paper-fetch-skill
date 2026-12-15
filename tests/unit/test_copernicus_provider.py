@@ -1207,3 +1207,118 @@ def test_separate_copernicus_renditions_keep_intervening_text_and_attachment():
         for item in ("a.png)", "Panel commentary.", "b.png)", "[Panel data](")
     ]
     assert positions == sorted(positions)
+
+
+def test_failed_copernicus_receipt_keeps_transport_facts_in_order(tmp_path):
+    import pytest
+
+    from paper_fetch.delivery.manifest_io import _error_payload
+    from paper_fetch.delivery.receipts import receipt_from_record
+    from paper_fetch.manifest import build_manifest_record
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.service import fetch_paper
+    from paper_fetch.workflow.types import PaperFetchFailure
+
+    class FailedRequests:
+        def request(self, method, url, **kwargs):
+            facts = dict(status_code=404, retryable=False)
+            if "crossref.org" not in url and doi.startswith("10.5194/gmd"):
+                if url.endswith(".pdf"):
+                    facts = dict(
+                        status_code=429, retryable=True, retry_after_seconds=45
+                    )
+                else:
+                    facts = dict(
+                        status_code=None,
+                        error_category="timeout"
+                        if url.endswith(".xml")
+                        else "dns_error",
+                        retryable=True,
+                    )
+            raise RequestFailure(
+                **facts,
+                message="private",
+                url=url + "?signature=private",
+                body=b"private",
+                headers={"Cookie": "private"},
+            )
+
+    for doi in (
+        "10.5194/wcd-2-639-2021",
+        "10.5194/gmd-15-1875-2022",
+        "10.1175/JCLI-D-22-0414.1",
+    ):
+        with (
+            mock.patch("paper_fetch.auth.has_verified_ams_profile", return_value=True),
+            RuntimeContext(
+                env={}, transport=FailedRequests(), artifact_mode="none"
+            ) as context,
+        ):
+            with pytest.raises(PaperFetchFailure) as failed:
+                fetch_paper(doi, context=context)
+        error = failed.value
+        record = build_manifest_record(
+            tool_version="8.5.2",
+            index=1,
+            attempt=1,
+            query=doi,
+            request_parameters={},
+            asset_profile="none",
+            trace=error.trace,
+            error=_error_payload(error),
+        )
+        receipt = receipt_from_record(record, tmp_path / "manifest.json")
+        details = receipt["failure_details"]
+        assert "private" not in str(details)
+        assert details[0]["provider"] == "crossref" and details[0]["http_status"] == 404
+        routes = [d for d in details if d["stage"] == "fulltext"]
+        if doi.startswith("10.1175"):
+            assert [d["code"] for d in routes] == [
+                "empty_html_attempts",
+                "empty_pdf_attempts",
+            ]
+            continue
+        assert [d["route"] for d in routes] == ["landing", "xml", "direct_pdf"]
+        assert all(d["provider"] == "copernicus" for d in routes)
+        if doi.startswith("10.5194/gmd"):
+            assert [d["error_category"] for d in routes[:2]] == ["dns_error", "timeout"]
+            assert all(d["retryable"] for d in routes)
+            assert (
+                routes[2]["http_status"] == 429
+                and routes[2]["retry_after_seconds"] == 45
+            )
+        else:
+            assert all(d["http_status"] == 404 and not d["retryable"] for d in routes)
+
+
+def test_copernicus_multiple_pdf_attempts_and_unknown_retry():
+    import pytest
+
+    alternate = LANDING_URL + "other.pdf"
+    client = CopernicusClient(
+        RecordingTransport(
+            {
+                ("GET", LANDING_URL): http_response(
+                    LANDING_URL, _landing_html(pdf_url=alternate), "text/html"
+                ),
+                ("GET", XML_URL): RequestFailure(None, "timeout", url=XML_URL),
+                ("GET", alternate): RequestFailure(
+                    None, "unknown", error_category="dns_error", url=alternate
+                ),
+                ("GET", PDF_URL): RequestFailure(
+                    404, "not found", url=PDF_URL, retryable=False
+                ),
+            }
+        ),
+        {},
+    )
+    with pytest.raises(ProviderFailure) as failed:
+        client.fetch_raw_fulltext(DOI, {"doi": DOI, "landing_page_url": LANDING_URL})
+    events = [e for e in failed.value.trace if e.provider == "copernicus" and e.attempt]
+    assert [
+        (e.route, e.http_status, e.error_category, e.retryable) for e in events
+    ] == [
+        ("xml", None, None, None),
+        ("direct_pdf", None, "dns_error", None),
+        ("direct_pdf", 404, None, False),
+    ]

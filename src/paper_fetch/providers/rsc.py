@@ -39,8 +39,7 @@ from .browser_runtime.api import (
 from .browser_runtime.types import BrowserHtmlReadiness, BrowserRuntimeFailure
 
 _DEFINITION = PROVIDER_DEFINITIONS["rsc"]
-_PROFILE = browser_workflow.make_browser_profile(
-    "rsc",
+_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_DEFINITION.catalog,
     fallback_author_extractor=None,
     html_readiness=BrowserHtmlReadiness(
@@ -135,7 +134,7 @@ def _article_urls(metadata: ProviderMetadata) -> list[str]:
 
 
 class RscClient(browser_workflow.BrowserWorkflowClient):
-    name = _PROFILE.name
+    name = _DEFINITION.catalog.name
     profile = _PROFILE
 
     def fetch_raw_fulltext(

@@ -28,7 +28,7 @@ from ..manifest import (
     build_manifest_record,
 )
 from ..manifest_writer import write_manifest_record
-from ..models.schema import FetchEnvelope, RenderOptions
+from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..publication_dates import citation_date
 from ..reason_codes import ERROR, OUTPUT_CONFLICT
@@ -36,9 +36,6 @@ from ..service import PaperFetchFailure
 from ..utils import _extract_year, format_paper_stem, normalize_text
 from ..workflow.batch_routing import expected_doi_from_query
 from ..workflow.rendering import rewrite_markdown_asset_links
-from ..workflow.rendering import (
-    save_markdown_to_disk as save_markdown_to_disk_for_target,
-)
 from .archive import ArchiveIndex
 from .contracts import (
     FetchExecutionOptions,
@@ -86,17 +83,6 @@ class CliManifestAttempt:
     completed_at: datetime
     attempt: int = 1
     record_id: UUID | None = None
-
-
-def save_markdown_to_disk(
-    envelope: FetchEnvelope, *, output_dir: Path, render: RenderOptions
-) -> Path | None:
-    return save_markdown_to_disk_for_target(
-        envelope,
-        output_dir=output_dir,
-        render=render,
-        request_label="--save-markdown",
-    )
 
 
 def serialize_envelope(
@@ -218,7 +204,6 @@ def save_formatted_output_copy(
     *,
     output_dir: Path,
     output_format: str,
-    render: RenderOptions,
     overwrite: bool = True,
     fallback_query: str | None = None,
     commit_guard: Callable[[], None] | None = None,
@@ -234,7 +219,6 @@ def save_formatted_output_copy(
             envelope.markdown or "",
             envelope,
             target_path=target,
-            render=render,
         )
         if output_format in {"markdown", "both"}
         else None
@@ -320,18 +304,16 @@ def _manifest_request_parameters(
     """Return the CLI request semantics covered by the shared fingerprint."""
 
     plan = options.output_plan
+    strategy = options.fetch_strategy()
     return {
         **({"target": options.target} if options.target != "paper" else {}),
         "modes": sorted(compute_output_modes(plan)),
         "format": plan.output_format,
         "strategy": {
-            "allow_metadata_only_fallback": True,
-            "asset_profile": options.asset_profile,
-            "require_local_body_assets": (
-                options.require_local_body_assets
-                or options.require_full_size_body_assets
-            ),
-            "require_full_size_body_assets": options.require_full_size_body_assets,
+            "allow_metadata_only_fallback": strategy.allow_metadata_only_fallback,
+            "asset_profile": strategy.asset_profile,
+            "require_local_body_assets": strategy.require_local_body_assets,
+            "require_full_size_body_assets": strategy.require_full_size_body_assets,
         },
         "render": {
             "include_refs": options.include_refs,
@@ -605,11 +587,11 @@ def _validate_single_manifest_target(path: str, result: SingleFetchResult) -> No
 
 
 def acceptance_request(options: FetchExecutionOptions, query: str) -> dict[str, Any]:
+    strategy = options.fetch_strategy()
     return dict(
         expected_doi=expected_doi_from_query(query),
-        asset_profile=options.asset_profile,
+        asset_profile=strategy.asset_profile,
         requested_outputs=compute_output_modes(options.output_plan),
-        require_local_body_assets=options.require_local_body_assets
-        or options.require_full_size_body_assets,
-        require_full_size_body_assets=options.require_full_size_body_assets,
+        require_local_body_assets=strategy.require_local_body_assets,
+        require_full_size_body_assets=strategy.require_full_size_body_assets,
     )

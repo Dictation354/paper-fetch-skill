@@ -38,8 +38,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ams"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-AMS_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "ams",
+AMS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_ams_authors.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -95,7 +94,7 @@ def _ams_pdf_candidate_urls_from_landing_url(
 
 
 class AmsClient(browser_workflow.BrowserWorkflowClient):
-    name = AMS_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = AMS_BROWSER_PROFILE
 
     def fetch_raw_fulltext(self, doi, metadata, *, context=None):

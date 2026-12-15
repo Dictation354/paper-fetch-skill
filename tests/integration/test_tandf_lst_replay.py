@@ -28,6 +28,7 @@ from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow.types import FetchStrategy
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.acquired_publisher_inputs import _record, _response
@@ -176,7 +177,7 @@ def replay(monkeypatch):
     client = ReplayClient(None, {})
     monkeypatch.setattr(RuntimeContext, "get_clients", lambda self: {"tandf": client})
     monkeypatch.setattr(
-        service,
+        resolution,
         "resolve_paper",
         lambda *a, **k: ResolvedQuery(
             query=DOI,

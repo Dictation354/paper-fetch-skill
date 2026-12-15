@@ -1347,7 +1347,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                         },
                     )
                 ),
-                pdf_browser_context_seed=mocked_warm,
+                warm_browser_context=mocked_warm,
                 fetch_pdf_with_browser=mocked_browser_pdf,
             )
             with (

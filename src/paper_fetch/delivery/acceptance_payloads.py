@@ -33,6 +33,11 @@ def compact_acceptance_payload(
         "has_abstract": report.content.has_abstract,
         "formula_fallback_count": report.content.semantic_losses.formula_fallback_count,
         "formula_missing_count": report.content.semantic_losses.formula_missing_count,
+        **(
+            {"formula_summary": report.content.formula_summary.model_dump()}
+            if report.content.formula_summary is not None
+            else {}
+        ),
         "token_estimate": report.content.token_estimate,
         "asset_summary": (
             {

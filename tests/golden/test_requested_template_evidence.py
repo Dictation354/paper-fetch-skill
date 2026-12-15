@@ -10,6 +10,9 @@ from paper_fetch.extraction.image_payloads import image_dimensions_from_bytes
 from paper_fetch.providers import _springer_dom, _springer_markdown
 from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers.acs import AcsClient
+from paper_fetch.providers.browser_workflow.assets import (
+    _cached_browser_workflow_assets,
+)
 from paper_fetch.providers.royalsocietypublishing import RoyalsocietypublishingClient
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
@@ -50,7 +53,7 @@ def test_original_silverchair_article_requires_downloadimage_unwrapping(
         assets = extraction["extracted_assets"]
     else:
         with RuntimeContext(env={}) as context:
-            assets = client.deps._cached_browser_workflow_assets(
+            assets = _cached_browser_workflow_assets(
                 client,
                 body.decode(),
                 record["requested_url"],
@@ -277,7 +280,7 @@ def test_original_science_image_and_native_canvas_are_separate_evidence(
     assert metadata["doi"] == doi
     client = ScienceClient(FixtureHtmlTransport({}), {})
     with RuntimeContext(env={}) as context:
-        assets = client.deps._cached_browser_workflow_assets(
+        assets = _cached_browser_workflow_assets(
             client,
             dom.decode(),
             dom_record["requested_url"],

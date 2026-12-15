@@ -48,12 +48,11 @@ from ..utils import (
     normalize_text,
     safe_text,
 )
-from .resolution import resolve_paper
+from .resolution import resolve_query_with_session_cache
 from .session_cache import (
     CROSSREF_METADATA_KEY,
     LANDING_PDF_PROBE_KEY,
     PROVIDER_PROBE_KEY,
-    RESOLVED_QUERY_KEY,
     cached_call,
     get_cached,
 )
@@ -199,20 +198,6 @@ def _landing_page_citation_pdf_probe(
         has_citation_pdf_url=bool(citation_pdf_urls),
         title=normalize_text(html_metadata.get("title")),
         citation_pdf_urls=list(dict.fromkeys(citation_pdf_urls)),
-    )
-
-
-def resolve_query_with_session_cache(
-    query: str,
-    *,
-    resolver,
-    context: RuntimeContext,
-):
-    return cached_call(
-        RESOLVED_QUERY_KEY,
-        (normalize_text(query) or str(query),),
-        context,
-        lambda: resolver(query, context=context),
     )
 
 
@@ -404,7 +389,6 @@ def probe_has_fulltext(
     query: str,
     *,
     context: RuntimeContext,
-    resolve_paper_fn=None,
 ) -> HasFulltextProbeResult:
     runtime = context
     assert runtime.env is not None
@@ -412,12 +396,7 @@ def probe_has_fulltext(
     active_env = runtime.env
     active_transport = runtime.transport
     client_registry = runtime.get_clients()
-    resolver = resolve_paper_fn or resolve_paper
-    resolved = resolve_query_with_session_cache(
-        query,
-        resolver=resolver,
-        context=runtime,
-    )
+    resolved = resolve_query_with_session_cache(query, context=runtime)
     if resolved.candidates and not resolved.doi:
         raise PaperFetchFailure(
             "ambiguous",

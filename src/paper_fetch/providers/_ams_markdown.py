@@ -103,11 +103,15 @@ def mark_unavailable_formulas(article, failures):
     for section in article.sections:
         for url in missing:
             token = f"![Formula]({url})"
-            count += section.text.count(token)
+            count += section.text.count(token) + section.heading.count(token)
             section.text = section.text.replace(token, "[Formula unavailable]")
+            section.heading = section.heading.replace(token, "[Formula unavailable]")
     if count:
         losses = article.quality.semantic_losses
         losses.formula_missing_count += count
+        losses.formula_fallback_count = max(
+            losses.rejected_tex_count, losses.formula_fallback_count - count
+        )
         apply_quality_assessment(
             article, semantic_losses=losses, extra_flags=article.quality.flags
         )

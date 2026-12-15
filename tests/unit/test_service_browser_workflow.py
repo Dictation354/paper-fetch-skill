@@ -3,6 +3,7 @@ from __future__ import annotations
 from unittest import mock
 
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -21,9 +22,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             provider_hint="wiley",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1111/test",
                 allow_downloads=False,
@@ -51,8 +50,6 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertFalse(article.quality.has_fulltext)
@@ -88,9 +85,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             provider_hint="science",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1126/science.ady3136",
                 clients={
@@ -118,8 +113,6 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertFalse(article.quality.has_fulltext)
@@ -143,9 +136,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             provider_hint="science",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 asset_path = Path(tmpdir) / "science-figure.png"
                 asset_path.write_bytes(b"science-figure")
@@ -207,8 +198,6 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         },
                     ),
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(envelope.source, "science")
         self.assertIn(
@@ -239,9 +228,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             provider_hint="wiley",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 asset_path = Path(tmpdir) / "wiley-figure.png"
                 asset_path.write_bytes(b"wiley-figure")
@@ -295,8 +282,6 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "wiley_browser")
         self.assertIn(
@@ -322,9 +307,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             provider_hint="pnas",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 figure_path = Path(tmpdir) / "pnas-figure.png"
                 figure_path.write_bytes(b"pnas-figure")
@@ -388,8 +371,6 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "pnas")
         self.assertIn(
@@ -449,8 +430,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 ).to_article_model,
             },
         ]
-        original_resolve = paper_fetch.resolve_paper
-        try:
+        with mock.patch.object(resolution, "resolve_paper") as resolve:
             for case in cases:
                 with self.subTest(provider=case["provider_name"]):
                     resolved = paper_fetch.ResolvedQuery(
@@ -461,9 +441,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         provider_hint=case["provider_name"],
                         confidence=1.0,
                     )
-                    paper_fetch.resolve_paper = (
-                        lambda *args, _resolved=resolved, **kwargs: _resolved
-                    )
+                    resolve.return_value = resolved
                     with tempfile.TemporaryDirectory() as tmpdir:
                         asset_path = Path(tmpdir) / case["asset_name"]
                         asset_path.write_bytes(
@@ -545,8 +523,6 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                     self.assertNotIn(
                         f"![Figure 1]({case['remote_url']})", envelope.markdown
                     )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
     def test_browser_workflow_pdf_fallback_routes_skip_asset_downloads(
         self,
@@ -574,8 +550,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 "pnas",
             ),
         ]
-        original_resolve = paper_fetch.resolve_paper
-        try:
+        with mock.patch.object(resolution, "resolve_paper") as resolve:
             for (
                 provider_name,
                 doi,
@@ -592,9 +567,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         provider_hint=provider_name,
                         confidence=1.0,
                     )
-                    paper_fetch.resolve_paper = (
-                        lambda *args, resolved=resolved, **kwargs: resolved
-                    )
+                    resolve.return_value = resolved
                     raw_payload = _typed_payload(
                         provider=provider_name,
                         source_url=f"{landing_url}.pdf",
@@ -673,5 +646,3 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         ),
                         trace_facts(article.trace),
                     )
-        finally:
-            paper_fetch.resolve_paper = original_resolve

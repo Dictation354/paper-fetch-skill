@@ -22,6 +22,7 @@ from .models import (
     ContentAcceptanceStatus,
     FetchAcceptanceFacet,
     FetchAcceptanceStatus,
+    FormulaSummary,
     OutputAcceptanceFacet,
     OutputAcceptanceStatus,
 )
@@ -45,6 +46,27 @@ def _fetch_facet(
     return FetchAcceptanceFacet(status=status, code=code)
 
 
+def _formula_summary(quality: Quality) -> FormulaSummary | None:
+    losses = quality.semantic_losses
+    images = {
+        d["asset_id"]: d
+        for d in losses.formula_diagnostics
+        if d.get("asset_id") and d.get("formula_source")
+    }
+    conversions = losses.rejected_tex_count
+    if not images and not conversions:
+        return None
+    native = [d for d in images.values() if d["formula_source"] == "native_image"]
+    unknown = sum(d["formula_source"] == "unknown_image" for d in images.values())
+    return FormulaSummary(
+        native_image=len(native),
+        native_image_local=sum(bool(d.get("formula_local")) for d in native),
+        unknown_image=unknown,
+        conversion_fallback=conversions
+        + sum(d["formula_source"] == "conversion_fallback" for d in images.values()),
+    )
+
+
 def _content_facet(
     envelope: FetchEnvelope | None, quality: Quality
 ) -> ContentAcceptanceFacet:
@@ -60,6 +82,7 @@ def _content_facet(
         has_abstract=has_abstract,
         token_estimate=max(int(quality.token_estimate or 0), 0),
         semantic_losses=quality.semantic_losses,
+        formula_summary=_formula_summary(quality),
     )
 
 

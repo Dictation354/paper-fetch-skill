@@ -172,7 +172,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
     ProviderDefinition(
         catalog=ProviderSpec(
             name="elsevier",
-            browser_home_url="https://www.sciencedirect.com/",
             display_name="Elsevier",
             official=True,
             domains=("sciencedirect.com", "elsevier.com"),
@@ -402,7 +401,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
     ProviderDefinition(
         catalog=ProviderSpec(
             name="pnas",
-            browser_home_url="https://www.pnas.org/",
             display_name="PNAS",
             official=True,
             domains=("www.pnas.org", "pnas.org"),

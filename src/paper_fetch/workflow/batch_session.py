@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-import copy
 import threading
 import time
-from collections.abc import Callable, Iterator
-from contextlib import suppress
-from dataclasses import dataclass, replace
+from collections.abc import Callable
+from dataclasses import replace
 from pathlib import Path
-from typing import Any, Generic, TypeVar, cast
+from typing import Any, TypeVar, cast
 
 from ..http.transport import request_cancel_check
 from ..runtime import BatchProviderState, RuntimeContext
 from .batch_routing import (
-    _BatchRoutingItem,
+    GENERIC_BATCH_LANE,
+    CliBatchItem,
     deduplicate_batch_items,
     fanout_batch_items,
     provider_lane_limit,
@@ -27,52 +26,21 @@ from .batch_runner import (
     run_batch,
 )
 
-Item = TypeVar("Item", bound=_BatchRoutingItem)
 Result = TypeVar("Result")
 
 
-@dataclass(frozen=True, slots=True)
-class CliBatchItem:
-    """One 1-based CLI input plus its statically inferred scheduling lane."""
-
-    index: int
-    query: str
-    lane_key: str
-    attempt: int = 1
-    canonical_doi: str | None = None
-
-
-def resolve_batch_identity(
-    item: CliBatchItem,
-    *,
-    context: RuntimeContext,
-    resolver: Callable[..., Any],
-) -> CliBatchItem:
-    token = request_cancel_check.set(context.cancel_check)
-    try:
-        context.raise_if_cancelled()
-        context.report_progress("stage", stage="identity")
-        resolved = resolve_batch_item_routing(item, context=context, resolver=resolver)
-        context.raise_if_cancelled()
-        return resolved
-    finally:
-        context.close_browser_for_current_thread()
-        request_cancel_check.reset(token)
-
-
-class BatchExecutionSession(Generic[Item]):
-    """Share preparation/transport while keeping every logical request isolated."""
+class BatchExecutionSession:
+    """Own request contexts for identity resolution and deduplicated fetches."""
 
     def __init__(
         self,
         root: RuntimeContext,
-        items: list[Item],
         *,
         asset_profile: str | None = None,
         cancelled: Callable[[int], bool] | None = None,
         report: Callable[..., None] | None = None,
         share_navigation: bool = False,
-        download_dir_for_item: Callable[[Item], Path] | None = None,
+        download_dir_for_item: Callable[[CliBatchItem], Path] | None = None,
     ):
         self.root = root
         self.auth_failures: dict[Path, Exception] = {}
@@ -85,28 +53,33 @@ class BatchExecutionSession(Generic[Item]):
             browser_execution_seconds=0.0,
             browser_startup_seconds=0.0,
         )
-        self.duplicates: dict[int, tuple[Item, ...]] = {}
+        self.duplicates: dict[int, tuple[CliBatchItem, ...]] = {}
         self.cancelled = cancelled
 
-        def cancellation(item: Item) -> Callable[[], bool]:
-            return lambda: self.group_cancelled(item)
+        self._asset_profile = asset_profile
+        self._download_dir_for_item = download_dir_for_item
+        self._contexts: dict[int, RuntimeContext] = {}
 
-        self.contexts = {
-            item.index: root.new_request_context(
-                download_dir=download_dir_for_item(item)
-                if download_dir_for_item
-                else root.download_dir,
-                asset_profile=asset_profile,
+    def _context_for(self, item: CliBatchItem) -> RuntimeContext:
+        # Each index has one worker per phase. Fetch starts after resolution,
+        # so a representative can reuse the cache primed by its resolver.
+        context = self._contexts.get(item.index)
+        if context is None:
+            context = self.root.new_request_context(
+                download_dir=self._download_dir_for_item(item)
+                if self._download_dir_for_item
+                else self.root.download_dir,
+                asset_profile=self._asset_profile,
                 batch_providers=self.providers,
-                progress_callback=self._reporter(item) if report else None,
-                cancel_check=cancellation(item)
-                if cancelled is not None
-                else root.cancel_check,
+                progress_callback=self._reporter(item) if self.report else None,
+                cancel_check=(lambda: self.group_cancelled(item))
+                if self.cancelled is not None
+                else self.root.cancel_check,
             )
-            for item in items
-        }
+            self._contexts[item.index] = context
+        return context
 
-    def _reporter(self, item: Item) -> Callable[[str, dict[str, Any]], None]:
+    def _reporter(self, item: CliBatchItem) -> Callable[[str, dict[str, Any]], None]:
         def observe(event: str, data: dict[str, Any]) -> None:
             with self._timing_lock:
                 if data.get("stage") in {"executing_browser", "profile_wait_finished"}:
@@ -130,12 +103,11 @@ class BatchExecutionSession(Generic[Item]):
 
     def execute(
         self,
-        items: list[Item],
+        items: list[CliBatchItem],
         *,
-        resolve: Callable[[Item], Item],
-        fetch: Callable[[Item], Result],
+        fetch: Callable[[CliBatchItem, RuntimeContext], Result],
         classify: Callable[[Result], BatchFailure | None],
-        complete: Callable[[BatchItemResult[Item, Result]], None],
+        complete: Callable[[BatchItemResult[CliBatchItem, Result]], None],
         max_workers: int,
         cancel_event: threading.Event,
         pause_event: threading.Event,
@@ -143,17 +115,32 @@ class BatchExecutionSession(Generic[Item]):
     ) -> dict[str, float]:
         """Resolve, group, then fan out logical results in observed completion order."""
 
-        def identity_done(result: BatchItemResult[Item, Item]) -> None:
+        def resolve(item: CliBatchItem) -> CliBatchItem:
+            if item.lane_key != GENERIC_BATCH_LANE:
+                if self.report:
+                    self.report("stage", item.index, stage="identity")
+                return item
+            context = self._context_for(item)
+            token = request_cancel_check.set(context.cancel_check)
+            try:
+                context.raise_if_cancelled()
+                context.report_progress("stage", stage="identity")
+                resolved = resolve_batch_item_routing(item, context=context)
+                context.raise_if_cancelled()
+                return resolved
+            finally:
+                context.close_browser_for_current_thread()
+                request_cancel_check.reset(token)
+
+        def identity_done(result: BatchItemResult[CliBatchItem, CliBatchItem]) -> None:
             if result.status is BatchItemStatus.CANCELLED:
                 # A cancelled identity has no value to convert to a fetch result.
-                complete(cast(BatchItemResult[Item, Result], result))
+                complete(cast(BatchItemResult[CliBatchItem, Result], result))
 
-        def finished(owner: BatchItemResult[Item, Result]) -> None:
-            for result in self.fanout(owner):
-                complete(result)
-
-        def cancelled(item: Item) -> bool:
-            return self.contexts[item.index].cancelled
+        def finished(owner: BatchItemResult[CliBatchItem, Result]) -> None:
+            # Delivery reads the same outcome but commits each input independently.
+            for item in fanout_batch_items(owner.item, self.duplicates):
+                complete(replace(owner, item=item, lane_key=item.lane_key))
 
         identity_start = time.monotonic()
         resolved = run_batch(
@@ -164,7 +151,7 @@ class BatchExecutionSession(Generic[Item]):
             completion_callback=identity_done,
             cancel_event=cancel_event,
             pause_event=pause_event,
-            item_cancel_check=cancelled if controlled else None,
+            item_cancel_check=self.group_cancelled if controlled else None,
             cancel_escalation_callback=self.fence,
         )
         owners, self.duplicates = deduplicate_batch_items(
@@ -174,6 +161,12 @@ class BatchExecutionSession(Generic[Item]):
                 if r.status is not BatchItemStatus.CANCELLED
             ]
         )
+        duplicate_indexes = {
+            item.index for group in self.duplicates.values() for item in group
+        }
+        for index in duplicate_indexes:
+            if context := self._contexts.pop(index, None):
+                context.close()
         if self.report:
             for owner in owners:
                 for item in fanout_batch_items(owner, self.duplicates):
@@ -181,7 +174,7 @@ class BatchExecutionSession(Generic[Item]):
         fetch_start = time.monotonic()
         fetched = run_batch(
             owners,
-            fetch,
+            lambda item: fetch(item, self._context_for(item)),
             max_workers=max_workers,
             lane_key=lambda item: item.lane_key,
             lane_limits=lambda lane: provider_lane_limit(
@@ -191,12 +184,9 @@ class BatchExecutionSession(Generic[Item]):
             result_classifier=classify,
             cancel_event=cancel_event,
             pause_event=pause_event,
-            item_cancel_check=cancelled if controlled else None,
+            item_cancel_check=self.group_cancelled if controlled else None,
             cancel_escalation_callback=self.fence,
         )
-        duplicate_indexes = {
-            item.index for group in self.duplicates.values() for item in group
-        }
         for batch, queued in ((resolved, identity_start), (fetched, fetch_start)):
             for failure in batch.callback_failures:
                 raise RuntimeError(failure.message)
@@ -207,7 +197,7 @@ class BatchExecutionSession(Generic[Item]):
             )
         return self.timing
 
-    def group_cancelled(self, item: Item) -> bool:
+    def group_cancelled(self, item: CliBatchItem) -> bool:
         return bool(
             self.cancelled
             and all(
@@ -216,22 +206,10 @@ class BatchExecutionSession(Generic[Item]):
             )
         )
 
-    def fanout(
-        self, result: BatchItemResult[Item, Result]
-    ) -> Iterator[BatchItemResult[Item, Result]]:
-        for position, item in enumerate(
-            fanout_batch_items(result.item, self.duplicates)
-        ):
-            value = result.value
-            if position and value is not None:
-                with suppress(Exception):
-                    value = copy.deepcopy(value)
-            yield replace(result, item=item, lane_key=item.lane_key, value=value)
-
     def fence(self) -> None:
-        for context in self.contexts.values():
+        for context in tuple(self._contexts.values()):
             context.fence_commits()
 
     def close(self) -> None:
-        for context in self.contexts.values():
+        for context in tuple(self._contexts.values()):
             context.close()

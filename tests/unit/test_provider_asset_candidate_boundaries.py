@@ -167,20 +167,21 @@ def test_pnas_direct_download_precedes_browser_in_both_state_modes(
         ),
         ensure_runtime_ready=mock.Mock(),
         _build_shared_browser_image_fetcher=mock.Mock(return_value=fetcher),
-        _cached_browser_workflow_assets=mock.Mock(
-            return_value=[
-                {
-                    "kind": "figure",
-                    "url": url,
-                    "full_size_url": url,
-                    "section": "body",
-                }
-            ]
-        ),
     )
-    result = client.download_related_assets(
-        "10.1073/test", {}, raw, tmp_path, asset_profile="body"
-    )
+    with mock.patch(
+        "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
+        return_value=[
+            {
+                "kind": "figure",
+                "url": url,
+                "full_size_url": url,
+                "section": "body",
+            }
+        ],
+    ):
+        result = client.download_related_assets(
+            "10.1073/test", {}, raw, tmp_path, asset_profile="body"
+        )
     assert any(call["url"] == url for call in transport.calls)
     assert fetcher.call_count == int(direct_status == 403)
     assert not result["asset_failures"]

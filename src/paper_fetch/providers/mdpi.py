@@ -27,8 +27,7 @@ _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["mdpi"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-MDPI_BROWSER_PROFILE = browser_workflow.make_browser_profile(
-    "mdpi",
+MDPI_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_mdpi_authors.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
@@ -67,9 +66,8 @@ def _metadata_pdf_urls(metadata: Mapping[str, Any]) -> list[str]:
 
 
 class MdpiClient(browser_workflow.BrowserWorkflowClient):
-    name = MDPI_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = MDPI_BROWSER_PROFILE
-    route_order = ("article_html", "pdf_fallback", "metadata_only")
     article_asset_failure_warning = False
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:

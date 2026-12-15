@@ -44,8 +44,7 @@ ACS_SITE_RULE_OVERRIDES = {
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-ACS_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
-    "acs",
+ACS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_acs_html.extract_authors,
     policy=browser_workflow.BrowserWorkflowPolicy(
@@ -56,7 +55,7 @@ ACS_BROWSER_PROFILE = browser_workflow.make_atypon_browser_profile(
 
 
 class AcsClient(browser_workflow.BrowserWorkflowClient):
-    name = ACS_BROWSER_PROFILE.name
+    name = _PROVIDER_SPEC.name
     profile = ACS_BROWSER_PROFILE
 
 

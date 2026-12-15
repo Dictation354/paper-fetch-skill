@@ -74,15 +74,21 @@ def accepted_reading(record: ManifestRecord) -> ManifestRecord | None:
 
 
 def reading_candidates(
-    dois: set[str], root: Path
+    dois: set[str], root: Path, *, seen: set[str] | None = None
 ) -> Iterator[tuple[ManifestRecord, set[str], Path]]:
     for path, data in _manifest_files(root):
         acceptance = data.get("acceptance")
         identity = acceptance.get("identity") if isinstance(acceptance, dict) else None
         raw_doi = identity.get("doi") if isinstance(identity, dict) else None
+        if seen is not None and isinstance(identity, dict):
+            expected = identity.get("expected_doi")
+            if isinstance(expected, str):
+                seen.update(reading_dois(normalize_doi(expected)) & dois)
         if not isinstance(raw_doi, str):
             continue
         matches = reading_dois(normalize_doi(raw_doi)) & dois
+        if seen is not None:
+            seen.update(matches)
         if matches and (record := _accepted_record(data)) is not None:
             yield record, matches, path
 
@@ -96,7 +102,7 @@ def original_acquisition_time(record: ManifestRecord) -> datetime:
 
 
 def _find_verified_reading_records(
-    dois: Sequence[str], output_dirs: Sequence[Path]
+    dois: Sequence[str], output_dirs: Sequence[Path], *, seen: set[str] | None = None
 ) -> dict[str, tuple[ManifestRecord, Path]]:
     unresolved = set(dois)
     if not unresolved:
@@ -107,7 +113,7 @@ def _find_verified_reading_records(
     candidates = [
         (original_acquisition_time(record), record, matches, path, root)
         for root in roots
-        for record, matches, path in reading_candidates(unresolved, root)
+        for record, matches, path in reading_candidates(unresolved, root, seen=seen)
     ]
     results = {}
     for _, record, matches, path, root in sorted(
@@ -158,12 +164,12 @@ def _verified_receipt(record: ManifestRecord, path: Path) -> dict[str, Any]:
 
 
 def lookup_receipts(
-    dois: Sequence[str], output_dirs: Sequence[Path]
+    dois: Sequence[str], output_dirs: Sequence[Path], *, seen: set[str] | None = None
 ) -> dict[str, dict[str, Any]]:
     return {
         doi: _verified_receipt(record, path)
         for doi, (record, path) in _find_verified_reading_records(
-            dois, output_dirs
+            dois, output_dirs, seen=seen
         ).items()
     }
 

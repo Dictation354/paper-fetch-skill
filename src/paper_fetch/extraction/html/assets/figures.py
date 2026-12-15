@@ -392,7 +392,7 @@ def _image_is_formula_asset(image: Any) -> bool:
         return False
     return looks_like_formula_image(
         image,
-        formula_image_url_from_node(image, include_adjacent=True),
+        formula_image_url_from_node(image),
     )
 
 

@@ -9,7 +9,9 @@ from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.manifest import parse_manifest_record
 from paper_fetch.models import Asset
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.service import PaperFetchFailure
+from paper_fetch.workflow import resolution
 from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 from tests.support.wiley_page_assets import png_bytes
 
@@ -53,7 +55,7 @@ def archive_fetch(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(fetch_runner, "build_runtime_env", dict)
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     monkeypatch.setattr(
-        fetch_runner,
+        resolution,
         "resolve_paper",
         lambda query, **kwargs: sample_resolved_query(query),
     )
@@ -113,8 +115,22 @@ def test_batch_misses_skip_image_archive_without_asset_downloads(
     reuse.assert_not_called()
 
 
+@pytest.fixture
+def request_contexts(monkeypatch):
+    created = []
+    original = RuntimeContext.new_request_context
+
+    def create(root, **kwargs):
+        child = original(root, **kwargs)
+        created.append(child)
+        return child
+
+    monkeypatch.setattr(RuntimeContext, "new_request_context", create)
+    return created
+
+
 def test_batch_reuses_archive_before_resolution_and_fetches_only_misses(
-    archive_fetch, tmp_path, monkeypatch
+    archive_fetch, tmp_path, monkeypatch, request_contexts
 ):
     results, calls, invoke = archive_fetch
     other = "10.1000/other"
@@ -127,7 +143,7 @@ def test_batch_reuses_archive_before_resolution_and_fetches_only_misses(
         resolved.append(query)
         return sample_resolved_query(query)
 
-    monkeypatch.setattr(fetch_runner, "resolve_paper", resolve)
+    monkeypatch.setattr(resolution, "resolve_paper", resolve)
     queries = tmp_path / "papers.txt"
     queries.write_text(f"{DOI}\n{other}\n{DOI.upper()}\n{other}\n")
     args = ("fetch", "--query-file", str(queries), "--reuse-existing")
@@ -136,7 +152,10 @@ def test_batch_reuses_archive_before_resolution_and_fetches_only_misses(
     assert rows[1]["body_path"] == rows[3]["body_path"] == old["body_path"]
     assert rows[3]["query"] == DOI.upper()
     assert all("resumed_from" not in rows[i] for i in (2, 4))
+    assert len(request_contexts) == 2  # Both unresolved misses need identity lookup.
+    request_contexts.clear()
     assert all("resumed_from" in row for row in invoke(*args))
+    assert request_contexts == []
     assert calls == [DOI, other]
     assert DOI not in resolved and DOI.upper() not in resolved
 
@@ -348,7 +367,7 @@ def test_new_assets_are_isolated_when_falling_back(archive_fetch):
 
 
 def test_batch_fallback_deduplicates_and_resume_rechecks_original_request(
-    tmp_path, archive_fetch
+    tmp_path, archive_fetch, request_contexts
 ):
     results, calls, invoke = archive_fetch
     results[DOI] = ("complete", "Archived body", None)
@@ -370,7 +389,9 @@ def test_batch_fallback_deduplicates_and_resume_rechecks_original_request(
     prior = Path(first[1]["manifest_path"]).parents[1].name
 
     results[pending] = ("complete", "Pending body", None)
+    request_contexts.clear()
     resumed = {row["index"]: row for row in invoke(*args, "--resume-run", prior)}
+    assert len(request_contexts) == 1
     assert calls == [DOI, DOI, pending, pending]
     assert all(resumed[i]["resumed_from"]["run_id"] == prior for i in (1, 2))
     assert all(

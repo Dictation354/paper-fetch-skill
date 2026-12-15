@@ -20,6 +20,7 @@ from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.royalsocietypublishing import RoyalsocietypublishingClient
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
     _typed_raw_payload,
@@ -619,7 +620,7 @@ def test_metadata_only_route_contract_is_service_fallback_after_provider_failure
         fetch_seeded_browser_pdf_payload=pdf,
     )
     monkeypatch.setattr(
-        service,
+        resolution,
         "resolve_paper",
         lambda *args, **kwargs: service.ResolvedQuery(
             query=doi,

@@ -452,6 +452,19 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
 
         self.assertIn("![Formula](https://media.springernature.com/", markdown_text)
         self.assertIn("_IEq1_HTML.jpg", markdown_text)
+        formulas = _springer_assets.extract_html_assets(
+            html_path.read_text(),
+            "https://www.nature.com/articles/nature13376",
+            asset_profile="body",
+        )
+        self.assertTrue(
+            any(
+                a["kind"] == "formula"
+                and "_IEq1_HTML.jpg" in a["url"]
+                and a["formula_source"] == "native_image"
+                for a in formulas
+            )
+        )
 
     def test_old_nature_downloaded_body_figures_inline_without_trailing_figures_block(
         self,

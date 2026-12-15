@@ -555,6 +555,8 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 <a id="rule-preserve-formula-image-fallbacks"></a>
 ### HTML 公式图片 fallback 必须保留并进入资产链路
 
+- 每个公式仅按其所属源节点和对应图片关系计一次。预览与原图共享身份，不同节点即使使用同一 URL 也分别计数。结构化表达成功时不计备用图片。原生图片继续计入 `formula_fallback_count`。仅在本地文件通过真实性、占位图及质量审计后免除此项降级，严格原图要求和其他质量规则独立生效。空 MathML、仅有展示字形或来源不明的图片保守降级。图片索引与公式诊断保留 `formula_source` 和 `formula_local`，旧数据缺少证据时不提升等级。
+- AMS 在图注和表注转成文字前保留公式节点的身份及候选，弹窗原图与同一容器的预览图合并。Wiley 优先恢复同节点 MathJax 原始 MathML，仅在同一次导航的主文档响应通过身份与访问检查且官方图片一一对应时补齐空表达。
 - HTML 中的 MathML、publisher fallback span、inline equation image 和 display equation image 要尽量转成可读公式；如果 MathML 无法转换或公式本来只以图片存在，就保留 `![Formula](...)`，并把它作为 `kind="formula"` 的正文资产候选进入下载和本地链接改写流程。
 - Annual Reviews 的 `.disp-formula img` 根相对路径按原文 URL 补成绝对链接，保留正文编号及位置。新样本 [`annurev-control-090419-075625`](../tests/fixtures/golden_criteria/10.1146_annurev-control-090419-075625/original.html) 的公式 1、2 是 GIF，[`专项回放`](../tests/golden/test_annualreviews_provider.py) 验证链接和身份；人工转录见同目录 `reviewed-equations.json`，不宣称 OCR 或 LaTeX 转换。
 - Annual Reviews 图注子树的公式图片只在图注内渲染，不作为该 figure 的独立主图再次枚举；渲染副本预先保留图注 Markdown，原 DOM 仍供公式资产发现使用。不按全文 URL 去重，其他源对象中合法复用的图片仍按源次数保留。`annurev-control-090419-075625` 的全部 128 幅独立公式图片（含 Figure 3 图注 124–127）、主图源顺序与 138 条书目见 [`对象回归`](../tests/golden/test_annualreviews_object_ownership.py)。
@@ -738,7 +740,7 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
   - real Elsevier XML 覆盖 display formula 渲染为公式块；`uclim` 样本锁住两个 locator 公式分别映射到官方 fx1/fx2 图片；两个 scenario 分别锁住 inline/display 混排和 conversion failure 占位分支。
 - 边界说明：
   - 这条规则不是保证所有 Elsevier MathML 都能被完美转成 LaTeX。
-  - locator 图片属于诚实的保真 fallback，不做 OCR、不伪造 LaTeX：每张图片计一次 `formula_fallback_count`，不计 `formula_missing_count`，文章总体质量仍为 `degraded`。
+  - locator 图片属于诚实的保真 fallback，不做 OCR、不伪造 LaTeX：每张图片计一次 `formula_fallback_count`，不计 `formula_missing_count`，仅保留远程图片时仍为 `degraded`。
   - 公式上下文中的 `fx*` 按正文 `image` 处理；普通附录 Figure 使用的 `fx*` 仍保持 `appendix_image`，不能因公式兼容逻辑改变其位置或分类。
   - 它约束的是“行内和 display 数学不能混渲，失败时不能静默丢失”；源 TeX 保留及转换处理见 [源 TeX 保真与 MathML 转换边界](#rule-formula-latex-normalization)。
 

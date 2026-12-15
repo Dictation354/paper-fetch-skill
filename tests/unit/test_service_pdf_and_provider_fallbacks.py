@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from unittest import mock
+
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -17,9 +20,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1016/test",
                 clients={
@@ -54,8 +55,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertIn(
@@ -134,9 +133,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
             provider_hint="wiley",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1111/test",
@@ -193,8 +190,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                 downloaded = Path(tmpdir) / "Example_unknown_Wiley_PDF_Article.pdf"
                 self.assertTrue(downloaded.exists())
                 self.assertTrue(downloaded.read_bytes().startswith(b"%PDF"))
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "wiley_browser")
         self.assertTrue(article.quality.has_fulltext)
@@ -231,9 +226,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
             provider_hint="wiley",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1111/scanned",
@@ -279,8 +272,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                         ),
                     },
                 )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "wiley_browser")
         self.assertFalse(article.quality.has_fulltext)
@@ -349,9 +340,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
             confidence=1.0,
         )
         official_article = sample_article()
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1016/test",
@@ -393,8 +382,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                 )
                 downloaded = Path(tmpdir) / "unknown_unknown_Example_Article.pdf"
                 self.assertTrue(downloaded.exists())
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIn(
             trace_facts(trace_event("download", "custompdf", "saved")),
@@ -416,9 +403,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
             provider_hint="wiley",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1111/test",
@@ -470,8 +455,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                 )
                 downloaded = Path(tmpdir) / "Example_unknown_Wiley_PDF_Article.pdf"
                 self.assertFalse(downloaded.exists())
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertTrue(article.quality.has_fulltext)
         self.assertIn(
@@ -496,9 +479,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
             provider_hint="wiley",
             confidence=1.0,
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             article = fetch_paper_model(
                 "10.1111/test",
                 allow_downloads=False,
@@ -526,8 +507,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                     ),
                 },
             )
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertEqual(article.source, "crossref_meta")
         self.assertFalse(article.quality.has_fulltext)
@@ -604,9 +583,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                 },
             }
         )
-        original_resolve = paper_fetch.resolve_paper
-        try:
-            paper_fetch.resolve_paper = lambda *args, **kwargs: resolved
+        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
                 article = fetch_paper_model(
                     "10.1007/test",
@@ -644,8 +621,6 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                 self.assertIn("![Figure 1](", markdown)
                 self.assertIn(str(asset_path), markdown)
                 self.assertNotIn("## Figures", markdown)
-        finally:
-            paper_fetch.resolve_paper = original_resolve
 
         self.assertIn(
             trace_facts(trace_event("fulltext", "springer_html", "ok")),

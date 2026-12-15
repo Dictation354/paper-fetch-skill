@@ -37,6 +37,7 @@ from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.reason_codes import BROWSER_CONTEXT_CREATE_FAILED, RATE_LIMITED
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import (
     AssetAcceptanceStatus,
     OverallAcceptanceStatus,
@@ -49,7 +50,7 @@ def resolved_cli_identity(monkeypatch):
     from tests.support.fetch_fixtures import sample_resolved_query
 
     monkeypatch.setattr(
-        fetch_runner, "resolve_paper", lambda q, **kw: sample_resolved_query(q)
+        resolution, "resolve_paper", lambda q, **kw: sample_resolved_query(q)
     )
 
 
@@ -897,7 +898,7 @@ def test_batch_resolution_and_queue_time_do_not_consume_fetch_deadline(
 
     monkeypatch.setattr(runtime_module.time, "monotonic", lambda: clock[0])
     with (
-        mock.patch.object(fetch_runner, "resolve_paper", side_effect=resolve),
+        mock.patch.object(resolution, "resolve_paper", side_effect=resolve),
         mock.patch.object(fetch_runner, "run_single_fetch", side_effect=run_single),
         mock.patch(
             "paper_fetch.runtime.build_http_transport_for_context",
@@ -1007,7 +1008,6 @@ def test_batch_results_conflict_suggests_explicit_new_path_and_overwrite(
 def test_science_occupancy_retains_resolved_identity_and_trace(
     batch, monkeypatch, tmp_path, capsys
 ):
-    from paper_fetch import service
     from paper_fetch.config import XDG_DATA_HOME_ENV_VAR
     from paper_fetch.providers import _pdf_common
     from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
@@ -1063,8 +1063,7 @@ def test_science_occupancy_retains_resolved_identity_and_trace(
             candidates=[],
         )
 
-    monkeypatch.setattr(fetch_runner, "resolve_paper", resolve)
-    monkeypatch.setattr(service, "resolve_paper", resolve)
+    monkeypatch.setattr(resolution, "resolve_paper", resolve)
     command = ["fetch", "--output-dir", str(tmp_path)]
     if batch:
         queries = tmp_path / "queries.txt"
@@ -1258,9 +1257,6 @@ def test_batch_duplicate_cancellation_preserves_other_dependants(
         return _envelope()
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
-    monkeypatch.setattr(
-        fetch_runner, "resolve_batch_identity", lambda item, **_kwargs: item
-    )
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1000/acceptance\n10.1000/acceptance\n")
     cli.main(
@@ -1324,9 +1320,6 @@ def test_batch_progress_reports_out_of_order_before_final_manifest(
 
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     monkeypatch.setattr(FetchProgress, "emit", emit)
-    monkeypatch.setattr(
-        fetch_runner, "resolve_batch_identity", lambda item, **_kwargs: item
-    )
     queries = tmp_path / "queries.txt"
     queries.write_text("10.1000/first\n10.1000/second\n")
     cli.main(
@@ -1452,7 +1445,7 @@ def test_cancellation_during_identity_closes_browser_on_owning_worker(
     def fetch(*_args, **_kwargs):
         return _envelope()
 
-    monkeypatch.setattr(fetch_runner, "resolve_paper", resolve)
+    monkeypatch.setattr(resolution, "resolve_paper", resolve)
     monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
     queries = tmp_path / "queries.txt"
     queries.write_text("cancel during identity\n10.1111/other\n")
@@ -1613,9 +1606,6 @@ def test_delivery_allows_next_dispatch_and_control(tmp_path, monkeypatch, capsys
     monkeypatch.setattr(FetchProgress, "start_control", capture)
     monkeypatch.setattr(delivery, "_write_cli_receipt", blocked)
     monkeypatch.setattr(fetch_runner, "run_single_fetch", fetch)
-    monkeypatch.setattr(
-        fetch_runner, "resolve_batch_identity", lambda item, **kwargs: item
-    )
     command = _batch_command(
         ["10.1000/first", "10.1000/second"],
         options=contracts.FetchExecutionOptions(
@@ -1658,9 +1648,6 @@ def test_delivery_failure_never_publishes_success(tmp_path, monkeypatch, capsys)
         fetch_runner,
         "run_single_fetch",
         lambda *a, **kw: delivery_io.SingleFetchResult(_envelope()),
-    )
-    monkeypatch.setattr(
-        fetch_runner, "resolve_batch_identity", lambda item, **kwargs: item
     )
     command = _batch_command(
         ["10.1000/acceptance"],

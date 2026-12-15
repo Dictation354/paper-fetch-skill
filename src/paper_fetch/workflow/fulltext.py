@@ -64,11 +64,10 @@ from ..utils import (
 )
 from .metadata import fetch_metadata_for_resolved_query, metadata_from_resolution
 from .rendering import finalize_article
-from .resolution import resolve_paper
+from .resolution import resolve_query_with_session_cache
 from .routing import (
     build_official_provider_candidate_evidence,
     provider_allowed,
-    resolve_query_with_session_cache,
 )
 from .shared import events_for_failure
 from .types import FetchStrategy, PaperFetchFailure
@@ -609,7 +608,11 @@ def _fallback_to_metadata_only(
         )
     if not strategy.allow_metadata_only_fallback:
         if provider_failure is not None:
-            raise PaperFetchFailure.from_provider_failure(provider_failure)
+            raise PaperFetchFailure.from_provider_failure(
+                provider_failure.with_updates(
+                    trace=merge_trace(events, trace, provider_failure.trace)
+                )
+            )
         raise PaperFetchFailure(
             ERROR, "Full text was not available and metadata-only fallback is disabled."
         )
@@ -641,7 +644,6 @@ def fetch_article(
     *,
     strategy: FetchStrategy,
     context: RuntimeContext,
-    resolve_paper_fn=None,
 ) -> ArticleModel:
     runtime = context
     assert runtime.env is not None
@@ -649,14 +651,9 @@ def fetch_article(
     assert runtime.artifact_store is not None
     runtime.fetch_trace = []
     client_registry = runtime.get_clients()
-    resolver = resolve_paper_fn or resolve_paper
     runtime.raise_if_cancelled()
     runtime.report_progress("stage", stage="identity")
-    resolved = resolve_query_with_session_cache(
-        query,
-        resolver=resolver,
-        context=runtime,
-    )
+    resolved = resolve_query_with_session_cache(query, context=runtime)
     events: list[TraceEvent] = [
         resolve_event(
             resolved.query_kind, duration_ms=getattr(resolved, "duration_ms", None)

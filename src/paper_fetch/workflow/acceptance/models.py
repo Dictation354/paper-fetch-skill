@@ -104,6 +104,13 @@ class FetchAcceptanceFacet(_AcceptanceModel):
     code: str | None = None
 
 
+class FormulaSummary(_AcceptanceModel):
+    native_image: int = Field(ge=0)
+    native_image_local: int = Field(ge=0)
+    conversion_fallback: int = Field(ge=0)
+    unknown_image: int = Field(ge=0)
+
+
 class ContentAcceptanceFacet(_AcceptanceModel):
     requested: bool = True
     status: ContentAcceptanceStatus
@@ -111,6 +118,7 @@ class ContentAcceptanceFacet(_AcceptanceModel):
     has_abstract: bool
     token_estimate: int = Field(default=0, ge=0)
     semantic_losses: SemanticLosses = Field(default_factory=SemanticLosses)
+    formula_summary: FormulaSummary | None = None
 
     @model_validator(mode="after")
     def validate_content_status(self) -> ContentAcceptanceFacet:

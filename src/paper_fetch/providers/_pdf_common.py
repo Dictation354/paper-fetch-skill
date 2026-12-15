@@ -764,10 +764,6 @@ def render_pdf_markdown_result(
     )
 
 
-def render_pdf_markdown(pdf_path: Path) -> str:
-    return render_pdf_markdown_result(pdf_path).markdown_text
-
-
 def looks_like_pdf_payload(
     content_type: str | None, payload: bytes, final_url: str | None = None
 ) -> bool:

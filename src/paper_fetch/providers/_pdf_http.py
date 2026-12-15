@@ -211,6 +211,22 @@ def fetch_pdf_over_http(
     springer = request.provider_name == "springer" and context is not None
 
     for attempt_index, url in enumerate(candidate_urls):
+        if request.provider_name == "copernicus" and last_failure is not None:
+            candidate_transfers.append(
+                {
+                    "code": last_failure.kind,
+                    **{
+                        key: last_failure.details[key]
+                        for key in (
+                            "status",
+                            "error_category",
+                            "retryable",
+                            "retry_after_seconds",
+                        )
+                        if key in last_failure.details
+                    },
+                }
+            )
         try:
             active_timeout = _remaining_pdf_timeout_seconds(
                 context, request_deadline, maximum=timeout
@@ -303,6 +319,11 @@ def fetch_pdf_over_http(
                 artifact_dir, exc.body, context=context, attempt_index=attempt_index
             )
             failure_details = details or {"source_url": redact_url_for_diagnostics(url)}
+            if request.provider_name == "copernicus":
+                if exc.retryable is not None:
+                    failure_details["retryable"] = exc.retryable
+                if exc.retry_after_seconds is not None:
+                    failure_details["retry_after_seconds"] = exc.retry_after_seconds
             if time.monotonic() >= request_deadline:
                 timeout_details = failure_details
                 break
@@ -412,7 +433,7 @@ def fetch_pdf_over_http(
             continue
 
     download_facts: dict[str, Any] = {"download_ms": round(download_ns / 1_000_000, 3)}
-    if springer:
+    if springer or candidate_transfers:
         download_facts["candidate_transfers"] = candidate_transfers
     if timeout_details is not None:
         raise _pdf_timeout_failure(
@@ -424,6 +445,6 @@ def fetch_pdf_over_http(
         raise PdfFetchFailure(
             "empty_pdf_attempts", "No PDF fallback candidates were attempted."
         )
-    if springer:
+    if springer or candidate_transfers:
         last_failure.details.update(download_facts)
     raise last_failure

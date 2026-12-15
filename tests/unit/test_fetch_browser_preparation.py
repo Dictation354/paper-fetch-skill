@@ -13,7 +13,8 @@ from paper_fetch.delivery import manifest_io as delivery_io
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.providers.browser_runtime import api, preparation
 from paper_fetch.runtime import RuntimeContext
-from tests.support.fetch_fixtures import sample_article
+from paper_fetch.workflow import resolution
+from tests.support.fetch_fixtures import sample_article, sample_resolved_query
 
 _PREPARE_FETCH_BROWSER = preparation.FetchBrowserPreparation.prepare
 
@@ -49,15 +50,16 @@ def test_cli_batch_prepares_before_scheduling_and_children_inherit(
 
     monkeypatch.setattr(service, "fetch_article", fetch_article)
 
-    def resolve(item, **_kwargs):
-        return item
-
     def fetch(_args, *, context, query, **_kwargs):
         result = service.fetch_paper(query, context=context)
         context.prepare_fetch_browser()
         return delivery_io.SingleFetchResult(result)
 
-    monkeypatch.setattr(fetch_runner, "resolve_batch_identity", resolve)
+    monkeypatch.setattr(
+        resolution,
+        "resolve_paper",
+        lambda query, **kwargs: sample_resolved_query(query),
+    )
     monkeypatch.setattr(fetch_runner, "_run_single_fetch_with_context", fetch)
     command = commands.BatchFetchCommand(
         queries=("10.1000/one", "10.1000/two"),
@@ -116,7 +118,7 @@ def test_request_cancellation_during_preparation_propagates(prepare):
 def test_static_status_resolve_and_help_do_not_prepare(prepare, monkeypatch):
     from paper_fetch.providers.browser_runtime import probe_runtime_status
 
-    monkeypatch.setattr(service, "workflow_resolve_paper", lambda *_a, **_kw: None)
+    monkeypatch.setattr(resolution, "resolve_paper", lambda *_a, **_kw: None)
     with RuntimeContext(env={}) as context:
         service.resolve_paper("10.1000/example", context=context)
     probe_runtime_status({}, provider="science")

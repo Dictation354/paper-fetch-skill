@@ -7,14 +7,13 @@ from pathlib import Path
 
 import pytest
 
-from paper_fetch import cli, service
-from paper_fetch.cli import fetch_runner
+from paper_fetch import cli
 from paper_fetch.providers.browser_runtime import html_page as browser_page
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.workflow import supplementary
+from paper_fetch.workflow import resolution, supplementary
 from tests.support.supplementary import DOI, html_page
 
 
@@ -86,13 +85,12 @@ def supplementary_server(monkeypatch, request):
         "landing_page_url": base + "/article",
     }
     monkeypatch.setattr(
-        service,
+        resolution,
         "resolve_paper",
         lambda query, **kwargs: ResolvedQuery(
             query=query, query_kind="doi", doi=doi, provider_hint=provider
         ),
     )
-    monkeypatch.setattr(fetch_runner, "resolve_paper", service.resolve_paper)
     monkeypatch.setattr(
         supplementary,
         "fetch_metadata_for_resolved_query",

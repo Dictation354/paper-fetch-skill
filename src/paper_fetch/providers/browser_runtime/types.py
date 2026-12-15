@@ -99,7 +99,6 @@ class BrowserFetchedHtml:
     title: str | None
     summary: str
     browser_context_seed: Mapping[str, Any]
-    image_payload: Mapping[str, Any] | None = None
     diagnostics: Mapping[str, Any] | None = None
 
 

@@ -2,11 +2,13 @@
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope, Quality, RenderOptions
+from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.plos import PlosClient, parse_plos_xml
-from paper_fetch.workflow.rendering import rewrite_markdown_asset_links
+from paper_fetch.workflow.rendering import (
+    rewrite_markdown_asset_links,
+)
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_dir_for_doi
 from tests.support._paper_fetch_support import FixtureHtmlTransport
@@ -23,6 +25,7 @@ def test_captured_plos_partial_formulas_keep_identity_in_saved_markdown(
     )
     formulas = [a for a in extracted.assets if a.get("kind") == "formula"]
     assert len(formulas) == 7
+    assert {a["formula_source"] for a in formulas} == {"native_image"}
     downloads = []
     for index, asset in enumerate(formulas[:downloaded_count], 1):
         original = next(
@@ -48,6 +51,24 @@ def test_captured_plos_partial_formulas_keep_identity_in_saved_markdown(
     article = PlosClient(FixtureHtmlTransport({}), {}).to_article_model(
         {}, payload, downloaded_assets=downloads
     )
+    from paper_fetch.artifacts import ArtifactStore
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import capture_asset_context
+
+    with RuntimeContext(env={}, asset_profile="body") as context:
+        capture_asset_context(
+            article, payload.content, provider="plos", client=None, context=context
+        )
+    ArtifactStore.from_download_dir(tmp_path).audit_article_assets(
+        article, asset_profile="body"
+    )
+    losses = article.quality.semantic_losses
+    assert losses.formula_fallback_count == 7
+    assert (
+        sum(d.get("formula_local", False) for d in losses.formula_diagnostics)
+        == downloaded_count
+    )
+    assert losses.degraded_formulas == (downloaded_count < 7)
     markdown = article.to_ai_markdown(
         include_refs="all", max_tokens="full_text", asset_profile="body"
     )
@@ -60,7 +81,6 @@ def test_captured_plos_partial_formulas_keep_identity_in_saved_markdown(
             quality=Quality(has_fulltext=True),
         ),
         target_path=tmp_path / "article.md",
-        render=RenderOptions(),
     )
     assert [i.url for i in iter_markdown_images(saved) if i.alt == "Formula"] == [
         f"e00{index}.png" if index <= downloaded_count else asset["link"]

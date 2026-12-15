@@ -298,12 +298,12 @@ def extract_doi_from_url(url: str | None) -> str | None:
 
 
 def infer_provider_from_doi(doi: str | None) -> str | None:
-    from .provider_catalog import identity_ordered_provider_specs
+    from .provider_catalog import ordered_provider_specs
 
     normalized = normalize_doi(doi)
     matches = [
         (len(prefix), -spec.status_order, spec.name)
-        for spec in identity_ordered_provider_specs()
+        for spec in ordered_provider_specs()
         for raw_prefix in spec.doi_prefixes
         if (prefix := str(raw_prefix or "").strip().lower())
         and normalized.startswith(prefix)
@@ -314,7 +314,7 @@ def infer_provider_from_doi(doi: str | None) -> str | None:
 
 
 def infer_provider_from_publisher(publisher: str | None) -> str | None:
-    from .provider_catalog import identity_ordered_provider_specs
+    from .provider_catalog import ordered_provider_specs
 
     if not publisher:
         return None
@@ -322,7 +322,7 @@ def infer_provider_from_publisher(publisher: str | None) -> str | None:
     global PUBLISHER_PROVIDER_MAP
     if PUBLISHER_PROVIDER_MAP is None:
         PUBLISHER_PROVIDER_MAP = {}
-        for spec in identity_ordered_provider_specs():
+        for spec in ordered_provider_specs():
             for alias in (spec.display_name, *spec.publisher_aliases):
                 normalized_alias = normalize_journal_name(alias)
                 if normalized_alias:
@@ -332,7 +332,7 @@ def infer_provider_from_publisher(publisher: str | None) -> str | None:
 
 def infer_provider_from_url(url: str | None) -> str | None:
     from .provider_catalog import (
-        identity_ordered_provider_specs,
+        ordered_provider_specs,
         provider_domain_matches,
     )
 
@@ -340,7 +340,7 @@ def infer_provider_from_url(url: str | None) -> str | None:
         return None
     parsed = urllib.parse.urlparse(url)
     hostname = (parsed.hostname or "").lower()
-    for spec in identity_ordered_provider_specs():
+    for spec in ordered_provider_specs():
         if provider_domain_matches(spec.name, hostname):
             if spec.name == "innovation":
                 # This publisher also links articles served by Elsevier.
