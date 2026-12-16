@@ -615,7 +615,12 @@ def extract_figure_assets(html_text: str, source_url: str) -> list[dict[str, str
     return fallback_assets
 
 
-def extract_full_size_figure_image_url(html_text: str, source_url: str) -> str | None:
+def extract_full_size_figure_image_url(
+    html_text: str,
+    source_url: str,
+    *,
+    promote: Callable[[str], str | None] | None = None,
+) -> str | None:
     metadata = parse_html_metadata(html_text, source_url)
     raw_meta = metadata.get("raw_meta") if isinstance(metadata, Mapping) else {}
     if isinstance(raw_meta, Mapping):
@@ -628,6 +633,7 @@ def extract_full_size_figure_image_url(html_text: str, source_url: str) -> str |
                     return candidate
 
     soup = BeautifulSoup(html_text, choose_parser())
+    promoted_candidate = None
     fallback_candidate = None
     seen: set[str] = set()
     for tag in soup.find_all(["img", "source"]):
@@ -648,9 +654,11 @@ def extract_full_size_figure_image_url(html_text: str, source_url: str) -> str |
         seen.add(absolute_candidate)
         if looks_like_full_size_asset_url(absolute_candidate.lower()):
             return absolute_candidate
+        if promote is not None and promoted_candidate is None:
+            promoted_candidate = promote(absolute_candidate)
         if fallback_candidate is None:
             fallback_candidate = absolute_candidate
-    return fallback_candidate
+    return promoted_candidate or fallback_candidate
 
 
 def figure_download_candidates(

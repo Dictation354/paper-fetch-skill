@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
-from ...models import (
+from ...models.schema import (
     Asset,
     AssetProfile,
     AssetQualitySummary,

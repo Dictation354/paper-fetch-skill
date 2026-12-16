@@ -4,7 +4,10 @@ import unittest
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.extraction.html._runtime import body_metrics
-from paper_fetch.providers import _springer_dom, _springer_markdown, browser_workflow
+from paper_fetch.providers import _springer_dom, _springer_markdown
+from paper_fetch.providers.browser_workflow.html_extraction import (
+    extract_atypon_browser_workflow_markdown,
+)
 from paper_fetch.quality.html_availability import (
     assess_html_fulltext_availability,
 )
@@ -128,7 +131,7 @@ def _extract_browser_workflow_markdown(
     *,
     metadata: dict[str, str] | None = None,
 ):
-    return browser_workflow.extract_atypon_browser_workflow_markdown(
+    return extract_atypon_browser_workflow_markdown(
         html_text,
         source_url,
         publisher,

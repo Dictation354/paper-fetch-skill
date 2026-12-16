@@ -8,7 +8,6 @@ element semantics instead of ad-hoc paper-specific checks.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
 
 from ..reason_codes import METADATA_ONLY
 from ..utils import normalize_text
@@ -57,137 +56,32 @@ def format_elsevier_reference(
     return raw
 
 
-@dataclass(frozen=True)
-class ElsevierElementRule:
-    category: str
-    handler: str
-    markdown_behavior: str
-    notes: str = ""
-
-
-ELSEVIER_ELEMENT_RULES: dict[str, ElsevierElementRule] = {
-    "conflict-of-interest": ElsevierElementRule(
-        "structure", "section", "render declaration heading and paragraphs"
-    ),
-    "acknowledgment": ElsevierElementRule(
-        "structure", "section", "render acknowledgment heading and paragraphs"
-    ),
-    "sections": ElsevierElementRule(
-        category="structure",
-        handler="container",
-        markdown_behavior="recurse into child sections",
-    ),
-    "section": ElsevierElementRule(
-        category="structure",
-        handler="section",
-        markdown_behavior="render heading from section-title/title and recurse",
-    ),
-    "appendices": ElsevierElementRule(
-        category="structure",
-        handler="container",
-        markdown_behavior="recurse with appendix context",
-    ),
-    "appendix": ElsevierElementRule(
-        category="structure",
-        handler="container",
-        markdown_behavior="recurse with appendix context",
-    ),
-    "abstract-sec": ElsevierElementRule(
-        category="structure",
-        handler="section",
-        markdown_behavior="render abstract subsection heading and recurse",
-    ),
-    "data-availability": ElsevierElementRule(
-        category="structure",
-        handler="section",
-        markdown_behavior="render heading from section-title/title and recurse",
-    ),
-    "para": ElsevierElementRule(
-        category="text",
-        handler="paragraph",
-        markdown_behavior="render inline text and nested display children",
-    ),
-    "simple-para": ElsevierElementRule(
-        category="text",
-        handler="paragraph",
-        markdown_behavior="render inline text and nested display children",
-    ),
-    "display": ElsevierElementRule(
-        category="compound",
-        handler="display",
-        markdown_behavior="dispatch to figure/table/supplement/formula handlers",
-        notes="display is a container, not a formula by default",
-    ),
-    "figure": ElsevierElementRule(
-        category="figure",
-        handler="figure",
-        markdown_behavior="render via registered image asset",
-    ),
-    "table": ElsevierElementRule(
-        category="table",
-        handler="table",
-        markdown_behavior="render as markdown table",
-    ),
-    "e-component": ElsevierElementRule(
-        category="supplementary",
-        handler="supplementary",
-        markdown_behavior="collect into Supplementary Materials, omit from body",
-    ),
-    "formula": ElsevierElementRule(
-        category="formula",
-        handler="formula",
-        markdown_behavior="render display math",
-    ),
-    "inline-formula": ElsevierElementRule(
-        category="formula",
-        handler="inline_formula",
-        markdown_behavior="render inline math",
-    ),
-    "math": ElsevierElementRule(
-        category="formula",
-        handler="math",
-        markdown_behavior="render MathML to LaTeX",
-    ),
-    "tex-math": ElsevierElementRule(
-        category="formula",
-        handler="tex_math",
-        markdown_behavior="render TeX directly",
-    ),
-    "cross-ref": ElsevierElementRule(
-        category="reference",
-        handler="inline_reference",
-        markdown_behavior="keep inline text; figures handled separately",
-    ),
-    "cross-refs": ElsevierElementRule(
-        category="reference",
-        handler="inline_reference",
-        markdown_behavior="keep inline text; figures handled separately",
-    ),
-    "section-title": ElsevierElementRule(
-        category="text",
-        handler="inline_text",
-        markdown_behavior="used as heading source",
-    ),
-    "caption": ElsevierElementRule(
-        category="text",
-        handler="inline_text",
-        markdown_behavior="render as caption text",
-    ),
-    "label": ElsevierElementRule(
-        category="text",
-        handler="inline_text",
-        markdown_behavior="render as figure/table/e-component label",
-    ),
-    "link": ElsevierElementRule(
-        category="linkage",
-        handler=METADATA_ONLY,
-        markdown_behavior="used to resolve assets; not rendered inline",
-    ),
-    "alt-text": ElsevierElementRule(
-        category="metadata",
-        handler=METADATA_ONLY,
-        markdown_behavior="descriptive metadata only",
-    ),
+ELSEVIER_ELEMENT_HANDLERS = {
+    "conflict-of-interest": "section",
+    "acknowledgment": "section",
+    "sections": "container",
+    "section": "section",
+    "appendices": "container",
+    "appendix": "container",
+    "abstract-sec": "section",
+    "data-availability": "section",
+    "para": "paragraph",
+    "simple-para": "paragraph",
+    "display": "display",
+    "figure": "figure",
+    "table": "table",
+    "e-component": "supplementary",
+    "formula": "formula",
+    "inline-formula": "inline_formula",
+    "math": "math",
+    "tex-math": "tex_math",
+    "cross-ref": "inline_reference",
+    "cross-refs": "inline_reference",
+    "section-title": "inline_text",
+    "caption": "inline_text",
+    "label": "inline_text",
+    "link": METADATA_ONLY,
+    "alt-text": METADATA_ONLY,
 }
 
 ELSEVIER_DECLARATION_ELEMENTS = frozenset(
@@ -248,17 +142,6 @@ _SUPPLEMENTARY_ASSET_PATTERN = _elsevier_asset_prefix_pattern(
     ELSEVIER_ASSET_PREFIX_BY_KIND["supplementary"],
     fullmatch=True,
 )
-
-
-def get_elsevier_element_rule(local_name: str) -> ElsevierElementRule:
-    return ELSEVIER_ELEMENT_RULES.get(
-        local_name,
-        ElsevierElementRule(
-            category="unknown",
-            handler="unknown",
-            markdown_behavior="ignore unless explicitly handled",
-        ),
-    )
 
 
 def infer_elsevier_asset_group_key(value: str) -> str:

@@ -7,10 +7,7 @@ from unittest.mock import patch
 import paper_fetch.providers as providers_package
 from paper_fetch import reason_codes as canonical_reason_codes
 from paper_fetch import reason_codes as quality_reason_codes
-from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.extraction.html._runtime import body_metrics
-from paper_fetch.providers import browser_workflow
-from paper_fetch.quality import html_availability as html_availability_module
 from paper_fetch.quality.html_availability import (
     HTML_CONTAINER_SCOPE_PAGE,
     FulltextAvailabilityDiagnostics,
@@ -29,22 +26,6 @@ from paper_fetch.reason_codes import (
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
     STRUCTURED_MISSING_BODY_SECTIONS,
 )
-from tests.block_fixtures import block_asset
-from tests.golden_criteria import golden_criteria_asset
-
-SCIENCE_ENTITLED_FIXTURE = golden_criteria_asset(
-    "10.1126/science.aeg3511", "original.html"
-)
-WILEY_ENTITLED_FIXTURE = golden_criteria_asset("10.1111/gcb.16998", "original.html")
-PNAS_ENTITLED_FIXTURE = golden_criteria_asset(
-    "10.1073/pnas.2309123120", "original.html"
-)
-SPRINGER_PAYWALL_SAMPLE_DOIS = (
-    "10.1007/s00382-018-4286-0",
-    "10.1007/s11430-021-9892-6",
-    "10.1007/s12652-019-01399-8",
-    "10.1007/s13351-020-9829-8",
-)
 
 
 def test_quality_reason_codes_remain_public_compatibility_aliases() -> None:
@@ -57,116 +38,6 @@ def test_quality_reason_codes_remain_public_compatibility_aliases() -> None:
         assert getattr(quality_reason_codes, name) is getattr(
             canonical_reason_codes, name
         )
-
-
-def _science_paywall_metadata(_html: str, markdown: str) -> dict[str, str]:
-    return {
-        "title": "Magma plumbing beneath Yellowstone",
-        "doi": "10.1126/science.aeg3511",
-        "abstract": markdown.split("## Access the full article", 1)[0]
-        .split("## Abstract", 1)[1]
-        .strip(),
-    }
-
-
-def _wiley_paywall_metadata(html: str, markdown: str) -> dict[str, str]:
-    metadata = parse_html_metadata(
-        html, "https://onlinelibrary.wiley.com/doi/abs/10.1111/gcb.16414"
-    )
-    return {
-        **metadata,
-        "title": "Contrasting temperature effects on the velocity of early- versus late-stage vegetation green-up in the Northern Hemisphere",
-        "abstract": markdown.split("## Abstract", 1)[1].strip(),
-    }
-
-
-def _pnas_paywall_metadata(_html: str, markdown: str) -> dict[str, str]:
-    return {
-        "title": "A discrete serotonergic circuit involved in the generation of tinnitus behavior",
-        "doi": "10.1073/pnas.2509692123",
-        "abstract": markdown.split("## Abstract", 1)[1].split("##", 1)[0].strip(),
-        "citation_abstract_html_url": "https://www.pnas.org/doi/abs/10.1073/pnas.2509692123",
-    }
-
-
-BROWSER_WORKFLOW_REJECT_CASES = {
-    "science": {
-        "doi": "10.1126/science.aeg3511",
-        "provider": "science",
-        "html_asset": "raw.html",
-        "markdown_asset": "extracted.md",
-        "title": "Magma plumbing beneath Yellowstone",
-        "final_url": "https://www.science.org/doi/full/10.1126/science.aeg3511",
-        "metadata_builder": _science_paywall_metadata,
-        "expected_blocking_fallback_signals": ["aaas_page_type_denial"],
-    },
-    "wiley": {
-        "doi": "10.1111/gcb.16414",
-        "provider": "wiley",
-        "html_asset": "raw.html",
-        "markdown_asset": "extracted.md",
-        "title": "Contrasting temperature effects on the velocity of early- versus late-stage vegetation green-up in the Northern Hemisphere",
-        "final_url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/gcb.16414",
-        "metadata_builder": _wiley_paywall_metadata,
-        "expected_blocking_fallback_signals": [
-            "wiley_access_no",
-            "wiley_format_viewed_abstract",
-        ],
-    },
-    "pnas": {
-        "doi": "10.1073/pnas.2509692123",
-        "provider": "pnas",
-        "html_asset": "raw.html",
-        "markdown_asset": "extracted.md",
-        "title": "A discrete serotonergic circuit involved in the generation of tinnitus behavior",
-        "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2509692123",
-        "metadata_builder": _pnas_paywall_metadata,
-        "expected_blocking_fallback_signals": ["pnas_paywall_no_access"],
-    },
-}
-
-
-BROWSER_WORKFLOW_ACCEPT_CASES = {
-    "science": {
-        "doi": "10.1126/science.aeg3511",
-        "provider": "science",
-        "fixture": SCIENCE_ENTITLED_FIXTURE,
-        "final_url": "https://www.science.org/doi/full/10.1126/science.aeg3511",
-        "extractor": "science",
-        "fallback_title": "Magma plumbing beneath Yellowstone",
-    },
-    "wiley": {
-        "doi": "10.1111/gcb.16998",
-        "provider": "wiley",
-        "fixture": WILEY_ENTITLED_FIXTURE,
-        "final_url": "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.16998",
-        "extractor": "wiley",
-        "fallback_title": "Drought thresholds that impact vegetation reveal the divergent responses of vegetation growth to drought across China",
-    },
-    "pnas": {
-        "doi": "10.1073/pnas.2309123120",
-        "provider": "pnas",
-        "fixture": PNAS_ENTITLED_FIXTURE,
-        "final_url": "https://www.pnas.org/doi/full/10.1073/pnas.2309123120",
-        "extractor": "pnas",
-        "fallback_title": "Amazon deforestation causes strong regional warming",
-    },
-}
-
-
-def _extract_browser_workflow_markdown(
-    publisher: str,
-    html_text: str,
-    source_url: str,
-    *,
-    metadata: dict[str, str] | None = None,
-):
-    return browser_workflow.extract_atypon_browser_workflow_markdown(
-        html_text,
-        source_url,
-        publisher,
-        metadata=metadata,
-    )
 
 
 class HtmlAvailabilityTests(unittest.TestCase):
@@ -189,30 +60,19 @@ class HtmlAvailabilityTests(unittest.TestCase):
         </article></body></html>
         """
         markdown = f"## Methods\n\n{first_paragraph}\n\n{second_paragraph}"
-        selected_publishers: list[str | None] = []
-        cleaned_publishers: list[str | None] = []
-        original_select_best_container = html_availability_module.select_best_container
-        original_clean_container = html_availability_module.clean_container
-
-        def capture_select_best_container(*args, **kwargs):
-            selected_publishers.append(args[1])
-            return original_select_best_container(*args, **kwargs)
-
-        def capture_clean_container(*args, **kwargs):
-            cleaned_publishers.append(args[1])
-            return original_clean_container(*args, **kwargs)
+        from paper_fetch.quality import _structure_scan
 
         with (
             patch.object(
-                html_availability_module,
-                "select_best_container",
-                side_effect=capture_select_best_container,
-            ),
+                _structure_scan,
+                "select_container",
+                wraps=_structure_scan.select_container,
+            ) as selected,
             patch.object(
-                html_availability_module,
+                _structure_scan,
                 "clean_container",
-                side_effect=capture_clean_container,
-            ),
+                wraps=_structure_scan.clean_container,
+            ) as cleaned,
         ):
             diagnostics = assess_html_fulltext_availability(
                 markdown,
@@ -223,57 +83,9 @@ class HtmlAvailabilityTests(unittest.TestCase):
             )
 
         self.assertTrue(diagnostics.accepted)
-        self.assertEqual(selected_publishers, [None])
-        self.assertEqual(cleaned_publishers, [None])
-
-    def _assert_rejected_browser_workflow_case(self, case_name: str) -> None:
-        case = BROWSER_WORKFLOW_REJECT_CASES[case_name]
-        html = block_asset(case["doi"], case["html_asset"]).read_text(encoding="utf-8")
-        markdown = block_asset(case["doi"], case["markdown_asset"]).read_text(
-            encoding="utf-8"
-        )
-        diagnostics = assess_html_fulltext_availability(
-            markdown,
-            case["metadata_builder"](html, markdown),
-            provider=case["provider"],
-            html_text=html,
-            title=case["title"],
-            final_url=case["final_url"],
-        )
-
-        self.assertFalse(diagnostics.accepted)
-        self.assertEqual(diagnostics.content_kind, "abstract_only")
-        self.assertEqual(diagnostics.reason, "abstract_only")
-        for signal in case["expected_blocking_fallback_signals"]:
-            self.assertIn(signal, diagnostics.blocking_fallback_signals)
-
-    def _assert_accepted_browser_workflow_case(self, case_name: str) -> None:
-        case = BROWSER_WORKFLOW_ACCEPT_CASES[case_name]
-        html = case["fixture"].read_text(encoding="utf-8")
-        markdown, info = _extract_browser_workflow_markdown(
-            case["extractor"],
-            html,
-            case["final_url"],
-            metadata={"doi": case["doi"]},
-        )
-        title = info.get("title") or case["fallback_title"]
-        diagnostics = assess_html_fulltext_availability(
-            markdown,
-            {
-                "title": title,
-                "doi": case["doi"],
-                "abstract": info.get("abstract_text") or "",
-            },
-            provider=case["provider"],
-            html_text=html,
-            title=title,
-            final_url=case["final_url"],
-            section_hints=info.get("section_hints"),
-        )
-
-        self.assertTrue(diagnostics.accepted)
-        self.assertEqual(diagnostics.content_kind, "fulltext")
-        self.assertEqual(diagnostics.blocking_fallback_signals, [])
+        for operation in (selected, cleaned):
+            operation.assert_called_once()
+            self.assertIsNone(operation.call_args.args[1])
 
     def test_assess_html_fulltext_accepts_body_sufficient_html_without_figures(
         self,

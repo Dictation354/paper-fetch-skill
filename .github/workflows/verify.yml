@@ -76,7 +76,7 @@ jobs:
           echo "PLAYWRIGHT_NODEJS_PATH=$RUNNER_TEMP/node-runtime/runtime/node/bin/node" >> "$GITHUB_ENV"
       - name: Set up pinned Haskell toolchain
         id: formula-haskell
-        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        uses: haskell-actions/setup@32491538473d282b03c60123adbd44def9677079 # v2.13.0
         with:
           ghcup-release-channel: https://raw.githubusercontent.com/haskell/ghcup-metadata/3693ffb928fa648f6c8acd35af612cfc52081524/ghcup-vanilla-0.0.9.yaml
           ghc-version: "9.14.2"
@@ -85,7 +85,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.formula-haskell.outputs.cabal-store }}
-          key: cabal-${{ runner.os }}-${{ runner.arch }}-ghc-9.14.2-texmath-0.13.3.5
+          key: cabal-${{ runner.os }}-${{ runner.arch }}-ghc-9.14.2-texmath-0.13.4
       - name: Prepare both real formula backends
         run: |
           PYTHONPATH=src uv run python - <<'PY'
@@ -214,7 +214,7 @@ jobs:
             -q
       - name: Set up pinned Haskell toolchain
         id: formula-haskell
-        uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2.12.1
+        uses: haskell-actions/setup@32491538473d282b03c60123adbd44def9677079 # v2.13.0
         with:
           ghcup-release-channel: https://raw.githubusercontent.com/haskell/ghcup-metadata/3693ffb928fa648f6c8acd35af612cfc52081524/ghcup-vanilla-0.0.9.yaml
           ghc-version: "9.14.2"
@@ -223,7 +223,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.formula-haskell.outputs.cabal-store }}
-          key: cabal-macOS-ARM64-ghc-9.14.2-texmath-0.13.3.5
+          key: cabal-macOS-ARM64-ghc-9.14.2-texmath-0.13.4
       - name: Build native macOS arm64 offline package
         env:
           PYTHON_BIN: .venv/bin/python

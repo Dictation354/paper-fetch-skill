@@ -8,7 +8,7 @@ source: "royalsocietypublishing_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15784
+token_estimate: 15787
 ---
 
 # Learning agents in Black–Scholes financial markets
@@ -175,7 +175,7 @@ Equation 4.3: $X_{t + 1} = {(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0
 
 By the Gershgorin circle theorem, the spectral radius $\rho(A - \mathcal{E}) < 1$ for all *i*, *ε*<sub><em>i</em></sub> < *a*<sub><em>ii</em></sub>. It follows that $\sum_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n} = {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}$, where *I*<sub><em>n</em></sub> denotes the identity matrix of dimension *n*, and $\underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t} = \mathbf{0}$, see \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. As the matrix *A* is row stochastic, (*I* − *A*)**1**<sub><em>n</em></sub> = **0**<sub><em>n</em></sub>, where **0**<sub><em>n</em></sub> denotes the *n* × 1 vector composed of only zeros. Hence, we can write $\mathcal{E}\mathbf{1}_{n} = (I_{n} - A)\mathbf{1}_{n} + \mathcal{E}\mathbf{1}_{n}$, and consequently $\mathbf{1}_{n} = {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}$. It follows that
 
-Equation: $\begin{matrix} {\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t + 1}} & {= \underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= \mathbf{0}_{n} + {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}\overline{\sigma} = \mathbf{1}_{n}\overline{\sigma},} \end{matrix}$
+Equation: $\begin{aligned} {\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t + 1}} & {= \underset{t\rightarrow\mathrm{∞}}{\lim }{(A - \mathcal{E})}^{t}X_{1} + \sum\limits_{\ {}j = 0}^{\mathrm{∞}}{(A - \mathcal{E})}^{j}\mathcal{E}\overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= \mathbf{0}_{n} + {(I_{n} - A + \mathcal{E})}^{- 1}\mathcal{E}\mathbf{1}_{n}\overline{\sigma} = \mathbf{1}_{n}\overline{\sigma},} \end{aligned}$
 
 and the assertion follows. ▪
 
@@ -187,11 +187,11 @@ and the assertion follows. ▪
 
 Define the error sequence $E_{t - 1}:=(X_{t - 1} - \overline{\sigma}\mathbf{1}_{n}) \in \mathbb{R}$<sup><em>n</em></sup>. Then, from (4.2), the following is satisfied:
 
-Equation: $\begin{matrix} E_{t} & {= X_{t} - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= A(E_{t - 1} + \overline{\sigma}\mathbf{1}_{n}) + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - (E_{t - 1} + \overline{\sigma}\mathbf{1}_{n})) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1} + \overline{\sigma}(A - I_{n})\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1}.} \end{matrix}$
+Equation: $\begin{aligned} E_{t} & {= X_{t} - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= AX_{t - 1} + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - X_{t - 1}) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= A(E_{t - 1} + \overline{\sigma}\mathbf{1}_{n}) + \mathcal{E}(\overline{\sigma}\mathbf{1}_{n} - (E_{t - 1} + \overline{\sigma}\mathbf{1}_{n})) - \overline{\sigma}\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1} + \overline{\sigma}(A - I_{n})\mathbf{1}_{n}} \\ \ {} & {= (A - \mathcal{E})E_{t - 1}.} \end{aligned}$
 
 The last equality in the above expression follows from the fact that (*A* − *I*<sub><em>n</em></sub>)**1**<sub><em>n</em></sub> = 0, because *A* is a stochastic matrix. The solution *E*<sub><em>t</em></sub> of the above difference equation is given by $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, where $E_{1} = X_{1} - \overline{\sigma}\mathbf{1}_{n}$ denotes the initial error. Let $\parallel E_{t} \parallel_{\mathrm{∞}} = \underset{i}{\max }(\parallel e_{t}^{i} \parallel)$, *i* ∈ \{1, … , *n*\}, where $E_{t} = {(e_{t}^{1},\ldots,e_{t}^{n})}^{\mathrm{T}}$. Note that exponential convergence of $\parallel E_{t} \parallel_{\mathrm{∞}}$ implies exponential convergence of *E*<sub><em>t</em></sub> itself. With the solution $E_{t} = {(A - \mathcal{E})}^{t - 1}E_{1}$, the following can be written:
 
-Equation: $\begin{matrix} {\parallel E_{t} \parallel_{\mathrm{∞}}} & {= \parallel {(A - \mathcal{E})}^{t - 1}E_{1} \parallel_{\mathrm{∞}}} \\ \ {} & {\leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}},} \end{matrix}$
+Equation: $\begin{aligned} {\parallel E_{t} \parallel_{\mathrm{∞}}} & {= \parallel {(A - \mathcal{E})}^{t - 1}E_{1} \parallel_{\mathrm{∞}}} \\ \ {} & {\leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}},} \end{aligned}$
 
 where $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ denotes the matrix norm of $(A - \mathcal{E})$ induced by the vector infinity norm \[[72](https://royalsocietypublishing.org/rsos/article/7/10/201188/95104/Learning-agents-in-Black-Scholes-financial#rsos201188c72)\]. The inequality $\parallel E_{t} \parallel_{\mathrm{∞}} \leq \parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}^{t - 1} \parallel E_{1} \parallel_{\mathrm{∞}}$ implies exponential convergence if $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} < 1$. Because *A* = *a*<sub><em>ij</em></sub> and $\mathcal{E} = \text{diag}(\epsilon_{1},\ldots,\epsilon_{n})$, we can compute $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}}$ as $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$, *i* ∈ \{1, … , *n*\}. The matrix *A* is stochastic, which implies *a*<sub><em>ij</em></sub> ≥ 0 and $\sum_{i = 1}^{n} \parallel a_{ij} \parallel = 1$. Therefore, under the conditions of theorem 4.1 (i.e. *ε*<sub><em>i</em></sub> ∈ (0, *a*<sub><em>ii</em></sub>)), $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel) < 1$ and hence exponential convergence of the consensus error *E*<sub><em>t</em></sub> can be deduced with rate given by $\parallel(A - \mathcal{E}) \parallel_{\mathrm{∞}} = \underset{i}{\max }(\sum_{\ {}j = 1,j \neq i}^{n} \parallel a_{ij} \parallel + \parallel a_{i} - \epsilon_{i} \parallel)$. ▪
 
@@ -207,7 +207,7 @@ Equation 4.4: $X_{t} = A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma}\mathbf
 
 *where A*<sub><em>t</em></sub>*and*$\mathcal{E}_{t}$*are independent and identically distributed (iid). Furthermore, suppose*
 
-Equation: $- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack < 0\ {}\text{and\textbackslash~} \parallel X_{0} - \overline{\sigma} \parallel < \mathrm{∞},$
+Equation: $- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack < 0\ {}\text{and\textbackslash{}~} \parallel X_{0} - \overline{\sigma} \parallel < \mathrm{∞},$
 
 *then consensus to*$\overline{\sigma}$*is reached, i.e.*$\underset{t\rightarrow\mathrm{∞}}{\lim }X_{t} = \overline{\sigma}\mathbf{1}_{n}$.
 
@@ -215,7 +215,7 @@ Equation: $- \mathrm{∞} < \mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}
 
 We rewrite the above iteration, subtracting $\overline{\sigma}$ from both sides and dropping the one vector notation as the context is clear
 
-Equation: $\begin{matrix} {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma} - X_{t - 1}) - \overline{\sigma},} \\ {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} - A_{t}\overline{\sigma} + \mathcal{E}_{t}\overline{\sigma} - \mathcal{E}_{t}X_{t - 1},} \\ {X_{t} - \overline{\sigma}} & {= (A_{t} - \mathcal{E}_{t})(X_{t - 1} - \overline{\sigma}),} \\ Y_{t} & {= (A_{t} - \mathcal{E}_{t})Y_{t - 1}} \\ {\mathrm{and}\hspace{2em}\hspace{2em}Y_{t}} & {= B_{t}Y_{t - 1},} \end{matrix}$
+Equation: $\begin{aligned} {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} + \mathcal{E}_{t}(\overline{\sigma} - X_{t - 1}) - \overline{\sigma},} \\ {X_{t} - \overline{\sigma}} & {= A_{t}X_{t - 1} - A_{t}\overline{\sigma} + \mathcal{E}_{t}\overline{\sigma} - \mathcal{E}_{t}X_{t - 1},} \\ {X_{t} - \overline{\sigma}} & {= (A_{t} - \mathcal{E}_{t})(X_{t - 1} - \overline{\sigma}),} \\ Y_{t} & {= (A_{t} - \mathcal{E}_{t})Y_{t - 1}} \\ {\mathrm{and}\hspace{2em}\hspace{2em}Y_{t}} & {= B_{t}Y_{t - 1},} \end{aligned}$
 
 where $Y_{t} = X_{t} - \overline{\sigma}$ and $B_{t} = A_{t} - \mathcal{E}_{t}$. We want to show *Y*<sub><em>t</em></sub> → 0. To this end, iterating the above recursion gives us
 
@@ -223,7 +223,7 @@ Equation: $Y_{t} = \underset{\mathrm{iid}\ {}\mathrm{matrices}}{\underbrace{B_{t
 
 Taking norms on the above equation results in the following inequalities, understanding that we mean the $\parallel \cdot \parallel_{\mathrm{∞}}$ norm:
 
-Equation: $\begin{matrix} {\parallel Y_{t} \parallel} & {= \parallel B_{t}B_{t - 1}\cdots B_{1}Y_{0} \parallel ,} \\ {\parallel Y_{t} \parallel} & {\leq \parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel ,} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log (\parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel),} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log  \parallel B_{t} \parallel + \log  \parallel B_{t - 1} \parallel + \cdots + \log  \parallel B_{1} \parallel + \log  \parallel Y_{0} \parallel} \\ {\mathrm{and}\hspace{2em}\hspace{2em} \parallel Y_{t} \parallel} & {\leq \exp ^{t\ {}\frac{\sum_{k = 1}^{t}\log  \parallel B_{k} \parallel}{t}} \parallel Y_{0} \parallel .} \end{matrix}$
+Equation: $\begin{aligned} {\parallel Y_{t} \parallel} & {= \parallel B_{t}B_{t - 1}\cdots B_{1}Y_{0} \parallel ,} \\ {\parallel Y_{t} \parallel} & {\leq \parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel ,} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log (\parallel B_{t} \parallel \parallel B_{t - 1} \parallel \cdots \parallel B_{1} \parallel \parallel Y_{0} \parallel),} \\ {\log  \parallel Y_{t} \parallel} & {\leq \log  \parallel B_{t} \parallel + \log  \parallel B_{t - 1} \parallel + \cdots + \log  \parallel B_{1} \parallel + \log  \parallel Y_{0} \parallel} \\ {\mathrm{and}\hspace{2em}\hspace{2em} \parallel Y_{t} \parallel} & {\leq \exp ^{t\ {}\frac{\sum_{k = 1}^{t}\log  \parallel B_{k} \parallel}{t}} \parallel Y_{0} \parallel .} \end{aligned}$
 
 The first inequality follows by sub-multiplicative property of matrix norms. Moreover, by the law of large numbers $\frac{1}{t}\sum_{k = 1}^{t}\log  \parallel B_{k} \parallel_{\mathrm{∞}}\longrightarrow\mathbb{E}\lbrack\log  \parallel A_{t} - \mathcal{E}_{t} \parallel_{\mathrm{∞}}\rbrack$, which is negative by assumption. So the exponent ensures that, as the initial opinion $\parallel Y_{0} \parallel_{\mathrm{∞}} < \mathrm{∞}$ is finite,
 
@@ -297,7 +297,7 @@ where $A = a_{ij} \in \mathbb{R}^{n \times n}$ is a *row-stochastic matrix*, $\m
 
 Define the error sequence $e_{t - 1}:=X_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma})$. Note that *e*<sub><em>t</em>−1</sub> = **0** implies that consensus to $(\mathbf{1}_{n} \otimes \overline{\sigma})$ is reached. Given the opinion dynamics in (5.2), the evolution of the error *e*<sub><em>t</em>−1</sub> satisfies the following difference equation:
 
-Equation: $\begin{matrix} e_{t} & {= ((A - \mathcal{E}) \otimes I_{k})X_{t - 1} + ((\mathcal{E} \otimes I_{k}) - I_{kn})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) + (A \otimes I_{k})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} + ((A - I_{n})\mathbf{1}_{n} \otimes \overline{\sigma}).} \end{matrix}$
+Equation: $\begin{aligned} e_{t} & {= ((A - \mathcal{E}) \otimes I_{k})X_{t - 1} + ((\mathcal{E} \otimes I_{k}) - I_{kn})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} - (\mathbf{1}_{n} \otimes \overline{\sigma}) + (A \otimes I_{k})(\mathbf{1}_{n} \otimes \overline{\sigma})} \\ \ {} & {= ((A - \mathcal{E}) \otimes I_{k})e_{t - 1} + ((A - I_{n})\mathbf{1}_{n} \otimes \overline{\sigma}).} \end{aligned}$
 
 It is easy to verify that, because *A* is stochastic, (*A* − *I*<sub><em>n</em></sub>)**1**<sub><em>n</em></sub> = **0**<sub><em>n</em></sub>. Then the error dynamics simplifies to
 

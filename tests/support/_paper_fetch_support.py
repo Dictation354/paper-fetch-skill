@@ -9,7 +9,7 @@ from paper_fetch.http import (
     HttpTransport,
     RequestFailure,
 )
-from paper_fetch.models import (
+from paper_fetch.models.schema import (
     ArticleModel,
     FetchEnvelope,
     Metadata,
@@ -21,7 +21,10 @@ from paper_fetch.models import (
 from paper_fetch.providers.base import (
     ProviderClient,
 )
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.utils import empty_asset_results
+from paper_fetch.workflow.rendering import build_fetch_envelope
+from paper_fetch.workflow.types import FetchStrategy
 from tests.support.transport import RecordedStreamTransport
 
 
@@ -316,9 +319,7 @@ def build_envelope(
     modes = {"article"}
     if include_markdown:
         modes.add("markdown")
-    return paper_fetch.build_fetch_envelope(
-        article, modes=modes, render=RenderOptions()
-    )
+    return build_fetch_envelope(article, modes=modes, render=RenderOptions())
 
 
 def fetch_paper_model(
@@ -331,7 +332,7 @@ def fetch_paper_model(
     transport=None,
     env=None,
 ) -> ArticleModel:
-    context = paper_fetch.RuntimeContext(
+    context = RuntimeContext(
         env=env,
         transport=transport,
         clients=clients,
@@ -340,7 +341,7 @@ def fetch_paper_model(
     envelope = paper_fetch.fetch_paper(
         query,
         modes={"article"},
-        strategy=paper_fetch.FetchStrategy(
+        strategy=FetchStrategy(
             allow_metadata_only_fallback=True,
             asset_profile=asset_profile,
         ),
@@ -350,7 +351,7 @@ def fetch_paper_model(
     return envelope.article
 
 
-def sample_article(doi: str = "10.1016/test") -> paper_fetch.ArticleModel:
+def sample_article(doi: str = "10.1016/test") -> ArticleModel:
     return ArticleModel(
         doi=doi,
         source="elsevier_xml",
@@ -387,7 +388,7 @@ def sample_article(doi: str = "10.1016/test") -> paper_fetch.ArticleModel:
     )
 
 
-def sample_html_article() -> paper_fetch.ArticleModel:
+def sample_html_article() -> ArticleModel:
     article = sample_article()
     article.source = "springer_html"
     return article

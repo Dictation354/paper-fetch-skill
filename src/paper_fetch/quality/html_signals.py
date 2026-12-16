@@ -708,18 +708,3 @@ def load_provider_datalayer(
         if result := _load_datalayer_payload(script.string or "", schema, doi=doi):
             return result
     return None
-
-
-def load_aaas_datalayer(html_text: str) -> Mapping[str, Any] | None:
-    datalayer = load_provider_datalayer(html_text, AAAS_DATALAYER_SCHEMA)
-    return datalayer.payload if datalayer is not None else None
-
-
-def load_pnas_datalayer(html_text: str) -> Mapping[str, Any] | None:
-    datalayer = load_provider_datalayer(html_text, PNAS_DATALAYER_SCHEMA)
-    return datalayer.payload if datalayer is not None else None
-
-
-def load_wiley_datalayer(html_text: str) -> Mapping[str, Any] | None:
-    datalayer = load_provider_datalayer(html_text, WILEY_DATALAYER_SCHEMA)
-    return datalayer.payload if datalayer is not None else None

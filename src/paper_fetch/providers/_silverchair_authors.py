@@ -9,7 +9,7 @@ from ..extraction.markdown_render.sections import (
     render_retained_text_from_html,
     source_selector,
 )
-from ..models import Section
+from ..models.schema import Section
 
 
 def author_card_sections(page: Tag, source_url: str) -> list[Section]:

@@ -12,13 +12,13 @@ from paper_fetch.extraction.html.assets import (
 )
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
-from paper_fetch.models import RenderOptions
+from paper_fetch.models.schema import RenderOptions
 from paper_fetch.providers import _frontiers_assets, elsevier, frontiers, springer
 from paper_fetch.providers._iop_html import extract_supplementary_data_assets
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.service import build_fetch_envelope
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from paper_fetch.workflow.rendering import build_fetch_envelope
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._paper_fetch_support import FixtureHtmlTransport, RecordingTransport

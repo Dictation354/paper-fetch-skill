@@ -10,11 +10,12 @@ from pathlib import Path
 from paper_fetch.browser_runtime_policy import selected_backend
 from paper_fetch.http import HttpTransport
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.service import FetchStrategy, fetch_paper
+from paper_fetch.service import fetch_paper
 from paper_fetch.workflow.acceptance import (
     OverallAcceptanceStatus,
     evaluate_fetch_acceptance,
 )
+from paper_fetch.workflow.types import FetchStrategy
 from tests.live._runtime_env import (
     build_isolated_live_env,
     preflight_selected_browser_or_skip,

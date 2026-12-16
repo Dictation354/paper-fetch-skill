@@ -21,22 +21,34 @@
         "full_size_url": "https://onlinelibrary.wiley.com/cms/asset/6ec811d9-e77c-4f0b-86f6-b34f4f936ff2/gcb16414-fig-0001-m.jpg"
       },
       "download_url": "https://onlinelibrary.wiley.com/cms/asset/6ec811d9-e77c-4f0b-86f6-b34f4f936ff2/gcb16414-fig-0001-m.jpg",
-      "state": "unavailable",
+      "state": "file_verified",
       "attempt_records": [
         "acquisition/assets-2026-09-15/7c750efc33c4db33-http-1.bin",
-        "acquisition/assets-2026-09-15/wiley-headed-all-002-http_response_entity.bin"
+        "acquisition/assets-2026-09-15/wiley-headed-all-002-http_response_entity.bin",
+        "acquisition/browser-retry-2026-09-16/7c750efc33c4-9ae13b1ca679-browser-http.bin"
       ],
-      "record": "acquisition/assets-2026-09-15/wiley-headed-all-002-http_response_entity.bin",
+      "record": "acquisition/browser-retry-2026-09-16/7c750efc33c4-9ae13b1ca679-browser-http.bin",
       "validation": {
-        "valid": false,
-        "reason": "FzErrorFormat: code=7: unknown image file format"
+        "format": "image/jpeg",
+        "width": 1446,
+        "height": 572,
+        "sha256": "9ae13b1ca67951d0833855363dae3dc748e39fbae633981bc2a6f9b3539bc110",
+        "valid": true,
+        "browser_decode": {
+          "width": 1446,
+          "height": 572,
+          "rgba_bytes": 3308448,
+          "nonuniform_pixels": 113537,
+          "pixel_comparison": "RGBA, including alpha for transparent formula GIF"
+        }
       },
-      "replay_verified": false,
+      "replay_verified": true,
       "file_role": "figure",
-      "reason": "cloudflare_challenge",
-      "outcome": "blocked",
-      "blocker": "file_access_denied",
-      "bytes_received_complete": false
+      "outcome": "complete",
+      "bytes_received_complete": true,
+      "final_article_link_verified": true,
+      "download_tier": "full_size",
+      "identity_evidence": "Exact original image URL in same-DOI official browser DOM; existing provider browser download; actual HTTP200 bytes."
     },
     {
       "asset": {
@@ -51,22 +63,34 @@
         "full_size_url": "https://onlinelibrary.wiley.com/cms/asset/84c6c598-0580-4d9b-b22d-0a8d4013c2c1/gcb16414-fig-0002-m.jpg"
       },
       "download_url": "https://onlinelibrary.wiley.com/cms/asset/84c6c598-0580-4d9b-b22d-0a8d4013c2c1/gcb16414-fig-0002-m.jpg",
-      "state": "unavailable",
+      "state": "file_verified",
       "attempt_records": [
         "acquisition/assets-2026-09-15/b6db5ae6ebda229b-http-1.bin",
-        "acquisition/assets-2026-09-15/wiley-headed-all-003-http_response_entity.bin"
+        "acquisition/assets-2026-09-15/wiley-headed-all-003-http_response_entity.bin",
+        "acquisition/browser-retry-2026-09-16/b6db5ae6ebda-7328b6dbfc16-browser-http.bin"
       ],
-      "record": "acquisition/assets-2026-09-15/wiley-headed-all-003-http_response_entity.bin",
+      "record": "acquisition/browser-retry-2026-09-16/b6db5ae6ebda-7328b6dbfc16-browser-http.bin",
       "validation": {
-        "valid": false,
-        "reason": "FzErrorFormat: code=7: unknown image file format"
+        "format": "image/jpeg",
+        "width": 2128,
+        "height": 880,
+        "sha256": "7328b6dbfc1654d38cdde929a288ee1f6695bc358520f753edf5fc5ea6aafbab",
+        "valid": true,
+        "browser_decode": {
+          "width": 2128,
+          "height": 880,
+          "rgba_bytes": 7490560,
+          "nonuniform_pixels": 446725,
+          "pixel_comparison": "RGBA, including alpha for transparent formula GIF"
+        }
       },
-      "replay_verified": false,
+      "replay_verified": true,
       "file_role": "figure",
-      "reason": "cloudflare_challenge",
-      "outcome": "blocked",
-      "blocker": "file_access_denied",
-      "bytes_received_complete": false
+      "outcome": "complete",
+      "bytes_received_complete": true,
+      "final_article_link_verified": true,
+      "download_tier": "full_size",
+      "identity_evidence": "Exact original image URL in same-DOI official browser DOM; existing provider browser download; actual HTTP200 bytes."
     },
     {
       "asset": {
@@ -81,22 +105,34 @@
         "full_size_url": "https://onlinelibrary.wiley.com/cms/asset/cf4cf715-cbd5-4955-9b37-8540363d6d13/gcb16414-fig-0003-m.jpg"
       },
       "download_url": "https://onlinelibrary.wiley.com/cms/asset/cf4cf715-cbd5-4955-9b37-8540363d6d13/gcb16414-fig-0003-m.jpg",
-      "state": "unavailable",
+      "state": "file_verified",
       "attempt_records": [
         "acquisition/assets-2026-09-15/7521165189465c3f-http-1.bin",
-        "acquisition/assets-2026-09-15/wiley-headed-all-004-http_response_entity.bin"
+        "acquisition/assets-2026-09-15/wiley-headed-all-004-http_response_entity.bin",
+        "acquisition/browser-retry-2026-09-16/752116518946-37a0069454d7-browser-http.bin"
       ],
-      "record": "acquisition/assets-2026-09-15/wiley-headed-all-004-http_response_entity.bin",
+      "record": "acquisition/browser-retry-2026-09-16/752116518946-37a0069454d7-browser-http.bin",
       "validation": {
-        "valid": false,
-        "reason": "FzErrorFormat: code=7: unknown image file format"
+        "format": "image/jpeg",
+        "width": 1403,
+        "height": 1975,
+        "sha256": "37a0069454d756fc240696d68abe19bc56911edbfca6e8a30744ce89d420ebc0",
+        "valid": true,
+        "browser_decode": {
+          "width": 1403,
+          "height": 1975,
+          "rgba_bytes": 11083700,
+          "nonuniform_pixels": 369732,
+          "pixel_comparison": "RGBA, including alpha for transparent formula GIF"
+        }
       },
-      "replay_verified": false,
+      "replay_verified": true,
       "file_role": "figure",
-      "reason": "cloudflare_challenge",
-      "outcome": "blocked",
-      "blocker": "file_access_denied",
-      "bytes_received_complete": false
+      "outcome": "complete",
+      "bytes_received_complete": true,
+      "final_article_link_verified": true,
+      "download_tier": "full_size",
+      "identity_evidence": "Exact original image URL in same-DOI official browser DOM; existing provider browser download; actual HTTP200 bytes."
     },
     {
       "asset": {
@@ -111,22 +147,34 @@
         "full_size_url": "https://onlinelibrary.wiley.com/cms/asset/751a1251-1db9-4733-bde6-cbded000acdc/gcb16414-fig-0004-m.jpg"
       },
       "download_url": "https://onlinelibrary.wiley.com/cms/asset/751a1251-1db9-4733-bde6-cbded000acdc/gcb16414-fig-0004-m.jpg",
-      "state": "unavailable",
+      "state": "file_verified",
       "attempt_records": [
         "acquisition/assets-2026-09-15/8fadbeb628724c91-http-1.bin",
-        "acquisition/assets-2026-09-15/wiley-headed-all-005-http_response_entity.bin"
+        "acquisition/assets-2026-09-15/wiley-headed-all-005-http_response_entity.bin",
+        "acquisition/browser-retry-2026-09-16/8fadbeb62872-06d9b385bd35-browser-http.bin"
       ],
-      "record": "acquisition/assets-2026-09-15/wiley-headed-all-005-http_response_entity.bin",
+      "record": "acquisition/browser-retry-2026-09-16/8fadbeb62872-06d9b385bd35-browser-http.bin",
       "validation": {
-        "valid": false,
-        "reason": "FzErrorFormat: code=7: unknown image file format"
+        "format": "image/jpeg",
+        "width": 2128,
+        "height": 1131,
+        "sha256": "06d9b385bd3582edab519ea7ee142825a418ea6e285675e6d34df5bd54c03862",
+        "valid": true,
+        "browser_decode": {
+          "width": 2128,
+          "height": 1131,
+          "rgba_bytes": 9627072,
+          "nonuniform_pixels": 892279,
+          "pixel_comparison": "RGBA, including alpha for transparent formula GIF"
+        }
       },
-      "replay_verified": false,
+      "replay_verified": true,
       "file_role": "figure",
-      "reason": "cloudflare_challenge",
-      "outcome": "blocked",
-      "blocker": "file_access_denied",
-      "bytes_received_complete": false
+      "outcome": "complete",
+      "bytes_received_complete": true,
+      "final_article_link_verified": true,
+      "download_tier": "full_size",
+      "identity_evidence": "Exact original image URL in same-DOI official browser DOM; existing provider browser download; actual HTTP200 bytes."
     },
     {
       "asset": {
@@ -141,22 +189,34 @@
         "full_size_url": "https://onlinelibrary.wiley.com/cms/asset/e4ec7fae-082e-4e31-afe3-f8153170499e/gcb16414-fig-0005-m.jpg"
       },
       "download_url": "https://onlinelibrary.wiley.com/cms/asset/e4ec7fae-082e-4e31-afe3-f8153170499e/gcb16414-fig-0005-m.jpg",
-      "state": "unavailable",
+      "state": "file_verified",
       "attempt_records": [
         "acquisition/assets-2026-09-15/098f10f41e04bc43-http-1.bin",
-        "acquisition/assets-2026-09-15/wiley-headed-all-006-http_response_entity.bin"
+        "acquisition/assets-2026-09-15/wiley-headed-all-006-http_response_entity.bin",
+        "acquisition/browser-retry-2026-09-16/098f10f41e04-a2923a4e3bc4-browser-http.bin"
       ],
-      "record": "acquisition/assets-2026-09-15/wiley-headed-all-006-http_response_entity.bin",
+      "record": "acquisition/browser-retry-2026-09-16/098f10f41e04-a2923a4e3bc4-browser-http.bin",
       "validation": {
-        "valid": false,
-        "reason": "FzErrorFormat: code=7: unknown image file format"
+        "format": "image/jpeg",
+        "width": 2128,
+        "height": 1836,
+        "sha256": "a2923a4e3bc440befb4e2c3ab8cf9c64634f4cce0a31c5a145874f71f69726fa",
+        "valid": true,
+        "browser_decode": {
+          "width": 2128,
+          "height": 1836,
+          "rgba_bytes": 15628032,
+          "nonuniform_pixels": 1156667,
+          "pixel_comparison": "RGBA, including alpha for transparent formula GIF"
+        }
       },
-      "replay_verified": false,
+      "replay_verified": true,
       "file_role": "figure",
-      "reason": "cloudflare_challenge",
-      "outcome": "blocked",
-      "blocker": "file_access_denied",
-      "bytes_received_complete": false
+      "outcome": "complete",
+      "bytes_received_complete": true,
+      "final_article_link_verified": true,
+      "download_tier": "full_size",
+      "identity_evidence": "Exact original image URL in same-DOI official browser DOM; existing provider browser download; actual HTTP200 bytes."
     },
     {
       "asset": {
@@ -171,22 +231,34 @@
         "full_size_url": "https://onlinelibrary.wiley.com/cms/asset/b42fa2c3-05e7-423b-8b92-4966eabcf266/gcb16414-fig-0006-m.jpg"
       },
       "download_url": "https://onlinelibrary.wiley.com/cms/asset/b42fa2c3-05e7-423b-8b92-4966eabcf266/gcb16414-fig-0006-m.jpg",
-      "state": "unavailable",
+      "state": "file_verified",
       "attempt_records": [
         "acquisition/assets-2026-09-15/51b50d5743a8b8b1-http-1.bin",
-        "acquisition/assets-2026-09-15/wiley-headed-all-007-http_response_entity.bin"
+        "acquisition/assets-2026-09-15/wiley-headed-all-007-http_response_entity.bin",
+        "acquisition/browser-retry-2026-09-16/51b50d5743a8-dfb918e8e354-browser-http.bin"
       ],
-      "record": "acquisition/assets-2026-09-15/wiley-headed-all-007-http_response_entity.bin",
+      "record": "acquisition/browser-retry-2026-09-16/51b50d5743a8-dfb918e8e354-browser-http.bin",
       "validation": {
-        "valid": false,
-        "reason": "FzErrorFormat: code=7: unknown image file format"
+        "format": "image/jpeg",
+        "width": 1946,
+        "height": 1716,
+        "sha256": "dfb918e8e3545041c94dc4fb3631ed2c5601912a5c68b3f76ba7f489d6a57d8b",
+        "valid": true,
+        "browser_decode": {
+          "width": 1946,
+          "height": 1716,
+          "rgba_bytes": 13357344,
+          "nonuniform_pixels": 916685,
+          "pixel_comparison": "RGBA, including alpha for transparent formula GIF"
+        }
       },
-      "replay_verified": false,
+      "replay_verified": true,
       "file_role": "figure",
-      "reason": "cloudflare_challenge",
-      "outcome": "blocked",
-      "blocker": "file_access_denied",
-      "bytes_received_complete": false
+      "outcome": "complete",
+      "bytes_received_complete": true,
+      "final_article_link_verified": true,
+      "download_tier": "full_size",
+      "identity_evidence": "Exact original image URL in same-DOI official browser DOM; existing provider browser download; actual HTTP200 bytes."
     },
     {
       "asset": {
@@ -226,13 +298,13 @@
   "counts": {
     "discovered_references": 7,
     "unique_files": 7,
-    "verified_files": 0,
-    "replayed_files": 0,
-    "complete_received_files": 0,
+    "verified_files": 6,
+    "replayed_files": 6,
+    "complete_received_files": 6,
     "index_only_files": 1
   },
   "collection_file": "tests/fixtures/golden_criteria/10.1111_gcb.16414/acquisition/assets-2026-09-15/collection.json",
-  "outcome": "blocked",
+  "outcome": "complete",
   "historical_counts_before_supplementary_removal": {
     "discovered_references": 7,
     "unique_files": 7,

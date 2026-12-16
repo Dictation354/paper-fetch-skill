@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from paper_fetch.providers.browser_runtime import (
-    BrowserRuntimeConfig,
-)
+from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 
 
 def _runtime_config(tmp_path: Path, *, provider: str, doi: str) -> BrowserRuntimeConfig:

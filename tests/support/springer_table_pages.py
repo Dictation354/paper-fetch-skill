@@ -7,6 +7,24 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
+from tests.support.transport import RecordedStreamTransport
+
+
+class TablePageTransport(RecordedStreamTransport):
+    def __init__(self, responses: dict[str, dict[str, object] | Exception]) -> None:
+        self.responses = responses
+
+    def request(self, method, url, **kwargs):
+        if method != "GET":
+            raise AssertionError(f"Unexpected method {method}")
+        key = str(url)
+        if key not in self.responses:
+            raise AssertionError(f"Missing fake response for {key}")
+        response = self.responses[key]
+        if isinstance(response, Exception):
+            raise response
+        return response
+
 
 def captured_table_pages(fixture):
     if fixture.provider != "springer":

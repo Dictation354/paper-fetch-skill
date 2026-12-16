@@ -27,14 +27,13 @@ from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
     extract_browser_workflow_asset_html_scopes,
 )
 from paper_fetch.providers.browser_runtime import api as browser_api
-from paper_fetch.providers.browser_workflow import BrowserWorkflowClient
+from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.browser_workflow.fetchers.readiness import (
     atypon_body_ready_selectors,
 )
 
 ACS_SAMPLE_DOI = "10.1021/acsomega.4c03987"
 ACS_SAMPLE_LANDING = f"https://pubs.acs.org/doi/{ACS_SAMPLE_DOI}"
-ACS_FORMULA_DOI = "10.1021/acsomega.3c06992"
 
 
 def test_acs_asset_extraction_promotes_largest_srcset_rendition() -> None:

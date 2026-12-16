@@ -12,9 +12,9 @@ from ..artifacts import ArtifactStore
 from ..failure import FailureDiagnostics
 from ..http import RequestFailure
 from ..logging_utils import emit_structured_log
-from ..models import ArticleModel, AssetProfile
 from ..models.builders import metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import ArticleModel, AssetProfile
 from ..provider_catalog import (
     acquisition_for_provider_route,
     is_official_provider,

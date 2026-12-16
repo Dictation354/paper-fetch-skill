@@ -2,10 +2,8 @@ from __future__ import annotations
 
 import unittest
 
-from paper_fetch.providers.atypon_browser_workflow import (
-    extract_atypon_browser_workflow_markdown,
-)
 from tests.golden_criteria import golden_criteria_asset
+from tests.support._browser_workflow_deps import extract_atypon_fixture_markdown
 from tests.support.markdown_presentation import visible_markdown
 
 WILEY_FULL_FIXTURE = golden_criteria_asset("10.1111/gcb.16414", "original.html")
@@ -60,28 +58,8 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self.assertNotIn("K ρ", markdown)
         self.assertNotIn("σ h", markdown)
 
-    def _extract_fixture_markdown(
-        self,
-        fixture_path,
-        source_url: str,
-        publisher: str,
-        doi: str,
-        *,
-        title: str | None = None,
-    ):
-        metadata = {"doi": doi}
-        if title:
-            metadata["title"] = title
-        html = fixture_path.read_text(encoding="utf-8")
-        return extract_atypon_browser_workflow_markdown(
-            html,
-            source_url,
-            publisher,
-            metadata=metadata,
-        )
-
     def test_wiley_real_fixture_filters_frontmatter_and_viewer_noise(self) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             WILEY_FULL_FIXTURE,
             "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.16414",
             "wiley",
@@ -100,7 +78,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
     def test_wiley_real_fixture_preserves_abbreviations_before_numbered_sections(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             WILEY_ABBREV_FIXTURE,
             "https://onlinelibrary.wiley.com/doi/full/10.1111/cas.16395",
             "wiley",
@@ -123,7 +101,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         )
 
     def test_wiley_real_fixture_keeps_methods_subcontent_in_body(self) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             WILEY_METHODS_FIXTURE,
             "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.16455",
             "wiley",
@@ -142,7 +120,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
     def test_pnas_real_fixture_keeps_significance_and_abstract_before_main_text(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             PNAS_FULL_FIXTURE,
             "https://www.pnas.org/doi/full/10.1073/pnas.2406303121",
             "pnas",
@@ -162,7 +140,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
     def test_pnas_real_fixture_preserves_figures_equations_and_heading_punctuation(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             PNAS_FULL_FIXTURE,
             "https://www.pnas.org/doi/full/10.1073/pnas.2406303121",
             "pnas",
@@ -192,7 +170,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         )
 
     def test_pnas_real_fixture_renders_table_and_inline_cell_formatting(self) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             PNAS_FULL_FIXTURE,
             "https://www.pnas.org/doi/full/10.1073/pnas.2406303121",
             "pnas",
@@ -206,7 +184,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
         self._assert_pnas_table_inline_semantics(markdown)
 
     def test_pnas_real_commentary_keeps_headingless_body_flat(self) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             PNAS_COMMENTARY_FIXTURE,
             "https://www.pnas.org/doi/full/10.1073/pnas.2317456120",
             "pnas",
@@ -228,7 +206,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
     def test_science_real_fixture_keeps_formula_and_figure_caption_spacing(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             SCIENCE_FORMULA_FIXTURE,
             "https://www.science.org/doi/full/10.1126/science.adp0212",
             "science",
@@ -279,7 +257,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
 
         for doi, fixture_path, publisher, source_url in fixture_specs:
             with self.subTest(doi=doi):
-                markdown, _ = self._extract_fixture_markdown(
+                markdown, _ = extract_atypon_fixture_markdown(
                     fixture_path,
                     source_url,
                     publisher,
@@ -291,7 +269,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
     def test_science_real_frontmatter_fixture_preserves_structured_summaries_and_main_text(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             SCIENCE_FRONTMATTER_FIXTURE,
             "https://www.science.org/doi/full/10.1126/science.abp8622",
             "science",

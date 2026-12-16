@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from ..failure import FailureDiagnostics
-from ..models import FetchEnvelope
 from ..models.builders import build_metadata
+from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..reason_codes import NOT_SUPPORTED
 from ..tracing import (

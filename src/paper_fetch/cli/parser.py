@@ -20,9 +20,9 @@ from ..delivery.contracts import (
     PresetName,
     ProgressMode,
 )
-from ..diagnostics import provider_status_group_names, provider_status_provider_names
+from ..diagnostics import provider_status_group_names
 from ..models.schema import AssetProfile, MaxTokensMode
-from ..provider_catalog import browser_preflight_provider_names
+from ..provider_catalog import browser_preflight_provider_names, provider_names
 from ..publisher_identity import DOI_PATTERN, SICI_DOI_PATTERN, normalize_doi
 from ..version import package_version
 from ..workflow.batch_runner import MAX_BATCH_WORKERS, MIN_BATCH_WORKERS
@@ -123,7 +123,7 @@ def load_query_file(path: str, *, command: str) -> tuple[str, ...]:
 
 
 def _doctor_provider(value: str) -> str:
-    if value in provider_status_provider_names():
+    if value in provider_names():
         return value
     hint = canonical_provider_hint(value)
     raise argparse.ArgumentTypeError(

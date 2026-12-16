@@ -239,7 +239,7 @@ def test_arxiv_typewriter_frontmatter_reaches_final_markdown(creators):
 
 @pytest.mark.parametrize("provider", ["wiley", "science", "pnas"])
 def test_browser_assembly_preserves_complete_source_inventory(provider):
-    from paper_fetch.models import Section
+    from paper_fetch.models.schema import Section
     from paper_fetch.providers.browser_workflow.assets import (
         _cached_browser_workflow_assets,
     )
@@ -341,8 +341,8 @@ def test_equal_labels_in_separate_sections_rewrite_only_the_downloaded_object(tm
     from dataclasses import asdict
 
     from paper_fetch.delivery.receipts import _image_body_positions
-    from paper_fetch.models import Asset
     from paper_fetch.models.render import rewrite_markdown_asset_blocks
+    from paper_fetch.models.schema import Asset
 
     url = "https://example.org/shared.png"
     assets = [

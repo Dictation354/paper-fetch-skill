@@ -11,8 +11,8 @@ from zipfile import ZipFile
 import pytest
 from bs4 import BeautifulSoup, NavigableString, Tag
 
-from paper_fetch.models import FetchEnvelope
 from paper_fetch.models.codec import article_from_payload
+from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.providers import _tandf_dom, _tandf_html
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     publisher_profile,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.tracing import trace_event
 from tests.support._atypon_browser_workflow_provider_support import *
 from tests.support.trace import trace_facts
@@ -13,12 +14,24 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "science", SCIENCE_SAMPLE.doi)
             mocked_pdf = mock.Mock()
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                    mock.Mock(
+                        return_value=(
+                            f"# {SCIENCE_SAMPLE.title}\n\n## Discussion\n\n"
+                            + ("Body text " * 120),
+                            {"title": SCIENCE_SAMPLE.title},
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    return_value=browser_runtime.BrowserFetchedHtml(
+                    return_value=browser_types.BrowserFetchedHtml(
                         source_url=SCIENCE_SAMPLE.landing_url,
                         final_url=SCIENCE_SAMPLE.landing_url,
                         html="<html></html>",
@@ -27,13 +40,6 @@ class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCa
                         title=SCIENCE_SAMPLE.title,
                         summary="Example summary",
                         browser_context_seed={},
-                    )
-                ),
-                extract_atypon_browser_workflow_markdown=mock.Mock(
-                    return_value=(
-                        f"# {SCIENCE_SAMPLE.title}\n\n## Discussion\n\n"
-                        + ("Body text " * 120),
-                        {"title": SCIENCE_SAMPLE.title},
                     )
                 ),
                 fetch_pdf_with_browser=mocked_pdf,

@@ -6,8 +6,8 @@ from urllib.parse import unquote, urlsplit
 import pytest
 
 from paper_fetch.artifacts import ArtifactStore
-from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.golden_corpus import (

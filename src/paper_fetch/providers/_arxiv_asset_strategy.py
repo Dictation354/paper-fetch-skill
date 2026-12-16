@@ -15,7 +15,7 @@ from ..extraction.html.assets.streaming import (
 )
 from ..http import HttpTransport, RequestFailure
 from ..http.headers import header_value
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..reason_codes import (
     OFFICIAL_FULL_SIZE_ACCESS_RESTRICTED,
     OFFICIAL_FULL_SIZE_NOT_EXPOSED,

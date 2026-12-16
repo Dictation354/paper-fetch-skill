@@ -31,7 +31,7 @@ from ...extraction.markdown_render.formulas import (
 from ...extraction.xml_formulas import render_external_mathml_expression
 from ...markdown.images import render_markdown_image
 from ...markdown.math import render_inline_latex_markdown
-from ...models import SemanticLosses
+from ...models.schema import SemanticLosses
 from ...utils import normalize_text
 from .profile import _dedupe_top_level_nodes
 

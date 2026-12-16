@@ -10,6 +10,7 @@ from paper_fetch import targeted_assets as assets
 from paper_fetch.cli.subcommands import _compact_asset_receipt
 from paper_fetch.delivery.receipts import _image_body_positions
 from paper_fetch.providers.base import ProviderContent
+from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.runtime import RuntimeContext
 from tests.support.asset_delivery_scenarios import (
     HTML,
@@ -320,8 +321,6 @@ def test_default_none_captures_index_without_download(monkeypatch):
 def test_source_recovery_uses_serializable_seed_without_public_credentials(monkeypatch):
     from types import SimpleNamespace
 
-    from paper_fetch.providers import browser_runtime
-
     class Blocked(ImageTransport):
         def request(self, method, url, **kwargs):
             self.requests.append(url)
@@ -340,7 +339,7 @@ def test_source_recovery_uses_serializable_seed_without_public_credentials(monke
     )
     calls = []
     monkeypatch.setattr(
-        browser_runtime, "load_runtime_config", lambda *a, **kw: "runtime-config"
+        browser_api, "load_runtime_config", lambda *a, **kw: "runtime-config"
     )
 
     def recover(urls, **kwargs):
@@ -351,7 +350,7 @@ def test_source_recovery_uses_serializable_seed_without_public_credentials(monke
             browser_context_seed={"browser_cookies": [{"value": "restored-secret"}]},
         )
 
-    monkeypatch.setattr(browser_runtime, "fetch_html_with_browser", recover)
+    monkeypatch.setattr(browser_api, "fetch_html_with_browser", recover)
     with runtime(Blocked()) as context:
         assets._load_source(state, context)
     assert calls[0]["browser_context_seed"]["browser_cookies"][0]["value"] == "secret"

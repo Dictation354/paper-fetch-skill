@@ -39,7 +39,7 @@ from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.providers.browser_runtime.navigation import navigate_page
 from paper_fetch.providers.browser_runtime.profile import PublisherProfileManager
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
-from paper_fetch.service import PaperFetchFailure
+from paper_fetch.workflow.types import PaperFetchFailure
 from paper_fetch.workflow.execution_slots import current_slots, profile_wait
 from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 from tests.support.publisher_profiles import write_verified_ams_profile

@@ -17,7 +17,6 @@ from ..extraction.html.provider_rules import (
     ProviderAssetRules,
     ProviderCleanupRules,
     ProviderFormulaRules,
-    ProviderHeadingRules,
     ProviderHtmlRules,
 )
 from ..failure import FailureDiagnostics
@@ -27,7 +26,7 @@ from ..http import (
     RequestErrorCategory,
 )
 from ..metadata.types import ProviderMetadata
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..quality.html_availability import (
@@ -859,7 +858,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         assets=ProviderAssetRules(
             supplementary_text_tokens=SPRINGER_NATURE_SUPPLEMENTARY_TEXT_TOKENS,
         ),
-        heading=ProviderHeadingRules(normalizations={"online methods": "Methods"}),
         availability=AvailabilityPolicy(
             empty_body_root=_empty_body_root,
             paywall_gate_selectors=(

@@ -41,9 +41,9 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..http.transport import request_timeout_limit
-from ..models import AssetProfile, SourceKind
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import AssetProfile, SourceKind
 from ..provider_catalog import (
     compile_route_execution_policy_for_kind,
     provider_domains,
@@ -839,7 +839,7 @@ class CopernicusClient(ProviderClient):
         concurrency = resolve_asset_download_concurrency(context.env)
         route_cap = compile_route_execution_policy_for_kind(
             self.name, "assets"
-        ).asset_concurrency_cap
+        ).concurrency
         budget = (
             context.asset_budget
             or current_asset_budget()

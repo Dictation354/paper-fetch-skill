@@ -8,12 +8,12 @@ from dataclasses import asdict, dataclass, field
 from time import perf_counter
 from typing import Any
 
+from ..extraction.html._runtime import decode_html
 from ..extraction.html.landing import (
     LandingHtmlFetchResult,
 )
 from ..extraction.html.parsing import choose_parser
-from ..models import AssetProfile
-from ..models.schema import Section, SupplementaryResult
+from ..models.schema import AssetProfile, Section, SupplementaryResult
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import raise_for_paywall
 from ..reason_codes import (
@@ -353,7 +353,7 @@ def _decoded_springer_html(
         config={"content_type": content_type},
     )
     return context.get_or_set_parse_cache(
-        key, lambda: _springer_dom.decode_html(body, content_type=content_type)
+        key, lambda: decode_html(body, content_type=content_type)
     )
 
 

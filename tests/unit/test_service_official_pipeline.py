@@ -3,6 +3,7 @@ from __future__ import annotations
 from unittest import mock
 
 from paper_fetch.providers.base import ProviderContent
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from tests.support._service_support import *
@@ -13,7 +14,7 @@ from tests.support.trace import trace_facts
 
 class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_prefers_raw_xml_pipeline(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -73,7 +74,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_emits_service_debug_logs_for_official_provider(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -163,7 +164,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_uses_official_pipeline_for_resolved_elsevier_url(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="https://linkinghub.elsevier.com/retrieve/pii/S0034425725000525",
             query_kind="url",
             doi="10.1016/test",
@@ -230,7 +231,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_uses_elsevier_pii_metadata_for_url_without_doi(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="https://www.sciencedirect.com/science/article/pii/S0959378017300134",
             query_kind="url",
             landing_url="https://www.sciencedirect.com/science/article/pii/S0959378017300134",
@@ -287,7 +288,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
         )
 
     def test_fetch_paper_model_downloads_related_assets_for_official_xml(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -383,7 +384,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_skips_related_asset_downloads_when_no_download_is_set(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -453,7 +454,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_skips_related_asset_downloads_for_profile_none(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -524,7 +525,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_treats_request_failure_during_asset_download_as_warning(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -593,7 +594,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_treats_oserror_during_asset_download_as_warning(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -660,7 +661,7 @@ class ServiceOfficialPipelineTests(unittest.TestCase):
     def test_fetch_paper_model_does_not_swallow_programming_errors_during_asset_download(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",

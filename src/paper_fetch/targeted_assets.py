@@ -174,9 +174,10 @@ def discover_content_images(
     context: RuntimeContext | None = None,
 ) -> list[dict[str, Any]]:
     assets = list(content.extracted_assets)
-    if _representation(content) == "xml" and not assets:
+    representation = _representation(content)
+    if representation == "xml" and not assets:
         assets = _xml_image_assets(content.body, content.source_url, provider)
-    if _representation(content) == "html" and not assets:
+    elif representation == "html" and not assets:
         html = decode_html(content.body, content_type=content.content_type)
         if provider == "springer":
             from .providers._springer_assets import extract_html_assets
@@ -186,7 +187,7 @@ def discover_content_images(
             from .providers._elsevier_html import extract_assets
 
             assets = extract_assets(html, content.source_url, asset_profile="body")
-        elif client is not None and hasattr(
+        elif context is not None and hasattr(
             client, "_download_browser_backed_related_assets"
         ):
             from .providers.browser_workflow.assets import (
@@ -468,7 +469,7 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
 
         from .extraction.html._metadata import parse_html_metadata
         from .provider_catalog import provider_domain_matches
-        from .providers.browser_runtime import BrowserRuntimeFailure
+        from .providers.browser_runtime.types import BrowserRuntimeFailure
 
         candidates = []
         for url in client.html_candidates(state.doi, state.metadata):
@@ -523,13 +524,13 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
         html, source_url = landing.html_text, landing.final_url
         observed_metadata = landing.metadata
         if landing.status_code in {401, 403} or "challenge" in html[:10000].lower():
-            from .providers.browser_runtime import (
+            from .providers.browser_runtime.api import (
                 fetch_html_with_browser,
                 load_runtime_config,
             )
 
             config = load_runtime_config(
-                runtime.env, provider=state.provider, doi=state.doi or ""
+                runtime.env or {}, provider=state.provider, doi=state.doi or ""
             )
             fetched = fetch_html_with_browser(
                 [state.source_url],

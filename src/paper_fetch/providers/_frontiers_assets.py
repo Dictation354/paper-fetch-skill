@@ -25,12 +25,12 @@ from ..http import (
 )
 from ..http.body import response_body_bytes
 from ..http.headers import header_value
-from ..models import (
-    AssetProfile,
-    Section,
-)
 from ..models.render import (
     _rewrite_supplementary_destinations as _replace_markdown_urls,
+)
+from ..models.schema import (
+    AssetProfile,
+    Section,
 )
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK

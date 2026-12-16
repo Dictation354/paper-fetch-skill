@@ -11,7 +11,7 @@ from paper_fetch.diagnostics import (
     selected_provider_status_names,
 )
 from paper_fetch.http import HttpTransport
-from paper_fetch.provider_catalog import PROVIDER_CATALOG, provider_status_order
+from paper_fetch.provider_catalog import PROVIDER_CATALOG, provider_names
 from paper_fetch.providers.base import (
     ProviderStatusResult,
     build_provider_status_check,
@@ -45,7 +45,7 @@ class _StaticClient:
 
 
 def _clients() -> dict[str, _StaticClient]:
-    return {name: _StaticClient(name) for name in provider_status_order()}
+    return {name: _StaticClient(name) for name in provider_names()}
 
 
 def _payload(
@@ -87,9 +87,7 @@ def test_default_provider_status_preserves_full_all_provider_contract(
     assert payload["detail"] == "full"
     assert payload["live_network_checked"] is False
     assert payload["remote_publisher_health"] == "not_checked"
-    assert [item["provider"] for item in payload["providers"]] == list(
-        provider_status_order()
-    )
+    assert [item["provider"] for item in payload["providers"]] == list(provider_names())
     assert all(item["checks"] for item in payload["providers"])
     assert payload["configuration"]["precedence"] == [
         "process_env",
@@ -156,7 +154,7 @@ def test_browser_group_is_catalog_derived_and_filtered(tmp_path: Path) -> None:
 
     expected = [
         name
-        for name in provider_status_order()
+        for name in provider_names()
         if any(
             route.browser_required or route.browser_optional
             for route in PROVIDER_CATALOG[name].routes
@@ -183,7 +181,7 @@ def test_provider_status_never_uses_the_network(tmp_path: Path) -> None:
             build_runtime_env_fn=lambda env=None, **_kwargs: dict(env or {}),
         )
 
-    assert len(payload["providers"]) == len(provider_status_order())
+    assert len(payload["providers"]) == len(provider_names())
     request.assert_not_called()
 
 

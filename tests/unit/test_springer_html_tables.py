@@ -9,37 +9,11 @@ from paper_fetch.providers import springer as springer_provider
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset
 from tests.support._atypon_browser_workflow_provider_support import png_header
-from tests.support.transport import RecordedStreamTransport
-
-SPRINGER_CLASSIC_DOI = "10.1007/s10584-011-0143-4"
-SPRINGER_CLASSIC_TITLE = "Hydrological response to climate change in a glacierized catchment in the Himalayas"
-SPRINGER_CLASSIC_LANDING_URL = (
-    f"https://link.springer.com/article/{SPRINGER_CLASSIC_DOI}"
-)
-SPRINGER_CLASSIC_TABLE_URL = f"{SPRINGER_CLASSIC_LANDING_URL}/tables/1"
-SPRINGER_CLASSIC_ARTICLE_FIXTURE = golden_criteria_asset(
-    SPRINGER_CLASSIC_DOI, "article.html"
-)
-SPRINGER_CLASSIC_TABLE_FIXTURE = golden_criteria_asset(
-    SPRINGER_CLASSIC_DOI, "table1.html"
-)
+from tests.support.springer_table_pages import TablePageTransport
 
 SPRINGER_NATURE_DOI = "10.1038/s43247-024-01295-w"
 SPRINGER_NATURE_TITLE = "Hydrological drought forecasts using precipitation data depend on catchment properties and human activities"
 SPRINGER_NATURE_LANDING_URL = f"https://www.nature.com/articles/{SPRINGER_NATURE_DOI}"
-SPRINGER_NATURE_TABLE_URL = (
-    "https://www.nature.com/articles/s43247-024-01295-w/tables/1"
-)
-SPRINGER_NATURE_ARTICLE_FIXTURE = golden_criteria_asset(
-    SPRINGER_NATURE_DOI, "original.html"
-)
-SPRINGER_NATURE_TABLE_FIXTURE = golden_criteria_asset(
-    SPRINGER_NATURE_DOI, "table1.html"
-)
-OLD_NATURE_DOI = "10.1038/nature13376"
-OLD_NATURE_TITLE = "Contribution of semi-arid ecosystems to interannual variability of the global carbon cycle"
-OLD_NATURE_LANDING_URL = "https://www.nature.com/articles/nature13376"
-OLD_NATURE_ARTICLE_FIXTURE = golden_criteria_asset(OLD_NATURE_DOI, "original.html")
 GENERIC_EXTENDED_TABLE_DOI = "10.1038/s41586-020-1941-5"
 GENERIC_EXTENDED_TABLE_TITLE = "Forest age and water yield"
 GENERIC_EXTENDED_TABLE_LANDING_URL = "https://www.nature.com/articles/s41586-020-1941-5"
@@ -53,51 +27,6 @@ NATURE_HEADER_SVG_URL = (
     "https://media.springernature.com/full/nature-cms/uploads/product/nature/"
     "header-86f1267ea01eccd46b530284be10585e.svg"
 )
-
-
-class FakeTransport(RecordedStreamTransport):
-    def __init__(self, responses: dict[str, dict[str, object] | Exception]) -> None:
-        self.responses = responses
-
-    def request(
-        self,
-        method,
-        url,
-        *,
-        headers=None,
-        query=None,
-        timeout=20,
-        retry_on_rate_limit=False,
-        rate_limit_retries=1,
-        max_rate_limit_wait_seconds=5,
-        retry_on_transient=False,
-        transient_retries=2,
-        transient_backoff_base_seconds=0.5,
-        request_policy=None,
-    ):
-        del (
-            headers,
-            query,
-            timeout,
-            retry_on_rate_limit,
-            rate_limit_retries,
-            max_rate_limit_wait_seconds,
-        )
-        del (
-            retry_on_transient,
-            transient_retries,
-            transient_backoff_base_seconds,
-            request_policy,
-        )
-        key = str(url)
-        if method != "GET":
-            raise AssertionError(f"Unexpected method {method}")
-        if key not in self.responses:
-            raise AssertionError(f"Missing fake response for {key}")
-        response = self.responses[key]
-        if isinstance(response, Exception):
-            raise response
-        return response
 
 
 class SpringerHtmlTableTests(unittest.TestCase):
@@ -119,7 +48,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
                 "status_code": 200,
             }
         }
-        transport = FakeTransport(responses)
+        transport = TablePageTransport(responses)
         client = springer_provider.SpringerClient(transport=transport, env={})
         raw_payload = springer_provider.RawFulltextPayload(
             provider="springer",
@@ -250,7 +179,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
             "landing_page_url": GENERIC_EXTENDED_TABLE_LANDING_URL,
             "fulltext_links": [],
         }
-        transport = FakeTransport(responses)
+        transport = TablePageTransport(responses)
         client = springer_provider.SpringerClient(transport=transport, env={})
         return client._prepare_html_attempt(
             GENERIC_EXTENDED_TABLE_DOI,
@@ -534,7 +463,7 @@ class SpringerOriginalFirstTests(unittest.TestCase):
                         "status_code": 403 if failed else 200,
                     }
 
-                transport = FakeTransport({})
+                transport = TablePageTransport({})
                 transport.request = request
                 asset = {
                     "kind": "figure",
@@ -651,7 +580,7 @@ def test_nature_legacy_table_image_requires_matching_page_and_article():
 
 
 def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
-    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.models.schema import FetchEnvelope
     from paper_fetch.providers import _springer_assets
     from paper_fetch.quality.assets import build_asset_quality_summary
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
@@ -739,7 +668,7 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
                         "headers": {"content-type": mime},
                         "status_code": 200,
                     }
-            transport = FakeTransport(responses)
+            transport = TablePageTransport(responses)
             client = springer_provider.SpringerClient(transport=transport, env={})
             context = RuntimeContext(env={}, transport=transport, asset_profile=profile)
             payload = client.fetch_raw_fulltext(
@@ -826,7 +755,7 @@ def test_article_fallback_replaces_only_inline_table_title():
     <figcaption class="c-article-table__figcaption">Table 1. Calibration<p>Independent table note.</p></figcaption>
     <a data-test="table-link" href="/articles/example/tables/1">Full size table</a></figure></div></section></article>"""
     table_url = f"{url}/tables/1"
-    transport = FakeTransport(
+    transport = TablePageTransport(
         {
             table_url: {
                 "url": table_url,

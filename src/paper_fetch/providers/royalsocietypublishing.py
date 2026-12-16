@@ -14,7 +14,7 @@ from ..extraction.html.provider_rules import (
     ProviderCleanupRules,
     ProviderHtmlRules,
 )
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..provider_catalog import (
     host_matches_domain,
 )
@@ -26,20 +26,21 @@ from ..quality.html_availability import (
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, extend_unique, normalize_text
 from . import _royalsocietypublishing_html as royal_html
-from . import browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import build_direct_pdf_candidates
 from ._registry import BrowserAssetPolicy, ProviderBundle
 from .base import RawFulltextPayload
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["royalsocietypublishing"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-ROYAL_SOCIETY_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+ROYAL_SOCIETY_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=royal_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
         direct_figure_page_fallback=True,
     ),
@@ -53,7 +54,7 @@ def _is_royal_society_url(value: str | None) -> bool:
     )
 
 
-class RoyalsocietypublishingClient(browser_workflow.BrowserWorkflowClient):
+class RoyalsocietypublishingClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = ROYAL_SOCIETY_BROWSER_PROFILE
 

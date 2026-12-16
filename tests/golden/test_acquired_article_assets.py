@@ -69,11 +69,11 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
     client = CLIENTS[provider](transport, {})
     markdown, extraction = client.extract_markdown(html, source_url, metadata=metadata)
     with RuntimeContext(env={}, transport=transport) as context:
-        profile = {"client": client, "context": context, "asset_profile": "body"}
+        assets = None
         if provider in {"annualreviews", "mdpi"}:
             # These download overrides use their own scoped extractors.
             owner = _annualreviews_html if provider == "annualreviews" else _mdpi_assets
-            profile["assets"] = owner.extract_scoped_html_assets(
+            assets = owner.extract_scoped_html_assets(
                 html, source_url, asset_profile="body"
             )
         plan = plan_browser_asset_download(
@@ -81,8 +81,10 @@ def test_original_article_figure_candidates_download_and_assembly(case, tmp_path
             output_dir=tmp_path,
             html_text=html,
             source_url=source_url,
-            profile=profile,
-            deps=client.deps,
+            client=client,
+            context=context,
+            asset_profile="body",
+            assets=assets,
         )
     if tokens:
         token = tokens[0]

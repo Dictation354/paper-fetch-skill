@@ -189,7 +189,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         source_section_payload,
     )
     from ..formula.validation import capture_formula_diagnostics
-    from ..models import Section, SemanticLosses
+    from ..models.schema import Section, SemanticLosses
     from ..quality.html_availability import (
         assess_html_fulltext_availability,
         require_source_html_fulltext,

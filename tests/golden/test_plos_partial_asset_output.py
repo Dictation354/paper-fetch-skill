@@ -2,8 +2,8 @@
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.plos import PlosClient, parse_plos_xml
 from paper_fetch.workflow.rendering import (

@@ -13,13 +13,13 @@ from paper_fetch.browser_preflight import static_browser_capabilities
 from paper_fetch.config import BROWSER_HEADLESS_ENV_VAR
 from paper_fetch.logging_utils import redact_log_value
 from paper_fetch.page_diagnostics import sanitize_page_html
-from paper_fetch.providers import browser_runtime
+from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.service import FetchStrategy, fetch_paper
+from paper_fetch.service import fetch_paper
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
-from paper_fetch.workflow.types import PaperFetchFailure
+from paper_fetch.workflow.types import FetchStrategy, PaperFetchFailure
 from tests.live._runtime_env import build_isolated_live_env
 from tests.support.trace import trace_facts
 
@@ -54,7 +54,7 @@ def test_science_complete_references_and_body_images(
     env, temporary = build_isolated_live_env()
     env[BROWSER_HEADLESS_ENV_VAR] = "true" if mode == "headless" else "false"
     browser_traces = []
-    original_fetch = browser_runtime.fetch_html_with_browser
+    original_fetch = browser_api.fetch_html_with_browser
 
     @wraps(original_fetch)
     def observed_fetch(*args, **kwargs):

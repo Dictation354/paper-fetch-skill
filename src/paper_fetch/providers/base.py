@@ -42,7 +42,7 @@ from ._errors import (
 if TYPE_CHECKING:
     from ..artifacts import ArtifactStore
     from ..metadata.types import ProviderMetadata
-    from ..models import ArticleModel, AssetProfile
+    from ..models.schema import ArticleModel, AssetProfile
     from ..runtime import RuntimeContext
 
 

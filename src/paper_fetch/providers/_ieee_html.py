@@ -20,8 +20,8 @@ from ..extraction.markdown_render.sections import (
 from ..markdown.citations import normalize_inline_citation_markdown
 from ..markdown.images import render_markdown_image
 from ..markdown.math import render_inline_latex_markdown
-from ..models import Section
 from ..models.markdown import normalize_markdown_text
+from ..models.schema import Section
 from ..publisher_identity import normalize_doi
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext

@@ -14,16 +14,6 @@ from ._ieee_url import IEEE_MEDIASTORE_PATH_PREFIX
 
 IEEE_ASSET_KIND_PRIORITY = {"formula": 10, "figure": 20, "table": 30}
 IEEE_ASSET_URL_FIELDS = (*DEFAULT_ASSET_URL_FIELDS, "download_url", "figure_page_url")
-IEEE_STRONG_ASSET_IDENTITY_FIELDS = tuple(
-    field
-    for field in IEEE_ASSET_URL_FIELDS
-    if field in {"download_url", "source_url", "full_size_url", "url"}
-)
-IEEE_WEAK_ASSET_IDENTITY_FIELDS = tuple(
-    field
-    for field in IEEE_ASSET_URL_FIELDS
-    if field not in IEEE_STRONG_ASSET_IDENTITY_FIELDS
-)
 IEEE_DOWNLOAD_MERGE_FIELDS = (
     "path",
     "download_url",
@@ -406,8 +396,6 @@ __all__ = [
     "IEEE_ASSET_RETRY_POLICY",
     "IEEE_ASSET_URL_FIELDS",
     "IEEE_DOWNLOAD_MERGE_FIELDS",
-    "IEEE_STRONG_ASSET_IDENTITY_FIELDS",
-    "IEEE_WEAK_ASSET_IDENTITY_FIELDS",
     "_dedupe_ieee_assets_by_priority",
     "ieee_asset_identity_key",
     "reconcile_ieee_downloaded_assets",

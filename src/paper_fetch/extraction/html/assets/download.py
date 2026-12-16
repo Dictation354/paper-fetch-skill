@@ -121,7 +121,7 @@ def _asset_route(active_options: AssetDownloadOptions):
 
     route_concurrency_cap = active_options.route_concurrency_cap
     if route_concurrency_cap is None and asset_execution_policy is not None:
-        route_concurrency_cap = asset_execution_policy.asset_concurrency_cap
+        route_concurrency_cap = asset_execution_policy.concurrency
     return asset_route_name, route_concurrency_cap
 
 

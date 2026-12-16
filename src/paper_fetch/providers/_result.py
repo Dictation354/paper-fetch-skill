@@ -10,7 +10,7 @@ from typing import Any
 from ..artifacts import ArtifactStore
 from ..asset_budget import use_asset_budget
 from ..http import RequestFailure
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..provider_catalog import provider_supports_supplementary
 from ..quality.access_boundary import check_payload_paywall, confirmed_paywall
 from ..runtime import RuntimeContext

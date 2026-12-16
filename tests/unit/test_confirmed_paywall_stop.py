@@ -6,8 +6,8 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.models import RenderOptions
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.schema import RenderOptions
 from paper_fetch.providers._pdf_http import fetch_pdf_over_http
 from paper_fetch.providers._pdf_request import PdfRequestContext
 from paper_fetch.providers._waterfall import WaterfallStep, run_provider_waterfall
@@ -25,9 +25,12 @@ from paper_fetch.quality.access_boundary import (
     raise_for_api_entitlement,
     raise_for_paywall,
 )
-from paper_fetch.service import build_fetch_envelope
+from paper_fetch.resolve.query import ResolvedQuery
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from paper_fetch.workflow.rendering import build_fetch_envelope
+from paper_fetch.workflow.types import FetchStrategy, PaperFetchFailure
 from tests.support._paper_fetch_support import RecordingTransport, http_response
 from tests.support.reviewed_block_provider_paths import _fetch_through_service
 
@@ -337,7 +340,7 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
     later = FixtureProvider(
         article_factory=mock.Mock(side_effect=AssertionError("Next provider requested"))
     )
-    resolved = service.ResolvedQuery(
+    resolved = ResolvedQuery(
         query=DOI,
         query_kind="doi",
         doi=DOI,
@@ -358,10 +361,10 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
             return service.fetch_paper(
                 DOI,
                 modes={"article"},
-                strategy=service.FetchStrategy(
+                strategy=FetchStrategy(
                     allow_metadata_only_fallback=allow_fallback, asset_profile="none"
                 ),
-                context=service.RuntimeContext(
+                context=RuntimeContext(
                     env={},
                     clients={
                         "wiley": client,
@@ -374,7 +377,7 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
         if allow_fallback:
             assert fetch().quality.content_kind == "abstract_only"
         else:
-            with pytest.raises(service.PaperFetchFailure) as exc:
+            with pytest.raises(PaperFetchFailure) as exc:
                 fetch()
             assert exc.value.status == "no_access"
     assert client.fetch_raw_fulltext.call_count == 1

@@ -5,8 +5,10 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from paper_fetch.providers import browser_runtime
+from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_runtime import html_fetcher
+from paper_fetch.providers.browser_runtime import seed as browser_seed
+from paper_fetch.providers.browser_runtime import types as browser_types
 
 
 class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
@@ -15,8 +17,8 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
         tmpdir: str,
         provider: str,
         doi: str,
-    ) -> browser_runtime.BrowserRuntimeConfig:
-        return browser_runtime.BrowserRuntimeConfig(
+    ) -> browser_types.BrowserRuntimeConfig:
+        return browser_types.BrowserRuntimeConfig(
             provider=provider,
             doi=doi,
             artifact_dir=Path(tmpdir) / "artifacts",
@@ -25,7 +27,7 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
         )
 
     def test_normalize_browser_cookie_for_playwright(self) -> None:
-        cookie = browser_runtime.normalize_browser_cookie_for_playwright(
+        cookie = browser_seed.normalize_browser_cookie_for_playwright(
             {
                 "name": "cf_clearance",
                 "value": "secret",
@@ -46,7 +48,7 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
         self.assertTrue(cookie["httpOnly"])
 
     def test_merge_browser_context_seeds_prefers_latest_cookie_and_url(self) -> None:
-        merged = browser_runtime.merge_browser_context_seeds(
+        merged = browser_seed.merge_browser_context_seeds(
             {
                 "browser_cookies": [
                     {
@@ -99,7 +101,7 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
         self.assertEqual(merged["browser_final_url"], "https://example.org/pdf")
 
     def test_merge_browser_context_seeds_preserves_fetcher_marker(self) -> None:
-        merged = browser_runtime.merge_browser_context_seeds(
+        merged = browser_seed.merge_browser_context_seeds(
             {"paper_fetch_html_fetcher": "scrapling"},
             {"paper_fetch_html_fetcher": "direct_http"},
         )
@@ -112,7 +114,7 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
             with mock.patch.object(
                 html_fetcher,
                 "fetch_browser_html",
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url="https://onlinelibrary.wiley.com/doi/epdf/10.1111/test",
                     final_url="https://onlinelibrary.wiley.com/doi/10.1111/test",
                     html="<html><body>pdf wrapper</body></html>",
@@ -134,7 +136,7 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
                     },
                 ),
             ):
-                warmed = browser_runtime.warm_browser_context(
+                warmed = browser_api.warm_browser_context(
                     ["https://onlinelibrary.wiley.com/doi/epdf/10.1111/test"],
                     publisher="wiley",
                     config=config,

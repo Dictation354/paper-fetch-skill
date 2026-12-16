@@ -226,12 +226,12 @@ def test_cli_empty_single_and_batch_return_nonzero_with_empty_lists(
 
 @pytest.mark.browser
 def test_browser_index_accepts_paywalled_abstract_without_body(monkeypatch, tmp_path):
-    from paper_fetch.providers.browser_runtime import (
+    from paper_fetch.providers.browser_runtime import html_fetcher as browser_fetcher
+    from paper_fetch.providers.browser_runtime.types import (
         BrowserHtmlFetchOptions,
         BrowserHtmlReadiness,
         BrowserRuntimeConfig,
     )
-    from paper_fetch.providers.browser_runtime import html_fetcher as browser_fetcher
     from tests.support.offline_chromium import prepared_browser
 
     with prepared_browser(monkeypatch) as browser:

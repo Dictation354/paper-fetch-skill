@@ -113,12 +113,13 @@ class FormulaConversionTests(unittest.TestCase):
 
     def test_mathml_conversion_repairs_stay_private(self) -> None:
         source = (
-            r"F_{c r i t} + x\textbackslash\_NDVI + s \left(\right. s + 1 \left.\right)"
+            r"F_{c r i t} + x\textbackslash\_NDVI + \text{M\textbackslash{}\_VSDI}"
+            r" + s \left(\right. s + 1 \left.\right)"
         )
         self.assertEqual(formula_conversion.normalize_latex(source), source)
         self.assertEqual(
             formula_conversion._normalize_mathml_latex(source),
-            r"F_{crit} + x\_NDVI + s(s + 1)",
+            r"F_{crit} + x\_NDVI + \text{M\_VSDI} + s(s + 1)",
         )
 
     def test_backend_order(self) -> None:

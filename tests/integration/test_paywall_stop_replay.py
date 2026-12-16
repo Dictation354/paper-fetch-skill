@@ -5,7 +5,7 @@ from unittest import mock
 
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
 )
@@ -50,6 +50,10 @@ def test_confirmed_subscription_stops_and_saves_cli_core(monkeypatch, tmp_path, 
     forbidden = mock.Mock(
         side_effect=AssertionError("Network request after confirmed paywall")
     )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        forbidden,
+    )
     install_browser_workflow_deps(
         client,
         load_runtime_config=mock.Mock(
@@ -64,7 +68,6 @@ def test_confirmed_subscription_stops_and_saves_cli_core(monkeypatch, tmp_path, 
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=browser,
         fetch_pdf_with_browser=forbidden,
-        fetch_seeded_browser_pdf_payload=forbidden,
         warm_browser_context=forbidden,
     )
     client.download_related_assets = forbidden

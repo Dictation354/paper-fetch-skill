@@ -8,11 +8,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from ...models import (
-    AcquisitionProvenance,
-    SemanticLosses,
-)
-from ...models.schema import SupplementaryDiscoveryStatus
+from ...acquisition import AcquisitionProvenance
+from ...models.schema import SemanticLosses, SupplementaryDiscoveryStatus
 from ...provider_catalog import (
     accepts_attached_supplementary,
 )

@@ -395,9 +395,8 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
             )
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            with mock.patch.object(
-                _ieee_supplementary,
-                "download_assets",
+            with mock.patch(
+                "paper_fetch.extraction.html.assets.download_assets",
                 return_value={"assets": [], "asset_failures": []},
             ) as mocked_download:
                 client.download_related_assets(

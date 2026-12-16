@@ -6,10 +6,11 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers import browser_runtime, royalsocietypublishing
+from paper_fetch.providers import royalsocietypublishing
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.quality.access_boundary import html_paywall_diagnostics
-from paper_fetch.service import PaperFetchFailure
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from paper_fetch.workflow.types import PaperFetchFailure
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.acquired_article_assets import CLIENTS
@@ -55,14 +56,14 @@ def test_captured_response_has_independent_access_expectation(
     }[provider]
     transport = RecordingTransport({})
     client = cls(transport, {})
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider=provider,
         doi=doi,
         artifact_dir=tmp_path,
         headless=True,
         user_agent=None,
     )
-    fetched = browser_runtime.BrowserFetchedHtml(
+    fetched = browser_types.BrowserFetchedHtml(
         source_url=record["requested_url"],
         final_url=record["final_url"],
         html=raw.decode(),

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import re
 import unittest
 
 from bs4 import BeautifulSoup
@@ -105,26 +104,6 @@ class HtmlCitationsTests(unittest.TestCase):
         self.assertEqual(
             cleaned, "Rainfall totals 1901–2020. Growth 1981–2010. Stable ending."
         )
-
-    def test_clean_citation_markers_unwraps_inline_links_and_normalizes_labels(
-        self,
-    ) -> None:
-        cleaned = clean_citation_markers(
-            "See [details](/details) and Fig 1 for context.",
-            unwrap_inline_links=True,
-            inline_link_patterns=(re.compile(r"\[([^\]]+)\]\(/details\)"),),
-            normalize_labels=True,
-        )
-
-        self.assertEqual(cleaned, "See details and Fig1 for context.")
-
-    def test_clean_citation_markers_drops_figure_lines_when_requested(self) -> None:
-        cleaned = clean_citation_markers(
-            "Fig. 1: Figure caption.\n\n## Results",
-            drop_figure_lines=True,
-        )
-
-        self.assertEqual(cleaned, "## Results")
 
     def test_normalize_inline_citation_markdown_renders_numeric_sentinels_as_superscripts(
         self,

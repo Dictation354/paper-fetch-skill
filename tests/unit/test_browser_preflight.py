@@ -14,18 +14,16 @@ from paper_fetch.config import (
     XDG_DATA_HOME_ENV_VAR,
 )
 from paper_fetch.providers.base import ProviderStatusResult, build_provider_status_check
-from paper_fetch.providers.browser_runtime import (
-    BrowserFetchedHtml,
-    BrowserRuntimeConfig,
-    BrowserRuntimeFailure,
-    html_fetcher,
-    html_page,
-)
+from paper_fetch.providers.browser_runtime import html_fetcher, html_page
 from paper_fetch.providers.browser_runtime import (
     readiness as browser_readiness,
 )
+from paper_fetch.providers.browser_runtime.types import (
+    BrowserFetchedHtml,
+    BrowserRuntimeConfig,
+    BrowserRuntimeFailure,
+)
 from paper_fetch.providers.browser_workflow import html_extraction
-from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
 from tests.support.browser_preflight import _runtime_config
 
 
@@ -142,10 +140,10 @@ def test_browser_preflight_adds_provider_storage_path_for_chromium(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
         mock.patch.object(
-            browser_preflight, "ensure_runtime_ready"
+            browser_preflight.browser_api, "ensure_runtime_ready"
         ) as ensure_runtime_ready,
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
@@ -281,9 +279,9 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
             "load_runtime_config",
             return_value=runtime,
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=html_fetcher.fetch_browser_html,
         ),
@@ -348,9 +346,9 @@ def test_browser_preflight_uses_custom_target_and_disables_storage_write(
         mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
@@ -410,9 +408,9 @@ def test_ieee_preflight_requires_matching_article_with_full_readiness_window(
         mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
@@ -501,9 +499,9 @@ def test_browser_preflight_uses_provider_html_candidates_for_aip(
         mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
@@ -562,9 +560,9 @@ def test_browser_preflight_uses_provider_html_candidates_for_royal_society(
         mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
@@ -627,9 +625,9 @@ def test_browser_preflight_records_failure_and_continues(tmp_path: Path) -> None
         mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
@@ -746,26 +744,19 @@ def test_browser_preflight_does_not_use_pdf_fallback(tmp_path: Path) -> None:
         del args, kwargs
         raise AssertionError("browser-preflight must not run PDF fallback")
 
-    def preflight_deps_without_pdf():
-        return replace(
-            default_browser_workflow_deps(),
-            fetch_seeded_browser_pdf_payload=fail_pdf_fallback,
-        )
-
     with (
         mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
-        mock.patch.object(browser_preflight, "ensure_runtime_ready"),
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
         mock.patch.object(
-            browser_preflight,
+            browser_preflight.browser_api,
             "fetch_html_with_browser",
             side_effect=fetch_html_with_browser,
         ),
-        mock.patch.object(
-            browser_preflight,
-            "default_browser_workflow_deps",
-            side_effect=preflight_deps_without_pdf,
+        mock.patch(
+            "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+            side_effect=fail_pdf_fallback,
         ),
         mock.patch.object(
             html_extraction,

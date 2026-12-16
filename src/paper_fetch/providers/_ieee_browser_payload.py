@@ -23,7 +23,7 @@ from ._payloads import (
     provider_failure_diagnostics as _provider_failure_diagnostics,
 )
 from .base import ProviderFailure, RawFulltextPayload
-from .browser_runtime import BrowserRuntimeConfig, BrowserRuntimeFailure
+from .browser_runtime.types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 IeeeAssetExtractor = Callable[
     [ieee_html.IeeeHtmlExtraction, ieee_metadata.IeeeLandingAttempt],

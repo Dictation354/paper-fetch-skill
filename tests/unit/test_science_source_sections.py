@@ -115,7 +115,7 @@ def test_end_matter_cannot_satisfy_missing_primary_body():
     assert [s["kind"] for s in payload["body_sections"]] == ["supplementary"]
 
 
-def test_pdf_failure_returns_only_the_public_article_regions(tmp_path):
+def test_pdf_failure_returns_only_the_public_article_regions(monkeypatch, tmp_path):
     from dataclasses import replace
     from unittest.mock import Mock
 
@@ -133,6 +133,10 @@ def test_pdf_failure_returns_only_the_public_article_regions(tmp_path):
     <div role="paragraph"><b>Correction (2024):</b> Updated attribution.</div></section></section>
     </div></article>"""
     pdf = Mock(side_effect=PdfFetchFailure("not_found", "PDF was unavailable"))
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        pdf,
+    )
     deps = replace(
         default_browser_workflow_deps(),
         ensure_runtime_ready=Mock(),
@@ -148,7 +152,6 @@ def test_pdf_failure_returns_only_the_public_article_regions(tmp_path):
                 {},
             )
         ),
-        fetch_seeded_browser_pdf_payload=pdf,
     )
     client = ScienceClient(HttpTransport(), {"XDG_DATA_HOME": str(tmp_path)}, deps=deps)
     meta = {"doi": doi, "title": "Public excerpt", "landing_page_url": url}

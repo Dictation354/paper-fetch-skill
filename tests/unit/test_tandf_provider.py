@@ -26,7 +26,7 @@ from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
     extract_browser_workflow_asset_html_scopes,
 )
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-from paper_fetch.providers.browser_workflow import BrowserWorkflowClient
+from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.tracing import trace_event
 

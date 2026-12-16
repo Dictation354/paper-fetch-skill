@@ -14,14 +14,20 @@ from ..acquisition import is_pdf_article
 from ..artifacts import ArtifactStore
 from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
 from ..markdown.images import render_markdown_image, short_image_alt
-from ..models import ArticleModel, Asset, FetchEnvelope, OutputMode, RenderOptions
 from ..models.markdown import (
     image_reference_basename,
     image_reference_candidates,
     replace_markdown_image_url,
     replace_markdown_images,
 )
-from ..models.schema import SupplementaryResult
+from ..models.schema import (
+    ArticleModel,
+    Asset,
+    FetchEnvelope,
+    OutputMode,
+    RenderOptions,
+    SupplementaryResult,
+)
 from ..publication_dates import citation_date
 from ..reason_codes import FULLTEXT, METADATA_ONLY
 from ..tracing import (

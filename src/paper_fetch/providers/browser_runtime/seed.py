@@ -11,15 +11,6 @@ from ...browser_runtime_policy import engine_name
 from ...utils import normalize_text
 from .types import BrowserContextSeed
 
-CLOUDFLARE_COOKIE_NAMES = frozenset(
-    {
-        "_cfuvid",
-        "__cf_bm",
-        "cf_clearance",
-    }
-)
-_CLOUDFLARE_COOKIE_PREFIXES = ("cf_chl_",)
-
 
 def normalize_browser_cookie_for_playwright(
     cookie: dict[str, Any],
@@ -189,12 +180,6 @@ def browser_context_seed_from_mapping(
     if isinstance(metadata, Mapping):
         typed["metadata"] = dict(metadata)
     return typed
-
-
-def browser_context_seed_to_mapping(
-    seed: Mapping[str, Any] | None,
-) -> dict[str, Any]:
-    return dict(browser_context_seed_from_mapping(seed))
 
 
 def merge_browser_context_seeds(*seeds: Mapping[str, Any] | None) -> dict[str, Any]:

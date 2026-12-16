@@ -8,13 +8,19 @@ from paper_fetch.acquisition import (
     AcquisitionProvenance,
     coerce_acquisition_provenance,
 )
-from paper_fetch.models import ArticleModel, FetchEnvelope, Metadata, Quality, Section
+from paper_fetch.models.schema import (
+    ArticleModel,
+    FetchEnvelope,
+    Metadata,
+    Quality,
+    Section,
+)
 from paper_fetch.provider_catalog import (
     PROVIDER_CATALOG,
-    ProviderRouteSpec,
     acquisition_for_provider_route,
     acquisition_matches_provider_route,
 )
+from paper_fetch.provider_contracts import ProviderRouteSpec
 from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers._waterfall import WaterfallStep, run_provider_waterfall
 

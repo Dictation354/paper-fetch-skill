@@ -497,18 +497,6 @@ def looks_like_reference_anchor(node: Any) -> bool:
     )
 
 
-def section_hint_kind_for_category(category: str) -> str | None:
-    if category == "body_heading":
-        return "body"
-    if category == "data_availability":
-        return "data_availability"
-    if category == "code_availability":
-        return "code_availability"
-    if category == "references_or_back_matter":
-        return "references"
-    return None
-
-
 def category_for_section_hint_kind(kind: str) -> str:
     if kind in {"abstract", "data_availability", "code_availability"}:
         return kind
@@ -673,64 +661,3 @@ def classify_html_paragraph(
     if is_substantial_prose is not None and is_substantial_prose(text):
         return "body_paragraph"
     return "ancillary"
-
-
-def collect_html_section_hints(
-    root: Any,
-    *,
-    title: str | None = None,
-    language_hint_resolver: Callable[[Any], str | None] | None = None,
-) -> list[dict[str, Any]]:
-    if not isinstance(root, Tag):
-        return []
-    hints: list[dict[str, Any]] = []
-    for node in root.find_all(SECTION_HEADING_PATTERN):
-        if not isinstance(node, Tag):
-            continue
-        text = normalize_text(node.get_text(" ", strip=True))
-        if not text:
-            continue
-        category = heading_category(
-            normalize_text(node.name or "").lower(), text, title=title
-        )
-        if category in {"body_heading", "front_matter"}:
-            container = (
-                node.parent if isinstance(getattr(node, "parent", None), Tag) else node
-            )
-            container_kind = identity_category(ancestor_identity_text(container))
-            if container_kind in {
-                "abstract",
-                "data_availability",
-                "code_availability",
-                "references_or_back_matter",
-                "ancillary",
-            }:
-                category = container_kind
-        kind = section_hint_kind_for_category(category)
-        if kind is None:
-            continue
-        level_match = SECTION_HEADING_PATTERN.fullmatch(
-            normalize_text(node.name or "").lower()
-        )
-        level = int(level_match.group(1)) if level_match else 2
-        language = None
-        if language_hint_resolver is not None:
-            language = language_hint_resolver(node)
-            if not language and isinstance(getattr(node, "parent", None), Tag):
-                language = language_hint_resolver(node.parent)
-        hints.append(
-            {
-                "heading": normalize_text(text),
-                "level": level,
-                "kind": kind,
-                "order": len(hints),
-                "language": normalize_text(language) or None,
-                "source_selector": node_source_selector(
-                    node.parent
-                    if isinstance(getattr(node, "parent", None), Tag)
-                    else node
-                )
-                or None,
-            }
-        )
-    return hints

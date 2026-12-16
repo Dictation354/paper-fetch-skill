@@ -4,7 +4,7 @@ from dataclasses import asdict, replace
 
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_assets
-from paper_fetch.models import FetchEnvelope, Quality
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.plos import (
     PlosClient,

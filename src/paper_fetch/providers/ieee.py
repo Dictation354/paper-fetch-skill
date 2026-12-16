@@ -31,7 +31,7 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..metadata.types import ProviderMetadata
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..quality.html_availability import (
@@ -60,7 +60,6 @@ from . import _ieee_metadata as ieee_metadata
 from . import _ieee_recovery_policy as ieee_recovery_policy
 from . import _ieee_supplementary as ieee_supplementary
 from . import _ieee_url as ieee_url
-from . import browser_runtime
 from ._definitions import PROVIDER_DEFINITIONS
 from ._ieee_asset_identity import IEEE_ASSET_RETRY_POLICY
 from ._ieee_asset_recovery import annotate_ieee_preview
@@ -105,6 +104,8 @@ from .base import (
 from .base import (
     RawFulltextPayload as _RawFulltextPayload,
 )
+from .browser_runtime import api as browser_api
+from .browser_runtime.seed import merge_browser_context_seeds
 from .browser_runtime.types import fulltext_browser_config
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ieee"]
@@ -135,7 +136,7 @@ class IeeeClient(ProviderClient):
         self.browser_user_agent = build_browser_user_agent(env)
 
     def probe_status(self) -> ProviderStatusResult:
-        browser_status = browser_runtime.probe_runtime_status(
+        browser_status = browser_api.probe_runtime_status(
             self.env,
             provider=self.name,
         )
@@ -382,7 +383,7 @@ class IeeeClient(ProviderClient):
         context: RuntimeContext,
     ) -> _RawFulltextPayload:
         article_number = landing_attempt.article_number
-        runtime_config = browser_runtime.load_runtime_config(
+        runtime_config = browser_api.load_runtime_config(
             context.env or self.env,
             provider=self.name,
             doi=landing_attempt.normalized_doi,
@@ -448,12 +449,12 @@ class IeeeClient(ProviderClient):
             direct_failure = exc
             if not _ieee_pdf_browser_recovery_allowed(exc):
                 raise
-            runtime_config = browser_runtime.load_runtime_config(
+            runtime_config = browser_api.load_runtime_config(
                 context.env or self.env,
                 provider=self.name,
                 doi=landing_attempt.normalized_doi,
             )
-            browser_seed = browser_runtime.merge_browser_context_seeds(
+            browser_seed = merge_browser_context_seeds(
                 landing_attempt.browser_context_seed
             )
             browser_seed_urls = ieee_url._dedupe_urls(
@@ -808,7 +809,7 @@ class IeeeClient(ProviderClient):
             and asset_profile != "none"
             and normalize_text(content.route_kind).lower() == "html"
         ):
-            browser_runtime_config = browser_runtime.load_runtime_config(
+            browser_runtime_config = browser_api.load_runtime_config(
                 context.env or self.env,
                 provider=self.name,
                 doi=normalize_doi(doi) or doi,
@@ -867,7 +868,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         click_supplements=True,
         annotate_preview=annotate_ieee_preview,
         retry_policy=IEEE_ASSET_RETRY_POLICY,
-        exact_retry_identity=True,
     ),
     client_factory=IeeeClient,
     catalog=_PROVIDER_DEFINITION.catalog,

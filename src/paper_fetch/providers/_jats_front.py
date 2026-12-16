@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from itertools import takewhile
 
-from ..models import Section
+from ..models.schema import Section
 from ..publisher_identity import normalize_doi
 from ..utils import normalize_text
 from ._article_markdown_common import (

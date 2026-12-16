@@ -44,7 +44,7 @@ from paper_fetch.extraction.html.provider_rules import (
     provider_html_rules,
     provider_supplementary_text_tokens,
 )
-from paper_fetch.extraction.html.semantics import collect_html_section_hints
+from paper_fetch.extraction.html.semantics import classify_html_paragraph
 from paper_fetch.extraction.html.tables import render_table_markdown
 from paper_fetch.extraction.markdown_render.figures import (
     _html_class_tokens as _markdown_figure_class_tokens,
@@ -64,6 +64,9 @@ from paper_fetch.providers.atypon_browser_workflow import (
     asset_scopes as atypon_browser_workflow_asset_scopes,
 )
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
+from tests.support._atypon_browser_workflow_provider_support import (
+    science_section_payload,
+)
 from tests.support.transport import RecordedStreamTransport
 
 
@@ -1613,18 +1616,21 @@ class SharedHtmlHelperTests(unittest.TestCase):
     ) -> None:
         html = """
 <html>
-  <body>
+  <body><article>
     <section class="data-availability">
       <h2>Availability Statement</h2>
       <p>Data are archived in a public repository.</p>
     </section>
-  </body>
+  </article></body>
 </html>
 """
 
-        hints = collect_html_section_hints(
-            html_runtime.prepare_html_extraction_tree(html)
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(
+            classify_html_paragraph(soup.p, soup.p.get_text()), "data_availability"
         )
+        _, payload = science_section_payload(soup)
+        hints = payload["section_hints"]
 
         self.assertEqual(len(hints), 1)
         self.assertEqual(hints[0]["heading"], "Availability Statement")
@@ -1635,18 +1641,21 @@ class SharedHtmlHelperTests(unittest.TestCase):
     ) -> None:
         html = """
 <html>
-  <body>
+  <body><article>
     <section id="code-availability">
       <h2>Availability Statement</h2>
       <p>Analysis code is archived in a public repository.</p>
     </section>
-  </body>
+  </article></body>
 </html>
 """
 
-        hints = collect_html_section_hints(
-            html_runtime.prepare_html_extraction_tree(html)
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(
+            classify_html_paragraph(soup.p, soup.p.get_text()), "code_availability"
         )
+        _, payload = science_section_payload(soup)
+        hints = payload["section_hints"]
 
         self.assertEqual(len(hints), 1)
         self.assertEqual(hints[0]["heading"], "Availability Statement")

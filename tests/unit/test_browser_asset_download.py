@@ -17,8 +17,10 @@ from paper_fetch.extraction.html.assets import (
     download_assets,
 )
 from paper_fetch.http import RequestCancelledError, RequestFailure
-from paper_fetch.providers.browser_runtime import BrowserRuntimeConfig
-from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
+from paper_fetch.providers.browser_runtime.types import (
+    BrowserRuntimeConfig,
+    BrowserWarmResult,
+)
 from paper_fetch.providers.browser_workflow import assets as browser_workflow_assets
 from paper_fetch.providers.browser_workflow.asset_download import (
     BrowserAssetDownloadPlan,
@@ -622,16 +624,18 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             "section": "supplementary",
         }
 
+        from paper_fetch.providers.science import ScienceClient
+
+        context = self.enterContext(RuntimeContext(env={}))
         plan = plan_browser_asset_download(
             article_id="10.5555/example",
             output_dir=Path("/tmp/browser-assets"),
             html_text="<html></html>",
             source_url="https://example.test/article",
-            profile={
-                "asset_profile": "all",
-                "assets": [figure_asset, supplementary_asset],
-            },
-            deps=browser_workflow_deps(),
+            client=ScienceClient(None, {}),
+            context=context,
+            asset_profile="all",
+            assets=[figure_asset, supplementary_asset],
         )
 
         self.assertIsInstance(plan, BrowserAssetDownloadPlan)
@@ -1722,7 +1726,7 @@ def test_silverchair_later_figure_discovery_precedes_parallel_http(
 ):
     from paper_fetch.providers.acs import AcsClient
     from paper_fetch.providers.annualreviews import AnnualreviewsClient
-    from paper_fetch.providers.browser_runtime import BrowserRuntimeFailure
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
     from paper_fetch.providers.royalsocietypublishing import (
         RoyalsocietypublishingClient,
     )

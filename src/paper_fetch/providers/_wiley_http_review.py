@@ -12,7 +12,7 @@ from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_do
 from ..quality.html_availability import assess_html_fulltext_availability
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from .browser_runtime import BrowserFetchedHtml
+from .browser_runtime.types import BrowserFetchedHtml
 from .browser_workflow.html_extraction import _browser_runtime_trace
 from .browser_workflow.shared import normalize_browser_url
 

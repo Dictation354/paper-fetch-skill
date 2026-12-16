@@ -12,8 +12,8 @@ from typing import Any
 
 from ..extraction.markdown_render import MarkdownList, render_list
 from ..extraction.xml_formulas import FormulaRenderResult, render_display_formula_result
-from ..models import Section
 from ..models.render import render_section
+from ..models.schema import Section
 from ._article_markdown_common import (
     add_figure_once,
     child_text,
@@ -41,9 +41,9 @@ from ._elsevier_objects import (
     resolve_elsevier_formula_locator,
 )
 from ._elsevier_xml_rules import (
+    ELSEVIER_ELEMENT_HANDLERS,
     ELSEVIER_IMAGE_ASSET_TYPES,
     combine_elsevier_section_title,
-    get_elsevier_element_rule,
     infer_elsevier_asset_group_key,
 )
 
@@ -295,7 +295,7 @@ def render_elsevier_source_sections(
 
         def visit(child):
             name = xml_local_name(child.tag)
-            handler = get_elsevier_element_rule(name).handler
+            handler = ELSEVIER_ELEMENT_HANDLERS.get(name)
             if handler == "section" or name in {
                 "appendix",
                 "appendices",
@@ -334,7 +334,7 @@ def render_elsevier_source_sections(
                     level + bool(title),
                 )
             elif handler == "container" or (
-                handler == "unknown"
+                handler is None
                 and name
                 not in {
                     "list",
@@ -468,11 +468,11 @@ def _render_elsevier_block(
         return result
 
     local_name = xml_local_name(child.tag)
-    rule = get_elsevier_element_rule(local_name)
+    handler = ELSEVIER_ELEMENT_HANDLERS.get(local_name)
     if local_name == "list":
         return render_list_block(child)
 
-    if rule.handler == "paragraph":
+    if handler == "paragraph":
         for fragment_kind, fragment in render_elsevier_paragraph_fragments(child):
             if fragment_kind == "text":
                 text = render_inline_text(fragment)
@@ -526,10 +526,10 @@ def _render_elsevier_block(
 
             nested = fragment
             nested_name = xml_local_name(nested.tag)
-            nested_rule = get_elsevier_element_rule(nested_name)
+            nested_handler = ELSEVIER_ELEMENT_HANDLERS.get(nested_name)
             if nested_name == "list":
                 lines.extend(render_list_block(nested))
-            elif nested_rule.handler == "display":
+            elif nested_handler == "display":
                 lines.extend(
                     render_elsevier_display_block(
                         nested,
@@ -543,7 +543,7 @@ def _render_elsevier_block(
                         inside_appendix=inside_appendix,
                     )
                 )
-            elif nested_rule.handler == "figure":
+            elif nested_handler == "figure":
                 for figure_ref in extract_elsevier_display_figure_refs(nested):
                     add_elsevier_figure_once(
                         lines,
@@ -551,21 +551,21 @@ def _render_elsevier_block(
                         used_keys,
                         inside_appendix=inside_appendix,
                     )
-            elif nested_rule.handler == "table":
+            elif nested_handler == "table":
                 add_elsevier_table_once(
                     lines,
                     table_entries.get(resolve_elsevier_table_key(nested)),
                     used_table_entries,
                     inside_appendix=inside_appendix,
                 )
-            elif nested_rule.handler == "formula":
+            elif nested_handler == "formula":
                 result = _render_elsevier_formula_result(nested, formula_image_lookup)
                 if formula_renders is not None and result.lines:
                     formula_renders.append(result)
                 lines.extend(result.lines)
         return lines
 
-    if rule.handler == "display":
+    if handler == "display":
         lines.extend(
             render_elsevier_display_block(
                 child,
@@ -581,7 +581,7 @@ def _render_elsevier_block(
         )
         return lines
 
-    if rule.handler == "figure":
+    if handler == "figure":
         for figure_ref in extract_elsevier_display_figure_refs(child):
             add_elsevier_figure_once(
                 lines,
@@ -591,7 +591,7 @@ def _render_elsevier_block(
             )
         return lines
 
-    if rule.handler == "table":
+    if handler == "table":
         add_elsevier_table_once(
             lines,
             table_entries.get(resolve_elsevier_table_key(child)),
@@ -600,7 +600,7 @@ def _render_elsevier_block(
         )
         return lines
 
-    if rule.handler == "formula":
+    if handler == "formula":
         result = _render_elsevier_formula_result(child, formula_image_lookup)
         if formula_renders is not None and result.lines:
             formula_renders.append(result)

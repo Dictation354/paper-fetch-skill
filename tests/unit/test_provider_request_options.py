@@ -17,12 +17,12 @@ from paper_fetch.http import (
     DEFAULT_TIMEOUT_SECONDS,
     RequestFailure,
 )
-from paper_fetch.providers import browser_runtime
 from paper_fetch.providers._elsevier_assets import (
     download_elsevier_related_assets,
     filter_elsevier_asset_references,
 )
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_workflow import fetchers as browser_fetchers
 from paper_fetch.providers.browser_workflow.fetchers import context as fetcher_context
 from paper_fetch.providers.browser_workflow.fetchers import image as image_fetcher
@@ -341,7 +341,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
 
     def test_wiley_browser_workflow_prefers_html_route(self) -> None:
         doi = "10.1002/ece3.9361"
-        runtime = browser_runtime.BrowserRuntimeConfig(
+        runtime = browser_types.BrowserRuntimeConfig(
             provider="wiley",
             doi=doi,
             artifact_dir=Path("/tmp/artifacts"),
@@ -350,11 +350,23 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         mocked_pdf = mock.Mock()
+        self.enterContext(
+            mock.patch(
+                "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                mock.Mock(
+                    return_value=(
+                        "# Example Wiley Article\n\n## Results\n\n"
+                        + ("Body text " * 120),
+                        {"title": "Example"},
+                    )
+                ),
+            )
+        )
         deps = browser_workflow_deps(
             load_runtime_config=mock.Mock(return_value=runtime),
             ensure_runtime_ready=mock.Mock(),
             fetch_html_with_browser=mock.Mock(
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
                     final_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
                     html="<html></html>",
@@ -363,12 +375,6 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                     title="Example Wiley Article",
                     summary="Example summary",
                     browser_context_seed={},
-                )
-            ),
-            extract_atypon_browser_workflow_markdown=mock.Mock(
-                return_value=(
-                    "# Example Wiley Article\n\n## Results\n\n" + ("Body text " * 120),
-                    {"title": "Example"},
                 )
             ),
             fetch_pdf_with_browser=mocked_pdf,
@@ -390,14 +396,14 @@ class ProviderRequestOptionsTests(unittest.TestCase):
 
     def test_browser_workflow_starts_with_normal_wiley_budget(self) -> None:
         doi = "10.1002/ece3.9361"
-        runtime = browser_runtime.BrowserRuntimeConfig(
+        runtime = browser_types.BrowserRuntimeConfig(
             provider="wiley",
             doi=doi,
             artifact_dir=Path("/tmp/artifacts"),
             headless=True,
             user_agent="paper-fetch-test/1",
         )
-        article_html = browser_runtime.BrowserFetchedHtml(
+        article_html = browser_types.BrowserFetchedHtml(
             source_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
             final_url="https://onlinelibrary.wiley.com/doi/full/10.1002/ece3.9361",
             html="<html><article>Article full text</article></html>",
@@ -409,16 +415,22 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         mocked_fetch = mock.Mock(return_value=article_html)
+        self.enterContext(
+            mock.patch(
+                "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                mock.Mock(
+                    return_value=(
+                        "# Example Wiley Article\n\n## Results\n\n"
+                        + ("Body text " * 120),
+                        {"title": "Example"},
+                    )
+                ),
+            )
+        )
         deps = browser_workflow_deps(
             load_runtime_config=mock.Mock(return_value=runtime),
             ensure_runtime_ready=mock.Mock(),
             fetch_html_with_browser=mocked_fetch,
-            extract_atypon_browser_workflow_markdown=mock.Mock(
-                return_value=(
-                    "# Example Wiley Article\n\n## Results\n\n" + ("Body text " * 120),
-                    {"title": "Example"},
-                )
-            ),
         )
         client = WileyClient(transport=None, env={}, deps=deps)
         payload = client.fetch_raw_fulltext(
@@ -824,7 +836,6 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 "browser_user_agent": "UnitTestAgent/1.0"
             },
             seed_urls_getter=lambda: [],
-            use_runtime_shared_browser=False,
         )
 
         try:

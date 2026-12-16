@@ -10,7 +10,8 @@ from ..acquisition import coerce_acquisition_provenance
 from ..publication_dates import normalize_publication_dates
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text
-from . import (
+from .quality import coerce_asset_provenance, coerce_asset_timing
+from .schema import (
     ArticleModel,
     Asset,
     FetchEnvelope,
@@ -18,9 +19,9 @@ from . import (
     Quality,
     Reference,
     Section,
+    SourceKind,
+    SupplementaryResult,
 )
-from .quality import coerce_asset_provenance, coerce_asset_timing
-from .schema import SourceKind, SupplementaryResult
 
 
 def metadata_from_payload(value: Mapping[str, Any] | None) -> Metadata | None:

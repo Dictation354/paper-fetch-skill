@@ -3,11 +3,10 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime import html_fetcher, html_page
+from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
-    html_fetcher,
-    html_page,
 )
 from paper_fetch.providers.browser_workflow.fetchers.readiness import (
     _BODY_READY_SCRIPT,

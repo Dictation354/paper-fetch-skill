@@ -881,7 +881,6 @@ def build_rendered_block(
     )
     return RenderedBlock(
         lines=tuple(lines),
-        normalized_text=normalized,
         token_estimate=estimate_normalized_tokens(normalized),
     )
 

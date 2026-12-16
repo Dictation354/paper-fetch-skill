@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from unittest import mock
 
+from paper_fetch.errors import ProviderFailure
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.types import FetchStrategy
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -14,7 +17,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
     def test_wiley_provider_failure_returns_metadata_only_without_generic_html_fallback(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/test",
             query_kind="doi",
             doi="10.1111/test",
@@ -28,10 +31,10 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 allow_downloads=False,
                 clients={
                     "wiley": FixtureProvider(
-                        metadata=paper_fetch.ProviderFailure(
+                        metadata=ProviderFailure(
                             "not_supported", "No official metadata."
                         ),
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_result", "Browser workflow failed."
                         ),
                     ),
@@ -77,7 +80,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
     def test_science_provider_skips_generic_html_fallback_after_provider_failure(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.ady3136",
             query_kind="doi",
             doi="10.1126/science.ady3136",
@@ -90,10 +93,10 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 "10.1126/science.ady3136",
                 clients={
                     "science": FixtureProvider(
-                        metadata=paper_fetch.ProviderFailure(
+                        metadata=ProviderFailure(
                             "not_supported", "Science metadata probe is route-only."
                         ),
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_result", "Science provider failed."
                         ),
                     ),
@@ -128,7 +131,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
         )
 
     def test_science_provider_public_source_and_html_assets_are_exposed(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.aeg3511",
             query_kind="doi",
             doi="10.1126/science.aeg3511",
@@ -143,12 +146,12 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 envelope = _fetch_paper(
                     "10.1126/science.aeg3511",
                     modes={"article", "markdown"},
-                    strategy=paper_fetch.FetchStrategy(asset_profile="body"),
+                    strategy=FetchStrategy(asset_profile="body"),
                     context=RuntimeContext(
                         download_dir=Path(tmpdir),
                         clients={
                             "science": FixtureProvider(
-                                metadata=paper_fetch.ProviderFailure(
+                                metadata=ProviderFailure(
                                     "not_supported",
                                     "Science metadata probe is route-only.",
                                 ),
@@ -220,7 +223,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
     def test_wiley_provider_public_source_and_html_body_assets_are_exposed(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/test",
             query_kind="doi",
             doi="10.1111/test",
@@ -238,7 +241,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                     output_dir=Path(tmpdir),
                     clients={
                         "wiley": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported", "No official metadata."
                             ),
                             raw_payload=_typed_payload(
@@ -299,7 +302,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
         )
 
     def test_pnas_provider_public_source_and_html_all_assets_are_exposed(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1073/pnas.test",
             query_kind="doi",
             doi="10.1073/pnas.test",
@@ -319,7 +322,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                     output_dir=Path(tmpdir),
                     clients={
                         "pnas": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported", "PNAS metadata probe is route-only."
                             ),
                             raw_payload=_typed_payload(
@@ -433,7 +436,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
         with mock.patch.object(resolution, "resolve_paper") as resolve:
             for case in cases:
                 with self.subTest(provider=case["provider_name"]):
-                    resolved = paper_fetch.ResolvedQuery(
+                    resolved = ResolvedQuery(
                         query=case["doi"],
                         query_kind="doi",
                         doi=case["doi"],
@@ -450,14 +453,12 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         envelope = _fetch_paper(
                             case["doi"],
                             modes={"article", "markdown"},
-                            strategy=paper_fetch.FetchStrategy(
-                                asset_profile=case["asset_profile"]
-                            ),
+                            strategy=FetchStrategy(asset_profile=case["asset_profile"]),
                             context=RuntimeContext(
                                 download_dir=Path(tmpdir),
                                 clients={
                                     case["provider_name"]: FixtureProvider(
-                                        metadata=paper_fetch.ProviderFailure(
+                                        metadata=ProviderFailure(
                                             "not_supported",
                                             "Browser-workflow provider metadata is route-only.",
                                         ),
@@ -559,7 +560,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                 expected_source,
             ) in cases:
                 with self.subTest(provider=provider_name):
-                    resolved = paper_fetch.ResolvedQuery(
+                    resolved = ResolvedQuery(
                         query=doi,
                         query_kind="doi",
                         doi=doi,
@@ -597,7 +598,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         mock.patch.object(
                             provider_client,
                             "fetch_metadata",
-                            side_effect=paper_fetch.ProviderFailure(
+                            side_effect=ProviderFailure(
                                 "not_supported", "Route-only provider metadata."
                             ),
                         ),

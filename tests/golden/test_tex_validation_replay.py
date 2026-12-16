@@ -67,8 +67,17 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
         current["display"],
     )
 
-    def formula_signature(row):
-        return [(n["expression"], n["displayMode"]) for n in row["formulaNodes"]]
+    def expected_latex(expression):
+        if sample_id != "10.1098_rsos.201188":
+            return expression
+        # The October snapshot predates texmath 0.13.4. The six source
+        # mtables specify right/left alignment; mtext contains a literal
+        # backslash followed by a non-breaking space.
+        return (
+            expression.replace(r"\begin{matrix}", r"\begin{aligned}")
+            .replace(r"\end{matrix}", r"\end{aligned}")
+            .replace(r"\text{and\textbackslash~}", r"\text{and\textbackslash{}~}")
+        )
 
     def container_sha256(row):
         containers = [(n["displayMode"], n["context"]) for n in row["formulaNodes"]]
@@ -76,7 +85,10 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
             json.dumps(containers, separators=(",", ":")).encode()
         ).hexdigest()
 
-    assert formula_signature(replay) == formula_signature(persisted)
+    assert [(n["expression"], n["displayMode"]) for n in replay["formulaNodes"]] == [
+        (expected_latex(n["expression"]), n["displayMode"])
+        for n in persisted["formulaNodes"]
+    ]
     # Some archives predate recovery of emphasis and strong from LaTeXML.
     assert container_sha256(persisted) == current.get(
         "baseline_container_sha256", current["container_sha256"]
@@ -101,7 +113,7 @@ def test_archived_formula_fallbacks_match_persisted_latex_and_original_container
                 or (
                     not d["source_tex"]
                     and " ".join(d["final_latex"].split())
-                    == " ".join(error["expression"].split())
+                    == " ".join(expected_latex(error["expression"]).split())
                 )
             )
             for d in diagnostics

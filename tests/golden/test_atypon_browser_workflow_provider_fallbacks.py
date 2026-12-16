@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from paper_fetch.extraction.html._metadata import parse_html_metadata
+from paper_fetch.providers._pdf_common import PdfFetchFailure
 from paper_fetch.tracing import trace_event
 from tests.support._atypon_browser_workflow_provider_support import *
 from tests.support.trace import trace_facts
@@ -64,11 +65,16 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "pnas", doi)
             mocked_pdf = mock.Mock(return_value=pdf_payload)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                fetch_seeded_browser_pdf_payload=mocked_pdf,
             )
             with mock.patch.object(
                 client, "fetch_raw_fulltext", return_value=html_payload
@@ -159,11 +165,16 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "science", doi)
             mocked_pdf = mock.Mock(return_value=pdf_payload)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                fetch_seeded_browser_pdf_payload=mocked_pdf,
             )
             with mock.patch.object(
                 client, "fetch_raw_fulltext", return_value=html_payload
@@ -212,15 +223,20 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "pnas", doi)
             mocked_pdf = mock.Mock(
-                side_effect=browser_workflow.PdfFetchFailure(
+                side_effect=PdfFetchFailure(
                     "pdf_download_failed", "PNAS PDF fallback failed."
+                )
+            )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
                 )
             )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                fetch_seeded_browser_pdf_payload=mocked_pdf,
             )
             with mock.patch.object(
                 client, "fetch_raw_fulltext", return_value=html_payload
@@ -295,15 +311,21 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "science", doi)
+            mocked_pdf = mock.Mock(
+                side_effect=PdfFetchFailure(
+                    "pdf_download_failed", "Science PDF fallback failed."
+                )
+            )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                fetch_seeded_browser_pdf_payload=mock.Mock(
-                    side_effect=browser_workflow.PdfFetchFailure(
-                        "pdf_download_failed", "Science PDF fallback failed."
-                    )
-                ),
             )
             with mock.patch.object(
                 client, "fetch_raw_fulltext", return_value=html_payload
@@ -314,7 +336,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                     None,
                 )
 
-        client.deps.fetch_seeded_browser_pdf_payload.assert_not_called()
+        mocked_pdf.assert_not_called()
         self.assertEqual(result.article.quality.content_kind, "abstract_only")
         self.assertTrue(result.article.metadata.abstract)
         self.assertIn("access_gate_detected", result.article.quality.flags)

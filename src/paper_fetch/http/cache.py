@@ -24,11 +24,6 @@ SENSITIVE_CACHE_HEADER_NAMES = {
     "cookie",
     "proxy-authorization",
 }
-CACHE_KEY_HEADER_NAMES = {
-    "accept",
-    "accept-language",
-    *SENSITIVE_CACHE_HEADER_NAMES,
-}
 UNSTABLE_CACHE_HEADER_NAMES = {
     "x-els-reqid",
 }
@@ -332,7 +327,6 @@ class ResponseMemoryCache:
 
 
 __all__ = [
-    "CACHE_KEY_HEADER_NAMES",
     "DEFAULT_CACHE_CAPACITY",
     "DEFAULT_CACHE_TTL_SECONDS",
     "DEFAULT_MAX_CACHEABLE_BODY_BYTES",

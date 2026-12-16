@@ -6,14 +6,10 @@ from dataclasses import asdict
 import pytest
 
 from paper_fetch.extraction.markdown_render import (
-    MarkdownCaption,
     MarkdownFigure,
-    MarkdownFormula,
     MarkdownList,
     MarkdownTable,
-    render_caption,
     render_figure,
-    render_formula,
     render_list,
     render_table,
     render_table_block,
@@ -68,10 +64,14 @@ def test_text_dollars_are_not_formula_tokens():
     assert render_inline_tokens([TextToken("$x$"), RawMarkdownToken("$y$")]) == "$x$$y$"
 
 
-def test_formula_ir_uses_shared_inline_dollar_fences():
-    assert render_formula(
-        MarkdownFormula(label="", latex=r"\$75", display_mode=False)
-    ) == [r"\$75", ""]
+def test_inline_dollar_fences():
+    from paper_fetch.markdown.math import render_inline_latex_markdown
+
+    assert render_inline_latex_markdown(r"\$75") == r"\$75"
+    assert (
+        render_inline_latex_markdown(r"P(SPI \unicode{x2A7D} - 1.64)")
+        == r"$P(SPI \unicode{x2A7D} - 1.64)$"
+    )
 
 
 class MarkdownRenderIrTests(unittest.TestCase):
@@ -267,29 +267,9 @@ class MarkdownRenderIrTests(unittest.TestCase):
             ["![Figure 1](figures/f1.png)", "", "Rendered figure.", ""],
         )
 
-    def test_formula_caption_and_list_renderers(self) -> None:
-        formula = MarkdownFormula(
-            label="Equation 1.", latex="x = y + z", display_mode=True
-        )
-        caption = MarkdownCaption(label="Figure 2.", text="A caption.")
+    def test_ordered_list(self):
         items = MarkdownList(items=["First", "Second"], ordered=True)
-
-        self.assertEqual(
-            render_formula(formula), ["Equation 1.", "", "$$", "x = y + z", "$$", ""]
-        )
-        self.assertEqual(render_caption(caption), "**Figure 2.** A caption.")
         self.assertEqual(render_list(items), ["1. First", "2. Second", ""])
-
-    def test_formula_renderer_preserves_source_latex(self) -> None:
-        formula = MarkdownFormula(
-            label="",
-            latex=r"P(SPI \unicode{x2A7D} - 1.64)",
-            display_mode=False,
-        )
-
-        self.assertEqual(
-            render_formula(formula), [r"$P(SPI \unicode{x2A7D} - 1.64)$", ""]
-        )
 
 
 if __name__ == "__main__":

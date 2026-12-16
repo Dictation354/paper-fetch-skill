@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from ...models import (
+from ...models.schema import (
     FetchEnvelope,
 )
 from ...publisher_identity import doi_matches_expected, normalize_doi

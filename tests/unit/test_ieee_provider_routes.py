@@ -12,8 +12,9 @@ from paper_fetch.providers import (
     _ieee_landing,
     _ieee_metadata,
     _ieee_url,
-    browser_runtime,
 )
+from paper_fetch.providers.browser_runtime import api as browser_api
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.tracing import trace_event
 from tests.support._ieee_provider_support import *
 from tests.support.ieee_provider_routes import (
@@ -221,7 +222,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
         fake_runtime = mock.Mock()
         fake_runtime.env = {}
         fake_runtime.new_browser_context_for_runtime_config.return_value = fake_context
-        runtime_config = browser_runtime.BrowserRuntimeConfig(
+        runtime_config = browser_types.BrowserRuntimeConfig(
             provider="ieee",
             doi=doi,
             artifact_dir=Path(tempfile.mkdtemp()),
@@ -263,7 +264,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
                 )
                 with (
                     mock.patch.object(
-                        ieee_provider.browser_runtime, "load_runtime_config"
+                        ieee_provider.browser_api, "load_runtime_config"
                     ) as mocked_runtime,
                     self.assertRaises(ieee_provider.ProviderFailure),
                 ):
@@ -344,7 +345,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
             }
         )
         client = IeeeClient(transport, {})
-        runtime = browser_runtime.BrowserRuntimeConfig(
+        runtime = browser_types.BrowserRuntimeConfig(
             provider="ieee",
             doi=doi,
             artifact_dir=Path("/tmp/ieee-landing"),
@@ -352,7 +353,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
             user_agent=None,
             fulltext_timeout_ms=240_000,
         )
-        browser_result = browser_runtime.BrowserFetchedHtml(
+        browser_result = browser_types.BrowserFetchedHtml(
             source_url=landing_url,
             final_url=landing_url,
             html=_landing_html(doi=doi, article_number=article_number).decode("utf-8"),
@@ -369,10 +370,10 @@ class IeeeProviderRouteTests(unittest.TestCase):
 
         with (
             mock.patch.object(
-                browser_runtime, "load_runtime_config", return_value=runtime
+                browser_api, "load_runtime_config", return_value=runtime
             ) as mocked_load,
             mock.patch.object(
-                browser_runtime,
+                browser_api,
                 "fetch_html_with_browser",
                 return_value=browser_result,
             ) as mocked_browser,
@@ -706,7 +707,7 @@ class IeeeProviderRouteTests(unittest.TestCase):
         )
         client = IeeeClient(transport, {})
 
-        with mock.patch.object(browser_runtime, "load_runtime_config") as mocked_load:
+        with mock.patch.object(browser_api, "load_runtime_config") as mocked_load:
             raw_payload = client.fetch_raw_fulltext(
                 doi, {"doi": doi, "landing_page_url": landing_url}
             )

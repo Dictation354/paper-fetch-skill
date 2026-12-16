@@ -47,7 +47,7 @@ from ..utils import (
     normalize_text,
     sanitize_filename,
 )
-from . import _elsevier_api, _elsevier_assets, _elsevier_html, browser_workflow
+from . import _elsevier_api, _elsevier_assets, _elsevier_html
 from ._article_markdown_elsevier_document import build_article_structure
 from ._definitions import PROVIDER_DEFINITIONS
 from ._elsevier_assets import (
@@ -80,8 +80,12 @@ from .base import (
     build_provider_status_check,
     summarize_capability_status,
 )
-from .browser_runtime import BrowserHtmlReadiness, BrowserRuntimeFailure
+from .browser_runtime.types import BrowserHtmlReadiness, BrowserRuntimeFailure
+from .browser_workflow import bootstrap as browser_bootstrap
+from .browser_workflow import pdf_fallback as browser_pdf_fallback
+from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers import BrowserDocumentFetcherOptions
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["elsevier"]
 
@@ -91,11 +95,11 @@ _ELSEVIER_PII_RETRYABLE_CODES = frozenset({ERROR, RATE_LIMITED, IDENTITY_MISMATC
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 
-ELSEVIER_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+ELSEVIER_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_elsevier_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         preview_fallback=False,
         figure_page_discovery=False,
         supplementary_index_wait_seconds=8.0,
@@ -104,7 +108,7 @@ ELSEVIER_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
 )
 
 
-class ElsevierClient(browser_workflow.BrowserWorkflowClient):
+class ElsevierClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = ELSEVIER_BROWSER_PROFILE
 
@@ -165,7 +169,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
         )
 
     def browser_status_checks(self):
-        from .browser_runtime import probe_runtime_status
+        from .browser_runtime.api import probe_runtime_status
 
         try:
             return list(probe_runtime_status(self.env, provider=self.name).checks)
@@ -207,7 +211,6 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
             seed_urls_getter=request["seed_urls_getter"],
             headless=request["headless"],
             runtime_context=context,
-            use_runtime_shared_browser=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",
@@ -234,12 +237,11 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
 
         def run_html(_state):
             nonlocal bootstrap, retained_html
-            bootstrap = self.deps.bootstrap_browser_workflow(
+            bootstrap = browser_bootstrap.bootstrap_browser_workflow(
                 self,
                 normalized_doi,
                 metadata,
                 context=context,
-                deps=self.deps,
                 allow_runtime_failure=True,
             )
             retained_html = bootstrap.partial_html_payload
@@ -262,7 +264,7 @@ class ElsevierClient(browser_workflow.BrowserWorkflowClient):
                     NOT_SUPPORTED, "Elsevier browser runtime was unavailable."
                 )
             try:
-                return self.deps.fetch_seeded_browser_pdf_payload(
+                return browser_pdf_fallback.fetch_seeded_browser_pdf_payload(
                     provider=self.name,
                     doi=normalized_doi,
                     expected_title=metadata.get("title"),

@@ -261,7 +261,6 @@ class SharedHtmlHelperTests(unittest.TestCase):
 def test_shared_renderer_keeps_open_access_note_with_its_source_heading():
     from paper_fetch.extraction.html.renderer import (
         render_html_markdown,
-        render_provider_html_fragment,
     )
     from tests.golden_corpus import golden_corpus_fixture_for_doi
 
@@ -274,13 +273,15 @@ def test_shared_renderer_keeps_open_access_note_with_its_source_heading():
     assert heading.get_text(strip=True) == "Open Access"
     assert note and navigation
     # Exercise the shared fragment and raw-DOM fallback with the archived nodes.
-    selected = render_provider_html_fragment(str(acknowledgments), fixture.source_url)
+    selected = render_html_markdown(
+        str(acknowledgments), fixture.source_url, cleaned_html=True
+    )
     raw = render_html_markdown(
         f"<article>{navigation}{acknowledgments}</article>",
         fixture.source_url,
         trafilatura_backend=None,
     )
-    for text in (selected.markdown_text, raw):
+    for text in (selected, raw):
         assert text.count("### Open Access\n\n" + note) == 1
         assert text.index(acknowledgments.p.a["href"]) < text.index(note)
         assert navigation.a.get_text(strip=True) not in text.splitlines()

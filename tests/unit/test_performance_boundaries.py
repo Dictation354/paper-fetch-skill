@@ -6,11 +6,9 @@ from bs4 import BeautifulSoup
 from paper_fetch.http import RequestCancelledError, RequestFailure
 from paper_fetch.providers._payloads import build_provider_payload
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.providers.browser_runtime import (
-    BrowserHtmlReadiness,
-    html_page,
-)
+from paper_fetch.providers.browser_runtime import html_page
 from paper_fetch.providers.browser_runtime import readiness as browser_readiness
+from paper_fetch.providers.browser_runtime.types import BrowserHtmlReadiness
 from paper_fetch.providers.browser_workflow.fetchers import readiness
 from paper_fetch.quality import access_boundary, html_availability
 from paper_fetch.runtime import RuntimeContext

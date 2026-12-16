@@ -16,24 +16,26 @@ from ..provider_catalog import (
 )
 from ..publisher_identity import normalize_doi
 from ..utils import extend_unique, normalize_text
-from . import _tandf_html, browser_workflow
+from . import _tandf_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, ProviderBundle
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["tandf"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-TANDF_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+TANDF_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_tandf_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
     ),
 )
 
 
-class TandfClient(browser_workflow.BrowserWorkflowClient):
+class TandfClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = TANDF_BROWSER_PROFILE
 

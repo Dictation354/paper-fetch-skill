@@ -15,7 +15,7 @@ from paper_fetch.manifest import parse_manifest_record
 from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.providers import _springer_html, springer, supplementary
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.providers.browser_runtime import BrowserRuntimeFailure
+from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import resolution

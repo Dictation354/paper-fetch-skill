@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from unittest import mock
 
+from paper_fetch.errors import ProviderFailure
+from paper_fetch.providers.registry import build_clients
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.metadata import merge_primary_secondary_metadata
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -12,7 +16,7 @@ from tests.support.trace import trace_facts
 
 class ServicePdfAndProviderFallbackTests(unittest.TestCase):
     def test_fetch_paper_model_records_rate_limited_fulltext_trail(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -34,7 +38,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                             "fulltext_links": [],
                             "references": [],
                         },
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "rate_limited",
                             "HTTP 429 for https://api.elsevier.com/content/article/doi/10.1016%2Ftest (Retry-After: 3s)",
                             retry_after_seconds=3,
@@ -70,7 +74,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
         )
 
     def test_merge_metadata_preserves_explicit_blank_primary_scalar(self) -> None:
-        merged = paper_fetch.merge_primary_secondary_metadata(
+        merged = merge_primary_secondary_metadata(
             {"abstract": "", "title": "Primary Title"},
             {"abstract": "Crossref abstract", "title": "Secondary Title"},
         )
@@ -79,7 +83,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
         self.assertEqual(merged["title"], "Primary Title")
 
     def test_merge_metadata_dedupes_semantic_author_names(self) -> None:
-        merged = paper_fetch.merge_primary_secondary_metadata(
+        merged = merge_primary_secondary_metadata(
             {"authors": ["Zhang, San", "Alice Example"]},
             {"authors": ["San Zhang", "Alice Example"]},
         )
@@ -87,7 +91,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
         self.assertEqual(merged["authors"], ["Zhang, San", "Alice Example"])
 
     def test_merge_metadata_prefers_public_landing_page_over_api_endpoint(self) -> None:
-        merged = paper_fetch.merge_primary_secondary_metadata(
+        merged = merge_primary_secondary_metadata(
             {
                 "landing_page_url": "https://api.elsevier.com/content/abstract/scopus_id/0012465826"
             },
@@ -125,7 +129,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
         )
 
     def test_wiley_pdf_fallback_is_downloaded_and_extracted_into_fulltext(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/test",
             query_kind="doi",
             doi="10.1111/test",
@@ -140,7 +144,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                     output_dir=Path(tmpdir),
                     clients={
                         "wiley": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported", "No official metadata."
                             ),
                             raw_payload=_typed_payload(
@@ -218,7 +222,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
     def test_pdf_only_provider_result_is_not_replaced_by_crossref_metadata_only(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/scanned",
             query_kind="doi",
             doi="10.1111/scanned",
@@ -233,7 +237,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                     output_dir=Path(tmpdir),
                     clients={
                         "wiley": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported", "No official metadata."
                             ),
                             raw_payload=_typed_payload(
@@ -331,7 +335,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
         )
 
     def test_binary_downloads_follow_payload_semantics_not_provider_name(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -395,7 +399,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
     def test_wiley_pdf_fallback_can_be_processed_without_download_side_effects(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/test",
             query_kind="doi",
             doi="10.1111/test",
@@ -411,7 +415,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                     output_dir=Path(tmpdir),
                     clients={
                         "wiley": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported", "No official metadata."
                             ),
                             raw_payload=_typed_payload(
@@ -471,7 +475,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
     def test_wiley_provider_skips_generic_html_fallback_after_provider_failure(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/test",
             query_kind="doi",
             doi="10.1111/test",
@@ -485,10 +489,10 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                 allow_downloads=False,
                 clients={
                     "wiley": FixtureProvider(
-                        metadata=paper_fetch.ProviderFailure(
+                        metadata=ProviderFailure(
                             "not_supported", "No official metadata."
                         ),
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_result", "Browser workflow failed."
                         ),
                     ),
@@ -534,7 +538,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
         full_image_url = "https://media.springernature.com/full/springer-static/image/art%3A10.1007%2Ftest/MediaObjects/Fig1.png"
         preview_bytes = b"\x89PNG\r\n\x1a\npreview-image"
         full_bytes = b"\x89PNG\r\n\x1a\nfull-size-image"
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1007/test",
             query_kind="doi",
             doi="10.1007/test",
@@ -590,9 +594,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                     asset_profile="body",
                     output_dir=Path(tmpdir),
                     clients={
-                        "springer": paper_fetch.build_clients(transport, {})[
-                            "springer"
-                        ],
+                        "springer": build_clients(transport, {})["springer"],
                         "crossref": FixtureProvider(
                             metadata={
                                 "provider": "crossref",

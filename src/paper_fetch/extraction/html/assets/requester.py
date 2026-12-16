@@ -22,10 +22,8 @@ from ....http import (
     is_retryable_network_error,
 )
 from ....http.cache import redact_url_for_cache
-from ....pdf_limits import DEFAULT_PDF_MAX_BYTES
 from ....utils import normalize_text
 
-DEFAULT_PDF_MAX_RESPONSE_BYTES = DEFAULT_PDF_MAX_BYTES
 _READ_CHUNK_BYTES = 64 * 1024
 _SENSITIVE_REDIRECT_HEADERS = frozenset({"authorization", "cookie", "referer"})
 
@@ -411,7 +409,6 @@ def request_with_opener(
 
 
 __all__ = [
-    "DEFAULT_PDF_MAX_RESPONSE_BYTES",
     "browser_cookie_jar",
     "build_cookie_seeded_opener",
     "cookie_header_for_url",

@@ -50,8 +50,7 @@ def refresh_html(path):
     from tests.support.formula_runtime import captured_formula_environment
 
     from paper_fetch.formula.convert import formula_runtime_env
-    from paper_fetch.models import FetchEnvelope
-    from paper_fetch.models.schema import coerce_acquisition_provenance
+    from paper_fetch.models.schema import FetchEnvelope, coerce_acquisition_provenance
     from paper_fetch.providers import _elsevier_html
     from paper_fetch.providers._payloads import build_provider_payload
     from paper_fetch.providers.elsevier import ElsevierClient

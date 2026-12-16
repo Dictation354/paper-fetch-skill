@@ -15,7 +15,6 @@ from paper_fetch.xml_security import (
     XmlParseFailure,
     XmlParseLimits,
     parse_mathml_fragment,
-    parse_trusted_xml_file,
     parse_xml,
 )
 
@@ -68,4 +67,4 @@ def test_mathml_fragment_uses_bounded_parser() -> None:
 def test_trusted_local_xml_uses_same_safe_parser(tmp_path: Path) -> None:
     path = tmp_path / "sample.xml"
     path.write_text("<article><body /></article>", encoding="utf-8")
-    assert parse_trusted_xml_file(path).tag == "article"
+    assert parse_xml(path.read_bytes(), allow_external_doctype=True).tag == "article"

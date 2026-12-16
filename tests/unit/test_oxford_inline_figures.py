@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope
+from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance

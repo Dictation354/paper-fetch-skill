@@ -15,7 +15,6 @@ from .body import (
     normalize_content_encoding,
 )
 from .cache import (
-    CACHE_KEY_HEADER_NAMES,
     DEFAULT_CACHE_CAPACITY,
     DEFAULT_CACHE_TTL_SECONDS,
     DEFAULT_MAX_CACHEABLE_BODY_BYTES,
@@ -47,11 +46,10 @@ from .errors import (
     build_network_error_detail,
     classify_network_error,
     is_retryable_network_error,
-    is_timeout_network_error,
     iter_network_error_causes,
 )
 from .json_payload import decode_json_object_response
-from .provider_policy import provider_allowed_hosts, provider_request_policy
+from .provider_policy import provider_request_policy
 from .retry import (
     DEFAULT_TRANSIENT_BACKOFF_BASE_SECONDS,
     DEFAULT_TRANSIENT_RETRIES,
@@ -82,7 +80,6 @@ from .url_policy import (
 )
 
 __all__ = [
-    "CACHE_KEY_HEADER_NAMES",
     "DEFAULT_CACHE_CAPACITY",
     "DEFAULT_CACHE_TTL_SECONDS",
     "DEFAULT_FULLTEXT_TIMEOUT_SECONDS",
@@ -132,14 +129,12 @@ __all__ = [
     "is_retryable_network_error",
     "is_sensitive_query_param_name",
     "is_textual_content_type",
-    "is_timeout_network_error",
     "is_transient_http_status",
     "is_xml_content_type",
     "iter_network_error_causes",
     "logger",
     "normalize_content_encoding",
     "parse_retry_after_seconds",
-    "provider_allowed_hosts",
     "provider_request_policy",
     "redact_text_for_diagnostics",
     "redact_url_for_cache",

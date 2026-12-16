@@ -9,7 +9,11 @@ from urllib.parse import urlsplit, urlunsplit
 
 from ..utils import normalize_text
 from .browser_runtime.types import BROWSER_BODY_READINESS_SECONDS
-from .browser_workflow.asset_download import _attempt_from_failure, _matching_failure
+from .browser_workflow.asset_download import (
+    _attempt_from_failure,
+    _matching_failure,
+    record_preview_attempt,
+)
 from .browser_workflow.fetchers.readiness import wait_for_atypon_body_dom_ready
 
 
@@ -86,7 +90,7 @@ def annotate_wiley_preview(
     ]:
         if outcome.get("kind") != "figure":
             continue
-        browser_failure = _matching_failure(outcome, browser_failures)
+        browser_failure = _matching_failure(outcome, direct_failures)
         browser_backend = normalize_text(
             str(
                 outcome.get("browser_backend")
@@ -105,40 +109,15 @@ def annotate_wiley_preview(
                     browser_backend=browser_backend,
                 )
             )
-        attempts.extend(outcome.get("recovery_attempts") or [])
         if recovered:
             outcome["download_tier"] = "preview"
             outcome["preview_accepted"] = False
-            final_fetcher = normalize_text(
-                str(
-                    outcome.get("final_fetcher")
-                    or browser_backend
-                    or "selected_browser"
-                )
-            )
-            attempts.append(
-                {
-                    key: value
-                    for key, value in {
-                        "stage": "preview_fallback",
-                        "provider": "wiley",
-                        "browser_backend": browser_backend or None,
-                        "content_type": outcome.get("content_type"),
-                        "reason": "recovered",
-                        "final_fetcher": final_fetcher,
-                    }.items()
-                    if value not in (None, "")
-                }
-            )
-        else:
-            attempts.append(
-                _attempt_from_failure(
-                    "preview_fallback",
-                    outcome,
-                    browser_backend=browser_backend,
-                )
-            )
-        if attempts:
-            outcome["recovery_attempts"] = attempts
+        record_preview_attempt(
+            outcome,
+            attempts,
+            recovered=recovered,
+            browser_backend=browser_backend,
+            provider="wiley",
+        )
 
     return {"assets": assets, "asset_failures": failures}

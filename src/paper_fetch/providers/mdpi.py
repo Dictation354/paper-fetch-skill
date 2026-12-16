@@ -11,27 +11,29 @@ from ..extraction.html.provider_rules import (
     ProviderHtmlRules,
 )
 from ..mdpi_url import is_mdpi_url, mdpi_landing_url_from_doi
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, normalize_text
-from . import _mdpi_assets, _mdpi_authors, _mdpi_dom, _mdpi_markdown, browser_workflow
+from . import _mdpi_assets, _mdpi_authors, _mdpi_dom, _mdpi_markdown
 from ._definitions import PROVIDER_DEFINITIONS
 from ._mdpi_supplement_click import reveal_supplement
 from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, ProviderBundle, ProviderRenderPolicy
 from .base import RawFulltextPayload
-from .browser_runtime import BrowserHtmlReadiness
+from .browser_runtime.types import BrowserHtmlReadiness
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["mdpi"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-MDPI_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+MDPI_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_mdpi_authors.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
         retry_incomplete_html_candidates=True,
     ),
@@ -65,7 +67,7 @@ def _metadata_pdf_urls(metadata: Mapping[str, Any]) -> list[str]:
     return list(dict.fromkeys(urls))
 
 
-class MdpiClient(browser_workflow.BrowserWorkflowClient):
+class MdpiClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = MDPI_BROWSER_PROFILE
     article_asset_failure_warning = False

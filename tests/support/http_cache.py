@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import io
-import urllib.error
-import urllib.parse
 
 
 class FakeHTTPResponse:
@@ -41,19 +39,3 @@ class FakeHTTPResponse:
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         return False
-
-
-class FakeHTTPError(urllib.error.HTTPError):
-    def read(self, *args, **kwargs):
-        if getattr(self, "fp", None) is None:
-            return b""
-        payload = self.fp.read(*args, **kwargs)
-        self.fp.close()
-        self.fp = None
-        return payload
-
-
-def build_http_error(
-    url: str, *, status: int, headers: dict[str, str] | None = None, body: bytes = b""
-) -> urllib.error.HTTPError:
-    return FakeHTTPError(url, status, f"HTTP {status}", headers or {}, io.BytesIO(body))

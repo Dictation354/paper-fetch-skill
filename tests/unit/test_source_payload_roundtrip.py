@@ -8,7 +8,7 @@ DOI = "10.1000/example"
 def test_serialized_source_sections_retain_languages_order_and_parent_continuation(
     tmp_path,
 ):
-    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.models.schema import FetchEnvelope
     from paper_fetch.provider_catalog import acquisition_for_provider_route
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.wiley import WileyClient

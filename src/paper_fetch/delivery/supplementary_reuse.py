@@ -89,9 +89,8 @@ class SupplementaryArchive:
         payload = json.loads(manifest.read_bytes())
         record = parse_manifest_record(payload)
         identity = record.acceptance.identity
-        if identity.status != "resolved" or normalize_doi(
-            identity.doi
-        ) != normalize_doi(doi):
+        doi = normalize_doi(doi)
+        if identity.status != "resolved" or normalize_doi(identity.doi) != doi:
             raise ValueError("Reuse manifest must identify the requested DOI.")
         if record.acceptance.target != "supplementary" and not (
             record.acceptance.asset.profile == "all" and record.acceptance.asset.audited
@@ -143,9 +142,7 @@ class SupplementaryArchive:
             elif record.acceptance.target == "paper":
                 article = payload.get("article", payload)
                 summary = article.get("quality", {}).get("asset_summary", {})
-                if normalize_doi(article.get("doi")) == normalize_doi(
-                    doi
-                ) and summary.get("audited"):
+                if normalize_doi(article.get("doi")) == doi and summary.get("audited"):
                     files.extend(
                         _article_files(
                             article.get("assets", []), summary.get("diagnostics", [])

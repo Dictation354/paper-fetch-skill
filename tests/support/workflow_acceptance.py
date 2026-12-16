@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from paper_fetch.models import (
-    AcquisitionProvenance,
+from paper_fetch.acquisition import AcquisitionProvenance
+from paper_fetch.models.quality import apply_quality_assessment
+from paper_fetch.models.schema import (
     ArticleModel,
     Asset,
     FetchEnvelope,
@@ -12,7 +13,6 @@ from paper_fetch.models import (
     Section,
     SemanticLosses,
 )
-from paper_fetch.models.quality import apply_quality_assessment
 from paper_fetch.tracing import (
     TraceContext,
     acquisition_fallback_used,

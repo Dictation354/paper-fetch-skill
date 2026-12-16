@@ -12,22 +12,6 @@ from paper_fetch.providers.atypon_browser_workflow import (
 from paper_fetch.providers.atypon_browser_workflow import (
     formulas as atypon_formulas,
 )
-from tests.golden_criteria import golden_criteria_asset
-from tests.paths import FIXTURE_DIR
-from tests.provider_benchmark_samples import provider_benchmark_sample
-
-SCIENCE_SAMPLE = provider_benchmark_sample("science")
-WILEY_SAMPLE = provider_benchmark_sample("wiley")
-PNAS_SAMPLE = provider_benchmark_sample("pnas")
-PNAS_COLLATERAL_FIXTURE = golden_criteria_asset(
-    "10.1073/pnas.2309123120", "original.html"
-)
-SCIENCE_PERSPECTIVE_FIXTURE = golden_criteria_asset(
-    "10.1126/science.aeg3511", "original.html"
-)
-SCIENCE_ADP0212_FIXTURE = golden_criteria_asset(
-    "10.1126/science.adp0212", "original.html"
-)
 
 
 @pytest.mark.parametrize(
@@ -109,34 +93,6 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
                     "year": None,
                 },
             ],
-        )
-
-    def _extract_fixture_markdown(
-        self,
-        fixture_path,
-        source_url: str,
-        publisher: str,
-        doi: str,
-        *,
-        title: str | None = None,
-    ):
-        metadata = {"doi": doi}
-        if title:
-            metadata["title"] = title
-        html = fixture_path.read_text(encoding="utf-8")
-        return extract_atypon_browser_workflow_markdown(
-            html,
-            source_url,
-            publisher,
-            metadata=metadata,
-        )
-
-    def _extract_sample_markdown(self, sample):
-        return self._extract_fixture_markdown(
-            FIXTURE_DIR / sample.fixture_name,
-            sample.landing_url,
-            sample.provider,
-            sample.doi,
         )
 
     def test_pnas_formula_images_do_not_consume_inline_figure_slots(self) -> None:

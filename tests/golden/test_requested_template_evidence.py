@@ -10,6 +10,7 @@ from paper_fetch.extraction.image_payloads import image_dimensions_from_bytes
 from paper_fetch.providers import _springer_dom, _springer_markdown
 from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers.acs import AcsClient
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_workflow.assets import (
     _cached_browser_workflow_assets,
 )
@@ -308,8 +309,7 @@ def test_original_royal_missing_original_downloads_from_its_actual_viewer(tmp_pa
     from paper_fetch.extraction.html.assets.figures import (
         extract_full_size_figure_image_url,
     )
-    from paper_fetch.providers import browser_runtime
-    from paper_fetch.providers.browser_runtime import BrowserRuntimeConfig
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
     from tests.support._atypon_browser_workflow_provider_support import (
         _typed_raw_payload,
     )
@@ -348,7 +348,7 @@ def test_original_royal_missing_original_downloads_from_its_actual_viewer(tmp_pa
     assert figure["figure_page_url"] == viewer_record["requested_url"]
     assert "rsos150470f02.jpeg" in image_record["requested_url"]
     fetch_viewer = mock.Mock(
-        return_value=browser_runtime.BrowserFetchedHtml(
+        return_value=browser_types.BrowserFetchedHtml(
             source_url=viewer_record["requested_url"],
             final_url=viewer_record["final_url"],
             html=viewer.decode(),

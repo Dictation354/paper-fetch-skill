@@ -15,7 +15,6 @@ from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
-from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support._paper_fetch_support import RecordingTransport, build_envelope
 from tests.support.acquired_publisher_inputs import _record, _response
 from tests.support.trace import trace_facts
@@ -23,7 +22,9 @@ from tests.support.trace import trace_facts
 DOI = "10.1111/gcb.16414"
 
 
-def test_captured_tdm_pdf_current_wiley_fallback_and_final_acceptance():
+def test_captured_tdm_pdf_current_wiley_fallback_and_final_acceptance(
+    monkeypatch,
+):
     record, body = _record(DOI, "original.pdf")
     assert record["status_code"] == 200
     assert record["response_headers"]["content-type"] == "application/pdf"
@@ -44,8 +45,9 @@ def test_captured_tdm_pdf_current_wiley_fallback_and_final_acceptance():
         html_failure_reason="cloudflare_challenge",
         html_failure_message="Injected browser challenge for offline TDM replay.",
     )
-    install_browser_workflow_deps(
-        client, bootstrap_browser_workflow=mock.Mock(return_value=bootstrap)
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        mock.Mock(return_value=bootstrap),
     )
     metadata = {"doi": DOI}
     with RuntimeContext(env={}, transport=transport) as context:

@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import io
-import tarfile
 import tempfile
 import unittest
 from pathlib import Path
@@ -22,6 +20,7 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.resolve.query import resolve_query
+from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import (
     golden_criteria_asset,
 )
@@ -30,26 +29,8 @@ from tests.support._paper_fetch_support import (
     http_response,
 )
 from tests.support.arxiv_browser_replay import abstract_html, replay_client
+from tests.support.fetch_fixtures import source_tar
 
-PDF_FALLBACK_IDS = ("2006.11239v2", "1406.2661v1")
-HTML_ROUTE_IDS = (
-    "2605.06556v1",
-    "2605.06598v1",
-    "2605.06653v1",
-    "2605.06659v1",
-    "2605.06663v1",
-    "2605.06665v1",
-    "2605.06666v1",
-    "2605.06667v1",
-)
-MARKDOWN_REVIEWED_FIXTURES = {
-    "structure": "10.48550_arxiv.2605.06663v1",
-    "table": "10.48550_arxiv.2605.06663v1",
-    "formula": "10.48550_arxiv.2605.06653v1",
-    "figure": "10.48550_arxiv.2605.06667v1",
-    "references": "10.48550_arxiv.2605.06663v1",
-    "pdf_fallback": "10.48550_arxiv.1406.2661v1",
-}
 PNG_1X1 = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
     b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\xff\xff?"
@@ -59,16 +40,6 @@ PNG_1X1 = (
 
 def _doi(arxiv_id: str) -> str:
     return f"10.48550/arxiv.{arxiv_id}"
-
-
-def _source_tar(files: dict[str, bytes]) -> bytes:
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
-        for name, body in files.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(body)
-            archive.addfile(info, io.BytesIO(body))
-    return buffer.getvalue()
 
 
 # Official arXiv page fragments retrieved 2026-09-08; retained DOM and full
@@ -280,7 +251,7 @@ class ArxivProviderTests(unittest.TestCase):
           </figure>
         </article>
         """
-        archive = _source_tar(
+        archive = source_tar(
             {
                 "main.tex": rb"""
                 \documentclass{article}
@@ -344,7 +315,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
 
     def _discover(self, arxiv_id, responses):
         transport = RecordingTransport(responses)
-        with paper_fetch.RuntimeContext(env={}) as context:
+        with RuntimeContext(env={}) as context:
             fixed_id, result = _arxiv_ancillary.discover_arxiv_ancillary_assets(
                 transport, arxiv_id, user_agent="test", context=context
             )
@@ -597,7 +568,7 @@ def test_check_reuses_verified_abstract_without_direct_landing_probe():
     )
     pages = RecordingTransport({("GET", url): http_response(url, html, "text/html")})
     client = replay_client(pages, {})
-    with paper_fetch.RuntimeContext(
+    with RuntimeContext(
         env={}, transport=client.transport, clients={"arxiv": client}
     ) as context:
         result = paper_fetch.probe_has_fulltext(version, context=context)

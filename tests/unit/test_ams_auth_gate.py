@@ -3,7 +3,6 @@
 import hashlib
 import json
 import sys
-from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -113,11 +112,13 @@ def test_legacy_byparr_record_and_preflight_use_the_same_ams_profile(
     file.write_text(json.dumps(old_record))
     auth.require_ams_auth(env, provider="ams")
 
-    path = {"value": None}
-    preflight = browser_preflight._preflight_deps(env, storage_path=path)
-    config = preflight.load_runtime_config(env, provider="ams", doi=DOI)
+    config = browser_preflight._runtime_with_preflight_profile(
+        browser_preflight.load_runtime_config(env, provider="ams", doi=DOI),
+        env=env,
+        provider="ams",
+    )
     assert config.backend == "byparr"
-    assert path["value"] == auth.ams_profile_path(env)
+    assert browser_preflight._profile_dir(config) == auth.ams_profile_path(env)
 
     cookies.write_bytes(b"changed native profile")
     assert not auth.has_verified_ams_profile(env)
@@ -189,7 +190,13 @@ def test_python_network_entries_stop_before_transport(environment, entry):
     ],
 )
 def test_fulltext_failure_requires_auth_only_for_site_blocks(
-    environment, tmp_path, html_reason, pdf_reason, auth_reason, landing_url
+    monkeypatch,
+    environment,
+    tmp_path,
+    html_reason,
+    pdf_reason,
+    auth_reason,
+    landing_url,
 ):
     client = AmsClient(Mock(), environment)
     bootstrap = Mock(
@@ -225,12 +232,13 @@ def test_fulltext_failure_requires_auth_only_for_site_blocks(
                 },
             ),
         )
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=bootstrap,
-        fetch_seeded_browser_pdf_payload=Mock(
-            side_effect=PdfFetchFailure(pdf_reason, "No PDF received")
-        ),
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        bootstrap,
+    )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        Mock(side_effect=PdfFetchFailure(pdf_reason, "No PDF received")),
     )
     with RuntimeContext(env=environment, download_dir=tmp_path) as runtime:
         arguments = dict(

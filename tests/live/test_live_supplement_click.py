@@ -18,8 +18,9 @@ from paper_fetch.provider_catalog import provider_names
 from paper_fetch.providers._registry import browser_asset_policy
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.service import FetchStrategy, fetch_paper, resolve_paper
+from paper_fetch.service import fetch_paper, resolve_paper
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from paper_fetch.workflow.types import FetchStrategy
 from tests.live._runtime_env import build_isolated_live_env
 
 # Baseline papers and the files declared by their publisher attachment controls.

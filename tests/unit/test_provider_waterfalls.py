@@ -3,9 +3,9 @@ from __future__ import annotations
 import tempfile
 import unittest
 from dataclasses import replace
-from pathlib import Path
 from unittest import mock
 
+from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers import (
     _elsevier_api,
@@ -14,8 +14,6 @@ from paper_fetch.providers import (
     _pdf_common,
     _springer_authors,
     _springer_html,
-    browser_runtime,
-    browser_workflow,
 )
 from paper_fetch.providers import (
     _springer_dom as springer_dom,
@@ -30,11 +28,13 @@ from paper_fetch.providers import (
 from paper_fetch.providers import (
     wiley as wiley_provider,
 )
+from paper_fetch.providers._pdf_common import PdfFetchFailure
 from paper_fetch.providers.base import (
     ProviderContent,
     ProviderFailure,
     RawFulltextPayload,
 )
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.reason_codes import NO_ACCESS
 from paper_fetch.runtime import RuntimeContext
@@ -44,7 +44,10 @@ from tests.provider_benchmark_samples import (
     WILEY_PDF_FALLBACK_SAMPLE,
     provider_benchmark_sample,
 )
-from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support._browser_workflow_deps import (
+    browser_runtime_config,
+    install_browser_workflow_deps,
+)
 from tests.support._paper_fetch_support import RecordingTransport, fulltext_pdf_bytes
 from tests.support.trace import trace_facts
 from tests.support.transport import RecordedStreamTransport
@@ -71,18 +74,6 @@ def _payload_events(raw_payload: RawFulltextPayload) -> list[str]:
 
 
 class PublisherWaterfallTests(unittest.TestCase):
-    def _runtime_config(
-        self, tmpdir: str, provider: str, doi: str
-    ) -> browser_runtime.BrowserRuntimeConfig:
-        tmp = Path(tmpdir)
-        return browser_runtime.BrowserRuntimeConfig(
-            provider=provider,
-            doi=doi,
-            artifact_dir=tmp / "artifacts",
-            headless=True,
-            user_agent="paper-fetch-test/1",
-        )
-
     def test_elsevier_official_plain_text_uses_body_sufficiency(self) -> None:
         raw_payload = RawFulltextPayload(
             provider="elsevier",
@@ -1139,14 +1130,26 @@ class PublisherWaterfallTests(unittest.TestCase):
         client = wiley_provider.WileyClient(transport=mock.Mock(), env={})
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime = self._runtime_config(tmpdir, "wiley", doi)
+            runtime = browser_runtime_config(tmpdir, "wiley", doi)
             mocked_browser_pdf = mock.Mock()
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                    mock.Mock(
+                        return_value=(
+                            f"# {WILEY_SAMPLE.title}\n\n## Results\n\n"
+                            + ("Body text " * 120),
+                            {"title": WILEY_SAMPLE.title},
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    return_value=browser_runtime.BrowserFetchedHtml(
+                    return_value=browser_types.BrowserFetchedHtml(
                         source_url=WILEY_SAMPLE.landing_url,
                         final_url=WILEY_SAMPLE.landing_url,
                         html="<html></html>",
@@ -1155,13 +1158,6 @@ class PublisherWaterfallTests(unittest.TestCase):
                         title=WILEY_SAMPLE.title,
                         summary="Wiley summary",
                         browser_context_seed={},
-                    )
-                ),
-                extract_atypon_browser_workflow_markdown=mock.Mock(
-                    return_value=(
-                        f"# {WILEY_SAMPLE.title}\n\n## Results\n\n"
-                        + ("Body text " * 120),
-                        {"title": WILEY_SAMPLE.title},
                     )
                 ),
                 fetch_pdf_with_browser=mocked_browser_pdf,
@@ -1198,7 +1194,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime = self._runtime_config(tmpdir, "wiley", doi)
+            runtime = browser_runtime_config(tmpdir, "wiley", doi)
             mocked_browser_pdf = mock.Mock(
                 return_value=RawFulltextPayload(
                     provider="wiley",
@@ -1219,17 +1215,22 @@ class PublisherWaterfallTests(unittest.TestCase):
                     ),
                 )
             )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_browser_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_workflow.HtmlExtractionFailure(
+                    side_effect=HtmlExtractionFailure(
                         "insufficient_fulltext",
                         "HTML content does not look like a complete full-text article.",
                     )
                 ),
-                fetch_seeded_browser_pdf_payload=mocked_browser_pdf,
             )
             with (
                 mock.patch.object(
@@ -1288,7 +1289,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         client = wiley_provider.WileyClient(transport=mock.Mock(), env={})
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime = self._runtime_config(tmpdir, "wiley", doi)
+            runtime = browser_runtime_config(tmpdir, "wiley", doi)
             mocked_warm = mock.Mock(
                 return_value=BrowserWarmResult(
                     seed={
@@ -1330,7 +1331,7 @@ class PublisherWaterfallTests(unittest.TestCase):
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "redirected_to_abstract",
                         "HTML redirected to abstract.",
                         browser_context_seed={
@@ -1398,7 +1399,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime = self._runtime_config(tmpdir, "wiley", doi)
+            runtime = browser_runtime_config(tmpdir, "wiley", doi)
             mocked_browser_pdf = mock.Mock(
                 return_value=RawFulltextPayload(
                     provider="wiley",
@@ -1419,12 +1420,18 @@ class PublisherWaterfallTests(unittest.TestCase):
                     ),
                 )
             )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_browser_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "redirected_to_abstract",
                         "HTML redirected to abstract.",
                         browser_context_seed={
@@ -1441,7 +1448,6 @@ class PublisherWaterfallTests(unittest.TestCase):
                         },
                     )
                 ),
-                fetch_seeded_browser_pdf_payload=mocked_browser_pdf,
             )
             with (
                 mock.patch.object(
@@ -1492,11 +1498,17 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime = self._runtime_config(tmpdir, "wiley", doi)
+            runtime = browser_runtime_config(tmpdir, "wiley", doi)
             mocked_browser_pdf = mock.Mock(
-                side_effect=browser_workflow.PdfFetchFailure(
+                side_effect=PdfFetchFailure(
                     "download_not_triggered",
                     "Browser PDF download was not triggered.",
+                )
+            )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_browser_pdf,
                 )
             )
             install_browser_workflow_deps(
@@ -1504,12 +1516,11 @@ class PublisherWaterfallTests(unittest.TestCase):
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_workflow.HtmlExtractionFailure(
+                    side_effect=HtmlExtractionFailure(
                         "insufficient_fulltext",
                         "HTML content does not look like a complete full-text article.",
                     )
                 ),
-                fetch_seeded_browser_pdf_payload=mocked_browser_pdf,
             )
             with (
                 mock.patch.object(

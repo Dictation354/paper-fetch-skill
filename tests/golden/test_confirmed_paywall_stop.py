@@ -1,6 +1,5 @@
 """Captured article gates and route-scoped API entitlement with local fallback."""
 
-from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -18,13 +17,6 @@ from tests.support._paper_fetch_support import RecordingTransport, http_response
 DOI = "10.1111/example"
 URL = "https://onlinelibrary.wiley.com/doi/" + DOI
 ABSTRACT = "Received abstract about the measured properties."
-PAGE = f'<meta name="citation_doi" content="{DOI}"><meta name="citation_title" content="Target article"><article><div class="abstract">{ABSTRACT}</div><div id="no-access-message">You do not currently have access to this article.</div></article>'
-BODY = (
-    "<div class='article-body'><h2>Results</h2>"
-    + "<p>"
-    + "The measured properties establish reproducible findings. " * 35
-    + "</p></div>"
-)
 
 
 @pytest.mark.parametrize(
@@ -50,7 +42,9 @@ def test_real_subscription_pages_confirm_same_article_and_preserve_abstract(doi)
     assert diagnostics["received_metadata"]["abstract"]
 
 
-def test_real_official_api_entitlement_is_route_scoped_and_preserves_abstract():
+def test_real_official_api_entitlement_is_route_scoped_and_preserves_abstract(
+    monkeypatch,
+):
     from paper_fetch.providers.elsevier import ElsevierClient
     from tests.golden_criteria import golden_criteria_asset
     from tests.support.reviewed_block_provider_paths import _fetch_through_service
@@ -61,9 +55,9 @@ def test_real_official_api_entitlement_is_route_scoped_and_preserves_abstract():
     ).read_bytes()
     transport = RecordingTransport({})
     client = ElsevierClient(transport, {"ELSEVIER_API_KEY": "test"})
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=lambda *args, **kwargs: SimpleNamespace(
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        lambda *args, **kwargs: SimpleNamespace(
             partial_html_payload=None,
             html_payload=None,
             runtime=None,

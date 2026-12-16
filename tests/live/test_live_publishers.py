@@ -17,11 +17,11 @@ from paper_fetch.http import (
 )
 from paper_fetch.logging_utils import redact_log_value
 from paper_fetch.provider_catalog import provider_has_browser_route
-from paper_fetch.providers.browser_runtime import probe_runtime_status
+from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 from paper_fetch.publisher_identity import normalize_doi
 from paper_fetch.reason_codes import NO_ACCESS
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.service import FetchStrategy, fetch_paper
+from paper_fetch.service import fetch_paper
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import (
     AssetAcceptanceStatus,
@@ -33,7 +33,7 @@ from paper_fetch.workflow.acceptance import (
     ProvenanceAcceptanceStatus,
     evaluate_fetch_acceptance,
 )
-from paper_fetch.workflow.types import PaperFetchFailure
+from paper_fetch.workflow.types import FetchStrategy, PaperFetchFailure
 from tests.live._runtime_env import (
     build_isolated_live_env,
     require_local_browser_or_skip,

@@ -9,40 +9,8 @@ from tests.golden_corpus import (
 )
 
 DOI = "10.3389/fmars.2023.1101972"
-LEGACY_FULL_URL = f"https://www.frontiersin.org/articles/{DOI}/full"
-CANONICAL_FULL_URL = (
-    f"https://www.frontiersin.org/journals/marine-science/articles/{DOI}/full"
-)
-XML_URL = f"https://www.frontiersin.org/journals/marine-science/articles/{DOI}/xml"
-PDF_URL = f"https://www.frontiersin.org/journals/marine-science/articles/{DOI}/pdf"
 IMAGE_URL = "https://www.frontiersin.org/files/Articles/1101972/xml-images/fmars-10-1101972-g001.webp"
-SUPPLEMENT_URL = (
-    "https://www.frontiersin.org/files/Articles/1101972/supplementary-material/"
-    "Table_1.docx"
-)
-SUPPLEMENT_API_URL = (
-    "https://www.frontiersin.org/api/v4/articles/1101972/supplemental-data"
-)
 TARGET_DOI = "10.3389/fpls.2020.01216"
-TARGET_CANONICAL_FULL_URL = (
-    f"https://www.frontiersin.org/journals/plant-science/articles/{TARGET_DOI}/full"
-)
-TARGET_XML_URL = (
-    f"https://www.frontiersin.org/journals/plant-science/articles/{TARGET_DOI}/xml"
-)
-TARGET_IMAGE_STEMS = tuple(f"fpls-11-01216-g{index:03d}" for index in range(1, 6))
-TARGET_IMAGE_URLS = tuple(
-    f"https://www.frontiersin.org/files/Articles/569407/xml-images/{stem}.webp"
-    for stem in TARGET_IMAGE_STEMS
-)
-TARGET_WRONG_IMAGE_URLS = tuple(
-    f"https://www.frontiersin.org/files/Articles/01216/xml-images/{stem}.webp"
-    for stem in TARGET_IMAGE_STEMS
-)
-WEBP_1X1 = bytes.fromhex(
-    "52494646220000005745425056503820160000003001009d012a010001000140262500"
-    "4e8021f000fefee0000000"
-)
 
 
 def test_real_fmars_figure_and_scoc_equation() -> None:

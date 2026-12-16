@@ -18,9 +18,11 @@ from ..provider_catalog import (
 from ..publisher_identity import normalize_doi
 from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
 from ..utils import extend_unique, normalize_text
-from . import _aip_html, browser_workflow
+from . import _aip_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, ProviderBundle
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 # SITE_UI_COPY_REGRESSION_MARKER: AIP article navigation/action labels owned by provider cleanup policy.
 # STRUCTURAL_UI_COPY_HOOK: provider cleanup removes these only from AIP article chrome.
@@ -55,16 +57,16 @@ AIP_SUPPLEMENTARY_TEXT_TOKENS = (
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-AIP_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+AIP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_aip_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         supplementary_index_wait_seconds=90.0,
     ),
 )
 
 
-class AipClient(browser_workflow.BrowserWorkflowClient):
+class AipClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = AIP_BROWSER_PROFILE
 

@@ -300,7 +300,7 @@ arXiv 旧版单个 `ltx_personname` 内可以包含多个逗号分隔姓名及�
 - 边界说明：
   - 这条规则不尝试修复 publisher 源 HTML 里语义已经损坏的 citation range；它只约束共享 Markdown normalize 层不能制造新的坏标点或破坏图片块。
   - 括号引用识别的 160 字符上限用于避免跨长段误吞普通括号内容。
-  - Springer/Nature inline article link unwrap、Extended Data label 和 figure-line pattern 位于 provider helper，由调用方显式传入 `clean_citation_markers()`；shared 默认只保留通用 numeric/label cleanup。
+  - `clean_citation_markers(text)` 保护 Markdown 链接、代码和数学内容，统一处理标点周围的空白与空行。数字引用由 `normalize_inline_citation_markdown()` 处理。Springer/Nature 的标题、链接和图注按来源 DOM 处理。
   - `<sup>` / `<sub>` 前空格由 shared inline token joiner 决定：citation sentinel 和括号脚注默认 tight；源 HTML 原本无空格的上下标邻接保持 tight；源 HTML 原本有 prose 空格时默认保留。额外收紧只允许基于通用 symbol-shape 规则，例如 signed numeric superscript after compact symbol、短单位形态的 unsigned numeric superscript、uppercase chemical-like base 的 numeric subscript，以及单字母/斜体数学符号的 numeric sup/sub；不维护单位或化学 base 白名单。
   - HTML/XML 的科学上下标不得在 provider DOM 清理、标题、摘要、图注或表格路径中展平成普通文字。Royal Society、MDPI、Science/Wiley 标题、OUP 表内 MathML、Annual Reviews 表内脚注及 Taylor & Francis 布局列表均使用现有行内／公式渲染器保留其结构；这不改变 PDF 转换边界。
   - Provider-specific reference payload、bibliography 抽取和 Crossref fallback 优先级不属于本规则。

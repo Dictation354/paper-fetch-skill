@@ -8,6 +8,12 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.4 - 2026-12-16
+
+- 各平台离线安装包和公式工具安装器将 texmath 升至 0.13.4，修正 MathML 转换后部分公式标识符中下划线的转义。提取修订号升至 43。
+- Linux 和 Windows x86_64 的 AMS 浏览器后端更新至 `invisible-playwright` 0.64.0 和 `invisible-core` 74.88.0。
+- Python 调用方可继续使用 `paper_fetch` 包根入口。部分内部模块已移除转发导入，模型类型改从 `paper_fetch.models.schema` 导入，抓取策略和异常改从 `paper_fetch.workflow.types` 导入。CLI 选项、JSON 字段和归档格式保持不变。
+
 ## 8.5.3 - 2026-12-15
 
 - 浏览器组件 Scrapling 升至 0.5.4，移除对 `orjson` 的间接依赖。

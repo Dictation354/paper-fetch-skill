@@ -5,14 +5,12 @@ from __future__ import annotations
 import os
 import re
 import subprocess
-import tempfile
 import threading
 import urllib.parse
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from ..http.headers import header_value
 from ..reason_codes import (
     ASSET_BYTES_PER_ASSET_EXCEEDED,
     IMAGE_CONVERSION_BACKEND_ERROR,
@@ -50,14 +48,6 @@ class ImageConversionFailure(RuntimeError):
     ) -> None:
         super().__init__(message)
         self.reason_code = reason_code
-
-
-@dataclass(frozen=True)
-class SourceImageConversion:
-    body: bytes
-    content_type: str
-    source_format: str
-    tool: str
 
 
 @dataclass(frozen=True)
@@ -453,47 +443,6 @@ def _convert_tiff_to_png(input_path: Path, output_path: Path) -> str:
     return "libvips"
 
 
-def convert_source_image_response_to_png(
-    response: Mapping[str, object],
-    *,
-    source_url: str,
-) -> SourceImageConversion | None:
-    body = response.get("body", b"")
-    if not isinstance(body, (bytes, bytearray)) or not body:
-        return None
-    headers = response.get("headers")
-    content_type = header_value(
-        headers if isinstance(headers, Mapping) else None, "content-type"
-    )
-    source_format = source_image_format_from_payload(
-        body,
-        content_type=content_type,
-        source_url=source_url,
-    )
-    if source_format not in {"eps", "tiff"}:
-        return None
-
-    suffix = ".eps" if source_format == "eps" else ".tif"
-    with tempfile.TemporaryDirectory(prefix="paper_fetch_image_convert_") as tmpdir:
-        input_path = Path(tmpdir) / f"source{suffix}"
-        output_path = Path(tmpdir) / "converted.png"
-        input_path.write_bytes(bytes(body))
-        tool = (
-            _convert_eps_to_png(input_path, output_path)
-            if source_format == "eps"
-            else _convert_tiff_to_png(input_path, output_path)
-        )
-        converted = output_path.read_bytes()
-    if not converted:
-        raise ImageConversionFailure("Image conversion produced an empty PNG.")
-    return SourceImageConversion(
-        body=converted,
-        content_type="image/png",
-        source_format=source_format,
-        tool=tool,
-    )
-
-
 def convert_source_image_path_to_png(
     input_path: Path,
     output_path: Path,
@@ -554,10 +503,8 @@ def convert_source_image_path_to_png(
 __all__ = [
     "ImageConversionBackendProbe",
     "ImageConversionFailure",
-    "SourceImageConversion",
     "SourceImagePathConversion",
     "convert_source_image_path_to_png",
-    "convert_source_image_response_to_png",
     "probe_image_conversion_backends",
     "source_image_format_from_payload",
 ]

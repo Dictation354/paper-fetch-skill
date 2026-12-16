@@ -20,6 +20,7 @@ from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.extraction.markdown_render.sections import render_container_markdown
 from paper_fetch.http import RequestErrorCategory, RequestFailure
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.schema import RenderOptions
 from paper_fetch.providers import (
     _arxiv_ancillary,
     _arxiv_asset_strategy,
@@ -28,7 +29,10 @@ from paper_fetch.providers import (
     _arxiv_inline_images,
 )
 from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow.rendering import build_fetch_envelope
+from paper_fetch.workflow.types import FetchStrategy
 from tests.golden_criteria import (
     golden_criteria_asset,
     golden_criteria_dir_for_doi,
@@ -41,6 +45,7 @@ from tests.support._paper_fetch_support import (
 )
 from tests.support.acquired_publisher_inputs import _record, _response
 from tests.support.arxiv_browser_replay import abstract_html, replay_client
+from tests.support.fetch_fixtures import source_tar
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.trace import trace_facts
 
@@ -55,14 +60,6 @@ HTML_ROUTE_IDS = (
     "2605.06666v1",
     "2605.06667v1",
 )
-MARKDOWN_REVIEWED_FIXTURES = {
-    "structure": "10.48550_arxiv.2605.06663v1",
-    "table": "10.48550_arxiv.2605.06663v1",
-    "formula": "10.48550_arxiv.2605.06653v1",
-    "figure": "10.48550_arxiv.2605.06667v1",
-    "references": "10.48550_arxiv.2605.06663v1",
-    "pdf_fallback": "10.48550_arxiv.1406.2661v1",
-}
 PNG_1X1 = (
     b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01"
     b"\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\xff\xff?"
@@ -94,16 +91,6 @@ def _fixture_html(arxiv_id: str) -> bytes:
 
 def _fixture_pdf(arxiv_id: str) -> bytes:
     return golden_criteria_asset(_doi(arxiv_id), "original.pdf").read_bytes()
-
-
-def _source_tar(files: dict[str, bytes]) -> bytes:
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
-        for name, body in files.items():
-            info = tarfile.TarInfo(name)
-            info.size = len(body)
-            archive.addfile(info, io.BytesIO(body))
-    return buffer.getvalue()
 
 
 def _abstract_from_raw_result(raw):
@@ -1334,7 +1321,7 @@ class ArxivProviderTests(unittest.TestCase):
         source_url = f"https://arxiv.org/e-print/{arxiv_id}"
         transport.responses[("GET", source_url)] = http_response(
             source_url,
-            _source_tar(
+            source_tar(
                 {
                     "main.tex": (
                         rb"\documentclass{article}"
@@ -1446,9 +1433,7 @@ class ArxivProviderTests(unittest.TestCase):
             "download_url": retried_asset.get("url", ""),
         }
 
-        context = paper_fetch.RuntimeContext(
-            env={"PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY": "8"}
-        )
+        context = RuntimeContext(env={"PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY": "8"})
         try:
             with (
                 tempfile.TemporaryDirectory() as tmpdir,
@@ -1671,7 +1656,7 @@ class ArxivProviderTests(unittest.TestCase):
         client.transport.stream_to_file.side_effect = interrupted_stream
         with (
             tempfile.TemporaryDirectory() as tmpdir,
-            paper_fetch.RuntimeContext(env={}) as context,
+            RuntimeContext(env={}) as context,
         ):
             browser = client.browser.return_value
 
@@ -1712,7 +1697,7 @@ class ArxivProviderTests(unittest.TestCase):
     def test_fetch_paper_uses_arxiv_provider_for_resolved_arxiv_id(self) -> None:
         arxiv_id = "2605.06663v1"
         arxiv_client = replay_client(_html_transport(arxiv_id), {})
-        context = paper_fetch.RuntimeContext(
+        context = RuntimeContext(
             env={},
             clients={
                 "arxiv": arxiv_client,
@@ -1725,7 +1710,7 @@ class ArxivProviderTests(unittest.TestCase):
         envelope = paper_fetch.fetch_paper(
             arxiv_id,
             modes={"article", "markdown"},
-            strategy=paper_fetch.FetchStrategy(preferred_providers=["arxiv"]),
+            strategy=FetchStrategy(preferred_providers=["arxiv"]),
             context=context,
         )
 
@@ -1750,7 +1735,7 @@ class ArxivProviderTests(unittest.TestCase):
         arxiv_id = "2605.06663v1"
         metadata = _metadata(arxiv_id)
         arxiv_client = replay_client(_html_transport(arxiv_id), {})
-        context = paper_fetch.RuntimeContext(
+        context = RuntimeContext(
             env={},
             clients={
                 "arxiv": arxiv_client,
@@ -1767,7 +1752,7 @@ class ArxivProviderTests(unittest.TestCase):
         envelope = paper_fetch.fetch_paper(
             arxiv_id,
             modes={"article"},
-            strategy=paper_fetch.FetchStrategy(preferred_providers=["crossref"]),
+            strategy=FetchStrategy(preferred_providers=["crossref"]),
             context=context,
         )
 
@@ -1783,7 +1768,7 @@ class ArxivProviderTests(unittest.TestCase):
     def test_no_download_returns_markdown_without_payload_artifacts(self) -> None:
         arxiv_id = "2605.06663v1"
         with tempfile.TemporaryDirectory() as tmpdir:
-            context = paper_fetch.RuntimeContext(
+            context = RuntimeContext(
                 env={},
                 clients={
                     "arxiv": replay_client(
@@ -1799,7 +1784,7 @@ class ArxivProviderTests(unittest.TestCase):
             envelope = paper_fetch.fetch_paper(
                 arxiv_id,
                 modes={"article", "markdown"},
-                strategy=paper_fetch.FetchStrategy(preferred_providers=["arxiv"]),
+                strategy=FetchStrategy(preferred_providers=["arxiv"]),
                 context=context,
             )
 
@@ -1810,7 +1795,7 @@ class ArxivProviderTests(unittest.TestCase):
         arxiv_id = "2605.06663v1"
         with tempfile.TemporaryDirectory() as tmpdir:
             output_dir = Path(tmpdir)
-            context = paper_fetch.RuntimeContext(
+            context = RuntimeContext(
                 env={},
                 clients={
                     "arxiv": replay_client(
@@ -1826,7 +1811,7 @@ class ArxivProviderTests(unittest.TestCase):
             envelope = paper_fetch.fetch_paper(
                 arxiv_id,
                 modes={"article"},
-                strategy=paper_fetch.FetchStrategy(
+                strategy=FetchStrategy(
                     preferred_providers=["arxiv"], asset_profile="none"
                 ),
                 context=context,
@@ -1867,7 +1852,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
 
     def _discover(self, arxiv_id, responses):
         transport = RecordingTransport(responses)
-        with paper_fetch.RuntimeContext(env={}) as context:
+        with RuntimeContext(env={}) as context:
             fixed_id, result = _arxiv_ancillary.discover_arxiv_ancillary_assets(
                 transport, arxiv_id, user_agent="test", context=context
             )
@@ -1884,7 +1869,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 responses = self._responses(arxiv_id, requested_id=requested)
                 transport = _html_transport(arxiv_id, extra_responses=responses)
                 client = replay_client(transport, {})
-                with paper_fetch.RuntimeContext(
+                with RuntimeContext(
                     env={}, download_dir=Path(tmpdir), asset_profile="all"
                 ) as context:
                     raw = client.fetch_raw_fulltext(
@@ -1924,7 +1909,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
             ):
                 transport = _html_transport(arxiv_id)
                 client = replay_client(transport, {})
-                with paper_fetch.RuntimeContext(
+                with RuntimeContext(
                     env={},
                     download_dir=Path(tmpdir) if output else None,
                     artifact_mode=mode,
@@ -2094,12 +2079,10 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     trace_facts(trace_event("fulltext", "arxiv_pdf_fallback", "ok")),
                     trace_facts(result.article.trace),
                 )
-                envelope = paper_fetch.build_fetch_envelope(
+                envelope = build_fetch_envelope(
                     result.article,
                     modes={"article", "markdown"},
-                    render=paper_fetch.RenderOptions(
-                        asset_profile="all", max_tokens="full_text"
-                    ),
+                    render=RenderOptions(asset_profile="all", max_tokens="full_text"),
                 )
                 acceptance = evaluate_fetch_acceptance(envelope, asset_profile="all")
                 self.assertEqual(acceptance.overall.value, "degraded")
@@ -2156,7 +2139,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     {},
                 )
                 with (
-                    paper_fetch.RuntimeContext(
+                    RuntimeContext(
                         env={},
                         clients={"arxiv": client},
                         download_dir=Path(tmpdir),
@@ -2169,7 +2152,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     envelope = paper_fetch.fetch_paper(
                         arxiv_id,
                         modes={"article", "markdown"},
-                        strategy=paper_fetch.FetchStrategy(
+                        strategy=FetchStrategy(
                             preferred_providers=["arxiv"],
                             asset_profile="all",
                             require_local_body_assets=True,
@@ -2238,7 +2221,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 )
                 response._paper_fetch_final_url = url
                 with (
-                    paper_fetch.RuntimeContext(
+                    RuntimeContext(
                         env={}, download_dir=Path(tmpdir), asset_budget=budget
                     ) as context,
                     mock.patch(

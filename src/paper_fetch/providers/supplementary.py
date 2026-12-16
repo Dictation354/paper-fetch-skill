@@ -223,8 +223,8 @@ def _html_assets(client, html_text, source_url, context):
 def _fetch_browser_index(
     client, doi, metadata, context, candidates=None, *, download=False
 ):
-    from . import browser_runtime
-    from .browser_runtime import (
+    from .browser_runtime import api as browser_api
+    from .browser_runtime.types import (
         BrowserHtmlFetchOptions,
         BrowserHtmlReadiness,
         BrowserRuntimeFailure,
@@ -244,7 +244,7 @@ def _fetch_browser_index(
             readiness_budget_seconds=policy.supplementary_index_wait_seconds,
         )
     else:
-        deps = browser_runtime
+        deps = browser_api
         runtime = deps.load_runtime_config(client.env, provider=client.name, doi=doi)
         options = BrowserHtmlFetchOptions(supplementary_index=True)
     try:
@@ -619,7 +619,7 @@ def inspect_springer_landing(
 
 
 def _springer_index(client, doi, metadata, context, url):
-    from .browser_runtime import BrowserRuntimeFailure
+    from .browser_runtime.types import BrowserRuntimeFailure
 
     def browser_landing():
         result = _fetch_browser_index(client, doi, metadata, context, [url])

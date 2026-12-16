@@ -79,7 +79,7 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
                 ),
             ),
             mock.patch.object(
-                ieee_provider.browser_runtime, "load_runtime_config"
+                ieee_provider.browser_api, "load_runtime_config"
             ) as mocked_runtime,
             self.assertRaises(PdfFetchFailure),
         ):
@@ -284,7 +284,7 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
         self.assertEqual(diagnostics["identity"]["status"], "match")
         self.assertEqual(raw_payload.content.route_name, "browser_pdf")
         self.assertIn("HTML", raw_payload.content.html_failure_message)
-        from paper_fetch.models import FetchEnvelope
+        from paper_fetch.models.schema import FetchEnvelope
         from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 
         envelope = FetchEnvelope(

@@ -8,18 +8,18 @@ from jsonschema import Draft202012Validator
 from pydantic import ValidationError
 
 import paper_fetch.provider_catalog as provider_catalog_module
+from paper_fetch.acquisition import AcquisitionProvenance
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.delivery.receipts import receipt_from_record
 from paper_fetch.manifest import build_manifest_record, parse_manifest_record
-from paper_fetch.models import (
-    AcquisitionProvenance,
+from paper_fetch.models.codec import article_from_payload, envelope_from_payload
+from paper_fetch.models.quality import QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION
+from paper_fetch.models.schema import (
     Asset,
     AssetDiagnostic,
     AssetQualitySummary,
     SemanticLosses,
 )
-from paper_fetch.models.codec import article_from_payload, envelope_from_payload
-from paper_fetch.models.quality import QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION
 from paper_fetch.reason_codes import METADATA_ONLY, NO_ACCESS, RATE_LIMITED
 from paper_fetch.targeted_assets import image_index
 from paper_fetch.tracing import TraceContext, trace_event

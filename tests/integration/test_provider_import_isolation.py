@@ -50,12 +50,13 @@ def test_rule_alias_loads_only_the_selected_provider(name, query):
                 if name in blocked:
                     raise AssertionError("Unexpected provider import: " + name)
         sys.meta_path.insert(0, BlockUnselected())
-        from paper_fetch.extraction.html.provider_rules import provider_html_rules, cleanup_policy_for_profile, PROVIDER_HTML_RULES, REGISTERED_NOISE_PROFILES
+        from paper_fetch.extraction.html.provider_rules import provider_html_rules, cleanup_policy_for_profile
+        from paper_fetch.providers._definitions import RULE_PROVIDER_INDEX
         rules = provider_html_rules({query!r})
         assert rules.name == PROVIDER_DEFINITIONS[{name!r}].rules_name
-        assert PROVIDER_HTML_RULES[rules.name] is rules
+        assert provider_html_rules(rules.name) is rules
         assert cleanup_policy_for_profile(rules.noise_profile)
-        assert set(REGISTERED_NOISE_PROFILES)
+        assert RULE_PROVIDER_INDEX[rules.name] == {name!r}
         assert not blocked.intersection(sys.modules)
     """)
 

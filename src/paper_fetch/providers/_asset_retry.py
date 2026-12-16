@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import chain
 from typing import Any
 
 from ..utils import normalize_text
@@ -68,18 +69,7 @@ def merge_asset_retry_results(
     merged: list[dict[str, Any]] = []
     by_key: dict[tuple[Any, ...], int] = {}
 
-    for item in previous:
-        asset = dict(item)
-        key = policy.key_fn(asset)
-        existing_index = by_key.get(key) if _has_key_value(key) else None
-        if existing_index is not None:
-            merged[existing_index] = {**merged[existing_index], **asset}
-            continue
-        if _has_key_value(key):
-            by_key[key] = len(merged)
-        merged.append(asset)
-
-    for item in retry:
+    for item in chain(previous, retry):
         asset = dict(item)
         key = policy.key_fn(asset)
         existing_index = by_key.get(key) if _has_key_value(key) else None
@@ -129,25 +119,19 @@ def merge_asset_failures(
     """Merge asset failures with retry failures taking precedence by policy key."""
     merged: list[dict[str, Any]] = []
     by_key: dict[tuple[Any, ...], int] = {}
-    retried_asset_list = list(retried_assets or [])
-
-    for item in previous_failures:
-        failure = dict(item)
-        if policy.retryable_failure(failure) and any(
-            _matches_failure(asset, failure, policy=policy)
-            for asset in retried_asset_list
-        ):
-            continue
-        key = policy.key_fn(failure)
-        existing_index = by_key.get(key) if _has_key_value(key) else None
-        if existing_index is not None:
-            merged[existing_index] = failure
-            continue
-        if _has_key_value(key):
-            by_key[key] = len(merged)
-        merged.append(failure)
-
-    for item in retry_failures:
+    retained = (
+        failure
+        for failure in previous_failures
+        if not (
+            retried_assets
+            and policy.retryable_failure(failure)
+            and any(
+                _matches_failure(asset, failure, policy=policy)
+                for asset in retried_assets
+            )
+        )
+    )
+    for item in chain(retained, retry_failures):
         failure = dict(item)
         key = policy.key_fn(failure)
         existing_index = by_key.get(key) if _has_key_value(key) else None

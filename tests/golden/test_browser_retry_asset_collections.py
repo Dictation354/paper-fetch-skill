@@ -102,8 +102,9 @@ def test_browser_original_images_download_and_article_links(
             output_dir=tmp_path,
             html_text=html.decode(),
             source_url=row["source_url"],
-            profile={"client": client, "context": context, "asset_profile": "body"},
-            deps=client.deps,
+            client=client,
+            context=context,
+            asset_profile="body",
         )
     assert {a["url"] for a in plan.body_assets} == set(responses)
     result = download_assets(

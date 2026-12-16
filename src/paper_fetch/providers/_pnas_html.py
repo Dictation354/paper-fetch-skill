@@ -25,8 +25,8 @@ from ..extraction.markdown_render.sections import (
 )
 from ..formula.validation import capture_formula_diagnostics
 from ..markdown.images import render_markdown_image
-from ..models import Section, SemanticLosses
 from ..models.markdown import normalize_markdown_text
+from ..models.schema import Section, SemanticLosses
 from ..publisher_identity import extract_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,

@@ -107,7 +107,7 @@ def test_legacy_graphics_in_source_order_and_retained_body(tmp_path):
     from pathlib import Path
 
     from paper_fetch.delivery.receipts import save_reading_artifacts
-    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.models.schema import FetchEnvelope
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.pnas import PnasClient
     from paper_fetch.runtime import RuntimeContext

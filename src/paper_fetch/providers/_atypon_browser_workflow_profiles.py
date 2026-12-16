@@ -9,20 +9,14 @@ from importlib import import_module
 from types import ModuleType
 from typing import Any
 
-from ..quality import html_profiles as _html_profiles
 from ..utils import normalize_text
 from . import _ams_assets, _ams_dom, _ams_markdown
 
-DEFAULT_SITE_RULE = _html_profiles.DEFAULT_SITE_RULE
-
 __all__ = [
     "ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES",
-    "DEFAULT_SITE_RULE",
     "GENERIC_PROFILE",
     "PublisherProfile",
-    "noise_profile_for_publisher",
     "publisher_profile",
-    "site_rule_for_publisher",
 ]
 
 
@@ -80,11 +74,3 @@ def publisher_profile(publisher: str | None) -> PublisherProfile:
         scoped_asset_extractor=getattr(module, "scoped_asset_extractor", None),
         prepare_browser_page=getattr(module, "prepare_browser_page", None),
     )
-
-
-def site_rule_for_publisher(publisher: str | None) -> dict[str, Any]:
-    return _html_profiles.site_rule_for_publisher(publisher)
-
-
-def noise_profile_for_publisher(publisher: str | None) -> str:
-    return _html_profiles.noise_profile_for_publisher(publisher)

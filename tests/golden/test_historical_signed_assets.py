@@ -12,8 +12,8 @@ from paper_fetch.extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
 )
-from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.paths import REPO_ROOT

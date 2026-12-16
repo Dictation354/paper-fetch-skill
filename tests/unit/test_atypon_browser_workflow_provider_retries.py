@@ -182,7 +182,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     else next(supplementary_results)
                 )
             )
-            client = browser_workflow.BrowserWorkflowClient(
+            client = science_provider.ScienceClient(
                 AssetTransport({}),
                 {},
                 deps=browser_workflow_deps(
@@ -195,7 +195,6 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     ),
                 ),
             )
-            client.name = "science"
             client._browser_asset_file_fetcher = mock.Mock(
                 return_value=mock.Mock(requires_caller_thread=True)
             )
@@ -335,7 +334,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     else supplementary_result
                 )
             )
-            client = browser_workflow.BrowserWorkflowClient(
+            client = science_provider.ScienceClient(
                 AssetTransport({}),
                 {},
                 deps=browser_workflow_deps(
@@ -348,7 +347,6 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     ),
                 ),
             )
-            client.name = "science"
             client._browser_asset_file_fetcher = mock.Mock(
                 return_value=mock.Mock(requires_caller_thread=True)
             )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -34,7 +34,7 @@ from ..utils import normalize_text
 from ._access_dom import article_route_path
 from ._container_cleanup import (
     HtmlContainerEvidence,
-    clean_availability_container,
+    clean_container,
     html_container_evidence,
     select_container,
 )
@@ -320,11 +320,6 @@ class _SectionStructureScanner:
 
 def scan_dom_structure(
     scan_input: DomStructureScanInput,
-    *,
-    select_container_fn: Callable[[BeautifulSoup, str | None], Tag | None] = (
-        select_container
-    ),
-    clean_container_fn: Callable[[Tag, str | None], Tag] = clean_availability_container,
 ) -> DomStructureScanResult:
     """Analyze an isolated DOM with availability container selection and cleanup."""
     soup = scan_input.soup
@@ -336,7 +331,7 @@ def scan_dom_structure(
     analysis = StructuredBodyAnalysis(
         narrative_article_type=is_narrative_article_type(resolved_article_type)
     )
-    container = select_container_fn(soup, provider)
+    container = select_container(soup, provider)
     if container is None:
         _apply_availability_override_policy(
             provider=provider,
@@ -347,7 +342,7 @@ def scan_dom_structure(
         )
         return DomStructureScanResult(analysis, None, None)
 
-    clean_container_fn(container, provider)
+    clean_container(container, provider)
     container_evidence = html_container_evidence(container)
     analysis.body_marker_present = container_has_explicit_body_container(container)
     analysis.substantive_article_container = _substantive_article_container(container)

@@ -4,8 +4,10 @@ from unittest import mock
 
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.protocols import FulltextProvider
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.types import FetchStrategy
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -16,7 +18,7 @@ class ServiceRuntimeTests(unittest.TestCase):
     def test_probe_then_fetch_reuses_crossref_metadata_in_same_runtime_context(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.cache",
             query_kind="doi",
             doi="10.1126/science.cache",
@@ -73,7 +75,7 @@ class ServiceRuntimeTests(unittest.TestCase):
             envelope = _fetch_paper(
                 resolved.query,
                 modes={"article"},
-                strategy=paper_fetch.FetchStrategy(asset_profile="none"),
+                strategy=FetchStrategy(asset_profile="none"),
                 context=context,
             )
 
@@ -83,7 +85,7 @@ class ServiceRuntimeTests(unittest.TestCase):
 
     def test_landing_citation_pdf_probe_is_reused_by_fetch_metadata_links(self) -> None:
         landing_url = "https://example.test/article"
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query=landing_url,
             query_kind="url",
             doi="10.1126/science.landing",
@@ -131,7 +133,7 @@ class ServiceRuntimeTests(unittest.TestCase):
             envelope = _fetch_paper(
                 landing_url,
                 modes={"article"},
-                strategy=paper_fetch.FetchStrategy(asset_profile="none"),
+                strategy=FetchStrategy(asset_profile="none"),
                 context=context,
             )
 
@@ -151,7 +153,7 @@ class ServiceRuntimeTests(unittest.TestCase):
     def test_session_cache_does_not_cross_runtime_contexts_or_contextless_calls(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.cache-isolated",
             query_kind="doi",
             doi="10.1126/science.cache-isolated",
@@ -229,7 +231,7 @@ class ServiceRuntimeTests(unittest.TestCase):
     def test_fetch_paper_uses_runtime_context_dependencies(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.context",
             query_kind="doi",
             doi="10.1126/science.context",
@@ -278,7 +280,7 @@ class ServiceRuntimeTests(unittest.TestCase):
                 envelope = _fetch_paper(
                     resolved.query,
                     modes={"article"},
-                    strategy=paper_fetch.FetchStrategy(asset_profile="body"),
+                    strategy=FetchStrategy(asset_profile="body"),
                     context=context,
                 )
 

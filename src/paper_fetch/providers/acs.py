@@ -8,9 +8,11 @@ from ..extraction.html.provider_rules import (
     ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
-from . import _acs_html, browser_workflow
+from . import _acs_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, ProviderBundle
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 # SITE_UI_COPY_REGRESSION_MARKER: ACS Publications site UI copy owned by the
 # provider cleanup policy; rerun extraction-rules validation when this list changes.
@@ -44,17 +46,17 @@ ACS_SITE_RULE_OVERRIDES = {
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-ACS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+ACS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_acs_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
         figure_page_discovery=False,
     ),
 )
 
 
-class AcsClient(browser_workflow.BrowserWorkflowClient):
+class AcsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = ACS_BROWSER_PROFILE
 

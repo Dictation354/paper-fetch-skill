@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 
-from ...models import (
+from ...models.schema import (
     FetchEnvelope,
     Quality,
 )

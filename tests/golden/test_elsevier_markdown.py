@@ -14,16 +14,13 @@ from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
 from paper_fetch.providers import _elsevier_assets
-from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
+from tests.golden_criteria import golden_criteria_asset
 from tests.support.elsevier_routes import build_elsevier_markdown
+from tests.support.elsevier_structure import assert_markdown_table_row
 
 
 def _load_elsevier_golden_xml(doi: str) -> bytes:
     return golden_criteria_asset(doi, "original.xml").read_bytes()
-
-
-def _load_elsevier_scenario_xml(name: str) -> bytes:
-    return golden_criteria_scenario_asset(name, "original.xml").read_bytes()
 
 
 def _render_elsevier_golden_markdown(
@@ -55,18 +52,6 @@ def _build_elsevier_golden_structure(doi: str):
         xml_path=Path(f"{slug}.xml"),
         assets=_elsevier_assets.extract_elsevier_asset_references(xml_body),
     )
-
-
-def _assert_markdown_table_row(
-    test_case: unittest.TestCase,
-    markdown: str,
-    cells: list[str],
-    *,
-    allow_more_cells: bool = False,
-) -> None:
-    cell_pattern = r"\s*\|\s*".join(re.escape(cell) for cell in cells)
-    suffix = r"(?:\s*\|.*)?$" if allow_more_cells else r"\s*\|$"
-    test_case.assertRegex(markdown, rf"(?m)^\|\s*{cell_pattern}{suffix}")
 
 
 class ElsevierMarkdownTests(unittest.TestCase):
@@ -216,51 +201,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             r"\$\$\nF_\{crit\} = \\sum(?:\\limits)?_\{t_\{p\}\}\^\{SOS_\{y0\}\}\s*R_\{f\}\n\$\$",
         )
         self.assertLess(markdown.index("(26)"), markdown.index("$$"))
-
-    def _assert_inline_math_symbols_in_paragraph_do_not_repeat_as_display_blocks(
-        self,
-    ) -> None:
-        xml_body = _load_elsevier_scenario_xml("elsevier_formula_inline_display")
-
-        markdown = build_elsevier_markdown(xml_body)
-
-        self.assertIn(
-            "Air temperature ($T$) and dewpoint temperature ($T_{d}$) were used:",
-            markdown,
-        )
-        self.assertIn("where $c_{1}$ is constant.", markdown)
-        self.assertRegex(markdown, r"\$\$\n\{?VPD\}? = T\n\$\$")
-        self.assertNotIn("$$\nT\n$$", markdown)
-        self.assertNotIn("$$\nT_{d}\n$$", markdown)
-        self.assertNotIn("$$\nc_{1}\n$$", markdown)
-
-    def _assert_formula_placeholder_is_visible_and_counted_when_conversion_fails(
-        self,
-    ) -> None:
-        xml_body = _load_elsevier_scenario_xml("elsevier_formula_missing")
-
-        structure = elsevier_document.build_article_structure(
-            provider="elsevier",
-            metadata={
-                "doi": "10.1016/formula-missing",
-                "title": "Formula Missing Example",
-                "landing_page_url": "https://example.test/article",
-            },
-            xml_body=xml_body,
-            xml_path=Path("10.1016_formula-missing.xml"),
-            assets=[],
-        )
-
-        assert structure is not None
-        self.assertIn(
-            "[Formula unavailable: (1)]",
-            "\n".join(section.text for section in structure.body_sections),
-        )
-        self.assertEqual(structure.semantic_losses.formula_missing_count, 1)
-        self.assertIn(
-            "- (1): Formula could not be converted; an explicit placeholder was inserted.",
-            structure.conversion_notes,
-        )
 
     def test_elsevier_regression_32_preserves_independent_table_groups(self) -> None:
         doi = "10.1016/j.apgeog.2012.04.006"
@@ -424,7 +364,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         markdown = _render_elsevier_golden_markdown("10.1016/j.rse.2024.114346")
 
-        _assert_markdown_table_row(
+        assert_markdown_table_row(
             self,
             markdown,
             [
@@ -519,7 +459,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
             "List of publications on SAR-based wind resources using Envisat ASAR, ERS, and R-1.",
             appendix_section,
         )
-        _assert_markdown_table_row(
+        assert_markdown_table_row(
             self,
             appendix_section,
             ["Reference", "SAR", "Location"],
@@ -679,7 +619,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         markdown = self._render_real_elsevier_body_table_markdown()
 
-        _assert_markdown_table_row(
+        assert_markdown_table_row(
             self,
             markdown,
             [
@@ -792,8 +732,8 @@ class ElsevierMarkdownTests(unittest.TestCase):
         assert structure is not None
         self.assertEqual(len(structure.table_entries), 1)
         table = "\n".join(render_table_block(structure.table_entries[0]))
-        _assert_markdown_table_row(self, table, ["A", "B"])
-        _assert_markdown_table_row(self, table, ["1", "2"])
+        assert_markdown_table_row(self, table, ["A", "B"])
+        assert_markdown_table_row(self, table, ["1", "2"])
 
     def test_elsevier_golden_fixture_classifies_data_and_code_availability_sections(
         self,

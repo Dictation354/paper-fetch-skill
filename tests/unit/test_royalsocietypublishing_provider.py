@@ -7,18 +7,17 @@ from unittest import mock
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch import service
 from paper_fetch.provider_catalog import PROVIDER_CATALOG
 from paper_fetch.providers import (
     _royalsocietypublishing_html,
-    browser_runtime,
-    browser_workflow,
 )
-from paper_fetch.providers._pdf_common import PdfFetchResult
+from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.royalsocietypublishing import RoyalsocietypublishingClient
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from tests.support._atypon_browser_workflow_provider_support import (
@@ -113,9 +112,9 @@ def _royal_article_html(
     return html.encode("utf-8")
 
 
-def _runtime_config(tmpdir: str, doi: str) -> browser_runtime.BrowserRuntimeConfig:
+def _runtime_config(tmpdir: str, doi: str) -> browser_types.BrowserRuntimeConfig:
     tmp = Path(tmpdir)
-    return browser_runtime.BrowserRuntimeConfig(
+    return browser_types.BrowserRuntimeConfig(
         provider="royalsocietypublishing",
         doi=doi,
         artifact_dir=tmp / "artifacts",
@@ -149,7 +148,7 @@ def test_article_html_route_uses_browser_doi_candidate_without_xml_route() -> No
     doi_url = f"https://royalsocietypublishing.org/doi/{doi}"
     article_url = "https://royalsocietypublishing.org/rsta/article/378/2173/20190558/41050/example"
     fetch_html = mock.Mock(
-        return_value=browser_runtime.BrowserFetchedHtml(
+        return_value=browser_types.BrowserFetchedHtml(
             source_url=doi_url,
             final_url=article_url,
             html=_royal_article_html(doi=doi).decode("utf-8"),
@@ -399,7 +398,7 @@ def test_royal_figure_asset_uses_viewer_only_when_direct_original_is_missing() -
         }
     )
     figure_page_fetch = mock.Mock(
-        return_value=browser_runtime.BrowserFetchedHtml(
+        return_value=browser_types.BrowserFetchedHtml(
             source_url=figure_page_url,
             final_url=figure_page_url,
             html=(
@@ -492,7 +491,7 @@ def test_pdf_fallback_uses_citation_pdf_url_after_html_is_not_fulltext() -> None
         "https://watermark02.silverchair.com/rsta.2020.0108.pdf?token=%2A%2A%2A"
     )
     fetch_html = mock.Mock(
-        side_effect=browser_runtime.BrowserRuntimeFailure(
+        side_effect=browser_types.BrowserRuntimeFailure(
             "forced_stop",
             "HTML route did not expose full text.",
             browser_context_seed={
@@ -564,25 +563,30 @@ def test_pdf_fallback_uses_citation_pdf_url_after_html_is_not_fulltext() -> None
     ]
 
 
-def test_pdf_fallback_rejects_html_wrapper_and_text_html_content() -> None:
+def test_pdf_fallback_rejects_html_wrapper_and_text_html_content(
+    monkeypatch,
+) -> None:
     doi = "10.1098/rsta.2020.0108"
     client = RoyalsocietypublishingClient(AssetTransport({}), {})
 
     with tempfile.TemporaryDirectory() as tmpdir:
+        monkeypatch.setattr(
+            "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+            mock.Mock(
+                side_effect=PdfFetchFailure(
+                    "downloaded_file_not_pdf",
+                    "Royal Society Publishing PDF fallback candidate returned an HTML wrapper or other non-PDF content.",
+                )
+            ),
+        )
         install_browser_workflow_deps(
             client,
             load_runtime_config=mock.Mock(return_value=_runtime_config(tmpdir, doi)),
             ensure_runtime_ready=mock.Mock(),
             fetch_html_with_browser=mock.Mock(
-                side_effect=browser_runtime.BrowserRuntimeFailure(
+                side_effect=browser_types.BrowserRuntimeFailure(
                     "forced_stop",
                     "HTML route did not expose full text.",
-                )
-            ),
-            fetch_seeded_browser_pdf_payload=mock.Mock(
-                side_effect=browser_workflow.PdfFetchFailure(
-                    "downloaded_file_not_pdf",
-                    "Royal Society Publishing PDF fallback candidate returned an HTML wrapper or other non-PDF content.",
                 )
             ),
         )
@@ -602,27 +606,30 @@ def test_metadata_only_route_contract_is_service_fallback_after_provider_failure
     landing = f"https://royalsocietypublishing.org/doi/{doi}"
     client = RoyalsocietypublishingClient(AssetTransport({}), {})
     html = mock.Mock(
-        side_effect=browser_runtime.BrowserRuntimeFailure(
+        side_effect=browser_types.BrowserRuntimeFailure(
             "forced_stop", "HTML route did not expose full text."
         )
     )
     pdf = mock.Mock(
-        side_effect=browser_workflow.PdfFetchFailure(
+        side_effect=PdfFetchFailure(
             "downloaded_file_not_pdf",
             "Royal Society PDF candidate returned an HTML wrapper.",
         )
+    )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        pdf,
     )
     install_browser_workflow_deps(
         client,
         load_runtime_config=mock.Mock(return_value=_runtime_config(str(tmp_path), doi)),
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=html,
-        fetch_seeded_browser_pdf_payload=pdf,
     )
     monkeypatch.setattr(
         resolution,
         "resolve_paper",
-        lambda *args, **kwargs: service.ResolvedQuery(
+        lambda *args, **kwargs: ResolvedQuery(
             query=doi,
             query_kind="doi",
             doi=doi,

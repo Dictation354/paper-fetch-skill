@@ -7,7 +7,7 @@ import re
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
-from paper_fetch.models import SemanticLosses
+from paper_fetch.models.schema import SemanticLosses
 from paper_fetch.providers import _tandf_dom, _tandf_html, _tandf_tables
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.utils import normalize_text

@@ -129,6 +129,10 @@ def test_original_source_contains_the_complete_discovered_collection(row):
 )
 def test_captured_collection_download_and_final_article_links(row, tmp_path):
     targets = [t for t in row["targets"] if t["state"] == "file_verified"]
+    if row["doi"] == "10.1111/gcb.16414":
+        assert [t["asset"]["dom_id"] for t in targets] == [
+            f"gcb16414-fig-{i:04d}" for i in range(1, 7)
+        ]
     if not targets:
         pytest.skip("No verified binary; actual failures remain in provenance")
     responses = {}

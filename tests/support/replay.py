@@ -14,7 +14,7 @@ from pathlib import Path
 
 from filelock import FileLock
 
-from paper_fetch.models import Quality
+from paper_fetch.models.schema import Quality
 from tests.support.layer_policy import reject
 from tests.support.test_evidence import capture_reads, observe
 
@@ -49,7 +49,7 @@ def build_article_from_fixture(fixture):
 
 def persisted_fixture_markdown(fixture, article):
     """Use the production persistence rewrite relative to this baseline's directory."""
-    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.models.schema import FetchEnvelope
     from paper_fetch.workflow.rendering import (
         rewrite_markdown_asset_links,
     )

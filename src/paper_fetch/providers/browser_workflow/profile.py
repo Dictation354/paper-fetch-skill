@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from ...config import BROWSER_TIMEOUT_MS_ENV_VAR
 from ..base import ProviderFailure, RawFulltextPayload
-from ..browser_runtime import BrowserHtmlReadiness
+from ..browser_runtime.types import BrowserHtmlReadiness
 
 if TYPE_CHECKING:
     from ...provider_contracts import ProviderSpec

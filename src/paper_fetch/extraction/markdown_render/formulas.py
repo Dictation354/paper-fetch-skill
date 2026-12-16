@@ -26,33 +26,6 @@ from ...utils import normalize_text
 from ..xml_formulas import (
     render_external_mathml_expression,
 )
-from ._ir import MarkdownFormula
-
-
-def render_formula(formula: MarkdownFormula) -> list[str]:
-    lines: list[str] = []
-    label = normalize_text(formula.label)
-    latex = normalize_latex(formula.latex)
-    if label:
-        lines.extend([label, ""])
-    if latex:
-        lines.extend(
-            ["$$", latex, "$$", ""]
-            if formula.display_mode
-            else [render_inline_latex_markdown(latex), ""]
-        )
-    elif formula.fallback_image_url:
-        lines.extend(
-            [
-                render_markdown_image(
-                    "formula", formula.label, formula.fallback_image_url
-                ),
-                "",
-            ]
-        )
-    else:
-        lines.extend(["[Formula unavailable]", ""])
-    return lines
 
 
 def is_mathjax_tex_node(node: Any) -> bool:

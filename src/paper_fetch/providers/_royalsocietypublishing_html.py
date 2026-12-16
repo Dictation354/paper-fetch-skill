@@ -42,7 +42,7 @@ from ..extraction.markdown_render.sections import (
 from ..formula.convert import normalize_latex
 from ..formula.validation import capture_formula_diagnostics, formula_document
 from ..markdown.math import render_inline_latex_markdown
-from ..models import AssetProfile, Section, SemanticLosses
+from ..models.schema import AssetProfile, Section, SemanticLosses
 from ..publisher_identity import extract_doi, normalize_doi
 from ..utils import normalize_text
 from ._html_references import _reference_doi, citation_meta_fields

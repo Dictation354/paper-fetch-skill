@@ -16,7 +16,6 @@ from tests.support._atypon_browser_workflow_provider_support import png_header
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
 
 HTML_DOI = "10.1093/bioinformatics/btaa161"
-FIGURE_DOI = "10.1093/bioinformatics/btaa823"
 PDF_DOI = "10.1093/bioinformatics/btaa153"
 
 

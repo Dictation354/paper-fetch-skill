@@ -21,8 +21,9 @@ from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import choose_public_landing_page_url, normalize_text
 from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
-from . import browser_runtime
 from .base import ProviderFailure, map_request_failure
+from .browser_runtime import api as browser_api
+from .browser_runtime import types as browser_types
 from .browser_runtime.types import fulltext_browser_config
 
 MAX_IEEE_LANDING_REDIRECTS = 8
@@ -165,13 +166,13 @@ def fetch_ieee_landing_attempt(
             direct_failure = exc
 
     runtime_context = client._runtime_context(context)
-    runtime_config = browser_runtime.load_runtime_config(
+    runtime_config = browser_api.load_runtime_config(
         runtime_context.env or client.env,
         provider=client.name,
         doi=normalized_doi,
     )
     try:
-        browser_result = browser_runtime.fetch_html_with_browser(
+        browser_result = browser_api.fetch_html_with_browser(
             [landing_url],
             publisher=client.name,
             config=replace(
@@ -179,7 +180,7 @@ def fetch_ieee_landing_attempt(
                 timeout_ms=runtime_config.timeout_ms,
             ),
             runtime_context=runtime_context,
-            readiness=browser_runtime.BrowserHtmlReadiness(
+            readiness=browser_types.BrowserHtmlReadiness(
                 wait_for_article_body=False,
                 # Subscription landings expose metadata without #article.
                 # Full-body readiness belongs to the subsequent HTML route.
@@ -190,7 +191,7 @@ def fetch_ieee_landing_attempt(
             wait_seconds=IEEE_LANDING_BROWSER_READINESS_WAIT_SECONDS,
             disable_media=True,
         )
-    except browser_runtime.BrowserRuntimeFailure as exc:
+    except browser_types.BrowserRuntimeFailure as exc:
         propagate_paywall(exc)
         raise ProviderFailure(
             exc.kind,

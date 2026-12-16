@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
@@ -16,8 +16,8 @@ from ...extraction.html import decode_html
 from ...extraction.html.signals import HtmlExtractionFailure
 from ...failure import FailureDiagnostics
 from ...metadata.types import ProviderMetadata
-from ...models import AssetProfile
 from ...models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ...models.schema import AssetProfile
 from ...provider_catalog import provider_route, provider_routes
 from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import propagate_paywall
@@ -51,9 +51,11 @@ from ..base import (
     ProviderFailure,
     RawFulltextPayload,
 )
-from ..browser_runtime import merge_browser_context_seeds
+from ..browser_runtime.seed import merge_browser_context_seeds
 from ..browser_runtime.types import fulltext_browser_config
+from . import bootstrap as browser_bootstrap
 from . import html_extraction
+from . import pdf_fallback as browser_pdf_fallback
 from .article import (
     _finalize_abstract_only_provider_article,
     browser_workflow_article_from_payload,
@@ -216,7 +218,7 @@ class BrowserWorkflowClient(ProviderClient):
             )
         )
         self.deps.ensure_runtime_ready(runtime)
-        return self.deps.fetch_seeded_browser_pdf_payload(
+        return browser_pdf_fallback.fetch_seeded_browser_pdf_payload(
             provider=self.name,
             doi=normalized_doi,
             runtime=runtime,
@@ -240,7 +242,7 @@ class BrowserWorkflowClient(ProviderClient):
             deps=self.deps,
         )
 
-    def html_candidates(self, doi: str, metadata: ProviderMetadata) -> list[str]:
+    def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         return build_browser_workflow_html_candidates(
             self.require_profile().catalog, doi, metadata.get("landing_page_url")
         )
@@ -272,7 +274,7 @@ class BrowserWorkflowClient(ProviderClient):
         metadata: ProviderMetadata,
     ) -> tuple[str, dict[str, Any]]:
         profile = self.require_profile()
-        return self.deps.extract_atypon_browser_workflow_markdown(
+        return html_extraction.extract_atypon_browser_workflow_markdown(
             html_text,
             final_url,
             profile.catalog.name,
@@ -288,12 +290,11 @@ class BrowserWorkflowClient(ProviderClient):
     ) -> RawFulltextPayload:
         context = self._runtime_context(context)
         provider_metadata = cast(ProviderMetadata, metadata)
-        bootstrap = self.deps.bootstrap_browser_workflow(
+        bootstrap = browser_bootstrap.bootstrap_browser_workflow(
             self,
             doi,
             provider_metadata,
             context=context,
-            deps=self.deps,
         )
         if bootstrap.html_payload is not None:
             return bootstrap.html_payload
@@ -341,7 +342,7 @@ class BrowserWorkflowClient(ProviderClient):
 
         def run_pdf_fallback(_state) -> RawFulltextPayload:
             try:
-                return self.deps.fetch_seeded_browser_pdf_payload(
+                return browser_pdf_fallback.fetch_seeded_browser_pdf_payload(
                     provider=self.name,
                     doi=normalize_doi(str(metadata.get("doi") or "")) or doi,
                     expected_title=metadata.get("title"),
@@ -560,7 +561,7 @@ class BrowserWorkflowClient(ProviderClient):
         *,
         asset_profile: AssetProfile = "all",
         context: RuntimeContext | None = None,
-        assets: list[Mapping[str, Any]] | None = None,
+        assets: Sequence[Mapping[str, Any]] | None = None,
     ) -> dict[str, list[dict[str, Any]]]:
         context = self._runtime_context(context, output_dir=output_dir)
         if output_dir is None or asset_profile == "none":
@@ -572,32 +573,21 @@ class BrowserWorkflowClient(ProviderClient):
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
-        plan_profile: Mapping[str, Any]
-        if assets is None:
-            plan_profile = {
-                "client": self,
-                "context": context,
-                "asset_profile": asset_profile,
-            }
-            html_text = decode_html(
-                content.body,
-                content_type=content.content_type,
-            )
-        else:
-            plan_profile = {
-                "client": self,
-                "assets": [dict(asset) for asset in assets],
-                "asset_profile": asset_profile,
-            }
-            html_text = ""
+        html_text = (
+            decode_html(content.body, content_type=content.content_type)
+            if assets is None
+            else ""
+        )
         try:
             plan = plan_browser_asset_download(
                 article_id=normalized_doi,
                 output_dir=Path(output_dir),
                 html_text=html_text,
                 source_url=content.source_url,
-                profile=plan_profile,
-                deps=self.deps,
+                client=self,
+                context=context,
+                asset_profile=asset_profile,
+                assets=assets,
             )
         except HtmlExtractionFailure:
             return empty_asset_results()
@@ -684,7 +674,6 @@ class BrowserWorkflowClient(ProviderClient):
             seed_urls_getter=request["seed_urls_getter"],
             headless=request["headless"],
             runtime_context=context,
-            use_runtime_shared_browser=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config")
             ),
@@ -704,7 +693,6 @@ class BrowserWorkflowClient(ProviderClient):
             seed_urls_getter=request["seed_urls_getter"],
             headless=request["headless"],
             runtime_context=context,
-            use_runtime_shared_browser=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",

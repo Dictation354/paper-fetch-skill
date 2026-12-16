@@ -13,9 +13,9 @@ from bs4 import BeautifulSoup
 
 from ..extraction.markdown_render.sections import render_clean_text_from_html
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
-from ..models import Section, SourceKind
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import Section, SourceKind
 from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK

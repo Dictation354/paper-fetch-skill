@@ -9,14 +9,8 @@ from paper_fetch.extraction.html._metadata import parse_html_metadata
 from paper_fetch.extraction.html._runtime import (
     clean_markdown,
     extract_article_markdown,
-    prepare_html_extraction_tree,
 )
 from paper_fetch.extraction.html.assets import extract_html_assets
-from paper_fetch.extraction.html.language import (
-    collect_html_abstract_blocks,
-    html_node_language_hint,
-)
-from paper_fetch.extraction.html.semantics import collect_html_section_hints
 from paper_fetch.http import HttpTransport, RequestFailure
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import elsevier as elsevier_provider
@@ -31,6 +25,7 @@ from paper_fetch.providers import (
 )
 from paper_fetch.providers import tandf as tandf_provider
 from paper_fetch.providers import wiley as wiley_provider
+from paper_fetch.providers._springer_markdown import extract_html_payload
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -39,8 +34,11 @@ from paper_fetch.providers.base import (
     ProviderFailure,
     RawFulltextPayload,
 )
+from paper_fetch.resolve.query import ResolvedQuery
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.types import FetchStrategy
 from tests.paths import FIXTURE_DIR
 from tests.provider_benchmark_samples import (
     WILEY_PDF_FALLBACK_SAMPLE,
@@ -133,7 +131,6 @@ NATURE_HTML_SAMPLES = [
 ]
 ELSEVIER_SAMPLE = provider_benchmark_sample("elsevier")
 SCIENCE_SAMPLE = provider_benchmark_sample("science")
-SPRINGER_SAMPLE = provider_benchmark_sample("springer")
 WILEY_SAMPLE = provider_benchmark_sample("wiley")
 PNAS_SAMPLE = provider_benchmark_sample("pnas")
 
@@ -163,15 +160,7 @@ def build_shared_html_fixture_article(
         extract_article_markdown(html, landing_url),
         noise_profile=noise_profile,
     )
-    abstract_sections = collect_html_abstract_blocks(
-        prepare_html_extraction_tree(html, noise_profile=noise_profile)
-    )
-    section_hints = collect_html_section_hints(
-        prepare_html_extraction_tree(html),
-        language_hint_resolver=lambda node: html_node_language_hint(
-            node, allow_soft_hints=True
-        ),
-    )
+    payload = extract_html_payload(html, landing_url)
     assets = extract_html_assets(html, landing_url, asset_profile="all")
 
     return article_from_markdown(
@@ -179,8 +168,8 @@ def build_shared_html_fixture_article(
         metadata=merged_metadata,
         doi=str(merged_metadata.get("doi") or "") or None,
         markdown_text=markdown_text,
-        abstract_sections=abstract_sections,
-        section_hints=section_hints,
+        abstract_sections=payload["abstract_sections"],
+        section_hints=payload["section_hints"],
         assets=assets,
     )
 
@@ -425,7 +414,7 @@ class RegressionSampleTests(unittest.TestCase):
         with mock.patch.object(
             resolution,
             "resolve_paper",
-            return_value=paper_fetch.ResolvedQuery(
+            return_value=ResolvedQuery(
                 query=sample.doi,
                 query_kind="doi",
                 doi=sample.doi,
@@ -436,8 +425,8 @@ class RegressionSampleTests(unittest.TestCase):
         ):
             return fetch_article(
                 sample.doi,
-                strategy=paper_fetch.FetchStrategy(),
-                context=paper_fetch.RuntimeContext(
+                strategy=FetchStrategy(),
+                context=RuntimeContext(
                     clients={
                         provider_name: replay_provider,
                         "crossref": FixtureProvider(metadata=metadata),
@@ -567,7 +556,7 @@ class RegressionSampleTests(unittest.TestCase):
         with mock.patch.object(resolution, "resolve_paper") as resolve:
             for sample in NATURE_HTML_SAMPLES:
                 with self.subTest(doi=sample["doi"]):
-                    resolved = paper_fetch.ResolvedQuery(
+                    resolved = ResolvedQuery(
                         query=sample["doi"],
                         query_kind="doi",
                         doi=sample["doi"],
@@ -599,8 +588,8 @@ class RegressionSampleTests(unittest.TestCase):
 
                     article = fetch_article(
                         sample["doi"],
-                        strategy=paper_fetch.FetchStrategy(),
-                        context=paper_fetch.RuntimeContext(
+                        strategy=FetchStrategy(),
+                        context=RuntimeContext(
                             clients={
                                 "springer": springer_provider.SpringerClient(
                                     transport, {}
@@ -657,7 +646,7 @@ class RegressionSampleTests(unittest.TestCase):
         with mock.patch.object(
             resolution,
             "resolve_paper",
-            return_value=paper_fetch.ResolvedQuery(
+            return_value=ResolvedQuery(
                 query=sample.doi,
                 query_kind="doi",
                 doi=sample.doi,
@@ -668,8 +657,8 @@ class RegressionSampleTests(unittest.TestCase):
         ):
             article = fetch_article(
                 sample.doi,
-                strategy=paper_fetch.FetchStrategy(),
-                context=paper_fetch.RuntimeContext(
+                strategy=FetchStrategy(),
+                context=RuntimeContext(
                     clients={
                         "elsevier": replay_provider,
                         "crossref": FixtureProvider(metadata=metadata),
@@ -1010,7 +999,7 @@ class RegressionSampleTests(unittest.TestCase):
             "fulltext_links": [],
             "references": [],
         }
-        not_found_error = paper_fetch.ProviderFailure(
+        not_found_error = ProviderFailure(
             "error",
             "HTTP 404 for https://api.elsevier.com/content/article/doi/10.1016%2Fj.solener.2024.01.001?view=FULL",
         )
@@ -1018,7 +1007,7 @@ class RegressionSampleTests(unittest.TestCase):
         with mock.patch.object(
             resolution,
             "resolve_paper",
-            return_value=paper_fetch.ResolvedQuery(
+            return_value=ResolvedQuery(
                 query=doi,
                 query_kind="doi",
                 doi=doi,
@@ -1029,8 +1018,8 @@ class RegressionSampleTests(unittest.TestCase):
         ):
             article = fetch_article(
                 doi,
-                strategy=paper_fetch.FetchStrategy(),
-                context=paper_fetch.RuntimeContext(
+                strategy=FetchStrategy(),
+                context=RuntimeContext(
                     clients={
                         "elsevier": FixtureProvider(
                             metadata=ProviderFailure(

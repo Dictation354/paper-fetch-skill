@@ -17,7 +17,7 @@ from platformdirs import user_runtime_path
 
 from .config import APP_NAME
 from .extraction.html.assets.dom import preview_dimensions_are_acceptable
-from .models import ArticleModel, AssetProfile, AssetQualitySummary
+from .models.schema import ArticleModel, AssetProfile, AssetQualitySummary
 from .publication_dates import citation_date
 from .reason_codes import PDF_FALLBACK
 from .tracing import TraceEvent, download_event, extend_trace

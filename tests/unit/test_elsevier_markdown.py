@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-import re
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from paper_fetch.extraction import xml_formulas, xml_nodes
+from paper_fetch.extraction import xml_nodes
+from paper_fetch.extraction.mathml import render_presentation_mathml
 from paper_fetch.models.builders import article_from_structure
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
@@ -22,22 +22,11 @@ from paper_fetch.providers._article_markdown_common import render_inline_text
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support.elsevier_routes import build_elsevier_markdown
+from tests.support.elsevier_structure import assert_markdown_table_row
 
 
 def _load_elsevier_scenario_xml(name: str) -> bytes:
     return golden_criteria_scenario_asset(name, "original.xml").read_bytes()
-
-
-def _assert_markdown_table_row(
-    test_case: unittest.TestCase,
-    markdown: str,
-    cells: list[str],
-    *,
-    allow_more_cells: bool = False,
-) -> None:
-    cell_pattern = r"\s*\|\s*".join(re.escape(cell) for cell in cells)
-    suffix = r"(?:\s*\|.*)?$" if allow_more_cells else r"\s*\|$"
-    test_case.assertRegex(markdown, rf"(?m)^\|\s*{cell_pattern}{suffix}")
 
 
 class ElsevierMarkdownTests(unittest.TestCase):
@@ -93,7 +82,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
     def test_elsevier_document_module_remains_importable(self) -> None:
         self.assertTrue(callable(elsevier_document.build_article_structure))
-        self.assertTrue(callable(xml_formulas.render_mathml_expression))
 
     def test_elsevier_cached_xml_root_is_reused_read_only(self) -> None:
         xml_body = b"""
@@ -365,7 +353,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
 """
         )
 
-        expression = xml_formulas.render_mathml_expression(math_node)
+        expression = render_presentation_mathml(math_node)
 
         self.assertEqual(expression, r"{\mathrm{NDVI}_{d - w}}_{\mathrm{cli}}")
 
@@ -974,11 +962,11 @@ refers to the tie.</ce:para>
 
         markdown = build_elsevier_markdown(xml_body)
 
-        _assert_markdown_table_row(
+        assert_markdown_table_row(
             self, markdown, ["Station group", "Station group", "Value"]
         )
-        _assert_markdown_table_row(self, markdown, ["Hydrometric", "Station A", "10"])
-        _assert_markdown_table_row(self, markdown, ["Hydrometric", "Station B", "20"])
+        assert_markdown_table_row(self, markdown, ["Hydrometric", "Station A", "10"])
+        assert_markdown_table_row(self, markdown, ["Hydrometric", "Station B", "20"])
         self.assertNotIn("Merged table spans were semantically expanded", markdown)
 
     def test_supplementary_display_is_omitted_from_body_and_listed_with_caption(

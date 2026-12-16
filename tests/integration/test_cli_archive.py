@@ -8,10 +8,10 @@ import pytest
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.manifest import parse_manifest_record
-from paper_fetch.models import Asset
+from paper_fetch.models.schema import Asset
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.service import PaperFetchFailure
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.types import PaperFetchFailure
 from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 from tests.support.wiley_page_assets import png_bytes
 

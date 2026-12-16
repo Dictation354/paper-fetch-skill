@@ -124,22 +124,17 @@ def _find_verified_reading_records(
             continue
         body = reading_body_artifact(record)
         sections = section_index_artifact(record)
-        if (
-            body is not None
-            and sections is not None
-            and body.verification_status == ArtifactVerificationStatus.VERIFIED
-            and sections.verification_status == ArtifactVerificationStatus.VERIFIED
-            and read_scoped_file(
-                root, body.path, expected_size=body.size, expected_sha256=body.sha256
-            )
-            is not None
+        if all(
+            artifact is not None
+            and artifact.verification_status == ArtifactVerificationStatus.VERIFIED
             and read_scoped_file(
                 root,
-                sections.path,
-                expected_size=sections.size,
-                expected_sha256=sections.sha256,
+                artifact.path,
+                expected_size=artifact.size,
+                expected_sha256=artifact.sha256,
             )
             is not None
+            for artifact in (body, sections)
         ):
             for query in matches:
                 results[query] = (record, path)
@@ -174,8 +169,4 @@ def lookup_receipts(
     }
 
 
-def lookup_receipt(doi: str, output_dirs: Sequence[Path]) -> dict[str, Any] | None:
-    return lookup_receipts((doi,), output_dirs).get(doi)
-
-
-__all__ = ["lookup_receipt", "lookup_receipts"]
+__all__ = ["lookup_receipts"]

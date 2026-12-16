@@ -5,23 +5,12 @@ from pathlib import Path
 from typing import Any
 from unittest import mock
 
-from paper_fetch.providers import browser_runtime
 from paper_fetch.providers import wiley as wiley_provider
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.test_evidence import evidence_cache as cache
-
-MARKDOWN_REVIEWED_FIXTURES = {
-    "structure": "10.1111_gcb.16414",
-    "table": "10.1111_cas.16395",
-    "formula": "10.1111_gcb.15322",
-    "figure": "10.1111_gcb.16414",
-    "supplementary": "10.1111_gcb.16414",
-    "references": "10.1111_gcb.16998",
-    "pdf_fallback": "10.1111_cas.16395",
-    "abstract_only": "10.1111_gcb.16998",
-}
 
 
 @cache
@@ -87,6 +76,7 @@ def test_markdown_review_loop_formula_references_and_abstract_only_fixture() -> 
 
 
 def test_wiley_confirmed_403_html_passes_markdown_and_availability(
+    monkeypatch,
     tmp_path: Path,
 ) -> None:
     doi = "10.1111/gcb.16414"
@@ -95,7 +85,7 @@ def test_wiley_confirmed_403_html_passes_markdown_and_availability(
         encoding="utf-8",
         errors="ignore",
     )
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider="wiley",
         doi=doi,
         artifact_dir=tmp_path / "artifacts",
@@ -104,7 +94,7 @@ def test_wiley_confirmed_403_html_passes_markdown_and_availability(
         profile_dir=None,
         user_data_dir=None,
     )
-    browser_html = browser_runtime.BrowserFetchedHtml(
+    browser_html = browser_types.BrowserFetchedHtml(
         source_url=landing_url,
         final_url=landing_url,
         html=html,
@@ -140,12 +130,15 @@ def test_wiley_confirmed_403_html_passes_markdown_and_availability(
     )
     html_fetch = mock.Mock(return_value=browser_html)
     pdf_fetch = mock.Mock()
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        pdf_fetch,
+    )
     deps = replace(
         default_browser_workflow_deps(),
         load_runtime_config=mock.Mock(return_value=runtime),
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=html_fetch,
-        fetch_seeded_browser_pdf_payload=pdf_fetch,
     )
     client = wiley_provider.WileyClient(transport=None, env={}, deps=deps)
     context = RuntimeContext(env={})
@@ -176,6 +169,7 @@ def test_wiley_confirmed_403_html_passes_markdown_and_availability(
 
 
 def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
+    monkeypatch,
     tmp_path: Path,
 ) -> None:
     doi = "10.1111/gcb.16414"
@@ -185,7 +179,7 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
         encoding="utf-8",
         errors="ignore",
     )
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider="wiley",
         doi=doi,
         artifact_dir=tmp_path / "artifacts",
@@ -208,7 +202,7 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
         "accepted": False,
         "reason": "pending_fulltext_acceptance",
     }
-    first_result = browser_runtime.BrowserFetchedHtml(
+    first_result = browser_types.BrowserFetchedHtml(
         source_url=landing_url,
         final_url=landing_url,
         html=(
@@ -236,7 +230,7 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
             }
         },
     )
-    second_result = browser_runtime.BrowserFetchedHtml(
+    second_result = browser_types.BrowserFetchedHtml(
         source_url=full_url,
         final_url=full_url,
         html=accepted_html,
@@ -261,12 +255,15 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
     )
     html_fetch = mock.Mock(side_effect=[first_result, second_result])
     pdf_fetch = mock.Mock()
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        pdf_fetch,
+    )
     deps = replace(
         default_browser_workflow_deps(),
         load_runtime_config=mock.Mock(return_value=runtime),
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=html_fetch,
-        fetch_seeded_browser_pdf_payload=pdf_fetch,
     )
     client = wiley_provider.WileyClient(transport=None, env={}, deps=deps)
     context = RuntimeContext(env={})
@@ -309,7 +306,7 @@ def test_wiley_confirmed_403_extraction_failure_continues_next_candidate(
     pdf_fetch.assert_not_called()
 
 
-def test_wiley_preview_returns_source_sections_after_pdf_fails(tmp_path):
+def test_wiley_preview_returns_source_sections_after_pdf_fails(monkeypatch, tmp_path):
     from bs4 import BeautifulSoup
 
     from paper_fetch.providers._pdf_common import PdfFetchFailure
@@ -322,7 +319,7 @@ def test_wiley_preview_returns_source_sections_after_pdf_fails(tmp_path):
     assert source.select_one(".article-section__full") is None
     expected = source.select_one("#gcb16414-sec-0013 p").get_text(" ", strip=True)
     pdf = mock.Mock(side_effect=PdfFetchFailure("pdf_download_failed", "unavailable"))
-    fetched = browser_runtime.BrowserFetchedHtml(
+    fetched = browser_types.BrowserFetchedHtml(
         source_url=url,
         final_url=url,
         html=html,
@@ -333,7 +330,7 @@ def test_wiley_preview_returns_source_sections_after_pdf_fails(tmp_path):
         browser_context_seed={},
         diagnostics={},
     )
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider="wiley",
         doi=doi,
         artifact_dir=tmp_path,
@@ -342,12 +339,15 @@ def test_wiley_preview_returns_source_sections_after_pdf_fails(tmp_path):
         profile_dir=None,
         user_data_dir=None,
     )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        pdf,
+    )
     deps = replace(
         default_browser_workflow_deps(),
         load_runtime_config=mock.Mock(return_value=runtime),
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=mock.Mock(return_value=fetched),
-        fetch_seeded_browser_pdf_payload=pdf,
     )
     client = wiley_provider.WileyClient(None, {}, deps=deps)
     context = RuntimeContext(env={})

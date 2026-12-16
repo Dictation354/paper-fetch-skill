@@ -8,7 +8,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.http import RequestFailure
 from paper_fetch.provider_catalog import PROVIDER_CATALOG, SOURCE_PROVIDER_MAP
-from paper_fetch.providers import _annualreviews_html, browser_runtime
+from paper_fetch.providers import _annualreviews_html
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from paper_fetch.providers.browser_workflow.profile import (
@@ -19,26 +19,14 @@ from tests.support._atypon_browser_workflow_provider_support import (
     _typed_raw_payload,
     png_header,
 )
-from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support._browser_workflow_deps import (
+    browser_runtime_config,
+    install_browser_workflow_deps,
+)
 
 HTML_DOI = "10.1146/annurev-control-030123-013355"
-REFERENCES_DOI = "10.1146/annurev-environ-102511-084654"
-PDF_FALLBACK_DOI = "10.1146/annurev-med-120811-171056"
-FORMULA_DOI = "10.1146/annurev-neuro-062111-150343"
-SUPPLEMENTARY_DOI = "10.1146/annurev-neuro-062111-150343"
 HTML_SOURCE_URL = f"https://www.annualreviews.org/content/journals/{HTML_DOI}"
 EMPTY_SHELL_DOI = "10.1146/annurev.pp.19.060168.001235"
-
-
-def _runtime_config(tmpdir: str, doi: str) -> browser_runtime.BrowserRuntimeConfig:
-    tmp = Path(tmpdir)
-    return browser_runtime.BrowserRuntimeConfig(
-        provider="annualreviews",
-        doi=doi,
-        artifact_dir=tmp / "artifacts",
-        headless=True,
-        user_agent="paper-fetch-test/1",
-    )
 
 
 def test_provider_bundle_round_trip() -> None:
@@ -78,7 +66,9 @@ def test_abstract_only_and_metadata_only_contract_are_provider_managed() -> None
     assert PROVIDER_CATALOG["annualreviews"].provider_managed_abstract_only is True
 
 
-def test_empty_shell_html_failure_continues_to_annualreviews_pdf_fallback() -> None:
+def test_empty_shell_html_failure_continues_to_annualreviews_pdf_fallback(
+    monkeypatch,
+) -> None:
     client = AnnualreviewsClient(None, {})
     source_url = f"https://www.annualreviews.org/content/journals/{EMPTY_SHELL_DOI}"
     pdf_url = f"https://www.annualreviews.org/doi/pdf/{EMPTY_SHELL_DOI}"
@@ -93,7 +83,7 @@ def test_empty_shell_html_failure_continues_to_annualreviews_pdf_fallback() -> N
     )
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        runtime = _runtime_config(tmpdir, EMPTY_SHELL_DOI)
+        runtime = browser_runtime_config(tmpdir, "annualreviews", EMPTY_SHELL_DOI)
         bootstrap = BrowserWorkflowBootstrapResult(
             normalized_doi=EMPTY_SHELL_DOI,
             runtime=runtime,
@@ -104,10 +94,13 @@ def test_empty_shell_html_failure_continues_to_annualreviews_pdf_fallback() -> N
             html_failure_message="HTML extraction did not produce enough article body text.",
         )
         mocked_pdf = mock.Mock(return_value=pdf_payload)
-        install_browser_workflow_deps(
-            client,
-            bootstrap_browser_workflow=mock.Mock(return_value=bootstrap),
-            fetch_seeded_browser_pdf_payload=mocked_pdf,
+        monkeypatch.setattr(
+            "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+            mock.Mock(return_value=bootstrap),
+        )
+        monkeypatch.setattr(
+            "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+            mocked_pdf,
         )
 
         result = client.fetch_raw_fulltext(
@@ -240,7 +233,7 @@ def test_download_related_assets_fetches_annualreviews_body_figure() -> None:
         install_browser_workflow_deps(
             client,
             load_runtime_config=mock.Mock(
-                return_value=_runtime_config(tmpdir, HTML_DOI)
+                return_value=browser_runtime_config(tmpdir, "annualreviews", HTML_DOI)
             ),
             ensure_runtime_ready=mock.Mock(),
             _build_shared_browser_image_fetcher=mocked_builder,

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from functools import cache
 from pathlib import Path
 from unittest import mock
 
@@ -10,9 +9,9 @@ from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
 from paper_fetch.models.builders import article_from_markdown
-from paper_fetch.providers import _mdpi_markdown, browser_runtime
+from paper_fetch.providers import _mdpi_markdown
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.mdpi import MdpiClient
-from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
     AtyponBrowserWorkflowProviderTestCase,
@@ -23,25 +22,7 @@ from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support._paper_fetch_support import fulltext_pdf_bytes
 
 MDPI_STRUCTURE_DOI = "10.3390/membranes15030093"
-MDPI_TABLE_DOI = "10.3390/su12072826"
-MDPI_FORMULA_DOI = "10.3390/math11030657"
-MDPI_FIGURE_DOI = "10.3390/rs16010010"
-MDPI_SUPPLEMENTARY_DOI = "10.3390/s23010001"
-MDPI_REFERENCES_DOI = "10.3390/w15040758"
 MDPI_PDF_FALLBACK_DOI = "10.3390/en16186655"
-MDPI_EXTRA_STRUCTURE_DOIS = (
-    "10.3390/foods10081757",
-    "10.3390/ijerph18094484",
-)
-MDPI_HTML_DOIS = (
-    MDPI_STRUCTURE_DOI,
-    MDPI_TABLE_DOI,
-    MDPI_FORMULA_DOI,
-    MDPI_FIGURE_DOI,
-    MDPI_SUPPLEMENTARY_DOI,
-    MDPI_REFERENCES_DOI,
-    *MDPI_EXTRA_STRUCTURE_DOIS,
-)
 MDPI_LANDING_URL = "https://www.mdpi.com/2077-0375/15/3/93"
 MDPI_PDF_URL = "https://www.mdpi.com/2077-0375/15/3/93/pdf"
 MDPI_XML_URL = "https://www.mdpi.com/2077-0375/15/3/93/xml"
@@ -49,27 +30,6 @@ MDPI_TITLE = (
     "Simulation of Carbon Dioxide Absorption in a Hollow Fiber Membrane Contactor "
     "Under Non-Isothermal Conditions"
 )
-
-
-def _fixture_metadata(doi: str) -> dict[str, object]:
-    sample = golden_criteria_sample_for_doi(doi)
-    return {
-        "doi": doi,
-        "title": sample.get("title"),
-        "landing_page_url": sample.get("source_url") or sample.get("landing_url"),
-    }
-
-
-def _fixture_source_url(doi: str) -> str:
-    sample = golden_criteria_sample_for_doi(doi)
-    return str(sample.get("source_url") or sample.get("landing_url") or "")
-
-
-def _fixture_html(doi: str) -> str:
-    return golden_criteria_asset(doi, "original.html").read_text(
-        encoding="utf-8",
-        errors="ignore",
-    )
 
 
 def _inline_wrapper_regression_html() -> str:
@@ -122,15 +82,6 @@ def _inline_wrapper_regression_html() -> str:
   </body>
 </html>
 """
-
-
-@cache
-def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, object]]:
-    return _mdpi_markdown.extract_markdown(
-        _fixture_html(doi),
-        _fixture_source_url(doi),
-        metadata=_fixture_metadata(doi),
-    )
 
 
 class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
@@ -199,7 +150,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "mdpi", MDPI_STRUCTURE_DOI)
             mocked_html = mock.Mock(
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url=MDPI_LANDING_URL,
                     final_url=MDPI_LANDING_URL,
                     html=(
@@ -261,7 +212,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
             runtime = self._runtime_config(tmpdir, "mdpi", MDPI_STRUCTURE_DOI)
             mocked_html = mock.Mock(
                 side_effect=[
-                    browser_runtime.BrowserFetchedHtml(
+                    browser_types.BrowserFetchedHtml(
                         source_url=MDPI_LANDING_URL,
                         final_url=MDPI_LANDING_URL,
                         html=initial_html,
@@ -271,7 +222,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                         summary="Loading",
                         browser_context_seed={},
                     ),
-                    browser_runtime.BrowserFetchedHtml(
+                    browser_types.BrowserFetchedHtml(
                         source_url=resolver_url,
                         final_url=MDPI_LANDING_URL,
                         html=(
@@ -344,7 +295,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "insufficient_body",
                         "MDPI HTML did not expose enough body.",
                     )

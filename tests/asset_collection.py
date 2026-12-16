@@ -116,12 +116,9 @@ def discover_assets(row):
             output_dir=Path("."),
             html_text=raw,
             source_url=source_url,
-            profile={
-                "client": client,
-                "context": context,
-                "asset_profile": "body" if provider == "iop" else "all",
-            },
-            deps=client.deps,
+            client=client,
+            context=context,
+            asset_profile="body" if provider == "iop" else "all",
         )
     return plan.body_assets + plan.supplementary_assets
 

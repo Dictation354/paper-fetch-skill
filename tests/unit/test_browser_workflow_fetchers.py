@@ -5,7 +5,11 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch.providers import browser_workflow
+from paper_fetch.providers.browser_workflow.fetchers import (
+    _build_shared_browser_image_fetcher,
+    _MemoizedImageDocumentFetcher,
+    _SharedBrowserFileDocumentFetcher,
+)
 from paper_fetch.providers.browser_workflow.fetchers import context as fetcher_context
 from paper_fetch.providers.browser_workflow.fetchers import file as file_fetchers
 from paper_fetch.providers.browser_workflow.fetchers import image as image_fetchers
@@ -13,8 +17,6 @@ from paper_fetch.providers.browser_workflow.fetchers.memo import (
     _MemoizedFigurePageFetcher,
 )
 from paper_fetch.runtime import RuntimeContext
-
-TEST_CDP_ENDPOINT = "ws://127.0.0.1:9222/devtools/browser/test"
 
 
 class _BrowserResponse:
@@ -124,10 +126,9 @@ def test_browser_file_fetcher_returns_browser_owned_bytes() -> None:
 
 def test_image_fetcher_records_browser_context_exception_diagnostic() -> None:
     image_url = "https://example.test/figure.png"
-    fetcher = browser_workflow._build_shared_browser_image_fetcher(
+    fetcher = _build_shared_browser_image_fetcher(
         browser_context_seed_getter=lambda: {"browser_user_agent": "UnitTestAgent/1.0"},
         seed_urls_getter=lambda: [],
-        use_runtime_shared_browser=False,
     )
 
     try:
@@ -449,7 +450,7 @@ def test_memoized_image_fetcher_preserves_caller_thread_requirement() -> None:
     inner_fetcher = mock.Mock()
     inner_fetcher.requires_caller_thread = True
     inner_fetcher.browser_backend = "scrapling"
-    fetcher = browser_workflow._MemoizedImageDocumentFetcher(inner_fetcher)
+    fetcher = _MemoizedImageDocumentFetcher(inner_fetcher)
 
     assert fetcher.requires_caller_thread is True
 
@@ -463,7 +464,7 @@ def test_file_fetcher_forwards_explicit_asset_referer() -> None:
         b"PK\x03\x04browser-owned-docx",
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     )
-    fetcher = browser_workflow._SharedBrowserFileDocumentFetcher(
+    fetcher = _SharedBrowserFileDocumentFetcher(
         browser_context_seed_getter=lambda: {},
         seed_urls_getter=lambda: [],
     )
@@ -953,7 +954,7 @@ def test_image_fetcher_memo_preserves_actual_chromium_backend():
     fetcher = image_fetchers._build_shared_browser_image_fetcher(
         browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
     )
-    memo = browser_workflow._MemoizedImageDocumentFetcher(fetcher)
+    memo = _MemoizedImageDocumentFetcher(fetcher)
     assert memo.browser_backend == "scrapling"
     memo.close()
 
@@ -962,7 +963,7 @@ def test_image_fetcher_memo_preserves_actual_chromium_backend():
     "recovery", ["context", "article", "fetch", "navigation", "failed"]
 )
 def test_pnas_requests_original_bytes_before_page_image_recovery(tmp_path, recovery):
-    from paper_fetch.providers.browser_runtime import BrowserRuntimeConfig
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
 
     url = "https://www.pnas.org/cms/asset/full.png"
     referer = "https://www.pnas.org/doi/full/10.1073/test"

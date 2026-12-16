@@ -14,7 +14,6 @@ from ..publisher_identity import (
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, PDF_FALLBACK
 from ..tracing import fulltext_event
-from . import browser_workflow
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_common import PdfFetchFailure
 from ._registry import ProviderBundle
@@ -24,13 +23,16 @@ from .browser_runtime.types import (
     BrowserRuntimeFailure,
     fulltext_browser_config,
 )
+from .browser_workflow import pdf_fallback as browser_pdf_fallback
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _DEFINITION = PROVIDER_DEFINITIONS["essoar"]
 
 
-class EssoarClient(browser_workflow.BrowserWorkflowClient):
+class EssoarClient(BrowserWorkflowClient):
     name = _DEFINITION.catalog.name
-    profile = browser_workflow.ProviderBrowserProfile(
+    profile = ProviderBrowserProfile(
         catalog=_DEFINITION.catalog,
         fallback_author_extractor=None,
         html_readiness=BrowserHtmlReadiness(
@@ -111,7 +113,7 @@ class EssoarClient(browser_workflow.BrowserWorkflowClient):
         context = self._runtime_context(context)
         runtime, page, title, pdf = self.read_landing(doi, context)
         try:
-            result = self.deps.fetch_seeded_browser_pdf_payload(
+            result = browser_pdf_fallback.fetch_seeded_browser_pdf_payload(
                 provider=self.name,
                 doi=doi,
                 expected_title=title or metadata.get("title"),

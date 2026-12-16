@@ -10,7 +10,7 @@ from ..failure import FailureDiagnostics
 if TYPE_CHECKING:
     from ..providers.base import ProviderFailure
 from ..metadata.types import ProviderMetadata
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..provider_catalog import (
     default_asset_profile_for_source,
     effective_route_asset_scope,

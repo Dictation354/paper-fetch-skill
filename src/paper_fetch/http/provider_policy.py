@@ -11,24 +11,8 @@ from dataclasses import replace
 
 from .transport import HttpRequestPolicy
 
-
-def _normalized_host(value: str | None) -> str:
-    return str(value or "").strip().lower().rstrip(".")
-
-
-def provider_allowed_hosts(
-    provider: str,
-    route_name: str,
-) -> tuple[str, ...]:
-    """Return the declared publisher/API hosts for one provider route."""
-
-    from ..provider_catalog import compile_route_execution_policy
-
-    try:
-        compiled = compile_route_execution_policy(provider, route_name)
-    except ValueError:
-        return ()
-    return tuple(host for value in compiled.hosts if (host := _normalized_host(value)))
+ROUTE_RATE_LIMIT_RETRIES = 2
+ROUTE_RATE_LIMIT_WAIT_SECONDS = 5.0
 
 
 def provider_request_policy(
@@ -49,10 +33,10 @@ def provider_request_policy(
             compiled.provider if compiled.kind in {"html", "xml", "pdf"} else None
         ),
         timeout_seconds=compiled.timeout_seconds,
-        retry_on_rate_limit=compiled.retry_on_rate_limit,
-        rate_limit_retries=compiled.rate_limit_retries,
-        max_rate_limit_wait_seconds=compiled.rate_limit_wait_budget_seconds,
-        retry_on_transient=compiled.retry_on_transient,
+        retry_on_rate_limit=True,
+        rate_limit_retries=ROUTE_RATE_LIMIT_RETRIES,
+        max_rate_limit_wait_seconds=ROUTE_RATE_LIMIT_WAIT_SECONDS,
+        retry_on_transient=bool(compiled.transient_retries),
         transient_retries=compiled.transient_retries,
         minimum_interval_seconds=compiled.minimum_interval_seconds,
         cooldown_scope=(
@@ -61,4 +45,4 @@ def provider_request_policy(
     )
 
 
-__all__ = ["provider_allowed_hosts", "provider_request_policy"]
+__all__ = ["provider_request_policy"]

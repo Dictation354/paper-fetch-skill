@@ -31,7 +31,8 @@ _REQUIRED_CONSOLE_SCRIPTS = {
 }
 _REQUIRED_PACKAGE_PATHS = {
     "paper_fetch/__init__.py",
-    "paper_fetch/models/__init__.pyi",
+    "paper_fetch/models/__init__.py",
+    "paper_fetch/models/schema.py",
     "paper_fetch/resources/arxiv/author_boundaries.json",
     "paper_fetch/resources/formula/mathml_to_latex_cli.mjs",
     "paper_fetch/resources/formula/mathml_to_latex_worker.mjs",

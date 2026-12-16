@@ -25,20 +25,6 @@ class MarkdownFigure:
 
 
 @dataclass(frozen=True)
-class MarkdownFormula:
-    label: str
-    latex: str
-    display_mode: bool
-    fallback_image_url: str | None = None
-
-
-@dataclass(frozen=True)
-class MarkdownCaption:
-    label: str
-    text: str
-
-
-@dataclass(frozen=True)
 class MarkdownList:
     items: list[str] = field(default_factory=list)
     ordered: bool = False

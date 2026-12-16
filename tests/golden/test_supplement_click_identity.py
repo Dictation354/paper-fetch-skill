@@ -84,12 +84,9 @@ def test_real_article_supplement_href_and_body_scope(provider, tmp_path):
                     output_dir=tmp_path,
                     html_text=raw,
                     source_url=source_url,
-                    profile={
-                        "client": client,
-                        "context": runtime,
-                        "asset_profile": profile,
-                    },
-                    deps=client.deps,
+                    client=client,
+                    context=runtime,
+                    asset_profile=profile,
                 )
 
             all_plan, body_plan = plan("all"), plan("body")

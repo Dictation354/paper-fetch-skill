@@ -3,11 +3,15 @@ from __future__ import annotations
 from unittest import mock
 from unittest.mock import Mock
 
+from paper_fetch.errors import ProviderFailure
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.protocols import MetadataProvider
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.metadata import fetch_metadata_for_resolved_query
+from paper_fetch.workflow.types import FetchStrategy, PaperFetchFailure
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -24,12 +28,12 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                 None, "Interrupted", error_category="connection_closed", retryable=True
             )
             provider_clients[name] = client
-        metadata, _, events = paper_fetch.fetch_metadata_for_resolved_query(
-            paper_fetch.ResolvedQuery(
+        metadata, _, events = fetch_metadata_for_resolved_query(
+            ResolvedQuery(
                 query=doi, query_kind="doi", doi=doi, provider_hint="elsevier"
             ),
             clients=provider_clients,
-            strategy=paper_fetch.FetchStrategy(),
+            strategy=FetchStrategy(),
         )
         assert metadata["doi"] == doi
         assert {
@@ -41,7 +45,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_fetch_metadata_uses_crossref_signal_without_public_crossref_source(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1006/jaer.1996.0085",
             query_kind="doi",
             doi="10.1006/jaer.1996.0085",
@@ -49,7 +53,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             confidence=1.0,
         )
 
-        metadata, provider_name, events = paper_fetch.fetch_metadata_for_resolved_query(
+        metadata, provider_name, events = fetch_metadata_for_resolved_query(
             resolved,
             clients={
                 "elsevier": FixtureProvider(
@@ -78,7 +82,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     }
                 ),
             },
-            strategy=paper_fetch.FetchStrategy(preferred_providers=["elsevier"]),
+            strategy=FetchStrategy(preferred_providers=["elsevier"]),
         )
 
         self.assertEqual(provider_name, "elsevier")
@@ -117,7 +121,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_fetch_metadata_records_unknown_probe_and_uses_crossref_public_metadata(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1007/test",
             query_kind="doi",
             doi="10.1007/test",
@@ -125,11 +129,11 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             confidence=1.0,
         )
 
-        metadata, provider_name, events = paper_fetch.fetch_metadata_for_resolved_query(
+        metadata, provider_name, events = fetch_metadata_for_resolved_query(
             resolved,
             clients={
                 "springer": FixtureProvider(
-                    metadata=paper_fetch.ProviderFailure(
+                    metadata=ProviderFailure(
                         "not_supported", "Springer metadata probe is not supported."
                     )
                 ),
@@ -146,7 +150,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                     }
                 ),
             },
-            strategy=paper_fetch.FetchStrategy(),
+            strategy=FetchStrategy(),
         )
 
         self.assertEqual(provider_name, "springer")
@@ -166,7 +170,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_fetch_paper_model_routes_10_1006_doi_to_elsevier_via_crossref_signal(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1006/jaer.1996.0085",
             query_kind="doi",
             doi="10.1006/jaer.1996.0085",
@@ -179,7 +183,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             article = _fetch_paper(
                 "10.1006/jaer.1996.0085",
                 modes={"article"},
-                strategy=paper_fetch.FetchStrategy(
+                strategy=FetchStrategy(
                     preferred_providers=["elsevier"],
                 ),
                 context=RuntimeContext(
@@ -244,7 +248,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_fetch_paper_model_weak_negative_metadata_probe_still_attempts_official_fulltext(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1006/jaer.1996.0085",
             query_kind="doi",
             doi="10.1006/jaer.1996.0085",
@@ -258,7 +262,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                 "10.1006/jaer.1996.0085",
                 clients={
                     "elsevier": FixtureProvider(
-                        metadata=paper_fetch.ProviderFailure(
+                        metadata=ProviderFailure(
                             "no_result", "Elsevier metadata probe missed."
                         ),
                         raw_payload=RawFulltextPayload(
@@ -307,7 +311,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         )
 
     def test_fetch_paper_crossref_only_strategy_skips_official_probes(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -318,7 +322,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             envelope = _fetch_paper(
                 "10.1016/test",
                 modes={"article"},
-                strategy=paper_fetch.FetchStrategy(
+                strategy=FetchStrategy(
                     preferred_providers=["crossref"],
                 ),
                 context=RuntimeContext(
@@ -377,7 +381,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_fetch_paper_returns_fixed_envelope_shape_with_public_source_mapping(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/test",
             query_kind="doi",
             doi="10.1111/test",
@@ -392,11 +396,11 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             envelope = _fetch_paper(
                 "10.1111/test",
                 modes={"markdown"},
-                strategy=paper_fetch.FetchStrategy(),
+                strategy=FetchStrategy(),
                 context=RuntimeContext(
                     clients={
                         "wiley": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported", "No official metadata."
                             ),
                             raw_payload=RawFulltextPayload(
@@ -449,7 +453,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         self.assertTrue(envelope.quality.has_fulltext)
 
     def test_fetch_paper_only_populates_envelope_metadata_when_requested(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -462,7 +466,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             without_metadata = _fetch_paper(
                 "10.1016/test",
                 modes={"article"},
-                strategy=paper_fetch.FetchStrategy(),
+                strategy=FetchStrategy(),
                 context=RuntimeContext(
                     clients={
                         "elsevier": FixtureProvider(
@@ -503,7 +507,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             with_metadata = _fetch_paper(
                 "10.1016/test",
                 modes={"article", "metadata"},
-                strategy=paper_fetch.FetchStrategy(),
+                strategy=FetchStrategy(),
                 context=RuntimeContext(
                     clients={
                         "elsevier": FixtureProvider(
@@ -551,7 +555,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_fetch_paper_non_provider_landing_page_returns_metadata_only_without_generic_html_attempt(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1000/test",
             query_kind="doi",
             doi="10.1000/test",
@@ -594,7 +598,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         )
 
     def test_fetch_paper_raises_when_metadata_only_fallback_is_disabled(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -603,11 +607,11 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            with self.assertRaises(paper_fetch.PaperFetchFailure):
+            with self.assertRaises(PaperFetchFailure):
                 _fetch_paper(
                     "10.1016/test",
                     modes={"article"},
-                    strategy=paper_fetch.FetchStrategy(
+                    strategy=FetchStrategy(
                         allow_metadata_only_fallback=False,
                     ),
                     context=RuntimeContext(
@@ -622,9 +626,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                                     "fulltext_links": [],
                                     "references": [],
                                 },
-                                raw_error=paper_fetch.ProviderFailure(
-                                    "no_result", "No full text."
-                                ),
+                                raw_error=ProviderFailure("no_result", "No full text."),
                             ),
                             "crossref": FixtureProvider(
                                 metadata={
@@ -646,7 +648,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         self,
     ) -> None:
         doi = "10.1007/ranked-fallback"
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query=doi,
             query_kind="doi",
             doi=doi,
@@ -668,7 +670,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                             "doi": doi,
                             "title": "Ranked Provider Article",
                         },
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_result",
                             "Elsevier did not expose this migrated article.",
                         ),
@@ -725,7 +727,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                 )
 
         doi = "10.1007/access-boundary"
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query=doi,
             query_kind="doi",
             doi=doi,
@@ -765,7 +767,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                             "doi": doi,
                             "title": "Protected Article",
                         },
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_access",
                             "Authentication is required.",
                         ),
@@ -806,7 +808,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                 return super().fetch_raw_fulltext(doi, metadata, context=context)
 
         doi = "10.1016/j.example.2026.1"
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query=doi,
             query_kind="doi",
             doi=doi,
@@ -830,7 +832,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
                             "title": "Protected Article",
                             "publisher": "Springer Nature",
                         },
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_access", "Authentication is required."
                         ),
                     ),

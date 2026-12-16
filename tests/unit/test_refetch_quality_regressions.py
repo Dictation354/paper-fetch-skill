@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from markdown_it import MarkdownIt
 
-from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.providers._acs_html import scoped_asset_extractor
 from paper_fetch.providers._arxiv_metadata import _merge_arxiv_metadata_layers
 from paper_fetch.providers._springer_markdown import extract_html_payload

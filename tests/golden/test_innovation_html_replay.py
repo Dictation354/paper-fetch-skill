@@ -8,8 +8,8 @@ from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 from paper_fetch.delivery.receipts import save_reading_artifacts
-from paper_fetch.models import FetchEnvelope
 from paper_fetch.models.codec import article_from_payload
+from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.providers.innovation import InnovationClient
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.scientific_content import scientific_text_key

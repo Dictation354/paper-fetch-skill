@@ -9,7 +9,7 @@ from bs4 import NavigableString, Tag
 
 from ..extraction.html.shared import short_text, source_selector
 from ..extraction.markdown_render.sections import render_retained_text_from_html
-from ..models import Section
+from ..models.schema import Section
 from ._html_authors import (
     ATYPON_AUTHOR_NOISE_TEXT,
     AuthorExtractionPipeline,

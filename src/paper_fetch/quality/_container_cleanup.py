@@ -296,11 +296,9 @@ class _ReadOnlyScoreSnapshot:
         *,
         score_fn: Callable[[Tag], float],
         completeness_fn: Callable[[Tag], int],
-        ancestor_fn: Callable[[Tag, Callable[[Tag], tuple[int, float]]], Tag],
     ) -> None:
         self._score_fn = score_fn
         self._completeness_fn = completeness_fn
-        self._ancestor_fn = ancestor_fn
         self._scores: dict[int, float] = {}
         self._completeness: dict[int, int] = {}
         self._ancestors: dict[int, Tag] = {}
@@ -320,7 +318,7 @@ class _ReadOnlyScoreSnapshot:
     def ancestor(self, node: Tag) -> Tag:
         identity = id(node)
         if identity not in self._ancestors:
-            self._ancestors[identity] = self._ancestor_fn(node, self.key)
+            self._ancestors[identity] = _prefer_complete_ancestor(node, self.key)
         return self._ancestors[identity]
 
 
@@ -390,19 +388,11 @@ def select_container(
     publisher: str | None,
     *,
     policy: HtmlContainerSelectionPolicy | None = None,
-    site_rule_lookup: Callable[[str | None], Mapping[str, Any]] = (
-        site_rule_for_publisher
-    ),
-    score_fn: Callable[..., float] = score_container,
-    completeness_fn: Callable[..., int] = container_completeness_score,
-    ancestor_fn: Callable[
-        [Tag, Callable[[Tag], tuple[int, float]]], Tag
-    ] = _prefer_complete_ancestor,
 ) -> Tag | None:
     active_policy = policy or HtmlContainerSelectionPolicy()
     candidates = _collect_container_candidates(
         soup,
-        site_rule_lookup(publisher)["candidate_selectors"],
+        site_rule_for_publisher(publisher)["candidate_selectors"],
         active_policy.fallback_tags,
     )
     if not candidates:
@@ -410,10 +400,10 @@ def select_container(
         return body if isinstance(body, Tag) else None
 
     def raw_score(candidate: Tag) -> float:
-        return score_fn(candidate, score_profile=active_policy.score_profile)
+        return score_container(candidate, score_profile=active_policy.score_profile)
 
     def raw_completeness(candidate: Tag) -> int:
-        return completeness_fn(
+        return container_completeness_score(
             candidate,
             abstract_node_finder=active_policy.abstract_node_finder,
             body_selectors=active_policy.body_selectors,
@@ -423,7 +413,6 @@ def select_container(
         return _ReadOnlyScoreSnapshot(
             score_fn=raw_score,
             completeness_fn=raw_completeness,
-            ancestor_fn=ancestor_fn,
         )
 
     snapshot = new_snapshot()
@@ -522,28 +511,19 @@ def _should_drop_node_for_mode(
         node,
         rules,
         browser_workflow=mode.browser_workflow,
-        identity=node_identity_text(node),
-        text=normalize_text(node.get_text(" ", strip=True)),
         matched_selector=matched_selector,
         is_mathml_script=is_formula_script_node(node),
     )
     return decision.action == "drop"
 
 
-def should_drop_node(
-    node: Tag,
+def clean_container(
+    container: Tag,
     publisher: str | None,
     *,
     drop_profile: str = HTML_CONTAINER_DROP_AVAILABILITY,
-) -> bool:
-    mode = _CLEANUP_MODES.get(drop_profile, AVAILABILITY_CLEANUP_MODE)
-    rules = availability_rules_for_provider(publisher).container_rules
-    return _should_drop_node_for_mode(node, rules, mode)
-
-
-def _clean_container_with_mode(
-    container: Tag, publisher: str | None, mode: ContainerCleanupMode
 ) -> Tag:
+    mode = _CLEANUP_MODES.get(drop_profile, AVAILABILITY_CLEANUP_MODE)
     rules = availability_rules_for_provider(publisher).container_rules
     for selector in rules.remove_selectors:
         try:
@@ -559,17 +539,3 @@ def _clean_container_with_mode(
         if _should_drop_node_for_mode(node, rules, mode):
             node.decompose()
     return container
-
-
-def clean_availability_container(container: Tag, publisher: str | None) -> Tag:
-    return _clean_container_with_mode(container, publisher, AVAILABILITY_CLEANUP_MODE)
-
-
-def clean_container(
-    container: Tag,
-    publisher: str | None,
-    *,
-    drop_profile: str = HTML_CONTAINER_DROP_AVAILABILITY,
-) -> Tag:
-    mode = _CLEANUP_MODES.get(drop_profile, AVAILABILITY_CLEANUP_MODE)
-    return _clean_container_with_mode(container, publisher, mode)

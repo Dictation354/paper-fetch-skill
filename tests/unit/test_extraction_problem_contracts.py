@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from paper_fetch.extraction.html.inline import render_html_inline_node
 from paper_fetch.extraction.markdown_render import MarkdownList, render_list
 from paper_fetch.extraction.markdown_render.sections import render_container_markdown
-from paper_fetch.extraction.xml_formulas import render_mathml_expression
+from paper_fetch.extraction.mathml import render_presentation_mathml
 from paper_fetch.models.sections import section_kind_for_heading
 from paper_fetch.providers._ams_dom import _normalize_ams_dom
 from paper_fetch.providers._article_markdown_common import render_inline_text
@@ -90,7 +90,7 @@ def test_aip_editor_badge_is_not_part_of_the_article_title():
 
 
 def test_mathml_numeric_and_operator_variants_keep_source_typeface():
-    expression = render_mathml_expression(
+    expression = render_presentation_mathml(
         ET.fromstring(
             '<math><mn mathvariant="bold">1</mn><mo>+</mo><mn>10</mn><mo mathvariant="italic">exp</mo><mi>x</mi><mtext mathvariant="italic">Land ocean</mtext></math>'
         )
@@ -178,7 +178,7 @@ def test_arxiv_equation_cell_establishes_display_context_for_inline_math():
 
 
 def test_empty_script_base_and_visible_fences_preserve_source_structure():
-    expression = render_mathml_expression(
+    expression = render_presentation_mathml(
         ET.fromstring(
             '<math><msup><mrow/><mo>′</mo></msup><mfenced open="{" close=""><mi>x</mi></mfenced></math>'
         )
@@ -186,7 +186,7 @@ def test_empty_script_base_and_visible_fences_preserve_source_structure():
     assert "{}^{′}" in expression
     assert r"\{x" in expression
     assert (
-        render_mathml_expression(
+        render_presentation_mathml(
             ET.fromstring("<math><mo>{</mo><mi>x</mi><mo>}</mo></math>")
         )
         == r"\{x\}"
@@ -328,7 +328,7 @@ def test_ams_appendix_algorithm_condition_keeps_its_continuation():
 
 def test_explicit_empty_fences_keep_difference_and_default_comma():
     assert (
-        render_mathml_expression(
+        render_presentation_mathml(
             ET.fromstring(
                 '<math><mfenced separators=""><mi>E</mi><mo>−</mo><mi>P</mi><mi>m</mi></mfenced></math>'
             )
@@ -336,7 +336,7 @@ def test_explicit_empty_fences_keep_difference_and_default_comma():
         == "(E - Pm)"
     )
     assert (
-        render_mathml_expression(
+        render_presentation_mathml(
             ET.fromstring("<math><mfenced><mi>x</mi><mi>y</mi></mfenced></math>")
         )
         == "(x, y)"
@@ -345,14 +345,14 @@ def test_explicit_empty_fences_keep_difference_and_default_comma():
 
 def test_mathml_spacing_relations_operators_and_source_variants():
     raw = '<math><mi mathvariant="script">N</mi><mo>~</mo><mi>log</mi><mi mathvariant="normal">CO</mi><mn>0.15</mn><mo> </mo><mn>0.2</mn></math>'
-    latex = render_mathml_expression(ET.fromstring(raw))
+    latex = render_presentation_mathml(ET.fromstring(raw))
     assert r"\mathcal{N}" in latex and r"\sim" in latex
     assert r"\log \mathrm{CO}" in latex
     assert r"0.15\ {}0.2" in latex
     # A missing separator in the source is not an invitation to add matrix cells.
     assert "&" not in latex
     assert (
-        render_mathml_expression(ET.fromstring("<math><mi>\\alphax</mi></math>"))
+        render_presentation_mathml(ET.fromstring("<math><mi>\\alphax</mi></math>"))
         == r"\alphax"
     )
 
@@ -444,7 +444,7 @@ def test_extended_data_controls_and_availability_merge_preserve_distinct_prose()
 
 
 def test_downloaded_supplement_uses_persistent_target_without_rewriting_code():
-    from paper_fetch.models import ArticleModel, Asset, Metadata, Section
+    from paper_fetch.models.schema import ArticleModel, Asset, Metadata, Section
 
     url = "https://example.org/supplement/file.pdf"
     article = ArticleModel(
@@ -475,7 +475,7 @@ def test_downloaded_supplement_uses_persistent_target_without_rewriting_code():
 
 
 def test_extended_data_figure_and_table_assets_follow_supplementary_controls():
-    from paper_fetch.models import ArticleModel, Asset, Metadata, Section
+    from paper_fetch.models.schema import ArticleModel, Asset, Metadata, Section
 
     article = ArticleModel(
         doi=None,

@@ -17,21 +17,23 @@ from unittest import mock
 import pytest
 
 from paper_fetch import cli as paper_fetch_cli
-from paper_fetch import service as paper_fetch
 from paper_fetch.browser_preflight import BrowserPreflightResult
 from paper_fetch.cli import commands, fetch_runner, parser, subcommands
 from paper_fetch.config import DOWNLOAD_DIR_ENV_VAR
 from paper_fetch.delivery import batch, contracts
 from paper_fetch.delivery import manifest_io as delivery_io
 from paper_fetch.logging_utils import emit_structured_log
-from paper_fetch.models import ArticleModel, Asset, Metadata, RenderOptions
+from paper_fetch.models.schema import ArticleModel, Asset, Metadata, RenderOptions
 from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.rendering import (
+    build_fetch_envelope,
     rewrite_markdown_asset_links,
     save_markdown_to_disk,
 )
+from paper_fetch.workflow.types import FetchStrategy, PaperFetchFailure
 from tests.support._paper_fetch_support import build_envelope, sample_article
 from tests.support.trace import trace_facts
 
@@ -851,7 +853,7 @@ class CliTests(unittest.TestCase):
         article = sample_article()
 
         def fake_fetch(*args, **kwargs):
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -913,7 +915,7 @@ class CliTests(unittest.TestCase):
         )
 
         def fake_fetch(*args, **kwargs):
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -985,7 +987,7 @@ class CliTests(unittest.TestCase):
 
             def fake_fetch(*args, **kwargs):
                 captured.update(kwargs)
-                return paper_fetch.build_fetch_envelope(
+                return build_fetch_envelope(
                     article, modes=kwargs["modes"], render=kwargs["render"]
                 )
 
@@ -1043,7 +1045,7 @@ class CliTests(unittest.TestCase):
         def fake_fetch(*args, **kwargs):
             self.assertTrue(output_dir.is_dir())
             captured.update(kwargs)
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -1095,7 +1097,7 @@ class CliTests(unittest.TestCase):
         def fake_fetch(*args, **kwargs):
             self.assertTrue(output_dir.is_dir())
             captured.update(kwargs)
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -1170,7 +1172,7 @@ class CliTests(unittest.TestCase):
 
         def fake_fetch(*args, **kwargs):
             calls.append("fetch")
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -1220,7 +1222,7 @@ class CliTests(unittest.TestCase):
                 output_dir = Path(tmpdir) / "papers"
 
                 def fake_fetch(*args, **kwargs):
-                    return paper_fetch.build_fetch_envelope(
+                    return build_fetch_envelope(
                         article, modes=kwargs["modes"], render=kwargs["render"]
                     )
 
@@ -1276,7 +1278,7 @@ class CliTests(unittest.TestCase):
         article = sample_article()
 
         def fake_fetch(*args, **kwargs):
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -1402,7 +1404,7 @@ class CliTests(unittest.TestCase):
                     url="https://example.test/appendix.pdf",
                 ),
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="all"),
@@ -1442,7 +1444,7 @@ class CliTests(unittest.TestCase):
         article.quality.content_kind = "abstract_only"
         article.quality.has_fulltext = False
         article.quality.has_abstract = True
-        envelope = paper_fetch.build_fetch_envelope(
+        envelope = build_fetch_envelope(
             article,
             modes={"article", "markdown"},
             render=RenderOptions(),
@@ -1495,7 +1497,7 @@ class CliTests(unittest.TestCase):
 
             def fake_fetch(*args, **kwargs):
                 captured.update(kwargs)
-                return paper_fetch.build_fetch_envelope(
+                return build_fetch_envelope(
                     article, modes=kwargs["modes"], render=kwargs["render"]
                 )
 
@@ -1579,7 +1581,7 @@ class CliTests(unittest.TestCase):
                     path=str(supplementary_path),
                 ),
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="all"),
@@ -1630,7 +1632,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -1670,7 +1672,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -1718,7 +1720,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -1764,7 +1766,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -1813,7 +1815,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -1840,7 +1842,7 @@ class CliTests(unittest.TestCase):
             "https://onlinelibrary.wiley.com/doi/full/10.1029/2018JG004401"
         )
         root_relative_url = "/cms/asset/example/jgrg21136-math-0029.png"
-        envelope = paper_fetch.build_fetch_envelope(
+        envelope = build_fetch_envelope(
             article,
             modes={"article", "markdown"},
             render=RenderOptions(asset_profile="body"),
@@ -1867,7 +1869,7 @@ class CliTests(unittest.TestCase):
             with self.subTest(landing_page_url=landing_page_url):
                 article = sample_article()
                 article.metadata.landing_page_url = landing_page_url
-                envelope = paper_fetch.build_fetch_envelope(
+                envelope = build_fetch_envelope(
                     article,
                     modes={"article", "markdown"},
                     render=RenderOptions(asset_profile="body"),
@@ -1926,7 +1928,7 @@ class CliTests(unittest.TestCase):
                     download_tier="preview",
                 ),
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -1980,7 +1982,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -2028,7 +2030,7 @@ class CliTests(unittest.TestCase):
                     section="body",
                 )
             ]
-            envelope = paper_fetch.build_fetch_envelope(
+            envelope = build_fetch_envelope(
                 article,
                 modes={"article", "markdown"},
                 render=RenderOptions(asset_profile="body"),
@@ -2064,7 +2066,7 @@ class CliTests(unittest.TestCase):
             ]
 
             def fake_fetch(*args, **kwargs):
-                return paper_fetch.build_fetch_envelope(
+                return build_fetch_envelope(
                     article, modes=kwargs["modes"], render=kwargs["render"]
                 )
 
@@ -2163,7 +2165,7 @@ class CliTests(unittest.TestCase):
             )
             self.assertEqual(
                 captured["strategy"],
-                paper_fetch.FetchStrategy(
+                FetchStrategy(
                     allow_metadata_only_fallback=True,
                     preferred_providers=None,
                     asset_profile="none",
@@ -2194,7 +2196,7 @@ class CliTests(unittest.TestCase):
                 output_dir = Path(tmpdir) / "papers"
 
                 def fake_fetch(*args, **kwargs):
-                    return paper_fetch.build_fetch_envelope(
+                    return build_fetch_envelope(
                         article, modes=kwargs["modes"], render=kwargs["render"]
                     )
 
@@ -2491,14 +2493,14 @@ class CliTests(unittest.TestCase):
             article = sample_article()
             article.doi = query
             article.metadata.title = f"Article {query}"
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
         def fake_resolve(query, *, context=None):
             del context
             resolved_queries.append(query)
-            return paper_fetch.ResolvedQuery(
+            return ResolvedQuery(
                 query=query,
                 query_kind="doi",
                 doi=query,
@@ -2608,7 +2610,7 @@ class CliTests(unittest.TestCase):
                 source="crossref",
                 metadata=Metadata(),
             )
-            return paper_fetch.build_fetch_envelope(
+            return build_fetch_envelope(
                 article, modes=kwargs["modes"], render=kwargs["render"]
             )
 
@@ -2623,9 +2625,7 @@ class CliTests(unittest.TestCase):
                 mock.patch.object(
                     resolution,
                     "resolve_paper",
-                    return_value=paper_fetch.ResolvedQuery(
-                        query="url", query_kind="url"
-                    ),
+                    return_value=ResolvedQuery(query="url", query_kind="url"),
                 ),
                 mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),
                 mock.patch.object(fetch_runner, "fetch_paper", side_effect=fake_fetch),
@@ -2747,7 +2747,7 @@ class CliTests(unittest.TestCase):
         def fake_resolve(query, *, context=None):
             del context
             resolved_queries.append(query)
-            return paper_fetch.ResolvedQuery(
+            return ResolvedQuery(
                 query=query,
                 query_kind="doi",
                 doi=query,
@@ -2857,7 +2857,7 @@ class CliTests(unittest.TestCase):
 
         def fake_resolve(query, *, context=None):
             del context
-            return paper_fetch.ResolvedQuery(
+            return ResolvedQuery(
                 query=query,
                 query_kind="doi",
                 doi=query,
@@ -2984,7 +2984,7 @@ class CliTests(unittest.TestCase):
         original_fetch = fetch_runner.fetch_paper
         try:
             fetch_runner.fetch_paper = lambda *args, **kwargs: (_ for _ in ()).throw(
-                paper_fetch.PaperFetchFailure(
+                PaperFetchFailure(
                     "ambiguous",
                     "Need user confirmation.",
                     candidates=[{"doi": "10.1000/a", "title": "Candidate A"}],

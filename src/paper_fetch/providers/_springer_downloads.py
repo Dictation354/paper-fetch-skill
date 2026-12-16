@@ -13,8 +13,7 @@ from ..extraction.html.assets.identity import html_asset_is_supplementary
 from ..http import (
     redact_url_for_diagnostics,
 )
-from ..models import AssetProfile
-from ..models.schema import SupplementaryResult
+from ..models.schema import AssetProfile, SupplementaryResult
 from ..publisher_identity import normalize_doi
 from ..reason_codes import (
     NO_RESULT,

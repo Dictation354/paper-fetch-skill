@@ -17,30 +17,32 @@ from ..extraction.html.provider_rules import (
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..http import redact_url_for_cache
 from ..http.headers import header_value
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, extend_unique, normalize_text
-from . import _iop_html, browser_workflow
+from . import _iop_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, ProviderBundle
 from .base import (
     ProviderFailure,
     RawFulltextPayload,
 )
-from .browser_runtime import BrowserRuntimeFailure
+from .browser_runtime.types import BrowserRuntimeFailure
+from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers import BrowserDocumentFetcherOptions
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 from .browser_workflow.shared import normalize_browser_url
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["iop"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-IOP_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+IOP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_iop_html.extract_authors,
     scoped_asset_extractor=_iop_html.extract_scoped_html_assets,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
     ),
 )
@@ -116,7 +118,7 @@ def _dedupe_iop_index_urls(values: Sequence[str]) -> list[tuple[str, str]]:
     return deduplicated
 
 
-class IopClient(browser_workflow.BrowserWorkflowClient):
+class IopClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = IOP_BROWSER_PROFILE
 
@@ -252,7 +254,6 @@ class IopClient(browser_workflow.BrowserWorkflowClient):
             seed_urls_getter=lambda: list(seed_urls),
             headless=bool(getattr(runtime, "headless", True)),
             runtime_context=context,
-            use_runtime_shared_browser=True,
             browser_options=BrowserDocumentFetcherOptions(runtime_config=runtime),
         )
         try:

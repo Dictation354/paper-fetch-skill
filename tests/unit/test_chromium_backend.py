@@ -16,7 +16,7 @@ from paper_fetch.config import (
     BROWSER_USER_AGENT_ENV_VAR,
     XDG_DATA_HOME_ENV_VAR,
 )
-from paper_fetch.providers import browser_runtime
+from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_runtime import (
     chromium_launcher,
     html_candidate,
@@ -31,6 +31,7 @@ from paper_fetch.providers.browser_runtime import (
 from paper_fetch.providers.browser_runtime import (
     readiness as browser_readiness,
 )
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.backends.scrapling import ScraplingManager
 from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
@@ -152,7 +153,7 @@ def test_chromium_config_uses_generic_settings_and_separate_profile(tmp_path) ->
         XDG_DATA_HOME_ENV_VAR: str(tmp_path / "xdg"),
     }
 
-    config = browser_runtime.load_runtime_config(
+    config = browser_api.load_runtime_config(
         env,
         provider="annualreviews",
         doi="10.1146/example",
@@ -175,7 +176,7 @@ def test_chromium_config_uses_generic_settings_and_separate_profile(tmp_path) ->
 
 def test_chromium_generic_profile_override(tmp_path) -> None:
     profile = tmp_path / "profile"
-    config = browser_runtime.load_runtime_config(
+    config = browser_api.load_runtime_config(
         {
             BROWSER_PROFILE_DIR_ENV_VAR: str(profile),
             XDG_DATA_HOME_ENV_VAR: str(tmp_path / "xdg"),
@@ -391,7 +392,7 @@ def test_chromium_html_retry_rejects_invalid_seed_without_logging_cookie_value(
         lambda *_args, **_kwargs: (None, context),
     )
 
-    with pytest.raises(browser_runtime.BrowserRuntimeFailure) as captured:
+    with pytest.raises(browser_types.BrowserRuntimeFailure) as captured:
         html_fetcher.fetch_browser_html(
             ["https://pubs.aip.org/aip/adv/article/1/1/example"],
             publisher="aip",
@@ -974,7 +975,7 @@ def test_wiley_403_review_rejects_unconfirmed_candidate(
         lambda *_args, **_kwargs: readiness_result,
     )
 
-    with pytest.raises(browser_runtime.BrowserRuntimeFailure) as raised:
+    with pytest.raises(browser_types.BrowserRuntimeFailure) as raised:
         html_fetcher.fetch_browser_html(
             ["https://onlinelibrary.wiley.com/doi/10.1111/example"],
             publisher="wiley",
@@ -1093,7 +1094,7 @@ def test_wiley_all_http_status_candidates_fail_with_reviews(
         lambda *_args, **_kwargs: _stable_wiley_readiness(),
     )
 
-    with pytest.raises(browser_runtime.BrowserRuntimeFailure) as raised:
+    with pytest.raises(browser_types.BrowserRuntimeFailure) as raised:
         html_fetcher.fetch_browser_html(
             [
                 "https://onlinelibrary.wiley.com/doi/10.1111/example",
@@ -1144,7 +1145,7 @@ def test_provider_resource_policy_blocks_only_configured_heavy_types(
         publisher="pnas",
         config=config,
         wait_seconds=0,
-        options=browser_runtime.BrowserHtmlFetchOptions(
+        options=browser_types.BrowserHtmlFetchOptions(
             blocked_resource_types=frozenset({"image", "font", "media"})
         ),
     )
@@ -1194,7 +1195,7 @@ def test_exact_script_response_policy_fulfills_only_matching_script(
         config=config,
         wait_seconds=0,
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
-        options=browser_runtime.BrowserHtmlFetchOptions(
+        options=browser_types.BrowserHtmlFetchOptions(
             empty_script_response_urls=frozenset({"https://static.adzerk.net/ados.js"})
         ),
     )
@@ -1275,9 +1276,7 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
         config=config,
         wait_seconds=8,
         readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-        options=browser_runtime.BrowserHtmlFetchOptions(
-            readiness_budget_seconds=budget
-        ),
+        options=browser_types.BrowserHtmlFetchOptions(readiness_budget_seconds=budget),
     )
 
     assert len(captured_timeout) == 1
@@ -1338,7 +1337,7 @@ def test_figure_page_fetches_reuse_one_runtime_context_and_page(
         user_agent=None,
     )
     runtime_context = RuntimeContext(env={})
-    readiness = browser_runtime.BrowserHtmlReadiness(wait_for_article_body=False)
+    readiness = browser_types.BrowserHtmlReadiness(wait_for_article_body=False)
     try:
         first = html_fetcher.fetch_browser_html(
             ["https://example.test/figure/1"],
@@ -1347,7 +1346,7 @@ def test_figure_page_fetches_reuse_one_runtime_context_and_page(
             readiness=readiness,
             wait_seconds=0,
             runtime_context=runtime_context,
-            options=browser_runtime.BrowserHtmlFetchOptions(reuse_runtime_page=True),
+            options=browser_types.BrowserHtmlFetchOptions(reuse_runtime_page=True),
         )
         second = html_fetcher.fetch_browser_html(
             ["https://example.test/figure/2"],
@@ -1356,7 +1355,7 @@ def test_figure_page_fetches_reuse_one_runtime_context_and_page(
             readiness=readiness,
             wait_seconds=0,
             runtime_context=runtime_context,
-            options=browser_runtime.BrowserHtmlFetchOptions(reuse_runtime_page=True),
+            options=browser_types.BrowserHtmlFetchOptions(reuse_runtime_page=True),
         )
     finally:
         runtime_context.close()
@@ -1456,7 +1455,7 @@ def test_chromium_candidate_deadline_preserves_observed_access_boundary(
         lambda: 1.0 if deadline_expired else 0.0,
     )
 
-    with pytest.raises(browser_runtime.BrowserRuntimeFailure) as raised:
+    with pytest.raises(browser_types.BrowserRuntimeFailure) as raised:
         html_fetcher.fetch_browser_html(
             [
                 "https://onlinelibrary.wiley.com/doi/full/10.1002/example",
@@ -1514,7 +1513,7 @@ def test_chromium_candidate_transport_failure_preserves_observed_access_boundary
         lambda *_args, **_kwargs: (None, context),
     )
 
-    with pytest.raises(browser_runtime.BrowserRuntimeFailure) as raised:
+    with pytest.raises(browser_types.BrowserRuntimeFailure) as raised:
         html_fetcher.fetch_browser_html(
             [
                 "https://onlinelibrary.wiley.com/doi/full/10.1002/example",
@@ -1879,7 +1878,7 @@ def test_ieee_required_selector_preserves_aws_waf_timeout_diagnostic(
         lambda *_args, **_kwargs: (None, browser_context),
     )
     try:
-        with pytest.raises(browser_runtime.BrowserRuntimeFailure) as raised:
+        with pytest.raises(browser_types.BrowserRuntimeFailure) as raised:
             html_fetcher.fetch_browser_html(
                 ["https://ieeexplore.ieee.org/document/10772041/"],
                 publisher="ieee",
@@ -1926,7 +1925,7 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
         ),
         wait_seconds=0,
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
-        options=browser_runtime.BrowserHtmlFetchOptions(
+        options=browser_types.BrowserHtmlFetchOptions(
             blocked_resource_types=profile.policy.blocked_resource_types or None,
             empty_script_response_urls=profile.policy.empty_script_response_urls,
         ),
@@ -2086,7 +2085,7 @@ def test_science_final_document_response_ownership(
         ] == [403, 200]
         assert trace["navigation_count"] == 1
     else:
-        with pytest.raises(browser_runtime.BrowserRuntimeFailure):
+        with pytest.raises(browser_types.BrowserRuntimeFailure):
             html_fetcher.fetch_browser_html(
                 [url, url] if scenario == "isolation" else [url], **kwargs
             )

@@ -11,10 +11,10 @@ from bs4 import BeautifulSoup
 from ...extraction.html import assets as _html_asset_impl
 from ...extraction.html.parsing import choose_parser
 from ...extraction.html.signals import HtmlExtractionFailure
+from ...quality._container_cleanup import select_container
 from ...quality.html_availability import (
     HTML_CONTAINER_DROP_BROWSER_WORKFLOW,
     clean_container,
-    select_best_container,
 )
 from ...utils import normalize_text
 from .._atypon_browser_workflow_profiles import publisher_profile
@@ -74,7 +74,7 @@ def extract_browser_workflow_asset_html_scopes(
     publisher: str,
 ) -> tuple[str, str]:
     soup = BeautifulSoup(html_text, choose_parser())
-    container = select_best_container(
+    container = select_container(
         soup, publisher, policy=_container_selection_policy(publisher)
     )
     if container is None:

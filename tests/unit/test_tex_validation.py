@@ -69,7 +69,7 @@ def test_failed_source_uses_sanitized_copy_and_validates_each_backend(monkeypatc
             is result
         )
         assert len(session.selections) == 1
-        from paper_fetch.models import SemanticLosses
+        from paper_fetch.models.schema import SemanticLosses
 
         losses = SemanticLosses()
         capture_formula_diagnostics(losses, count_fallbacks=True)

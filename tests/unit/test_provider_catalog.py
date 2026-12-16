@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from dataclasses import asdict
 from typing import get_args
 from unittest import mock
 
@@ -16,11 +17,8 @@ from paper_fetch.extraction.html.provider_rules import (
 )
 from paper_fetch.models.schema import SourceKind
 from paper_fetch.provider_catalog import (
-    DEFAULT_BODY_TEXT_THRESHOLDS,
     PROVIDER_CATALOG,
     SOURCE_PROVIDER_MAP,
-    ProviderRouteSpec,
-    ProviderSpec,
     api_like_hosts,
     compile_route_execution_policy_for_kind,
     default_asset_profile_for_provider,
@@ -31,7 +29,6 @@ from paper_fetch.provider_catalog import (
     provider_api_url_template,
     provider_base_domains,
     provider_body_text_thresholds,
-    provider_crossref_pdf_position,
     provider_display_names,
     provider_domain_matches,
     provider_emits_html_managed_marker,
@@ -39,12 +36,17 @@ from paper_fetch.provider_catalog import (
     provider_html_path_templates,
     provider_managed_abstract_only_names,
     provider_metadata_probe_short_circuit,
+    provider_names,
     provider_pdf_path_templates,
     provider_pdf_source_path_templates,
     provider_persists_provider_html,
-    provider_status_order,
     provider_supports_metadata_api_probe,
     sources_by_provider,
+)
+from paper_fetch.provider_contracts import (
+    DEFAULT_BODY_TEXT_THRESHOLDS,
+    ProviderRouteSpec,
+    ProviderSpec,
 )
 from paper_fetch.providers import _pdf_candidates, html_springer_nature
 from paper_fetch.providers._registry import provider_bundle
@@ -62,13 +64,13 @@ class ProviderCatalogTests(unittest.TestCase):
         clients = build_clients(DummyTransport(), {})
 
         self.assertEqual(set(clients), set(PROVIDER_CATALOG))
-        self.assertEqual(tuple(clients), provider_status_order())
+        self.assertEqual(tuple(clients), provider_names())
         for name, client in clients.items():
             self.assertEqual(client.name, name)
 
     def test_catalog_defaults_and_status_order_are_complete(self) -> None:
         valid_asset_profiles = {"none", "body", "all"}
-        status_order = provider_status_order()
+        status_order = provider_names()
 
         self.assertEqual(set(status_order), set(PROVIDER_CATALOG))
         self.assertEqual(len(status_order), len(set(status_order)))
@@ -117,7 +119,7 @@ class ProviderCatalogTests(unittest.TestCase):
                 policy = compile_route_execution_policy_for_kind(spec.name, "assets")
                 self.assertEqual(policy.timeout_seconds, 20)
                 self.assertEqual(
-                    policy.asset_concurrency_cap,
+                    policy.concurrency,
                     4,
                 )
                 if spec.name in browser_recovery_without_direct_retries:
@@ -338,7 +340,7 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertEqual(
             provider_html_path_templates("acs"), ("/doi/full/{doi}", "/doi/{doi}")
         )
-        self.assertEqual(provider_crossref_pdf_position("wiley"), 1)
+        self.assertEqual(PROVIDER_CATALOG["wiley"].crossref_pdf_position, 1)
 
     def test_springer_pdf_templates_are_catalog_derived(self) -> None:
         self.assertEqual(provider_base_domains("springer"), ("link.springer.com",))
@@ -385,7 +387,7 @@ class ProviderCatalogTests(unittest.TestCase):
         )
         self.assertNotIn(
             "metadata_probe_short_circuit",
-            json.dumps(PROVIDER_CATALOG["arxiv"].to_dict()),
+            json.dumps(asdict(PROVIDER_CATALOG["arxiv"])),
         )
         result = routing.probe_official_provider(
             "arxiv",

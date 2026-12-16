@@ -6,7 +6,7 @@ from unittest import mock
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers import browser_runtime
+from paper_fetch.providers.browser_runtime import types as browser_types
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support._paper_fetch_support import RecordingTransport
@@ -25,14 +25,14 @@ def _fetch_html(doi, html, tmp_path, *, source_url=None):
     url = source_url or sample.get("source_url") or sample["landing_url"]
     transport = RecordingTransport({})
     client = CLIENTS[provider](transport, {})
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider=provider,
         doi=doi,
         artifact_dir=tmp_path,
         headless=True,
         user_agent=None,
     )
-    response = browser_runtime.BrowserFetchedHtml(
+    response = browser_types.BrowserFetchedHtml(
         source_url=url,
         final_url=url,
         html=html,

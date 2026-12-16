@@ -2,11 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from paper_fetch.provider_catalog import (
-    PROVIDER_CATALOG,
-    ProviderRouteSpec,
-    ProviderSpec,
-)
+from paper_fetch.provider_catalog import PROVIDER_CATALOG
+from paper_fetch.provider_contracts import ProviderRouteSpec, ProviderSpec
 from paper_fetch.providers._registry import (
     provider_bundle,
     validate_provider_identity_conflicts,

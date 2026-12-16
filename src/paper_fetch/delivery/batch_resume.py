@@ -189,6 +189,7 @@ def verify_record_outputs(
         }
         if parameters["save_markdown"]:
             required.add("saved_markdown")
+        local_assets = [a for a in record.output_artifacts if a.kind == "local_asset"]
         if record.acceptance.target == "paper" and asset.supplementary is not None:
             required.add("supplementary_index")
             if asset.supplementary.local:
@@ -209,9 +210,7 @@ def verify_record_outputs(
                     .get("supplementary_files", [])
                 )
                 local_hashes = {
-                    str(Path(a.path).absolute()): a.sha256
-                    for a in record.output_artifacts
-                    if a.kind == "local_asset"
+                    str(Path(a.path).absolute()): a.sha256 for a in local_assets
                 }
                 if len(files) != asset.supplementary.local or any(
                     not f.get("source_url_sha256")
@@ -227,7 +226,7 @@ def verify_record_outputs(
             if artifact.kind in required | {"local_asset"}
         ):
             return None
-        if "local_asset" not in kinds:
+        if not local_assets:
             snapshots = _legacy_asset_snapshots(root, record, deps)
             if snapshots is None:
                 return None
@@ -235,10 +234,7 @@ def verify_record_outputs(
                 return record.model_copy(
                     update={"output_artifacts": (*record.output_artifacts, *snapshots)}
                 )
-        if (
-            sum(artifact.kind == "local_asset" for artifact in record.output_artifacts)
-            < asset.local
-        ):
+        if len(local_assets) < asset.local:
             return None
         return record
     except (OSError, ValueError, KeyError, TypeError, AttributeError):

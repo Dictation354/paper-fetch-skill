@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.4 - 2026-12-16
+
+- Update texmath to 0.13.4 in the formula tools installer and all offline packages. Fix underscore escaping in identifiers during MathML conversion. Bump the extraction revision to 43.
+- Update the AMS browser backend on Linux and Windows x86_64 to `invisible-playwright` 0.64.0 and `invisible-core` 74.88.0.
+- The top-level `paper_fetch` API remains available. Some internal modules no longer re-export symbols. Import model types from `paper_fetch.models.schema` and fetch strategies and exceptions from `paper_fetch.workflow.types`. CLI options, JSON fields and archive formats are unchanged.
+
 ## 8.5.3 - 2026-12-15
 
 - Update Scrapling to 0.5.4 to remove the transitive dependency on `orjson`.

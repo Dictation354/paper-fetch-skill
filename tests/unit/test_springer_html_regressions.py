@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 import unittest
-from dataclasses import replace
-from pathlib import Path
 
 from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.markdown_render.sections import render_clean_text_from_html
-from paper_fetch.http import HttpTransport
 from paper_fetch.markdown.citations import normalize_inline_citation_markdown
-from paper_fetch.models import Section
+from paper_fetch.models.schema import Section
 from paper_fetch.providers import (
     _springer_assets,
     _springer_attempt,
@@ -18,11 +15,8 @@ from paper_fetch.providers import (
     _springer_markdown,
     html_springer_nature,
 )
-from paper_fetch.providers import springer as springer_provider
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
-from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
-from paper_fetch.tracing import trace_event
 from paper_fetch.utils import normalize_text
 
 
@@ -340,118 +334,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         self.assertEqual(merged[0]["url"], full_url)
         self.assertEqual(merged[0]["path"], "/tmp/nature16457-formula-1.png")
         self.assertEqual(merged[0]["download_tier"], "full")
-
-    def _build_article_from_html(
-        self,
-        html_path: Path,
-        source_url: str,
-        *,
-        doi: str,
-        fake_downloaded_assets: bool = False,
-        extracted_asset_profile: str = "body",
-    ):
-        html_text = html_path.read_text(encoding="utf-8", errors="ignore")
-        base_metadata = {
-            "doi": doi,
-            "landing_page_url": source_url,
-            "authors": [],
-            "fulltext_links": [],
-            "references": [],
-        }
-        html_metadata = _springer_dom.parse_html_metadata(html_text, source_url)
-        merged_metadata = _springer_dom.merge_html_metadata(
-            base_metadata, html_metadata
-        )
-        if not merged_metadata.get("doi"):
-            merged_metadata["doi"] = doi
-        extraction_payload = _springer_markdown.extract_html_payload(
-            html_text,
-            source_url,
-        )
-        extracted_assets = (
-            []
-            if extracted_asset_profile == "none"
-            else _springer_assets.extract_html_assets(
-                html_text,
-                source_url,
-                asset_profile=extracted_asset_profile,
-            )
-        )
-        abstract_sections = list(extraction_payload["abstract_sections"])
-        diagnostics = assess_html_fulltext_availability(
-            extraction_payload["markdown_text"],
-            merged_metadata,
-            provider="springer",
-            html_text=html_text,
-            title=str(merged_metadata.get("title") or ""),
-            final_url=source_url,
-            section_hints=extraction_payload["section_hints"],
-        )
-        raw_payload = RawFulltextPayload(
-            provider="springer",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=source_url,
-                    content_type="text/html",
-                    body=html_text.encode("utf-8"),
-                    markdown_text=extraction_payload["markdown_text"],
-                    extracted_assets=extracted_assets,
-                    merged_metadata=merged_metadata,
-                    diagnostics={
-                        "availability_diagnostics": diagnostics.to_dict(),
-                        "extraction": {
-                            "abstract_text": normalize_text(
-                                abstract_sections[0]["text"]
-                            )
-                            if abstract_sections
-                            else None,
-                            "abstract_sections": abstract_sections,
-                            "section_hints": list(extraction_payload["section_hints"]),
-                            "extracted_authors": list(
-                                extraction_payload.get("extracted_authors") or []
-                            ),
-                            "references": list(
-                                extraction_payload.get("references") or []
-                            ),
-                        },
-                    },
-                ),
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                merged_metadata=merged_metadata,
-            ),
-            trace=[trace_event("fulltext", "springer_html", "ok")],
-        )
-        downloaded_assets = (
-            self._fake_downloaded_assets(extracted_assets)
-            if fake_downloaded_assets
-            else None
-        )
-        article = springer_provider.SpringerClient(
-            HttpTransport(), {}
-        ).to_article_model(
-            merged_metadata,
-            raw_payload,
-            downloaded_assets=downloaded_assets,
-        )
-        return article, extraction_payload, diagnostics, extracted_assets
-
-    def _fake_downloaded_assets(
-        self, assets: list[dict[str, str]]
-    ) -> list[dict[str, str]]:
-        downloaded_assets: list[dict[str, str]] = []
-        for index, asset in enumerate(assets, start=1):
-            if normalize_text(asset.get("kind")).lower() != "figure":
-                continue
-            section = normalize_text(asset.get("section")).lower()
-            if section in {"supplementary", "appendix"}:
-                continue
-            downloaded_asset = dict(asset)
-            downloaded_asset["path"] = f"/tmp/fake-springer-figure-{index}.png"
-            downloaded_assets.append(downloaded_asset)
-        return downloaded_assets
 
     def test_extract_asset_html_scopes_limit_body_assets_to_main_content(self) -> None:
         source_url = "https://www.nature.com/articles/example"

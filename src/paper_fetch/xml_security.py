@@ -6,7 +6,6 @@ import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from io import BytesIO
-from pathlib import Path
 
 from defusedxml import ElementTree as DefusedElementTree
 from defusedxml.common import DefusedXmlException
@@ -37,7 +36,6 @@ MATHML_FRAGMENT_LIMITS = XmlParseLimits(
     max_nodes=10_000,
     max_depth=64,
 )
-TRUSTED_LOCAL_XML_LIMITS = EXTERNAL_XML_LIMITS
 
 
 class XmlParseFailure(ValueError):
@@ -130,30 +128,11 @@ def parse_mathml_fragment(value: str, *, source: str = "MathML fragment") -> ET.
     return parse_xml(value, limits=MATHML_FRAGMENT_LIMITS, source=source)
 
 
-def parse_trusted_xml_file(path: Path) -> ET.Element:
-    """Parse a controlled local sample while retaining the same resource budgets."""
-
-    try:
-        payload = path.read_bytes()
-    except OSError as exc:
-        raise XmlParseFailure(
-            XML_MALFORMED, f"Could not read local XML sample {path}: {exc}"
-        ) from exc
-    return parse_xml(
-        payload,
-        limits=TRUSTED_LOCAL_XML_LIMITS,
-        source=f"Local XML sample {path}",
-        allow_external_doctype=True,
-    )
-
-
 __all__ = [
     "EXTERNAL_XML_LIMITS",
     "MATHML_FRAGMENT_LIMITS",
-    "TRUSTED_LOCAL_XML_LIMITS",
     "XmlParseFailure",
     "XmlParseLimits",
     "parse_mathml_fragment",
-    "parse_trusted_xml_file",
     "parse_xml",
 ]

@@ -3,8 +3,10 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.html.semantics import collect_html_section_hints
 from paper_fetch.providers import _oxfordacademic_html, _science_html
+from tests.support._atypon_browser_workflow_provider_support import (
+    science_section_payload,
+)
 
 
 @pytest.mark.parametrize(
@@ -40,9 +42,10 @@ def test_science_label_promotion_is_idempotent_and_semantic(heading, kind):
         < source_text.index("repository")
         < source_text.index("Thanks.")
     )
-    assert [
-        h["kind"] for h in collect_html_section_hints(soup) if h["heading"] == heading
-    ] == [kind]
+    _, payload = science_section_payload(soup)
+    assert [h["kind"] for h in payload["section_hints"] if h["heading"] == heading] == [
+        kind
+    ]
     assert _science_html.science_classify_heading(heading) == kind
 
 
@@ -106,15 +109,8 @@ def test_science_retained_statement_does_not_supply_primary_body():
         + "</p></section></article>",
         "html.parser",
     )
-    from paper_fetch.extraction.html.renderer import render_html_markdown
-
     before = body_metrics("## Acknowledgments\n\n" + soup.p.get_text(), {})
-    _science_html.science_before_block_normalization(soup.article)
-    markdown = render_html_markdown(
-        str(soup),
-        "https://science.org/article",
-        trafilatura_backend=None,
-        cleaned_html=True,
-    )
-    after = body_metrics(markdown, {}, section_hints=collect_html_section_hints(soup))
+    markdown, payload = science_section_payload(soup)
+    assert "Available from the repository." in markdown
+    after = body_metrics(markdown, {}, section_hints=payload["section_hints"])
     assert before["word_count"] == after["word_count"] == 0

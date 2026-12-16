@@ -3,7 +3,7 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import SemanticLosses
+from paper_fetch.models.schema import SemanticLosses
 from paper_fetch.providers._wiley_html import (
     extract_formula_assets,
     prepare_source_images,

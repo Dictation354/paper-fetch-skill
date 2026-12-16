@@ -28,7 +28,7 @@ from ..extraction.markdown_render.sections import (
     source_selector,
 )
 from ..markdown.images import render_markdown_image
-from ..models import AssetProfile, Section
+from ..models.schema import AssetProfile, Section
 from ..publisher_identity import extract_doi, extract_doi_from_url, normalize_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,

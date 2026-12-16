@@ -23,7 +23,7 @@ from pydantic import (
     model_validator,
 )
 
-from .models import AssetProfile, FetchEnvelope
+from .models.schema import AssetProfile, FetchEnvelope
 from .reason_codes import OUTPUT_CONFLICT
 from .tracing import TraceEvent
 from .utils import normalize_text

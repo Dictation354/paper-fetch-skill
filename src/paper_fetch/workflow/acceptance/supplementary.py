@@ -6,10 +6,10 @@ from collections.abc import Collection
 from pathlib import Path
 from typing import Literal
 
-from ...models import (
+from ...models.schema import (
     FetchEnvelope,
+    SupplementaryResult,
 )
-from ...models.schema import SupplementaryResult
 from .identity import _identity_facet
 from .models import (
     FETCH_ACCEPTANCE_SCHEMA_VERSION,

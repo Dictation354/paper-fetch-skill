@@ -1,34 +1,22 @@
 from __future__ import annotations
 
 from dataclasses import replace
-from functools import cache
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
 
 from paper_fetch import config
 from paper_fetch.http import diagnostic_url_payload
-from paper_fetch.providers import browser_runtime
 from paper_fetch.providers import wiley as wiley_provider
 from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.providers.browser_runtime import api as browser_api
+from paper_fetch.providers.browser_runtime import types as browser_types
+from paper_fetch.providers.browser_workflow.bootstrap import bootstrap_browser_workflow
 from paper_fetch.providers.browser_workflow.profile import (
     BrowserWorkflowBootstrapResult,
 )
 from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
 from paper_fetch.runtime import RuntimeContext
-from tests.golden_criteria import golden_criteria_asset
-
-MARKDOWN_REVIEWED_FIXTURES = {
-    "structure": "10.1111_gcb.16414",
-    "table": "10.1111_cas.16395",
-    "formula": "10.1111_gcb.15322",
-    "figure": "10.1111_gcb.16414",
-    "supplementary": "10.1111_gcb.16414",
-    "references": "10.1111_gcb.16998",
-    "pdf_fallback": "10.1111_cas.16395",
-    "abstract_only": "10.1111_gcb.16998",
-}
 
 
 def test_wiley_batch_tdm_preference_is_scoped_and_expires(monkeypatch, tmp_path):
@@ -46,9 +34,7 @@ def test_wiley_batch_tdm_preference_is_scoped_and_expires(monkeypatch, tmp_path)
         result = BrowserWorkflowBootstrapResult(
             doi,
             runtime_config
-            or browser_runtime.load_runtime_config(
-                client.env, provider="wiley", doi=doi
-            ),
+            or browser_api.load_runtime_config(client.env, provider="wiley", doi=doi),
             metadata["landing_page_url"],
             candidates,
             [],
@@ -99,10 +85,13 @@ def test_wiley_batch_tdm_preference_is_scoped_and_expires(monkeypatch, tmp_path)
 
     monkeypatch.setattr(wiley_provider, "_fetch_wiley_tdm_pdf_result", tdm)
     monkeypatch.setattr(wiley_provider, "time", SimpleNamespace(monotonic=lambda: now))
-    deps = replace(
-        default_browser_workflow_deps(),
-        bootstrap_browser_workflow=html,
-        fetch_seeded_browser_pdf_payload=browser_pdf,
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        html,
+    )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        browser_pdf,
     )
     env = {
         config.XDG_DATA_HOME_ENV_VAR: str(tmp_path),
@@ -112,9 +101,7 @@ def test_wiley_batch_tdm_preference_is_scoped_and_expires(monkeypatch, tmp_path)
 
     def fetch(host=initial_host, *, assets="none", in_batch=True, **extra_env):
         history.clear()
-        client = wiley_provider.WileyClient(
-            transport=None, env={**env, **extra_env}, deps=deps
-        )
+        client = wiley_provider.WileyClient(transport=None, env={**env, **extra_env})
         with RuntimeContext(env=client.env, asset_profile=assets) as context:
             if in_batch:
                 from paper_fetch.runtime import BatchProviderState
@@ -159,20 +146,6 @@ def test_wiley_batch_tdm_preference_is_scoped_and_expires(monkeypatch, tmp_path)
     assert history == ["html"]
 
 
-@cache
-def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, Any]]:
-    client = wiley_provider.WileyClient(transport=None, env={})
-    html = golden_criteria_asset(doi, "original.html").read_text(
-        encoding="utf-8",
-        errors="ignore",
-    )
-    return client.extract_markdown(
-        html,
-        f"https://onlinelibrary.wiley.com/doi/full/{doi}",
-        metadata={"doi": doi, "title": ""},
-    )
-
-
 def test_wiley_browser_workflow_does_not_force_default_http_user_agent(
     tmp_path: Path,
 ) -> None:
@@ -180,7 +153,7 @@ def test_wiley_browser_workflow_does_not_force_default_http_user_agent(
 
     def fake_fetch_html_with_browser(_candidate_urls, *, config, **_kwargs):
         captured["browser_user_agent"] = config.user_agent
-        raise browser_runtime.BrowserRuntimeFailure("forced_stop", "stop")
+        raise browser_types.BrowserRuntimeFailure("forced_stop", "stop")
 
     deps = replace(
         default_browser_workflow_deps(),
@@ -192,7 +165,7 @@ def test_wiley_browser_workflow_does_not_force_default_http_user_agent(
     }
     client = wiley_provider.WileyClient(transport=None, env=env, deps=deps)
 
-    result = deps.bootstrap_browser_workflow(
+    result = bootstrap_browser_workflow(
         client,
         "10.1029/2023JD040418",
         {
@@ -201,7 +174,6 @@ def test_wiley_browser_workflow_does_not_force_default_http_user_agent(
         },
         allow_runtime_failure=True,
         context=RuntimeContext(env=env),
-        deps=deps,
     )
 
     assert result.html_failure_reason == "forced_stop"
@@ -219,7 +191,7 @@ def test_wiley_chromium_workflow_ignores_explicit_browser_user_agent(
 
     def fake_fetch_html_with_browser(_candidate_urls, *, config, **_kwargs):
         captured["browser_user_agent"] = config.user_agent
-        raise browser_runtime.BrowserRuntimeFailure("forced_stop", "stop")
+        raise browser_types.BrowserRuntimeFailure("forced_stop", "stop")
 
     deps = replace(
         default_browser_workflow_deps(),
@@ -232,7 +204,7 @@ def test_wiley_chromium_workflow_ignores_explicit_browser_user_agent(
     }
     client = wiley_provider.WileyClient(transport=None, env=env, deps=deps)
 
-    deps.bootstrap_browser_workflow(
+    bootstrap_browser_workflow(
         client,
         "10.1029/2023JD040418",
         {
@@ -241,7 +213,6 @@ def test_wiley_chromium_workflow_ignores_explicit_browser_user_agent(
         },
         allow_runtime_failure=True,
         context=RuntimeContext(env=env),
-        deps=deps,
     )
 
     assert captured["browser_user_agent"] is None

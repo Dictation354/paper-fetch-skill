@@ -28,20 +28,22 @@ from ..reason_codes import (
     PUBLISHER_PAYWALL,
 )
 from ..utils import extend_unique, normalize_text
-from . import _ams_authors, browser_workflow
+from . import _ams_authors
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, ProviderBundle
 from .base import ProviderFailure
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ams"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-AMS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+AMS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_ams_authors.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
     ),
 )
@@ -93,7 +95,7 @@ def _ams_pdf_candidate_urls_from_landing_url(
     return candidates
 
 
-class AmsClient(browser_workflow.BrowserWorkflowClient):
+class AmsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = AMS_BROWSER_PROFILE
 

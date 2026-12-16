@@ -17,7 +17,7 @@ from paper_fetch.providers._pdf_common import (
     pdf_fetch_result_from_bytes,
     render_pdf_markdown_result,
 )
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
 )
@@ -183,8 +183,9 @@ def test_rsc_reviewed_markdown_and_captured_images_follow_article_dom(doi, tmp_p
             output_dir=tmp_path,
             html_text=fixture.raw_path.read_text(),
             source_url=fixture.source_url,
-            profile={"client": client, "context": context, "asset_profile": "all"},
-            deps=client.deps,
+            client=client,
+            context=context,
+            asset_profile="all",
         )
     by_preview = {
         identity(asset["preview_url"]): asset["kind"] for asset in plan.body_assets

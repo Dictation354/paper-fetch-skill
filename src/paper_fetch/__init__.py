@@ -6,8 +6,8 @@ from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from .models import (
-        AcquisitionProvenance,
+    from .acquisition import AcquisitionProvenance
+    from .models.schema import (
         ArticleModel,
         FetchEnvelope,
         Metadata,
@@ -16,8 +16,9 @@ if TYPE_CHECKING:
         Section,
         TokenEstimateBreakdown,
     )
-    from .service import FetchStrategy, PaperFetchFailure, fetch_paper, resolve_paper
+    from .service import fetch_paper, resolve_paper
     from .version import __version__
+    from .workflow.types import FetchStrategy, PaperFetchFailure
 
 __all__ = [
     "AcquisitionProvenance",
@@ -39,16 +40,16 @@ __all__ = [
 def __getattr__(name: str) -> Any:
     if name not in __all__:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    module = (
-        ".version"
-        if name == "__version__"
-        else (
-            ".service"
-            if name
-            in {"FetchStrategy", "PaperFetchFailure", "fetch_paper", "resolve_paper"}
-            else ".models"
-        )
-    )
+    if name == "__version__":
+        module = ".version"
+    elif name in {"FetchStrategy", "PaperFetchFailure"}:
+        module = ".workflow.types"
+    elif name in {"fetch_paper", "resolve_paper"}:
+        module = ".service"
+    elif name == "AcquisitionProvenance":
+        module = ".acquisition"
+    else:
+        module = ".models.schema"
     value = getattr(import_module(module, __name__), name)
     globals()[name] = value
     return value

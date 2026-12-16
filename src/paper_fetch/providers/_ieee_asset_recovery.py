@@ -7,8 +7,7 @@ import json
 import re
 import threading
 import time
-from collections.abc import Callable, Mapping
-from dataclasses import replace
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +16,7 @@ from ..extraction.html.assets.figures import figure_download_candidates
 from ..extraction.html.assets.state import AssetFetchResponse
 from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..http.headers import header_value
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
@@ -32,6 +31,7 @@ from .browser_workflow.asset_download import (
     _attempt_from_failure,
     _matching_failure,
     download_browser_backed_related_assets,
+    record_preview_attempt,
 )
 from .browser_workflow.fetchers import (
     BrowserDocumentFetcherOptions,
@@ -369,16 +369,10 @@ def download_ieee_assets_with_browser(
     content: ProviderContent,
     browser_runtime_config: BrowserRuntimeConfig,
     runtime_context: RuntimeContext | None,
-    download_assets_fn: Callable[..., Any],
-    split_assets_fn: Callable[..., Any],
 ) -> dict[str, list[dict[str, Any]]]:
     from . import _ieee_supplementary as supplementary
 
-    deps = replace(
-        default_browser_workflow_deps(),
-        download_assets=download_assets_fn,
-        split_body_and_supplementary_assets=split_assets_fn,
-    )
+    deps = default_browser_workflow_deps()
     shared_page_session = _SharedBrowserPageSession(
         preserve_seed_page=True,
         seed_page_ready_waiter=_ieee_article_seed_page_is_ready,
@@ -426,7 +420,6 @@ def download_ieee_assets_with_browser(
                 seed_urls_getter=lambda: seed_urls,
                 headless=browser_runtime_config.headless,
                 runtime_context=runtime_context,
-                use_runtime_shared_browser=True,
                 browser_options=BrowserDocumentFetcherOptions(
                     runtime_config=browser_runtime_config
                 ),
@@ -526,7 +519,6 @@ def download_ieee_assets_with_browser(
                 seed_urls_getter=request["seed_urls_getter"],
                 headless=request.get("headless", True),
                 runtime_context=runtime_context,
-                use_runtime_shared_browser=True,
                 browser_options=BrowserDocumentFetcherOptions(
                     runtime_config=request.get("browser_config")
                 ),
@@ -548,7 +540,6 @@ def download_ieee_assets_with_browser(
             seed_urls_getter=request["seed_urls_getter"],
             headless=request.get("headless", True),
             runtime_context=runtime_context,
-            use_runtime_shared_browser=True,
             browser_options=BrowserDocumentFetcherOptions(
                 runtime_config=request.get("browser_config"),
                 file_fetch_mode="direct_then_click",
@@ -625,37 +616,8 @@ def annotate_ieee_preview(
                     browser_backend=browser_backend,
                 )
             )
-        attempts.extend(outcome.get("recovery_attempts") or [])
-        if recovered:
-            final_fetcher = normalize_text(
-                str(
-                    outcome.get("final_fetcher")
-                    or browser_backend
-                    or "selected_browser"
-                )
-            )
-            attempts.append(
-                {
-                    key: value
-                    for key, value in {
-                        "stage": "preview_fallback",
-                        "browser_backend": browser_backend or None,
-                        "content_type": outcome.get("content_type"),
-                        "reason": "recovered",
-                        "final_fetcher": final_fetcher,
-                    }.items()
-                    if value not in (None, "")
-                }
-            )
-        else:
-            attempts.append(
-                _attempt_from_failure(
-                    "preview_fallback",
-                    outcome,
-                    browser_backend=browser_backend,
-                )
-            )
-        if attempts:
-            outcome["recovery_attempts"] = attempts
+        record_preview_attempt(
+            outcome, attempts, recovered=recovered, browser_backend=browser_backend
+        )
 
     return {"assets": assets, "asset_failures": failures}

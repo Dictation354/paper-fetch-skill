@@ -13,11 +13,12 @@ from bs4 import BeautifulSoup
 from paper_fetch.http import RequestFailure
 from paper_fetch.providers import (
     _ieee_browser_html,
-    browser_runtime,
     ieee,
 )
 from paper_fetch.providers._pdf_common import PdfFetchFailure
+from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_runtime import html_fetcher, html_page
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.ieee import IeeeClient
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support._paper_fetch_support import RecordingTransport
@@ -35,7 +36,7 @@ PREFIX = "acquisition/ieee-flow-2026-09-15/"
 
 
 def _setup_landing_browser(monkeypatch, tmp_path, raw, metadata):
-    config = browser_runtime.BrowserRuntimeConfig(
+    config = browser_types.BrowserRuntimeConfig(
         provider="ieee",
         doi=DOI,
         artifact_dir=tmp_path,
@@ -53,9 +54,9 @@ def _setup_landing_browser(monkeypatch, tmp_path, raw, metadata):
             raise TimeoutError("Captured subscription DOM never exposes this node.")
 
     browser.page.wait_for_function.side_effect = wait_for_captured_node
-    monkeypatch.setattr(browser_runtime, "load_runtime_config", lambda *a, **k: config)
+    monkeypatch.setattr(browser_api, "load_runtime_config", lambda *a, **k: config)
     monkeypatch.setattr(
-        browser_runtime,
+        browser_api,
         "fetch_html_with_browser",
         html_fetcher.fetch_browser_html,
     )

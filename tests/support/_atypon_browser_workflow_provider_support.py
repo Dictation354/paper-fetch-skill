@@ -19,10 +19,6 @@ from paper_fetch.providers import (
     ams as ams_provider,
 )
 from paper_fetch.providers import (
-    browser_runtime,
-    browser_workflow,
-)
-from paper_fetch.providers import (
     pnas as pnas_provider,
 )
 from paper_fetch.providers import (
@@ -35,6 +31,7 @@ from paper_fetch.providers.atypon_browser_workflow import (
     asset_scopes as atypon_browser_workflow_asset_scopes,
 )
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
 from paper_fetch.tracing import TraceEvent, merge_trace, trace_event
 from tests.block_fixtures import block_asset
@@ -45,6 +42,7 @@ from tests.golden_criteria import (
 )
 from tests.provider_benchmark_samples import provider_benchmark_sample
 from tests.support._browser_workflow_deps import (
+    browser_runtime_config,
     browser_workflow_deps,
     install_browser_workflow_deps,
 )
@@ -278,17 +276,7 @@ class AtyponBrowserWorkflowProviderTestCase(unittest.TestCase):
             downloaded_assets.append(downloaded_asset)
         return downloaded_assets
 
-    def _runtime_config(
-        self, tmpdir: str, provider: str, doi: str
-    ) -> browser_runtime.BrowserRuntimeConfig:
-        tmp = Path(tmpdir)
-        return browser_runtime.BrowserRuntimeConfig(
-            provider=provider,
-            doi=doi,
-            artifact_dir=tmp / "artifacts",
-            headless=True,
-            user_agent="paper-fetch-test/1",
-        )
+    _runtime_config = staticmethod(browser_runtime_config)
 
     def _build_browser_html_raw_payload(
         self,
@@ -368,3 +356,14 @@ class AtyponBrowserWorkflowProviderTestCase(unittest.TestCase):
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]
+
+
+def science_section_payload(soup):
+    from paper_fetch.extraction.markdown_render.sections import (
+        render_source_sections,
+        source_section_payload,
+    )
+    from paper_fetch.providers._science_sections import _prepare_scopes
+
+    _prepare_scopes(soup.article, soup)
+    return source_section_payload(render_source_sections(soup.article), title=None)

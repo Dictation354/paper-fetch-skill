@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import BeautifulSoup
 from soupsieve import match
 
 from ..extraction.html._runtime import (
@@ -68,15 +68,12 @@ from ._container_cleanup import (
     HtmlContainerEvidence,
     HtmlContainerScope,
     HtmlContainerSelectionPolicy,
-    _prefer_complete_ancestor,
     clean_container,
     container_completeness_score,
     extract_page_title,
     html_container_evidence,
     prefer_complete_ancestor,
     score_container,
-    select_container,
-    should_drop_node,
 )
 from ._structure_scan import (
     NARRATIVE_ARTICLE_TYPES,
@@ -91,7 +88,6 @@ from ._structure_scan import (
     structure_accepts_fulltext,
 )
 from .access_boundary import CONFIRMED_PAYWALL, html_paywall_diagnostics
-from .html_profiles import looks_like_abstract_redirect, site_rule_for_publisher
 from .html_signals import (
     AvailabilityOverrides,
     AvailabilityOverrideState,
@@ -102,6 +98,7 @@ from .html_signals import (
     evaluate_datalayer_positive_signals,
     evaluate_text_marker_blocking_signals,
     evaluate_text_marker_positive_signals,
+    looks_like_abstract_redirect,
 )
 
 _LOADED_BODY_RESIDUAL_CHALLENGE_SIGNALS = {
@@ -185,23 +182,6 @@ class AvailabilityVerdict:
     reason: str
     content_kind: str
     blocking_fallback_signals: list[str]
-
-
-def select_best_container(
-    soup: BeautifulSoup,
-    publisher: str | None,
-    *,
-    policy: HtmlContainerSelectionPolicy | None = None,
-) -> Tag | None:
-    return select_container(
-        soup,
-        publisher,
-        policy=policy,
-        site_rule_lookup=site_rule_for_publisher,
-        score_fn=score_container,
-        completeness_fn=container_completeness_score,
-        ancestor_fn=_prefer_complete_ancestor,
-    )
 
 
 def availability_failure_message(diagnostics: FulltextAvailabilityDiagnostics) -> str:
@@ -573,8 +553,6 @@ def _assess_html_input(
                 final_url=assessment.final_url,
                 article_type=page_signals.article_type if reusing_page_soup else None,
             ),
-            select_container_fn=select_best_container,
-            clean_container_fn=clean_container,
         )
         structure = scan_result.analysis
         if resolved_container_evidence is None:
@@ -943,6 +921,4 @@ __all__ = [
     "html_container_evidence",
     "prefer_complete_ancestor",
     "score_container",
-    "select_best_container",
-    "should_drop_node",
 ]

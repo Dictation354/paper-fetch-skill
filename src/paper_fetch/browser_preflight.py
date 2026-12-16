@@ -22,24 +22,19 @@ from .page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from .provider_catalog import browser_preflight_provider_names
 from .providers._errors import RawFulltextPayload
 from .providers.base import ProviderFailure
-from .providers.browser_runtime import (
-    BrowserHtmlReadiness,
-    BrowserRuntimeConfig,
-    BrowserRuntimeFailure,
-    ensure_runtime_ready,
-    fetch_html_with_browser,
-    load_runtime_config,
-    probe_runtime_status,
-)
+from .providers.browser_runtime import api as browser_api
+from .providers.browser_runtime.api import load_runtime_config, probe_runtime_status
 from .providers.browser_runtime.paths import (
     backend_profile_dir,
     runtime_with_default_profile,
 )
-from .providers.browser_workflow.client import BrowserWorkflowClient
-from .providers.browser_workflow.shared import (
-    BrowserWorkflowDeps,
-    default_browser_workflow_deps,
+from .providers.browser_runtime.types import (
+    BrowserHtmlReadiness,
+    BrowserRuntimeConfig,
+    BrowserRuntimeFailure,
 )
+from .providers.browser_workflow.bootstrap import bootstrap_browser_workflow
+from .providers.browser_workflow.client import BrowserWorkflowClient
 from .providers.registry import build_clients
 from .publisher_identity import extract_doi, extract_doi_from_url
 from .reason_codes import (
@@ -539,7 +534,7 @@ def _preflight_generic_browser_route(
             provider=provider_key,
             profile_dir=profile_dir,
         )
-        ensure_runtime_ready(runtime)
+        browser_api.ensure_runtime_ready(runtime)
         ieee_article_match = (
             re.search(r"/document/([^/?#]+)", target.url)
             if provider_key == "ieee"
@@ -548,7 +543,7 @@ def _preflight_generic_browser_route(
         ieee_article_number = normalize_text(
             ieee_article_match.group(1) if ieee_article_match else ""
         )
-        html_result = fetch_html_with_browser(
+        html_result = browser_api.fetch_html_with_browser(
             [target.url],
             publisher=provider_key,
             config=runtime,
@@ -634,35 +629,6 @@ def _preflight_title_from_payload(raw_payload: RawFulltextPayload) -> str | None
     return None
 
 
-def _preflight_deps(
-    env: Mapping[str, str],
-    *,
-    storage_path: dict[str, Path | None],
-    explicit_profile_dir: Path | None = None,
-) -> BrowserWorkflowDeps:
-    base_deps = default_browser_workflow_deps()
-
-    def load_preflight_runtime_config(
-        runtime_env: Mapping[str, str], *, provider: str, doi: str
-    ) -> BrowserRuntimeConfig:
-        runtime = load_runtime_config(runtime_env, provider=provider, doi=doi)
-        runtime = _runtime_with_preflight_profile(
-            runtime,
-            env=env,
-            provider=provider,
-            profile_dir=explicit_profile_dir,
-        )
-        storage_path["value"] = _profile_dir(runtime)
-        return runtime
-
-    return replace(
-        base_deps,
-        load_runtime_config=load_preflight_runtime_config,
-        ensure_runtime_ready=ensure_runtime_ready,
-        fetch_html_with_browser=fetch_html_with_browser,
-    )
-
-
 def _preflight_target(provider_key: str, target_url: str | None) -> AuthTarget | None:
     default_target = AUTH_TARGETS.get(provider_key)
     normalized_url = normalize_text(target_url)
@@ -706,7 +672,7 @@ def preflight_browser_provider(
 
     # Native profiles always persist; this flag controls JSON export only.
 
-    storage_path: dict[str, Path | None] = {"value": None}
+    storage_path: Path | None = None
     context: RuntimeContext | None = None
     try:
         if provider_key == "ieee":
@@ -720,26 +686,26 @@ def preflight_browser_provider(
                 artifact_mode=artifact_mode,
             )
         client = _provider_client(provider_key, env=env)
-        deps = _preflight_deps(
-            env,
-            storage_path=storage_path,
-            explicit_profile_dir=profile_dir,
+        runtime = _runtime_with_preflight_profile(
+            load_runtime_config(env, provider=provider_key, doi=target.doi),
+            env=env,
+            provider=provider_key,
+            profile_dir=profile_dir,
         )
+        storage_path = _profile_dir(runtime)
         context = RuntimeContext(
             env=dict(env),
             cancel_check=cancel_check,
             download_dir=download_dir,
             artifact_mode=artifact_mode,
         )
-        bootstrap = deps.bootstrap_browser_workflow(
+        bootstrap = bootstrap_browser_workflow(
             client,
             target.doi,
             _preflight_metadata(target),
             context=context,
-            deps=deps,
+            runtime_config=runtime,
         )
-        if bootstrap.runtime is not None:
-            storage_path["value"] = _profile_dir(bootstrap.runtime)
         raw_payload = bootstrap.html_payload
         if raw_payload is None:
             failure_diagnostics = dict(bootstrap.html_failure_diagnostics or {})
@@ -764,7 +730,7 @@ def preflight_browser_provider(
                 or None,
                 title=normalize_text(str(page_diagnostic.get("title_summary") or ""))
                 or None,
-                profile_dir=storage_path["value"],
+                profile_dir=storage_path,
                 reason_code=bootstrap.html_failure_reason,
                 stage=failure_stage,
                 message=bootstrap.html_failure_message,
@@ -777,7 +743,7 @@ def preflight_browser_provider(
         return _failure_result(
             provider_key,
             target_url=target.url,
-            profile_dir=storage_path["value"],
+            profile_dir=storage_path,
             reason_code=exc.kind,
             stage=normalize_text(str(exc.details.get("stage") or "")) or None,
             message=exc.message,
@@ -788,7 +754,7 @@ def preflight_browser_provider(
         return _failure_result(
             provider_key,
             target_url=target.url,
-            profile_dir=storage_path["value"],
+            profile_dir=storage_path,
             reason_code=exc.code,
             stage=exc.diagnostics.stage,
             message=exc.message,
@@ -800,7 +766,7 @@ def preflight_browser_provider(
         return _failure_result(
             provider_key,
             target_url=target.url,
-            profile_dir=storage_path["value"],
+            profile_dir=storage_path,
             reason_code=ERROR,
             stage="preflight",
             message=message,
@@ -816,7 +782,7 @@ def preflight_browser_provider(
         target_url=target.url,
         final_url=normalize_text(raw_payload.content.source_url) or None,
         title=_preflight_title_from_payload(raw_payload),
-        profile_dir=storage_path["value"],
+        profile_dir=storage_path,
         diagnostics=dict(raw_payload.content.diagnostics),
     )
 

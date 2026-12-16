@@ -8,8 +8,8 @@ from unittest import mock
 from paper_fetch import cli
 from paper_fetch.cli import fetch_runner
 from paper_fetch.manifest import ManifestRecord, build_manifest_record
-from paper_fetch.models import AssetQualitySummary, SemanticLosses
 from paper_fetch.models.codec import envelope_from_payload
+from paper_fetch.models.schema import AssetQualitySummary, SemanticLosses
 from paper_fetch.tracing import TraceContext, trace_event
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance

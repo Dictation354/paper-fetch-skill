@@ -32,7 +32,7 @@ from ..extraction.markdown_render.sections import (
 )
 from ..formula.validation import capture_formula_diagnostics
 from ..markdown.math import render_inline_latex_markdown
-from ..models import Section, SemanticLosses
+from ..models.schema import Section, SemanticLosses
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
 from ..quality.html_availability import (

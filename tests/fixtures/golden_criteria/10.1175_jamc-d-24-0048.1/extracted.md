@@ -60,7 +60,7 @@ Hourly HRRR analysis data are used to calculate hourly BLPW. The reason why HRRR
 **Equation 1.**
 
 $$
-{\text{BLPW} = \frac{1}{\rho_{w}}{\int_{z_{\text{sfc}}}^{z_{b}}\rho}q_{\upsilon}dz = \frac{- 1}{\rho_{w}g}{\int_{p_{s}}^{p_{b}}q_{\upsilon}}dp\left(\text{in mm} \right)},
+{\text{BLPW} = \frac{1}{\rho_{w}}{\int_{z_{\text{sfc}}}^{z_{b}}\rho}q_{\upsilon}dz = \frac{- 1}{\rho_{w}g}{\int_{p_{s}}^{p_{b}}q_{\upsilon}}dp\left(\text{in\,mm} \right)},
 $$
 
 where *q<sub>υ</sub>* is the specific humidity, *g* is the acceleration of gravity, *ρ<sub>w</sub>* is the density of water, *ρ* is the density of air, *z* is the height, and *p* is the pressure with subscripts of *s* and *b* representing the surface and the top of the boundary layer, respectively. In practice, *z<sub>b</sub>* need not correspond to the actual top of the boundary layer, and a value of 1 km above ground level (AGL) is used. This was chosen based on evaluating heights ranging from 1.0 to 3.0 km in steps of 0.5 km, and using 1.0 km was found to have the least error when trained, thereby having the strongest relationships with the inputs. This height is similar to what was found in [Dostalek et al. (2021)](https://journals.ametsoc.org/view/journals/apme/63/12/JAMC-D-24-0048.1.xml#bib8) of 1.5 km.

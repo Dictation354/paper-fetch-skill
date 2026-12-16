@@ -14,9 +14,7 @@ from paper_fetch.config import (
     BROWSER_USER_DATA_DIR_ENV_VAR,
 )
 from paper_fetch.formula.paths import FORMULA_TOOLS_DIR_ENV_VAR
-from paper_fetch.providers.browser_runtime import (
-    load_runtime_config,
-)
+from paper_fetch.providers.browser_runtime.api import load_runtime_config
 from paper_fetch.tracing import trace_event
 from tests._environment import (
     PRESERVED_FORMULA_TOOLS_DIR_ENV_VAR,

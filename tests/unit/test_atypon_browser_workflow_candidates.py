@@ -11,12 +11,10 @@ from paper_fetch.providers import (
     _ams_markdown,
     _pnas_html,
     _science_html,
-    browser_workflow,
 )
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
     publisher_profile,
-    site_rule_for_publisher,
 )
 from paper_fetch.providers._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
@@ -27,6 +25,8 @@ from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
+from paper_fetch.providers.browser_workflow.profile import ProviderBrowserProfile
 from paper_fetch.providers.browser_workflow.shared import (
     build_browser_workflow_html_candidates,
     build_browser_workflow_pdf_candidates,
@@ -36,6 +36,7 @@ from paper_fetch.providers.mdpi import MdpiClient
 from paper_fetch.providers.pnas import PnasClient
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.providers.wiley import WileyClient
+from paper_fetch.quality.html_profiles import site_rule_for_publisher
 from paper_fetch.tracing import trace_event
 from tests.provider_benchmark_samples import provider_benchmark_sample
 
@@ -483,10 +484,8 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
 
         for client in clients:
             with self.subTest(provider=client.name):
-                self.assertIsInstance(client, browser_workflow.BrowserWorkflowClient)
-                self.assertIsInstance(
-                    client.profile, browser_workflow.ProviderBrowserProfile
-                )
+                self.assertIsInstance(client, BrowserWorkflowClient)
+                self.assertIsInstance(client.profile, ProviderBrowserProfile)
 
     def test_provider_catalog_article_source_label_and_profile_hooks(self) -> None:
         cases = (
@@ -507,7 +506,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
 
         self.assertNotIn(
             "article_source_name",
-            {field.name for field in fields(browser_workflow.ProviderBrowserProfile)},
+            {field.name for field in fields(ProviderBrowserProfile)},
         )
 
     def test_article_source_uses_exact_route_and_kind_compatibility(self) -> None:

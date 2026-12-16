@@ -32,10 +32,10 @@ from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..publication_dates import citation_date
 from ..reason_codes import ERROR, OUTPUT_CONFLICT
-from ..service import PaperFetchFailure
 from ..utils import _extract_year, format_paper_stem, normalize_text
 from ..workflow.batch_routing import expected_doi_from_query
 from ..workflow.rendering import rewrite_markdown_asset_links
+from ..workflow.types import PaperFetchFailure
 from .archive import ArchiveIndex
 from .contracts import (
     FetchExecutionOptions,

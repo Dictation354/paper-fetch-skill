@@ -293,7 +293,6 @@ def _new_browser_context(
     *,
     runtime_context: RuntimeContext | None,
     headless: bool,
-    use_runtime_shared_browser: bool = True,
     browser_config: BrowserRuntimeConfig | None = None,
 ) -> tuple[Any | None, Any]:
     if browser_config is None:
@@ -306,7 +305,7 @@ def _new_browser_context(
     )
     return open_browser_context(
         active_config,
-        runtime_context=(runtime_context if use_runtime_shared_browser else None),
+        runtime_context=runtime_context,
     )
 
 
@@ -318,7 +317,6 @@ class _BaseBrowserDocumentFetcher:
         seed_urls_getter: Callable[[], list[str]],
         headless: bool = True,
         runtime_context: RuntimeContext | None = None,
-        use_runtime_shared_browser: bool = True,
         browser_options: BrowserDocumentFetcherOptions | None = None,
     ) -> None:
         options = browser_options or BrowserDocumentFetcherOptions()
@@ -326,7 +324,6 @@ class _BaseBrowserDocumentFetcher:
         self._seed_urls_getter = seed_urls_getter
         self._headless = headless
         self._runtime_context = runtime_context
-        self._use_runtime_shared_browser = use_runtime_shared_browser
         self.requires_caller_thread = True
         self._browser_config = options.runtime_config
         self._shared_page_session = _runtime_shared_page_session(runtime_context)
@@ -380,7 +377,6 @@ class _BaseBrowserDocumentFetcher:
             manager, active_context = _new_browser_context(
                 runtime_context=self._runtime_context,
                 headless=self._headless,
-                use_runtime_shared_browser=self._use_runtime_shared_browser,
                 browser_config=self._browser_config,
             )
             self._browser_manager = manager

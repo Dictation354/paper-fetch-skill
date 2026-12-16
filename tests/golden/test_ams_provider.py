@@ -8,8 +8,8 @@ from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import Section
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.schema import Section
 from paper_fetch.providers import (
     _ams_assets,
     _ams_markdown,
@@ -29,15 +29,11 @@ from tests.support.markdown_presentation import visible_markdown
 from tests.support.test_evidence import evidence_cache as cache
 
 AMS_DOI = "10.1175/jcli-d-23-0738.1"
-AMS_TITLE = "Human Influence Has Increased the Likelihood of Extreme Autumn Fire Weather in California"
 AMS_LANDING_URL = (
     "https://journals.ametsoc.org/view/journals/clim/37/24/JCLI-D-23-0738.1.xml"
 )
 AMS_PDF_URL = (
     "https://journals.ametsoc.org/downloadpdf/journals/clim/37/24/JCLI-D-23-0738.1.xml"
-)
-AMS_XML_URL = (
-    "https://journals.ametsoc.org/doc/journals/clim/37/24/JCLI-D-23-0738.1.xml"
 )
 
 
@@ -77,25 +73,6 @@ def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, object]]:
 
 
 class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
-    def _metadata(self) -> dict[str, object]:
-        return {
-            "doi": AMS_DOI,
-            "title": AMS_TITLE,
-            "landing_page_url": AMS_LANDING_URL,
-            "fulltext_links": [
-                {
-                    "url": AMS_XML_URL,
-                    "content_type": "application/xml",
-                    "intended_application": "text-mining",
-                },
-                {
-                    "url": AMS_PDF_URL,
-                    "content_type": "text/html",
-                    "intended_application": "similarity-checking",
-                },
-            ],
-        }
-
     def test_ams_fixture_extracts_mixed_tiff_and_eps_download_figure_sources(
         self,
     ) -> None:

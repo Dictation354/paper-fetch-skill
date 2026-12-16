@@ -2,42 +2,23 @@
 
 from __future__ import annotations
 
+from .acquisition import is_pdf_article
 from .formula.convert import formula_runtime_env
 from .formula.validation import capture_formula_diagnostics, formula_validation_session
-from .models import FetchEnvelope, OutputMode, RenderOptions
 from .models.quality import update_formula_fallback_quality
-from .providers.base import ProviderFailure
-from .providers.registry import build_clients
+from .models.schema import FetchEnvelope, OutputMode, RenderOptions
 from .resolve.query import ResolvedQuery, StructuredResolveRequest
 from .runtime import RuntimeContext
 from .workflow import resolution
 from .workflow.fulltext import fetch_article
-from .workflow.metadata import (
-    fetch_metadata_for_resolved_query,
-    merge_primary_secondary_metadata,
-)
 from .workflow.rendering import build_fetch_envelope
 from .workflow.routing import (
     probe_has_fulltext as workflow_probe_has_fulltext,
 )
-from .workflow.types import FetchStrategy, HasFulltextProbeResult, PaperFetchFailure
+from .workflow.types import FetchStrategy, HasFulltextProbeResult
 
 DEFAULT_OUTPUT_MODES: set[OutputMode] = {"article", "markdown"}
-__all__ = [
-    "DEFAULT_OUTPUT_MODES",
-    "FetchStrategy",
-    "HasFulltextProbeResult",
-    "PaperFetchFailure",
-    "ProviderFailure",
-    "ResolvedQuery",
-    "RuntimeContext",
-    "build_clients",
-    "fetch_metadata_for_resolved_query",
-    "fetch_paper",
-    "merge_primary_secondary_metadata",
-    "probe_has_fulltext",
-    "resolve_paper",
-]
+__all__ = ["fetch_paper", "probe_has_fulltext", "resolve_paper"]
 
 
 def resolve_paper(
@@ -112,9 +93,7 @@ def fetch_paper(
                     context=runtime,
                 )
                 runtime.raise_if_cancelled()
-                if not article.source.endswith("_pdf") and not (
-                    article.acquisition and article.acquisition.representation == "pdf"
-                ):
+                if not is_pdf_article(article):
                     losses = article.quality.semantic_losses
                     count_before = losses.formula_fallback_count
                     capture_formula_diagnostics(losses, count_fallbacks=True)

@@ -31,12 +31,12 @@ from .image_tools.paths import (
 )
 from .provider_catalog import (
     PROVIDER_CATALOG,
-    ProviderSpec,
     is_official_provider,
     provider_has_browser_route,
-    provider_status_order,
+    provider_names,
     provider_supports_browser_preflight,
 )
+from .provider_contracts import ProviderSpec
 from .providers.base import (
     ProviderStatusResult,
     build_provider_status_check,
@@ -95,10 +95,6 @@ _DEFAULT_CONFIGURATION_NAMES = {
 }
 
 
-def provider_status_provider_names() -> tuple[str, ...]:
-    return provider_status_order()
-
-
 def provider_status_group_names() -> tuple[str, ...]:
     return PROVIDER_STATUS_GROUPS
 
@@ -108,7 +104,7 @@ def normalize_provider_status_provider(value: object) -> str:
     if provider not in PROVIDER_CATALOG:
         raise ValueError(
             f"unsupported provider {value!r}. Expected one of: "
-            + ", ".join(provider_status_provider_names())
+            + ", ".join(provider_names())
             + "."
         )
     return provider
@@ -162,7 +158,7 @@ def selected_provider_status_names(
     group_key = normalize_provider_status_group(group) if group is not None else "all"
     selected = tuple(
         name
-        for name in provider_status_provider_names()
+        for name in provider_names()
         if _provider_in_group(PROVIDER_CATALOG[name], group_key)
         and (provider_key is None or name == provider_key)
     )
@@ -426,6 +422,5 @@ __all__ = [
     "normalize_provider_status_provider",
     "provider_status_group_names",
     "provider_status_payload",
-    "provider_status_provider_names",
     "selected_provider_status_names",
 ]

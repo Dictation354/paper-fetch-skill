@@ -86,23 +86,23 @@ class ImageReuse:
 
     def select(self, provider, doi, assets, directory: Path, store):
         pending, restored = [], []
+        normalized_doi = normalize_doi(doi)
         for asset in assets:
             indexed = image_index([asset], article_identity=doi)
             matches = (
-                self.sources.get(
-                    (provider, normalize_doi(doi), indexed[0]["asset_id"]), []
-                )
+                self.sources.get((provider, normalized_doi, indexed[0]["asset_id"]), [])
                 if indexed
                 else []
             )
+            urls = asset_urls(asset) if matches else set()
             for previous, artifact, manifest in matches:
                 if (
                     previous["kind"] != asset.get("kind")
                     or previous.get("url") != asset.get("url")
                     or previous.get("anchor_key") != asset.get("anchor_key")
-                    or not asset_urls(asset)
-                    or not asset_urls(asset) <= asset_urls(previous)
-                    or previous.get("download_url") not in asset_urls(asset)
+                    or not urls
+                    or not urls <= asset_urls(previous)
+                    or previous.get("download_url") not in urls
                 ):
                     continue
                 opened = read_scoped_file(
@@ -114,9 +114,9 @@ class ImageReuse:
                 if opened is None:
                     continue
                 path = directory / artifact.sha256 / opened[0].name
-                if (
-                    path.resolve() != path.absolute()
-                    or not path.resolve().is_relative_to(self.archive.root.resolve())
+                resolved = path.resolve()
+                if resolved != path.absolute() or not resolved.is_relative_to(
+                    self.archive.root.resolve()
                 ):
                     continue
                 store.write_bytes_file(path, opened[1])

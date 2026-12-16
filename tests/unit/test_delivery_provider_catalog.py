@@ -12,10 +12,11 @@ from paper_fetch.catalog_payload import (
 )
 from paper_fetch.config import DEFAULT_USER_AGENT
 from paper_fetch.provider_catalog import provider_supports_supplementary
+from paper_fetch.provider_contracts import ProviderSpec
 
 
 def _expected_routes(
-    spec: runtime_catalog.ProviderSpec,
+    spec: ProviderSpec,
 ) -> list[dict[str, object]]:
     expected: list[dict[str, object]] = []
     for route in spec.routes:
@@ -29,6 +30,17 @@ def _expected_routes(
                 )
             )
         )
+        for entry in (route_payload, route_payload["execution_policy"]):
+            entry.update(
+                rate_limit_wait_budget_seconds=5.0,
+                rate_limit_retries=2,
+                transient_retry_categories=[
+                    "timeout",
+                    "connection_reset",
+                    "connection_closed",
+                    "dns_error",
+                ],
+            )
         expected.append(route_payload)
     return expected
 

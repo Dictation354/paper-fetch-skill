@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.http import RequestFailure
-from paper_fetch.providers import _annualreviews_html, browser_runtime
+from paper_fetch.providers import _annualreviews_html
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
 from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
@@ -21,7 +21,10 @@ from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
     _typed_raw_payload,
 )
-from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support._browser_workflow_deps import (
+    browser_runtime_config,
+    install_browser_workflow_deps,
+)
 from tests.support.captured_images import download_captured_images
 from tests.support.markdown_presentation import visible_markdown
 
@@ -60,17 +63,6 @@ def _render_markdown_for_fixture(doi: str) -> str:
         metadata={"doi": doi, "title": ""},
     )
     return markdown
-
-
-def _runtime_config(tmpdir: str, doi: str) -> browser_runtime.BrowserRuntimeConfig:
-    tmp = Path(tmpdir)
-    return browser_runtime.BrowserRuntimeConfig(
-        provider="annualreviews",
-        doi=doi,
-        artifact_dir=tmp / "artifacts",
-        headless=True,
-        user_agent="paper-fetch-test/1",
-    )
 
 
 def test_pdf_fallback_contract_uses_pdf_magic_and_annualreviews_pdf_source() -> None:
@@ -412,7 +404,9 @@ def test_supplementary_files_download_and_render_with_partial_failures(
     install_browser_workflow_deps(
         client,
         load_runtime_config=mock.Mock(
-            return_value=_runtime_config(str(tmp_path), SUPPLEMENTARY_DOI)
+            return_value=browser_runtime_config(
+                str(tmp_path), "annualreviews", SUPPLEMENTARY_DOI
+            )
         ),
         ensure_runtime_ready=mock.Mock(),
         _build_shared_browser_image_fetcher=mock.Mock(return_value=None),

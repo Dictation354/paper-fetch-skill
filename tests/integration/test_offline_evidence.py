@@ -36,8 +36,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     _install_fake_distribution(site_packages, "scrapling", "0.5.4")
     _install_fake_distribution(site_packages, "patchright", "1.64.4")
     _install_fake_distribution(site_packages, "playwright", "1.66.0")
-    _install_fake_distribution(site_packages, "invisible-core", "73.87.0")
-    _install_fake_distribution(site_packages, "invisible-playwright", "0.63.1")
+    _install_fake_distribution(site_packages, "invisible-core", "74.88.0")
+    _install_fake_distribution(site_packages, "invisible-playwright", "0.64.0")
 
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
@@ -103,8 +103,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                             "scrapling": "0.5.4",
                             "patchright": "1.64.4",
                             "playwright": "1.66.0",
-                            "invisible-core": "73.87.0",
-                            "invisible-playwright": "0.63.1",
+                            "invisible-core": "74.88.0",
+                            "invisible-playwright": "0.64.0",
                         },
                     },
                 },
@@ -159,8 +159,8 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         ("scrapling", "0.5.4"),
         ("patchright", "1.64.4"),
         ("playwright", "1.66.0"),
-        ("invisible-core", "73.87.0"),
-        ("invisible-playwright", "0.63.1"),
+        ("invisible-core", "74.88.0"),
+        ("invisible-playwright", "0.64.0"),
         ("paper-fetch-skill", "5.6.0"),
     }
     assert {item["name"] for item in dependency["node_packages"]} == {
@@ -180,11 +180,11 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "playwright_python_package": {"name": "playwright", "version": "1.66.0"},
         "invisible_core_python_package": {
             "name": "invisible-core",
-            "version": "73.87.0",
+            "version": "74.88.0",
         },
         "invisible_playwright_python_package": {
             "name": "invisible-playwright",
-            "version": "0.63.1",
+            "version": "0.64.0",
         },
         "browser_binary": "not_bundled",
     }

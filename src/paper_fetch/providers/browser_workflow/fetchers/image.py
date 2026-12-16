@@ -168,7 +168,6 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         min_width: int = 80,
         min_height: int = 80,
         runtime_context: RuntimeContext | None = None,
-        use_runtime_shared_browser: bool = True,
         browser_options: BrowserDocumentFetcherOptions | None = None,
     ) -> None:
         super().__init__(
@@ -176,7 +175,6 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             seed_urls_getter=seed_urls_getter,
             headless=headless,
             runtime_context=runtime_context,
-            use_runtime_shared_browser=use_runtime_shared_browser,
             browser_options=browser_options,
         )
         self._min_width = min_width
@@ -894,7 +892,6 @@ def _build_shared_browser_image_fetcher(
     min_width: int = 80,
     min_height: int = 80,
     runtime_context: RuntimeContext | None = None,
-    use_runtime_shared_browser: bool = True,
     browser_options: BrowserDocumentFetcherOptions | None = None,
 ) -> _SharedBrowserImageDocumentFetcher:
     return _SharedBrowserImageDocumentFetcher(
@@ -904,6 +901,5 @@ def _build_shared_browser_image_fetcher(
         min_width=min_width,
         min_height=min_height,
         runtime_context=runtime_context,
-        use_runtime_shared_browser=use_runtime_shared_browser,
         browser_options=browser_options,
     )

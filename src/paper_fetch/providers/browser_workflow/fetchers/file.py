@@ -38,7 +38,6 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         seed_urls_getter: Callable[[], list[str]],
         headless: bool = True,
         runtime_context: RuntimeContext | None = None,
-        use_runtime_shared_browser: bool = True,
         browser_options: BrowserDocumentFetcherOptions | None = None,
     ) -> None:
         self._standalone_files: tempfile.TemporaryDirectory | None = None
@@ -50,7 +49,6 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
             seed_urls_getter=seed_urls_getter,
             headless=headless,
             runtime_context=runtime_context,
-            use_runtime_shared_browser=use_runtime_shared_browser,
             browser_options=browser_options,
         )
 
@@ -248,7 +246,6 @@ def _build_shared_browser_file_fetcher(
     seed_urls_getter: Callable[[], list[str]],
     headless: bool = True,
     runtime_context: RuntimeContext | None = None,
-    use_runtime_shared_browser: bool = True,
     browser_options: BrowserDocumentFetcherOptions | None = None,
 ) -> _SharedBrowserFileDocumentFetcher:
     return _SharedBrowserFileDocumentFetcher(
@@ -256,6 +253,5 @@ def _build_shared_browser_file_fetcher(
         seed_urls_getter=seed_urls_getter,
         headless=headless,
         runtime_context=runtime_context,
-        use_runtime_shared_browser=use_runtime_shared_browser,
         browser_options=browser_options,
     )

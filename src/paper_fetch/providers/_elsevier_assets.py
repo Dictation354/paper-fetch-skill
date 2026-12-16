@@ -22,7 +22,7 @@ from ..http import (
     HttpTransport,
     is_xml_content_type,
 )
-from ..models import (
+from ..models.schema import (
     AssetProfile,
 )
 from ..publisher_identity import normalize_doi

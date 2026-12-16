@@ -30,9 +30,9 @@ from ..http.json_payload import decode_json_object_response
 from ..http.provider_policy import provider_request_policy
 from ..markdown.math import render_inline_latex_markdown
 from ..metadata.types import ReferenceMetadata
-from ..models import Section
 from ..models.builders import article_from_markdown
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import Section
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import (
     CONFIRMED_PAYWALL,

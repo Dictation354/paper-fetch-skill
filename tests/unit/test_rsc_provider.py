@@ -10,7 +10,7 @@ from paper_fetch.http import HttpTransport, RequestFailure
 from paper_fetch.provider_catalog import provider_for_source, provider_routes
 from paper_fetch.providers import rsc
 from paper_fetch.providers._pdf_common import PdfFetchFailure
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
 )

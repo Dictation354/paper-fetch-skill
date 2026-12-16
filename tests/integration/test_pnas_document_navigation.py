@@ -6,13 +6,12 @@ from dataclasses import replace
 import pytest
 
 from paper_fetch.providers import pnas
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime import html_fetcher, html_page
+from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlFetchOptions,
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
-    html_fetcher,
-    html_page,
 )
 from tests.support.offline_chromium import prepared_browser
 

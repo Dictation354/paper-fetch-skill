@@ -10,7 +10,7 @@ from paper_fetch import cli, service
 from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.cli import fetch_runner
 from paper_fetch.cli.progress import FetchProgress
-from paper_fetch.models import (
+from paper_fetch.models.schema import (
     AssetDiagnostic,
     AssetQualitySummary,
     FetchEnvelope,
@@ -18,8 +18,8 @@ from paper_fetch.models import (
     Quality,
 )
 from paper_fetch.resolve.query import ResolvedQuery
-from paper_fetch.service import HasFulltextProbeResult, PaperFetchFailure
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.types import HasFulltextProbeResult, PaperFetchFailure
 from tests.support.asset_delivery_scenarios import GIF, asset_state
 from tests.support.workflow_acceptance import _envelope
 

@@ -33,7 +33,7 @@ def test_essoar_precedes_publisher_metadata(doi):
 
 
 @pytest.mark.parametrize("case", ["versioned", "wrong_version", "challenge"])
-def test_essoar_fetches_only_versioned_browser_pdf(case):
+def test_essoar_fetches_only_versioned_browser_pdf(monkeypatch, case):
     observed = DOI.replace("/v1", "/v2") if case == "wrong_version" else DOI
     landing = SimpleNamespace(
         final_url=LANDING,
@@ -56,12 +56,15 @@ def test_essoar_fetches_only_versioned_browser_pdf(case):
             ),
         )
     )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        download,
+    )
     deps = replace(
         default_browser_workflow_deps(),
         load_runtime_config=Mock(),
         ensure_runtime_ready=Mock(),
         fetch_html_with_browser=browser,
-        fetch_seeded_browser_pdf_payload=download,
     )
     client = EssoarClient(None, {}, deps)
     with RuntimeContext(env={}) as context:

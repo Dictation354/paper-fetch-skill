@@ -12,7 +12,7 @@ from typing import Any
 
 from ..extraction.xml_formulas import FormulaRenderResult
 from ..formula.validation import formula_document
-from ..models import Reference, Section, SemanticLosses
+from ..models.schema import Reference, Section, SemanticLosses
 from ..publisher_identity import extract_doi, normalize_doi
 from ..utils import dedupe_authors, normalize_author_name
 from ..xml_security import XmlParseFailure, parse_xml

@@ -321,6 +321,8 @@ class ImageToolsTests(unittest.TestCase):
                 "body": b"%!PS-Adobe-3.0 EPSF-3.0\n",
                 "headers": {"content-type": "application/postscript"},
             }
+            source = Path(tmpdir) / "source.eps"
+            source.write_bytes(response["body"])
             with (
                 mock.patch.dict(
                     os.environ, {"PAPER_FETCH_GHOSTSCRIPT_BIN": str(binary)}
@@ -329,12 +331,16 @@ class ImageToolsTests(unittest.TestCase):
                     image_convert.subprocess, "run", side_effect=fake_run
                 ),
             ):
-                first = image_convert.convert_source_image_response_to_png(
-                    response,
+                first = image_convert.convert_source_image_path_to_png(
+                    source,
+                    Path(tmpdir) / "one.png",
+                    content_type=response["headers"]["content-type"],
                     source_url="https://example.test/one.eps",
                 )
-                second = image_convert.convert_source_image_response_to_png(
-                    response,
+                second = image_convert.convert_source_image_path_to_png(
+                    source,
+                    Path(tmpdir) / "two.png",
+                    content_type=response["headers"]["content-type"],
                     source_url="https://example.test/two.eps",
                 )
 
@@ -363,18 +369,24 @@ class ImageToolsTests(unittest.TestCase):
                 "body": b"II*\x00payload",
                 "headers": {"content-type": "image/tiff"},
             }
+            source = Path(tmpdir) / "source.tif"
+            source.write_bytes(response["body"])
             with (
                 mock.patch.dict(os.environ, {"PAPER_FETCH_VIPS_BIN": str(binary)}),
                 mock.patch.object(
                     image_convert.subprocess, "run", side_effect=fake_run
                 ),
             ):
-                first = image_convert.convert_source_image_response_to_png(
-                    response,
+                first = image_convert.convert_source_image_path_to_png(
+                    source,
+                    Path(tmpdir) / "one.png",
+                    content_type=response["headers"]["content-type"],
                     source_url="https://example.test/one.tif",
                 )
-                second = image_convert.convert_source_image_response_to_png(
-                    response,
+                second = image_convert.convert_source_image_path_to_png(
+                    source,
+                    Path(tmpdir) / "two.png",
+                    content_type=response["headers"]["content-type"],
                     source_url="https://example.test/two.tif",
                 )
 

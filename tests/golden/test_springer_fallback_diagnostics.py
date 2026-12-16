@@ -3,7 +3,7 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import FetchEnvelope, Quality
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.springer import SpringerClient
 from paper_fetch.runtime import RuntimeContext
@@ -148,8 +148,8 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
 
     from paper_fetch.delivery.receipts import save_reading_artifacts
     from paper_fetch.manifest import build_manifest_record
-    from paper_fetch.models import RenderOptions
     from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.schema import RenderOptions
     from paper_fetch.targeted_assets import (
         context_from_envelope,
         context_from_manifest,

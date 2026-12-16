@@ -8,7 +8,7 @@ import select
 import sys
 import tempfile
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from concurrent.futures import Future, ThreadPoolExecutor
 from importlib import import_module
 from pathlib import Path
@@ -62,11 +62,11 @@ from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
 )
-from ..models import FetchEnvelope
+from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..reason_codes import AUTH_REQUIRED, ERROR, RATE_LIMITED
 from ..runtime import RuntimeContext
-from ..service import PaperFetchFailure, fetch_paper
+from ..service import fetch_paper
 from ..version import package_version
 from ..workflow.batch_routing import (
     CliBatchItem,
@@ -81,6 +81,7 @@ from ..workflow.batch_runner import (
 from ..workflow.batch_session import BatchExecutionSession
 from ..workflow.execution_slots import profile_wait
 from ..workflow.resolution import resolve_query_with_session_cache
+from ..workflow.types import PaperFetchFailure
 from .commands import (
     BatchFetchCommand,
     CliUsageError,
@@ -206,59 +207,15 @@ def run_single_fetch(
     *,
     query: str,
     output_dir: Path,
-    runtime_env: Mapping[str, str],
-    transport: Any = None,
-    cancel_check: Callable[[], bool] | None = None,
-    context: RuntimeContext | None = None,
-    auth_failures: dict[Path, Exception] | None = None,
-    delivery_dir: Path | None = None,
-    archive_index: ArchiveIndex | None = None,
-    deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
-) -> SingleFetchResult:
-    """Run one complete fetch/output transaction in one runtime context."""
-
-    owns_context = context is None
-    active_context = context or RuntimeContext(
-        env=runtime_env,
-        transport=transport,
-        download_dir=output_dir,
-        artifact_mode=options.artifact_mode,
-        asset_profile=options.asset_profile,
-        cancel_check=cancel_check,
-    )
-    token = request_cancel_check.set(active_context.cancel_check)
-    try:
-        with active_context.fetch_browser_preparation():
-            active_context.raise_if_cancelled()
-            if delivery_dir is not None and options.artifact_mode != "none":
-                delivery_dir.mkdir(parents=True, exist_ok=True)
-            return _run_single_fetch_with_context(
-                options,
-                query=query,
-                output_dir=output_dir,
-                context=active_context,
-                auth_failures=auth_failures,
-                delivery_dir=delivery_dir,
-                archive_index=archive_index,
-                deps=deps,
-            )
-    finally:
-        request_cancel_check.reset(token)
-        if owns_context:
-            active_context.close()
-
-
-def _run_single_fetch_with_context(
-    options: FetchExecutionOptions,
-    *,
-    query: str,
-    output_dir: Path,
     context: RuntimeContext,
     auth_failures: dict[Path, Exception] | None = None,
     delivery_dir: Path | None = None,
     archive_index: ArchiveIndex | None = None,
     deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
+    context.raise_if_cancelled()
+    if delivery_dir is not None and options.artifact_mode != "none":
+        delivery_dir.mkdir(parents=True, exist_ok=True)
     if options.target == "supplementary":
         _ensure_cli_query_auth(options, query=query, context=context)
     if (
@@ -326,7 +283,6 @@ def _run_batch_item(
     *,
     options: FetchExecutionOptions,
     output_dir: Path,
-    runtime_env: Mapping[str, str],
     context: RuntimeContext,
     deps: ManifestBuilderDependencies,
     auth_failures: dict[Path, Exception],
@@ -351,17 +307,17 @@ def _run_batch_item(
                 raise
             context.set_session_cache(("cli", "auth-checked", item.query), True)
         context.reset_request_deadline()
-        result = run_single_fetch(
-            options,
-            query=item.query,
-            output_dir=output_dir,
-            runtime_env=runtime_env,
-            context=context,
-            auth_failures=auth_failures,
-            delivery_dir=delivery_dir,
-            archive_index=archive_index,
-            deps=deps,
-        )
+        with context.fetch_browser_preparation():
+            result = run_single_fetch(
+                options,
+                query=item.query,
+                output_dir=output_dir,
+                context=context,
+                auth_failures=auth_failures,
+                delivery_dir=delivery_dir,
+                archive_index=archive_index,
+                deps=deps,
+            )
     except Exception as exc:  # noqa: BLE001 - every batch input gets a terminal record.
         return CliFetchOutcome(
             started_at=started_at,
@@ -496,7 +452,7 @@ def run_batch_fetch(
             artifact_mode=options.artifact_mode,
             cancel_check=cancel_event.is_set,
         ) as batch_context,
-        batch_context.fetch_browser_preparation(prepare=False),
+        batch_context.fetch_browser_preparation(),
     ):
         session = BatchExecutionSession(
             batch_context,
@@ -585,7 +541,6 @@ def run_batch_fetch(
                         item,
                         options=options,
                         output_dir=output_dir,
-                        runtime_env=runtime_env,
                         context=context,
                         deps=deps,
                         auth_failures=session.auth_failures,
@@ -727,15 +682,19 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                     copy_value=False,
                 )
             with _cooperative_batch_cancel(progress.cancel_all, context.close):
-                result = run_single_fetch(
-                    options,
-                    query=command.query,
-                    output_dir=output_dir,
-                    runtime_env=runtime_env,
-                    context=context,
-                    delivery_dir=delivery_dir,
-                    deps=manifest_deps,
-                )
+                token = request_cancel_check.set(context.cancel_check)
+                try:
+                    with context.fetch_browser_preparation():
+                        result = run_single_fetch(
+                            options,
+                            query=command.query,
+                            output_dir=output_dir,
+                            context=context,
+                            delivery_dir=delivery_dir,
+                            deps=manifest_deps,
+                        )
+                finally:
+                    request_cancel_check.reset(token)
 
         def complete_single(cancelled: bool) -> ManifestRecord:
             if cancelled:

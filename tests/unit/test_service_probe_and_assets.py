@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from unittest import mock
 
+from paper_fetch.errors import ProviderFailure
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
+from paper_fetch.workflow.types import FetchStrategy
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
@@ -12,7 +15,7 @@ from tests.support.trace import trace_facts
 
 class ServiceProbeAndAssetTests(unittest.TestCase):
     def test_wiley_preview_assets_do_not_downgrade_successful_fulltext(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1111/preview-contract",
             query_kind="doi",
             doi="10.1111/preview-contract",
@@ -80,7 +83,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                         envelope = _fetch_paper(
                             resolved.query,
                             modes={"article", "markdown"},
-                            strategy=paper_fetch.FetchStrategy(),
+                            strategy=FetchStrategy(),
                             context=RuntimeContext(
                                 download_dir=output_dir,
                                 clients=clients,
@@ -139,7 +142,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             for provider_name, doi, landing_url in cases:
                 with self.subTest(provider=provider_name):
                     related_asset_calls: list[str] = []
-                    resolved = paper_fetch.ResolvedQuery(
+                    resolved = ResolvedQuery(
                         query=doi,
                         query_kind="doi",
                         doi=doi,
@@ -152,7 +155,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                         envelope = _fetch_paper(
                             doi,
                             modes={"article"},
-                            strategy=paper_fetch.FetchStrategy(),
+                            strategy=FetchStrategy(),
                             context=RuntimeContext(
                                 download_dir=Path(tmpdir),
                                 clients={
@@ -203,7 +206,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
     def test_fetch_paper_explicit_asset_profile_none_disables_scoped_provider_asset_downloads(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.test",
             query_kind="doi",
             doi="10.1126/science.test",
@@ -216,7 +219,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                 envelope = _fetch_paper(
                     resolved.query,
                     modes={"article"},
-                    strategy=paper_fetch.FetchStrategy(asset_profile="none"),
+                    strategy=FetchStrategy(asset_profile="none"),
                     context=RuntimeContext(
                         download_dir=Path(tmpdir),
                         clients={
@@ -268,7 +271,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
     def test_fetch_paper_warns_when_scoped_provider_falls_back_to_preview_images(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.preview",
             query_kind="doi",
             doi="10.1126/science.preview",
@@ -283,7 +286,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                 envelope = _fetch_paper(
                     resolved.query,
                     modes={"article"},
-                    strategy=paper_fetch.FetchStrategy(),
+                    strategy=FetchStrategy(),
                     context=RuntimeContext(
                         download_dir=Path(tmpdir),
                         clients={
@@ -347,7 +350,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
     def test_fetch_paper_accepts_preview_images_with_sufficient_dimensions(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1126/science.preview.accepted",
             query_kind="doi",
             doi="10.1126/science.preview.accepted",
@@ -362,7 +365,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                 envelope = _fetch_paper(
                     resolved.query,
                     modes={"article"},
-                    strategy=paper_fetch.FetchStrategy(),
+                    strategy=FetchStrategy(),
                     context=RuntimeContext(
                         download_dir=Path(tmpdir),
                         clients={
@@ -430,7 +433,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         )
 
     def test_probe_has_fulltext_uses_crossref_license_signal(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1000/license",
             query_kind="doi",
             doi="10.1000/license",
@@ -462,7 +465,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         self.assertEqual(result.warnings, [])
 
     def test_probe_has_fulltext_uses_crossref_fulltext_link_signal(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1000/fulltext",
             query_kind="doi",
             doi="10.1000/fulltext",
@@ -493,7 +496,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         self.assertEqual(result.evidence, ["crossref_fulltext_link"])
 
     def test_probe_has_fulltext_uses_provider_metadata_probe_signal(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -535,7 +538,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         self.assertEqual(result.evidence, ["provider_probe:elsevier"])
 
     def test_probe_has_fulltext_uses_catalog_metadata_probe_capability(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.48550/arxiv.2605.06663",
             query_kind="doi",
             doi="10.48550/arxiv.2605.06663",
@@ -565,7 +568,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         self.assertEqual(result.evidence, ["provider_probe:arxiv"])
 
     def test_probe_has_fulltext_uses_landing_page_citation_pdf_url_signal(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="https://example.test/article",
             query_kind="url",
             doi=None,
@@ -598,7 +601,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         self.assertEqual(result.evidence, ["landing_page_citation_pdf_url"])
 
     def test_probe_has_fulltext_uses_crossref_only_for_springer_signals(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1007/test",
             query_kind="doi",
             doi="10.1007/test",
@@ -630,7 +633,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                             }
                         ),
                         "springer": FixtureProvider(
-                            metadata=paper_fetch.ProviderFailure(
+                            metadata=ProviderFailure(
                                 "not_supported",
                                 "Springer metadata probe should not be used.",
                             )

@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
 from ..extraction.xml_formulas import FormulaRenderResult
-from ..models import Section, SemanticLosses
+from ..models.schema import Section, SemanticLosses
 from ..reason_codes import (
     STRUCTURED_ARTICLE_NOT_FULLTEXT,
     STRUCTURED_MISSING_BODY_SECTIONS,

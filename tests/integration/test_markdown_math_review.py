@@ -232,7 +232,7 @@ def test_reader_renders_preserved_styles_code_symbols_and_links():
 
     from bs4 import BeautifulSoup
 
-    from paper_fetch.extraction.xml_formulas import render_mathml_expression
+    from paper_fetch.extraction.mathml import render_presentation_mathml
     from paper_fetch.markdown.inline_tokens import (
         RawMarkdownToken,
         render_inline_tokens,
@@ -244,7 +244,7 @@ def test_reader_renders_preserved_styles_code_symbols_and_links():
             '<p>para<bold>form</bold>aldehyde; <italic>A</italic><italic>B</italic>; Herb*MAP*YSD; CO<inf>2</inf>; x<sup>3</sup>; <monospace>&lt;NA&gt;</monospace>; <ext-link href="https://example.org/data_file">data</ext-link>.</p>'
         )
     )
-    formula = render_mathml_expression(
+    formula = render_presentation_mathml(
         ET.fromstring(
             '<math><mi mathvariant="script">N</mi><mo>~</mo><mi>ln</mi><mfenced separators=""><mn>2</mn><mi>π</mi><mi>t</mi></mfenced></math>'
         )

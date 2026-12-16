@@ -277,7 +277,9 @@ def _normalize_mathml_latex(value: str | None) -> str:
         match = re.search(r"<\?mml2tex\s+(.*?)\?>", text, flags=re.S)
         text = match.group(1).strip() if match else text
     text = re.sub(r"\s+", " ", text)
-    text = re.sub(r"(?<=[A-Za-z0-9])\\textbackslash\\_(?=[A-Za-z0-9])", r"\\_", text)
+    text = re.sub(
+        r"(?<=[A-Za-z0-9])\\textbackslash(?:\{\})?\\_(?=[A-Za-z0-9])", r"\\_", text
+    )
     text = _normalize_texmath_empty_delimiters(text)
     text = _normalize_split_latex_identifiers(text)
     return normalize_latex(text)

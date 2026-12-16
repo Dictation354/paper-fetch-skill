@@ -42,10 +42,10 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
-from ..models import AssetProfile, Section, SourceKind
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import rewrite_markdown_asset_links
+from ..models.schema import AssetProfile, Section, SourceKind
 from ..pdf_limits import pdf_max_bytes
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall

@@ -12,13 +12,13 @@ from paper_fetch.providers.base import (
     ProviderFailure,
     RawFulltextPayload,
 )
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime import html_fetcher as fetcher
+from paper_fetch.providers.browser_runtime import html_page
+from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
     BrowserRuntimeFailure,
-    html_page,
 )
-from paper_fetch.providers.browser_runtime import html_fetcher as fetcher
 from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.runtime import RuntimeContext
 from tests.support.offline_chromium import prepared_browser

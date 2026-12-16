@@ -8,7 +8,6 @@ from paper_fetch.extraction.html.provider_rules import (
     GENERIC_HTML_RULES,
     cleanup_policy_for_profile,
     provider_html_rules,
-    require_provider_html_rules,
 )
 from paper_fetch.providers._definitions import (
     PROVIDER_DEFINITIONS,
@@ -36,11 +35,8 @@ def test_unknown_provider_html_rules_warns_and_falls_back_to_generic() -> None:
         assert provider_html_rules("missing-provider").name == GENERIC_HTML_RULES.name
 
 
-def test_require_provider_html_rules_resolves_aliases_and_rejects_unknown() -> None:
-    assert require_provider_html_rules("aaas").name == "science"
-
-    with pytest.raises(KeyError, match="Unknown provider HTML rules provider"):
-        require_provider_html_rules("missing-provider")
+def test_provider_html_rules_resolves_aliases() -> None:
+    assert provider_html_rules("aaas").name == "science"
 
 
 def test_provider_html_rules_rejects_alias_conflicts() -> None:

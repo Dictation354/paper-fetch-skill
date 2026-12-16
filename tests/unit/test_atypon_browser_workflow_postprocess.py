@@ -5,41 +5,13 @@ import unittest
 
 from paper_fetch.extraction.html.figure_links import inject_inline_figure_links
 from paper_fetch.providers.atypon_browser_workflow import (
-    extract_atypon_browser_workflow_markdown,
     rewrite_inline_figure_links,
 )
-from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
-
-WILEY_FULL_FIXTURE = golden_criteria_asset("10.1111/gcb.16414", "original.html")
-WILEY_ABBREV_FIXTURE = golden_criteria_asset("10.1111/cas.16395", "original.html")
-WILEY_METHODS_FIXTURE = golden_criteria_asset("10.1111/gcb.16455", "original.html")
-PNAS_FULL_FIXTURE = golden_criteria_asset("10.1073/pnas.2406303121", "original.html")
-PNAS_COMMENTARY_FIXTURE = golden_criteria_asset(
-    "10.1073/pnas.2317456120", "commentary.html"
-)
-SCIENCE_FORMULA_FIXTURE = golden_criteria_asset(
-    "10.1126/science.adp0212", "original.html"
-)
-SCIENCE_FRONTMATTER_FIXTURE = golden_criteria_asset(
-    "10.1126/science.abp8622", "original.html"
-)
-SCIADV_ABF8021_FIXTURE = golden_criteria_asset(
-    "10.1126/sciadv.abf8021", "original.html"
-)
-SCIADV_ABG9690_FIXTURE = golden_criteria_asset(
-    "10.1126/sciadv.abg9690", "original.html"
-)
-SCIADV_ADM9732_FIXTURE = golden_criteria_asset(
-    "10.1126/sciadv.adm9732", "original.html"
-)
+from tests.golden_criteria import golden_criteria_scenario_asset
+from tests.support._browser_workflow_deps import extract_atypon_fixture_markdown
 
 
 class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
-    def _assert_equation_blocks_are_normalized(self, markdown: str) -> None:
-        self.assertRegex(markdown, r"\*\*Equation \d+[A-Za-z]?\.\*\*\n\n\$\$\n")
-        self.assertNotRegex(markdown, r"\*\*Equation \d+[A-Za-z]?\.\*\*\$\$")
-        self.assertNotRegex(markdown, r"\$\$(?=[^\s\n])")
-
     def test_inline_figure_injection_skips_body_reference_for_existing_image_label(
         self,
     ) -> None:
@@ -71,48 +43,6 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
 
         self.assertEqual(result.count("![Figure 2]("), 1)
         self.assertNotIn("jgrd14507-fig-0002-duplicate.png", result)
-
-    def _assert_pnas_table_inline_semantics(self, markdown: str) -> None:
-        self.assertIn("TCID<sub>50</sub>", markdown)
-        self.assertIn("log<sub>10</sub> copies/mL", markdown)
-        self.assertIn("delay of length *t*<sub>d</sub> days", markdown)
-        self.assertIn("where *h*<sub>0</sub> is the baseline value", markdown)
-        self.assertIn("and *σ*<sub>h</sub> is the exponential decay rate", markdown)
-        self.assertIn("*β*(mL/FFU/d)", markdown)
-        self.assertIn("8.3 × 10<sup>–4</sup> (22.2)", markdown)
-        self.assertIn("*ρ*<sub>0</sub>(/d)", markdown)
-        self.assertIn("*K*<sub>ρ</sub>(cells)", markdown)
-        self.assertIn("*h*<sub>0</sub>", markdown)
-        self.assertIn("*σ*<sub>h</sub>(/d)", markdown)
-        self.assertNotIn("TCID50 of the virus", markdown)
-        self.assertNotIn("3 log 10 copies/mL", markdown)
-        self.assertNotIn("delay of length td days", markdown)
-        self.assertNotIn("where h0 is the baseline value", markdown)
-        self.assertNotIn("σh is the exponential decay rate", markdown)
-        self.assertNotIn("10 –4", markdown)
-        self.assertNotIn("ρ 0", markdown)
-        self.assertNotIn("K ρ", markdown)
-        self.assertNotIn("σ h", markdown)
-
-    def _extract_fixture_markdown(
-        self,
-        fixture_path,
-        source_url: str,
-        publisher: str,
-        doi: str,
-        *,
-        title: str | None = None,
-    ):
-        metadata = {"doi": doi}
-        if title:
-            metadata["title"] = title
-        html = fixture_path.read_text(encoding="utf-8")
-        return extract_atypon_browser_workflow_markdown(
-            html,
-            source_url,
-            publisher,
-            metadata=metadata,
-        )
 
     def test_rewrite_inline_figure_links_prefers_local_paths_for_existing_science_image_blocks(
         self,
@@ -421,7 +351,7 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
     def test_wiley_abbreviations_scenario_preserves_glossary_before_body(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             golden_criteria_scenario_asset(
                 "wiley_abbreviations_trailing", "original.html"
             ),

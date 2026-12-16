@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-import asyncio
-import threading
-import time
-from pathlib import Path
+import io
+import tarfile
 
-from paper_fetch.models import (
-    AcquisitionProvenance,
+from paper_fetch.acquisition import AcquisitionProvenance
+from paper_fetch.models.schema import (
     ArticleModel,
     FetchEnvelope,
     Metadata,
@@ -15,7 +13,6 @@ from paper_fetch.models import (
     TokenEstimateBreakdown,
 )
 from paper_fetch.resolve.query import ResolvedQuery
-from paper_fetch.service import HasFulltextProbeResult
 from paper_fetch.tracing import TraceContext, trace_event
 
 
@@ -102,37 +99,11 @@ def sample_resolved_query(query: str) -> ResolvedQuery:
     )
 
 
-def sample_probe_result(
-    query: str,
-    *,
-    doi: str | None = None,
-    title: str | None = None,
-    state: str = "likely_yes",
-    evidence: list[str] | None = None,
-    warnings: list[str] | None = None,
-) -> HasFulltextProbeResult:
-    return HasFulltextProbeResult(
-        query=query,
-        doi=doi or (query if query.startswith("10.") else "10.1000/example"),
-        title=title or f"Article for {query}",
-        state=state,
-        evidence=list(evidence or ["crossref_fulltext_link"]),
-        warnings=list(warnings or []),
-    )
-
-
-def write_binary(path: Path, size: int = 8) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"\x89PNG\r\n" + (b"x" * max(0, size - 6)))
-
-
-async def wait_for_threading_event(event: threading.Event, timeout: float) -> bool:
-    deadline = time.monotonic() + timeout
-    while time.monotonic() < deadline:
-        if event.is_set():
-            return True
-        await asyncio.sleep(0.01)
-    return event.is_set()
-
-
-__all__ = [name for name in globals() if not name.startswith("__")]
+def source_tar(files: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+        for name, body in files.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(body)
+            archive.addfile(info, io.BytesIO(body))
+    return buffer.getvalue()

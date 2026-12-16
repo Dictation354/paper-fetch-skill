@@ -4,10 +4,9 @@ from unittest import mock
 
 import pytest
 
-from paper_fetch import service
 from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.providers.base import ProviderClient, ProviderFailure
-from paper_fetch.providers.browser_runtime import BrowserFetchedHtml
+from paper_fetch.providers.browser_runtime.types import BrowserFetchedHtml
 from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
 from paper_fetch.providers.plos import PlosClient
 from paper_fetch.providers.science import ScienceClient
@@ -18,6 +17,7 @@ from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.rendering import save_markdown_to_disk
+from paper_fetch.workflow.types import FetchStrategy, PaperFetchFailure
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.supplementary import DOI, META, URL, XML_URL, envelope, html_page
 
@@ -365,10 +365,10 @@ def test_supplementary_metadata_failure_keeps_resolved_doi_and_collected_trace(
 
     monkeypatch.setattr(workflow, "fetch_metadata_for_resolved_query", fail)
     with RuntimeContext(env={}, clients={}) as context:
-        with pytest.raises(service.PaperFetchFailure) as caught:
+        with pytest.raises(PaperFetchFailure) as caught:
             workflow.fetch_supplementary(
                 DOI,
-                strategy=service.FetchStrategy(),
+                strategy=FetchStrategy(),
                 context=context,
                 modes={"markdown"},
             )

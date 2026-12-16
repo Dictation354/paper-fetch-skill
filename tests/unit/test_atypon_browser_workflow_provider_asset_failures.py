@@ -236,7 +236,7 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
 
 def test_source_attachment_survives_failed_download_with_its_url():
     from paper_fetch.http import HttpTransport
-    from paper_fetch.models import Section
+    from paper_fetch.models.schema import Section
     from paper_fetch.providers._payloads import build_provider_payload
     from paper_fetch.providers.science import ScienceClient
     from paper_fetch.runtime import RuntimeContext

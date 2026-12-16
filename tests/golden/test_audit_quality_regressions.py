@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.models import Quality
 from paper_fetch.models.builders import article_from_markdown
+from paper_fetch.models.schema import Quality
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.replay import build_article_from_fixture
@@ -471,7 +471,7 @@ def test_plos_original_structured_author_names_remain_separated(doi):
 def test_acs_table_graphic_counts_toward_strict_local_acceptance(
     tmp_path, missing_table
 ):
-    from paper_fetch.models import FetchEnvelope
+    from paper_fetch.models.schema import FetchEnvelope
     from paper_fetch.quality.assets import build_asset_quality_summary
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 

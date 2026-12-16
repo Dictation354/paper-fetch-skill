@@ -9,43 +9,17 @@ from typing import Any
 
 from .acquisition import AcquisitionProvenance
 from .provider_contracts import (
-    ATYPON_DEFAULT_PDF_PATH_TEMPLATES as ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
-)
-from .provider_contracts import (
-    DEFAULT_BODY_TEXT_THRESHOLDS as DEFAULT_BODY_TEXT_THRESHOLDS,
-)
-from .provider_contracts import (
-    AssetDefault as AssetDefault,
-)
-from .provider_contracts import (
-    BodyTextThresholds as BodyTextThresholds,
-)
-from .provider_contracts import (
-    MetadataProbeShortCircuit as MetadataProbeShortCircuit,
-)
-from .provider_contracts import (
-    PdfSourcePathTemplate as PdfSourcePathTemplate,
-)
-from .provider_contracts import (
-    ProviderRouteKind as ProviderRouteKind,
-)
-from .provider_contracts import (
-    ProviderRouteSpec as ProviderRouteSpec,
-)
-from .provider_contracts import (
-    ProviderRouteTransport as ProviderRouteTransport,
-)
-from .provider_contracts import (
-    ProviderSpec as ProviderSpec,
-)
-from .provider_contracts import (
-    RouteExecutionPolicy as RouteExecutionPolicy,
-)
-from .provider_contracts import (
-    _default_route_acceptance as _default_route_acceptance,
-)
-from .provider_contracts import (
-    _default_route_timeout as _default_route_timeout,
+    DEFAULT_BODY_TEXT_THRESHOLDS,
+    AssetDefault,
+    BodyTextThresholds,
+    MetadataProbeShortCircuit,
+    PdfSourcePathTemplate,
+    ProviderRouteKind,
+    ProviderRouteSpec,
+    ProviderRouteTransport,
+    ProviderSpec,
+    RouteExecutionPolicy,
+    _default_route_timeout,
 )
 from .providers._definitions import BUILTIN_PROVIDER_DEFINITIONS, PROVIDER_DEFINITIONS
 from .providers._registry import provider_bundle
@@ -191,16 +165,6 @@ def compile_route_execution_policy(
     timeout_seconds = int(route.timeout_seconds or _default_route_timeout(route))
     concurrency = int(route.concurrency or 1)
     qps = float(route.qps) if route.qps is not None else None
-    transient_categories = tuple(
-        dict.fromkeys(
-            category
-            for raw_category in route.transient_retry_categories
-            if (category := _normalize_catalog_token(raw_category))
-        )
-    )
-    wait_budget = float(route.rate_limit_wait_budget_seconds or 0.0)
-    transient_retries = int(route.transient_retries or 0)
-    rate_limit_retries = int(route.rate_limit_retries or 0)
     sensitive_headers = tuple(
         dict.fromkeys(
             header
@@ -218,10 +182,7 @@ def compile_route_execution_policy(
         concurrency=concurrency,
         qps=qps,
         minimum_interval_seconds=(1.0 / qps if qps is not None else 0.0),
-        rate_limit_wait_budget_seconds=wait_budget,
-        transient_retry_categories=transient_categories,
-        transient_retries=transient_retries,
-        rate_limit_retries=rate_limit_retries,
+        transient_retries=route.transient_retries or 0,
         acceptance_policy=route.acceptance_policy,
         asset_scope=route.asset_scope or spec.asset_default,
     )
@@ -397,14 +358,6 @@ def provider_pdf_source_path_templates(
     )
 
 
-def provider_crossref_pdf_position(provider_name: str | None) -> int:
-    return (
-        int(spec.crossref_pdf_position)
-        if (spec := _provider_spec(provider_name)) is not None
-        else 0
-    )
-
-
 def matching_provider_domain(
     provider_name: str | None, hostname: str | None
 ) -> str | None:
@@ -503,10 +456,6 @@ def browser_preflight_provider_names() -> tuple[str, ...]:
         for spec in ordered_provider_specs()
         if provider_supports_browser_preflight(spec.name)
     )
-
-
-def provider_status_order() -> tuple[str, ...]:
-    return provider_names()
 
 
 def is_official_provider(provider_name: str | None) -> bool:

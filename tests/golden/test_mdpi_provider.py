@@ -45,13 +45,6 @@ MDPI_HTML_DOIS = (
     MDPI_REFERENCES_DOI,
     *MDPI_EXTRA_STRUCTURE_DOIS,
 )
-MDPI_LANDING_URL = "https://www.mdpi.com/2077-0375/15/3/93"
-MDPI_PDF_URL = "https://www.mdpi.com/2077-0375/15/3/93/pdf"
-MDPI_XML_URL = "https://www.mdpi.com/2077-0375/15/3/93/xml"
-MDPI_TITLE = (
-    "Simulation of Carbon Dioxide Absorption in a Hollow Fiber Membrane Contactor "
-    "Under Non-Isothermal Conditions"
-)
 
 
 def _fixture_metadata(doi: str) -> dict[str, object]:
@@ -204,17 +197,6 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
         final_markdown = article.to_ai_markdown()
         self.assertEqual(final_markdown.count("$CO_{2}$"), 2)
         self.assertNotIn("[Formula unavailable]", final_markdown)
-
-    def _metadata(self) -> dict[str, object]:
-        return {
-            "doi": MDPI_STRUCTURE_DOI,
-            "title": MDPI_TITLE,
-            "landing_page_url": MDPI_LANDING_URL,
-            "fulltext_links": [
-                {"url": MDPI_XML_URL, "content_type": "application/xml"},
-                {"url": MDPI_PDF_URL, "content_type": "application/pdf"},
-            ],
-        }
 
     def test_mdpi_structure_fixture_markdown(self) -> None:
         markdown, extraction = _extract_fixture_markdown(MDPI_STRUCTURE_DOI)

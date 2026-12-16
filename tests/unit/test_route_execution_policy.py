@@ -108,13 +108,10 @@ def test_compiler_unifies_hosts_and_runtime_route_fields() -> None:
     assert "copernicus.org" in copernicus.hosts
     assert copernicus.acceptance_policy == "structured_xml_body"
     assert copernicus.asset_scope == "body"
-    assert copernicus.asset_concurrency_cap == copernicus.concurrency
-    assert "dns_error" in copernicus.transient_retry_categories
-    assert "temporary_dns" not in copernicus.transient_retry_categories
     assert arxiv.timeout_seconds == 60
     assert arxiv.qps == 1
     assert arxiv.minimum_interval_seconds == 1.0
-    assert arxiv.retry_on_transient is True
+    assert arxiv.transient_retries == 2
 
 
 def test_every_fulltext_route_compiles_to_240_seconds() -> None:

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from .acquisition import AcquisitionTransport
@@ -58,15 +58,12 @@ class ProviderRouteSpec:
     timeout_seconds: int | None = None
     concurrency: int | None = None
     qps: float | None = None
-    rate_limit_wait_budget_seconds: float | None = None
-    transient_retry_categories: tuple[str, ...] = ()
     hosts: tuple[str, ...] = ()
     acceptance_policy: str | None = None
     asset_scope: AssetDefault | None = None
     notes: str | None = None
     transport: ProviderRouteTransport | None = None
     transient_retries: int | None = None
-    rate_limit_retries: int | None = None
 
     def __post_init__(self) -> None:
         if self.browser_required and self.browser_optional:
@@ -106,15 +103,6 @@ class ProviderRouteSpec:
             raise ValueError("Route qps must be positive.")
         if self.transient_retries is not None and self.transient_retries < 0:
             raise ValueError("Route transient_retries must be non-negative.")
-        if self.rate_limit_retries is not None and self.rate_limit_retries < 0:
-            raise ValueError("Route rate_limit_retries must be non-negative.")
-        if (
-            self.rate_limit_wait_budget_seconds is not None
-            and self.rate_limit_wait_budget_seconds < 0
-        ):
-            raise ValueError(
-                "Route rate_limit_wait_budget_seconds must be non-negative."
-            )
 
 
 @dataclass(frozen=True)
@@ -181,28 +169,9 @@ class ProviderSpec:
                     or _default_route_timeout(route),
                     concurrency=route.concurrency
                     or (1 if route.browser_required or route.browser_optional else 2),
-                    rate_limit_wait_budget_seconds=(
-                        route.rate_limit_wait_budget_seconds
-                        if route.rate_limit_wait_budget_seconds is not None
-                        else 5.0
-                    ),
-                    transient_retry_categories=(
-                        route.transient_retry_categories
-                        or (
-                            "timeout",
-                            "connection_reset",
-                            "connection_closed",
-                            "dns_error",
-                        )
-                    ),
                     transient_retries=(
                         route.transient_retries
                         if route.transient_retries is not None
-                        else 2
-                    ),
-                    rate_limit_retries=(
-                        route.rate_limit_retries
-                        if route.rate_limit_retries is not None
                         else 2
                     ),
                     acceptance_policy=route.acceptance_policy
@@ -235,9 +204,6 @@ class ProviderSpec:
             self.sources[0],
         )
 
-    def to_dict(self) -> dict[str, object]:
-        return asdict(self)
-
 
 @dataclass(frozen=True)
 class RouteExecutionPolicy:
@@ -257,24 +223,9 @@ class RouteExecutionPolicy:
     concurrency: int
     qps: float | None
     minimum_interval_seconds: float
-    rate_limit_wait_budget_seconds: float
-    transient_retry_categories: tuple[str, ...]
     transient_retries: int
-    rate_limit_retries: int
     acceptance_policy: str | None
     asset_scope: AssetDefault
-
-    @property
-    def retry_on_transient(self) -> bool:
-        return bool(self.transient_retry_categories and self.transient_retries)
-
-    @property
-    def retry_on_rate_limit(self) -> bool:
-        return bool(self.rate_limit_wait_budget_seconds and self.rate_limit_retries)
-
-    @property
-    def asset_concurrency_cap(self) -> int:
-        return self.concurrency
 
 
 def _default_route_timeout(route: ProviderRouteSpec) -> int:

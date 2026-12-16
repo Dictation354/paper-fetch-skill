@@ -7,23 +7,14 @@ from unittest.mock import Mock
 import pytest
 
 from paper_fetch import cli, service
-from paper_fetch.cli import commands, fetch_runner
-from paper_fetch.delivery import contracts
-from paper_fetch.delivery import manifest_io as delivery_io
-from paper_fetch.http import RequestCancelledError
 from paper_fetch.providers.browser_runtime import api, preparation
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import resolution
-from tests.support.fetch_fixtures import sample_article, sample_resolved_query
-
-_PREPARE_FETCH_BROWSER = preparation.FetchBrowserPreparation.prepare
+from tests.support.fetch_fixtures import sample_article
 
 
 @pytest.fixture
 def prepare(monkeypatch):
-    monkeypatch.setattr(
-        preparation.FetchBrowserPreparation, "prepare", _PREPARE_FETCH_BROWSER
-    )
     check = Mock(return_value=None)
     monkeypatch.setattr(
         preparation, "package_versions", lambda: preparation.BROWSER_PACKAGE_PINS
@@ -32,49 +23,16 @@ def prepare(monkeypatch):
     return check
 
 
-def _http_article(prepare):
-    def fetch(*_args, **_kwargs):
-        assert prepare.call_count == 0
-        return sample_article()
-
-    return fetch
-
-
-def test_cli_batch_prepares_before_scheduling_and_children_inherit(
-    prepare, monkeypatch, tmp_path
-):
-    def fetch_article(query, **_kwargs):
-        article = sample_article()
-        article.doi = query
-        return article
-
-    monkeypatch.setattr(service, "fetch_article", fetch_article)
-
-    def fetch(_args, *, context, query, **_kwargs):
-        result = service.fetch_paper(query, context=context)
-        context.prepare_fetch_browser()
-        return delivery_io.SingleFetchResult(result)
-
-    monkeypatch.setattr(
-        resolution,
-        "resolve_paper",
-        lambda query, **kwargs: sample_resolved_query(query),
-    )
-    monkeypatch.setattr(fetch_runner, "_run_single_fetch_with_context", fetch)
-    command = commands.BatchFetchCommand(
-        queries=("10.1000/one", "10.1000/two"),
-        options=contracts.FetchExecutionOptions(artifact_mode="none"),
-        batch_concurrency=2,
-    )
-    assert (
-        fetch_runner.run_batch_fetch(
-            command,
-            output_dir=tmp_path,
-            runtime_env={},
-        )
-        == 0
-    )
-    assert prepare.call_count == 2
+def test_batch_children_share_preparation_and_recheck_invalid_results():
+    check = Mock(side_effect=["first", "repaired"])
+    with RuntimeContext(env={}) as parent, parent.fetch_browser_preparation():
+        children = [parent.new_request_context(), parent.new_request_context()]
+        for child in children:
+            with child, child.fetch_browser_preparation():
+                scope = preparation.fetch_browser_preparation.get()
+                assert scope.run("browser", check) == "first"
+        check.assert_called_once()
+        assert scope.run("browser", check, valid=lambda _: False) == "repaired"
 
 
 @pytest.mark.parametrize("skip", ["core", "custom"])
@@ -94,29 +52,8 @@ def test_fetch_skips_managed_update_for_core_and_custom_executable(
     prepare.assert_not_called()
 
 
-def test_preparation_failure_can_retry_at_next_launch(prepare, monkeypatch):
-    prepare.side_effect = RuntimeError("runtime unavailable")
-    with RuntimeContext(env={}) as context:
-        with context.fetch_browser_preparation():
-            with pytest.raises(RuntimeError, match="runtime unavailable"):
-                context.prepare_fetch_browser()
-            with context.fetch_browser_preparation():
-                with pytest.raises(RuntimeError, match="runtime unavailable"):
-                    context.prepare_fetch_browser()
-    assert prepare.call_count == 2
-
-
-def test_request_cancellation_during_preparation_propagates(prepare):
-    prepare.side_effect = RequestCancelledError("cancelled")
-    with RuntimeContext(env={}) as context:
-        with context.fetch_browser_preparation():
-            with pytest.raises(RequestCancelledError):
-                context.prepare_fetch_browser()
-    assert preparation.fetch_browser_preparation.get() is None
-
-
 def test_static_status_resolve_and_help_do_not_prepare(prepare, monkeypatch):
-    from paper_fetch.providers.browser_runtime import probe_runtime_status
+    from paper_fetch.providers.browser_runtime.api import probe_runtime_status
 
     monkeypatch.setattr(resolution, "resolve_paper", lambda *_a, **_kw: None)
     with RuntimeContext(env={}) as context:

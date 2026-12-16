@@ -1,6 +1,10 @@
 from __future__ import annotations
 
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
+from paper_fetch.providers.browser_workflow.fetchers import (
+    _SharedBrowserImageDocumentFetcher,
+)
 from paper_fetch.runtime import RuntimeContext
 from tests.support._atypon_browser_workflow_provider_support import *
 
@@ -198,7 +202,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 browser_context_seed={},
             )
             mocked_fetch = mock.Mock(
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url=figure_page_url,
                     final_url=figure_page_url,
                     html=(
@@ -397,12 +401,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
         # therefore intentionally skipped.
         mocked_image_builder.assert_called_once()
         mocked_file_builder.assert_called_once()
-        self.assertTrue(
-            mocked_image_builder.call_args.kwargs["use_runtime_shared_browser"]
-        )
-        self.assertTrue(
-            mocked_file_builder.call_args.kwargs["use_runtime_shared_browser"]
-        )
         self.assert_direct_asset_attempted(transport)
         shared_image_fetcher.assert_called_once()
         shared_file_fetcher.assert_called_once()
@@ -475,7 +473,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                     new=new_private_context,
                 ),
                 mock.patch.object(
-                    browser_workflow._SharedBrowserImageDocumentFetcher,
+                    _SharedBrowserImageDocumentFetcher,
                     "_fetch_with_page",
                     return_value={
                         "status_code": 200,
@@ -586,7 +584,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    return_value=browser_runtime.BrowserFetchedHtml(
+                    return_value=browser_types.BrowserFetchedHtml(
                         source_url=figure_page_url,
                         final_url=figure_page_url,
                         html=(
@@ -682,7 +680,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 browser_context_seed=seed,
             )
             mocked_fetch = mock.Mock(
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url=figure_page_url,
                     final_url=figure_page_url,
                     html=(

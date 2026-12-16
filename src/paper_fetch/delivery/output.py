@@ -18,13 +18,13 @@ from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
 )
-from ..models import FetchEnvelope
+from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..runtime import RuntimeContext
-from ..service import PaperFetchFailure
 from ..workflow.acceptance import IdentityAcceptanceStatus, evaluate_fetch_acceptance
 from ..workflow.rendering import rewrite_markdown_asset_links, save_markdown_to_disk
+from ..workflow.types import PaperFetchFailure
 from .contracts import (
     FetchExecutionOptions,
     FetchOutputConflict,

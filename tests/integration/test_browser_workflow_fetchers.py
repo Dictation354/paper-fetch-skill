@@ -9,8 +9,6 @@ from paper_fetch.providers.browser_workflow.fetchers import file as file_fetcher
 from paper_fetch.providers.browser_workflow.fetchers import image as image_fetchers
 from tests.support.offline_chromium import prepared_browser
 
-TEST_CDP_ENDPOINT = "ws://127.0.0.1:9222/devtools/browser/test"
-
 
 @pytest.mark.browser
 def test_wiley_picture_uses_loaded_target_at_both_viewports(monkeypatch):
@@ -248,7 +246,7 @@ def test_tandf_image_navigation_preserves_response_bytes_without_dom_event_wait(
     tmp_path,
 ):
 
-    from paper_fetch.providers.browser_runtime import BrowserRuntimeConfig
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
     from tests.support.wiley_page_assets import png_bytes
 
     target = "https://example.test/full.png"
@@ -300,7 +298,7 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
     from pathlib import Path
 
     from paper_fetch.providers.base import ProviderContent
-    from paper_fetch.providers.browser_runtime import BrowserRuntimeConfig
+    from paper_fetch.providers.browser_runtime.types import BrowserRuntimeConfig
     from paper_fetch.providers.pnas import PnasClient
     from paper_fetch.runtime import RuntimeContext
     from paper_fetch.targeted_assets import (

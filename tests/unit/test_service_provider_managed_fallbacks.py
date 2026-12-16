@@ -6,7 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from paper_fetch import service as paper_fetch
+from paper_fetch.errors import ProviderFailure
 from paper_fetch.providers import (
     elsevier as elsevier_provider,
 )
@@ -18,6 +18,7 @@ from paper_fetch.providers.base import (
     ProviderContent,
     RawFulltextPayload,
 )
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from tests.support._paper_fetch_support import (
@@ -101,7 +102,7 @@ def _metadata_only_article_factory(source: str):
 
 class ProviderManagedFallbackServiceTests(unittest.TestCase):
     def test_elsevier_provider_failure_skips_generic_html_fallback(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test",
             query_kind="doi",
             doi="10.1016/test",
@@ -115,10 +116,10 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 allow_downloads=False,
                 clients={
                     "elsevier": FixtureProvider(
-                        metadata=paper_fetch.ProviderFailure(
+                        metadata=ProviderFailure(
                             "not_supported", "No official metadata."
                         ),
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_result", "Elsevier provider failed."
                         ),
                     ),
@@ -153,7 +154,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
     def test_elsevier_xml_unusable_then_pdf_success_returns_fulltext_without_generic_html_fallback(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test-pdf-success",
             query_kind="doi",
             doi="10.1016/test-pdf-success",
@@ -269,7 +270,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
     def test_elsevier_xml_and_pdf_failures_return_metadata_only_without_generic_html_fallback(
         self,
     ) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test-pdf-fail",
             query_kind="doi",
             doi="10.1016/test-pdf-fail",
@@ -331,7 +332,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 mock.patch.object(
                     client,
                     "_fetch_official_pdf_payload",
-                    side_effect=paper_fetch.ProviderFailure(
+                    side_effect=ProviderFailure(
                         "no_result",
                         "Elsevier official PDF representation is not available.",
                     ),
@@ -376,7 +377,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         )
 
     def test_springer_provider_failure_skips_generic_html_fallback(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1038/test",
             query_kind="doi",
             doi="10.1038/test",
@@ -390,10 +391,10 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 allow_downloads=False,
                 clients={
                     "springer": FixtureProvider(
-                        metadata=paper_fetch.ProviderFailure(
+                        metadata=ProviderFailure(
                             "not_supported", "No official metadata."
                         ),
-                        raw_error=paper_fetch.ProviderFailure(
+                        raw_error=ProviderFailure(
                             "no_result", "Springer provider failed."
                         ),
                     ),
@@ -458,7 +459,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
 
         for provider_name, (source_name, doi, landing_url) in provider_cases.items():
             with self.subTest(provider=provider_name):
-                resolved = paper_fetch.ResolvedQuery(
+                resolved = ResolvedQuery(
                     query=doi,
                     query_kind="doi",
                     doi=doi,
@@ -503,7 +504,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         allow_downloads=False,
                         clients={
                             provider_name: FixtureProvider(
-                                metadata=paper_fetch.ProviderFailure(
+                                metadata=ProviderFailure(
                                     "not_supported", "No official metadata."
                                 ),
                                 raw_payload=raw_payload,
@@ -571,7 +572,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
 
         for provider_name, (source_name, doi, landing_url) in provider_cases.items():
             with self.subTest(provider=provider_name):
-                resolved = paper_fetch.ResolvedQuery(
+                resolved = ResolvedQuery(
                     query=doi,
                     query_kind="doi",
                     doi=doi,
@@ -614,7 +615,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                         allow_downloads=False,
                         clients={
                             provider_name: FixtureProvider(
-                                metadata=paper_fetch.ProviderFailure(
+                                metadata=ProviderFailure(
                                     "not_supported", "No official metadata."
                                 ),
                                 raw_payload=raw_payload,
@@ -644,7 +645,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 )
 
     def test_elsevier_pdf_route_skips_asset_downloads(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1016/test-pdf-assets",
             query_kind="doi",
             doi="10.1016/test-pdf-assets",
@@ -698,7 +699,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 mock.patch.object(
                     provider_client,
                     "fetch_metadata",
-                    side_effect=paper_fetch.ProviderFailure(
+                    side_effect=ProviderFailure(
                         "not_supported", "No official metadata."
                     ),
                 ),
@@ -734,7 +735,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         )
 
     def test_springer_pdf_route_skips_asset_downloads(self) -> None:
-        resolved = paper_fetch.ResolvedQuery(
+        resolved = ResolvedQuery(
             query="10.1038/test-pdf",
             query_kind="doi",
             doi="10.1038/test-pdf",
@@ -787,7 +788,7 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 mock.patch.object(
                     provider_client,
                     "fetch_metadata",
-                    side_effect=paper_fetch.ProviderFailure(
+                    side_effect=ProviderFailure(
                         "not_supported", "No official metadata."
                     ),
                 ),

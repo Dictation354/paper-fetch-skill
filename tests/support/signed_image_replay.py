@@ -45,16 +45,18 @@ def extract_signed_fixture_payload(row, path, transport, output_dir):
         )
         metadata = diagnostics.get("metadata") or metadata
         with RuntimeContext(env={}, transport=transport) as context:
-            profile = {"client": client, "context": context, "asset_profile": "body"}
+            assets = None
             if diagnostics.get("extracted_assets"):
-                profile["assets"] = diagnostics["extracted_assets"]
+                assets = diagnostics["extracted_assets"]
             plan = plan_browser_asset_download(
                 article_id=row["doi"],
                 output_dir=output_dir,
                 html_text=text,
                 source_url=row["source_url"],
-                profile=profile,
-                deps=client.deps,
+                client=client,
+                context=context,
+                asset_profile="body",
+                assets=assets,
             )
         assets = plan.body_assets
         cb = plan.candidate_builder

@@ -11,16 +11,7 @@ from paper_fetch.providers.plos import (
 from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
 
 STRUCTURE_DOI = "10.1371/journal.pone.0263725"
-TABLE_DOI = "10.1371/journal.pone.0304873"
-FORMULA_DOI = "10.1371/journal.pone.0126635"
-FIGURE_DOI = "10.1371/journal.pone.0015338"
-SUPPLEMENTARY_DOI = "10.1371/journal.pone.0218513"
-REFERENCES_DOI = "10.1371/journal.pone.0026949"
-PDF_FALLBACK_DOI = "10.1371/journal.pbio.0040298"
 STRUCTURE_XML_URL = "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0263725&type=manuscript"
-FIGURE_XML_URL = "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0015338&type=manuscript"
-PDF_FALLBACK_XML_URL = "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0040298&type=manuscript"
-PDF_FALLBACK_URL = "https://journals.plos.org/plosbiology/article/file?id=10.1371/journal.pbio.0040298&type=printable"
 
 
 def test_unknown_plos_journal_code_uses_canonical_metadata_route() -> None:

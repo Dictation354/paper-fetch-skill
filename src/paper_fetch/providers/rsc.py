@@ -27,7 +27,7 @@ from ..rsc_url import (
 )
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from . import _rsc_html, browser_workflow
+from . import _rsc_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import RawFulltextPayload
@@ -37,9 +37,11 @@ from .browser_runtime.api import (
     load_runtime_config,
 )
 from .browser_runtime.types import BrowserHtmlReadiness, BrowserRuntimeFailure
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _DEFINITION = PROVIDER_DEFINITIONS["rsc"]
-_PROFILE = browser_workflow.ProviderBrowserProfile(
+_PROFILE = ProviderBrowserProfile(
     catalog=_DEFINITION.catalog,
     fallback_author_extractor=None,
     html_readiness=BrowserHtmlReadiness(
@@ -121,7 +123,7 @@ def resolve_article_page(
     return None
 
 
-def _article_urls(metadata: ProviderMetadata) -> list[str]:
+def _article_urls(metadata: Mapping[str, Any]) -> list[str]:
     return list(
         filter(
             None,
@@ -133,7 +135,7 @@ def _article_urls(metadata: ProviderMetadata) -> list[str]:
     )
 
 
-class RscClient(browser_workflow.BrowserWorkflowClient):
+class RscClient(BrowserWorkflowClient):
     name = _DEFINITION.catalog.name
     profile = _PROFILE
 
@@ -148,7 +150,7 @@ class RscClient(browser_workflow.BrowserWorkflowClient):
             doi, {**metadata, "doi": normalize_doi(doi)}, context=context
         )
 
-    def html_candidates(self, doi: str, metadata: ProviderMetadata) -> list[str]:
+    def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         doi = normalize_doi(doi)
         urls = [
             article

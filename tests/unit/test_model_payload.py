@@ -3,8 +3,8 @@ from __future__ import annotations
 import json
 import unittest
 
-from paper_fetch.models import Asset
 from paper_fetch.models.codec import article_from_payload, envelope_from_payload
+from paper_fetch.models.schema import Asset
 from paper_fetch.tracing import TraceContext, trace_event
 from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support.fetch_fixtures import sample_envelope

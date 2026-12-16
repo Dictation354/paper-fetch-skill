@@ -9,7 +9,6 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, cast
 
 from ...extraction.html._metadata import parse_html_metadata
-from ...extraction.html.assets import extract_scoped_html_assets
 from ...extraction.html.signals import (
     HtmlExtractionFailure,
     html_failure_message,
@@ -17,7 +16,6 @@ from ...extraction.html.signals import (
 )
 from ...http import diagnostic_url_payload
 from ...metadata.types import ProviderMetadata
-from ...models import AssetProfile
 from ...page_diagnostics import (
     PageDiagnosticRequest,
     capture_page_diagnostic,
@@ -45,16 +43,14 @@ from ..atypon_browser_workflow import (
     rewrite_inline_figure_links,
 )
 from ..base import ProviderContent, RawFulltextPayload
-from ..browser_runtime import (
-    BrowserFetchedHtml,
-    BrowserHtmlFetchOptions,
-    BrowserRuntimeFailure,
-    merge_browser_context_seeds,
-)
 from ..browser_runtime.api import fetch_html_with_browser
+from ..browser_runtime.seed import merge_browser_context_seeds
 from ..browser_runtime.types import (
     BROWSER_BODY_READINESS_SECONDS,
     DEFAULT_BROWSER_RUNTIME_WAIT_SECONDS,
+    BrowserFetchedHtml,
+    BrowserHtmlFetchOptions,
+    BrowserRuntimeFailure,
 )
 from .fetchers.context import runtime_article_page_session
 from .shared import normalize_browser_url
@@ -304,40 +300,6 @@ def _cached_browser_workflow_markdown(
             copy_value=True,
         )
     return str(markdown_text or ""), dict(extraction or {})
-
-
-def _cached_browser_workflow_assets(
-    client: BrowserWorkflowClient,
-    html_text: str,
-    source_url: str,
-    *,
-    asset_profile: AssetProfile,
-    context: RuntimeContext,
-    scoped_asset_extractor: Callable[
-        ..., list[dict[str, Any]]
-    ] = extract_scoped_html_assets,
-) -> list[dict[str, Any]]:
-    key = context.build_parse_cache_key(
-        provider=client.name,
-        role="browser_workflow_assets",
-        source=source_url,
-        body=html_text,
-        parser="BeautifulSoup:browser_workflow_assets",
-        config={"publisher": client.name, "asset_profile": asset_profile},
-    )
-
-    def extract_assets() -> list[dict[str, Any]]:
-        body_asset_html, supplementary_asset_html = client.extract_asset_html_scopes(
-            html_text, source_url
-        )
-        return scoped_asset_extractor(
-            body_asset_html,
-            source_url,
-            asset_profile=asset_profile,
-            supplementary_html_text=supplementary_asset_html,
-        )
-
-    return context.get_or_set_parse_cache(key, extract_assets, copy_value=True)
 
 
 def _browser_workflow_html_payload(
@@ -656,7 +618,6 @@ def _fetch_browser_html_payload(
 
 __all__ = [
     "_browser_workflow_html_payload",
-    "_cached_browser_workflow_assets",
     "_cached_browser_workflow_markdown",
     "_fetch_browser_html_payload",
     "extract_atypon_browser_workflow_markdown",

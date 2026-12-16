@@ -102,7 +102,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Increment when extraction changes invalidate previously cached articles.
-EXTRACTION_REVISION = 42
+EXTRACTION_REVISION = 43
 
 
 @dataclass
@@ -375,7 +375,6 @@ class RenderOptions:
 @dataclass(frozen=True)
 class RenderedBlock:
     lines: tuple[str, ...]
-    normalized_text: str
     token_estimate: int
 
 

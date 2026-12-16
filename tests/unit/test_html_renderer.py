@@ -6,7 +6,6 @@ from markdown_it import MarkdownIt
 
 from paper_fetch.extraction.html.renderer import (
     render_html_markdown,
-    render_provider_html_fragment,
 )
 
 
@@ -25,25 +24,27 @@ def test_render_html_markdown_applies_shared_cleaning_and_postprocess() -> None:
     assert "## Data availability" in markdown
 
 
-def test_render_provider_html_fragment_returns_markdown_and_sidecars() -> None:
-    rendered = render_provider_html_fragment(
-        """
-        <section class="abstract"><h2>Abstract</h2><p>Short summary.</p></section>
-        <section><h2>Results</h2><p>Body text with enough structure.</p></section>
-        """,
-        "https://example.test/article",
-        title="Example Article",
-        trafilatura_backend=None,
+def test_selected_fragment_markdown_and_sidecars() -> None:
+    from tests.support._atypon_browser_workflow_provider_support import (
+        science_section_payload,
     )
 
-    payload = rendered.to_payload()
-
-    assert "## Results" in rendered.markdown_text
-    assert payload["markdown_text"] == rendered.markdown_text
-    assert rendered.container_tag == "article"
-    assert rendered.container_text_length and rendered.container_text_length > 0
-    assert any(item["heading"] == "Results" for item in rendered.section_hints)
-    assert any(item["heading"] == "Abstract" for item in rendered.abstract_sections)
+    fragment = """
+        <section class="abstract"><h2>Abstract</h2><p>Short summary.</p></section>
+        <section><h2>Results</h2><p>Body text with enough structure.</p></section>
+    """
+    soup = BeautifulSoup(f"<article>{fragment}</article>", "html.parser")
+    markdown = render_html_markdown(
+        fragment,
+        "https://example.test/article",
+        cleaned_html=True,
+        trafilatura_backend=None,
+    )
+    assert "## Results" in markdown
+    _, payload = science_section_payload(soup)
+    hints = payload["section_hints"]
+    assert any(item["heading"] == "Results" for item in hints)
+    assert any(item["heading"] == "Abstract" for item in payload["abstract_sections"])
 
 
 def test_selected_fragment_preserves_prose_with_action_labels_and_unknown_wrappers():
@@ -52,14 +53,16 @@ def test_selected_fragment_preserves_prose_with_action_labels_and_unknown_wrappe
         "<p>Opening observation (ref.).</p><aside hidden><p>Learn more</p></aside>"
         '<p><span id="navigation-error">Closing</span> observation.</p></section>'
     )
-    rendered = render_provider_html_fragment(fragment, "https://example.test/article")
+    rendered = render_html_markdown(
+        fragment, "https://example.test/article", cleaned_html=True
+    )
     expected = [
         "## Permissions",
         "Opening observation (ref.).",
         "Learn more",
         "Closing observation.",
     ]
-    assert rendered.markdown_text.split("\n\n") == expected
+    assert rendered.split("\n\n") == expected
     fallback = render_html_markdown(
         f"<article>{fragment}</article>",
         "https://example.test/article",

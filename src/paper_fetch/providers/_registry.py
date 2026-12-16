@@ -92,13 +92,10 @@ class BrowserAssetPolicy:
     supplement_control_scope: str | None = None
     supplement_prefer_visible: bool = False
     figure_page_ready_selector: str | None = None
-    figure_page_wait_seconds: float = 2
     figure_page_requires_caller_thread: bool = False
     retry_supplementary: bool = True
     annotate_preview: PreviewAssetAnnotator | None = None
-    preview_uses_merged_failures: bool = False
     retry_policy: AssetRetryPolicy | None = None
-    exact_retry_identity: bool = False
     small_formula_images: bool = False
     target_match_kinds: tuple[str, ...] = ()
     wait_for_target_image: bool = False

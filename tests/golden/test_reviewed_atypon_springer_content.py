@@ -378,7 +378,8 @@ def test_ams_full_boundary_layer_water_equation_and_table_bitmap_boundary():
     soup, _, markdown = _review("10.1175/jamc-d-24-0048.1")
     original = soup.select_one('#contentRoot .formula script[type="math/mml"]')
     assert original is not None and "<msubsup><mo>∫</mo>" in original.string
-    expected = r"\text{BLPW} = \frac{1}{\rho_{w}}\int_{z_{\text{sfc}}}^{z_{b}}\rho q_{\upsilon}dz = \frac{-1}{\rho_{w}g}\int_{p_{s}}^{p_{b}}q_{\upsilon}dp(\text{in mm}),"
+    assert "<mtext>in\u2009mm</mtext>" in original.string
+    expected = r"\text{BLPW} = \frac{1}{\rho_{w}}\int_{z_{\text{sfc}}}^{z_{b}}\rho q_{\upsilon}dz = \frac{-1}{\rho_{w}g}\int_{p_{s}}^{p_{b}}q_{\upsilon}dp(\text{in\,mm}),"
 
     # Ignore renderer-only grouping braces/delimiter sizing; retain the complete
     # ordered operator/operand/subscript/superscript token sequence.

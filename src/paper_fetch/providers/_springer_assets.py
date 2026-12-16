@@ -14,6 +14,7 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from ..config import resolve_asset_download_concurrency
+from ..extraction.html._runtime import decode_html
 from ..extraction.html.assets import (
     FIGURE_KIND,
     FULL_SIZE_IMAGE_ATTRS,
@@ -34,7 +35,10 @@ from ..extraction.html.assets import (
 from ..extraction.html.assets import (
     extract_supplementary_assets as extract_generic_supplementary_assets,
 )
-from ..extraction.html.assets.figures import _direct_image_link
+from ..extraction.html.assets.figures import (
+    _direct_image_link,
+    extract_full_size_figure_image_url,
+)
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.semantics import normalize_section_title
 from ..extraction.html.shared import ordered_image_scope, source_selector
@@ -61,8 +65,6 @@ from ._springer_dom import (
     _springer_table_image_candidate_urls,
     _springer_table_image_roots,
     _springer_table_meta_image_urls,
-    decode_html,
-    extract_full_size_figure_image_url,
     promote_springer_media_url_to_full_size,
 )
 
@@ -614,7 +616,9 @@ def figure_download_candidates(
                 content_type=header_value(response.get("headers"), "content-type"),
             )
             page_url = str(response["url"] or figure_page_url)
-            full_size_url = extract_full_size_figure_image_url(page_html, page_url)
+            full_size_url = extract_full_size_figure_image_url(
+                page_html, page_url, promote=promote_springer_media_url_to_full_size
+            )
             if full_size_url:
                 candidates.append(full_size_url)
         except Exception:
@@ -622,13 +626,7 @@ def figure_download_candidates(
     if preview_url:
         candidates.append(preview_url)
 
-    deduped: list[str] = []
-    seen: set[str] = set()
-    for candidate in candidates:
-        if candidate and candidate not in seen:
-            seen.add(candidate)
-            deduped.append(candidate)
-    return deduped
+    return list(dict.fromkeys(candidates))
 
 
 def download_assets_for_springer(

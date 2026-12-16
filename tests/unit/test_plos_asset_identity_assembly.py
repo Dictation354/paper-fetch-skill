@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope, Quality
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.plos import PlosClient
 from paper_fetch.quality.assets import build_asset_quality_summary

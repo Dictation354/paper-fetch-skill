@@ -8,7 +8,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from ..artifacts import ArtifactStore
 from ..metadata.types import ProviderMetadata
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..runtime import RuntimeContext
 from .base import (
     ProviderFetchResult,

@@ -18,7 +18,7 @@ from . import _ieee_html as ieee_html
 from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
 from .base import ProviderFailure
-from .browser_runtime import BrowserRuntimeConfig, BrowserRuntimeFailure
+from .browser_runtime.types import BrowserRuntimeConfig, BrowserRuntimeFailure
 
 
 def _playwright_timeout_error() -> type[Exception]:

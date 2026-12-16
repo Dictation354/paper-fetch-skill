@@ -34,9 +34,9 @@ from ..http.body import looks_like_html, response_body_bytes
 from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
 from ..journal_routes import provider_journal_mapping
-from ..models import AssetProfile, SourceKind
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import AssetProfile, SourceKind
 from ..provider_catalog import (
     provider_body_text_thresholds,
     provider_pdf_path_templates,

@@ -216,7 +216,7 @@ def test_markdown_contract_formula_fixture() -> None:
     assert "consensus to $" in markdown
     assert r"}{\overset{\sim}{X}}_{t - 1}e_{t}" not in markdown
     # The captured mtext literally contains a backslash followed by NBSP.
-    assert r"\text{and\textbackslash~}" in markdown
+    assert r"\text{and\textbackslash{}~}" in markdown
     assert "Atand" not in markdown
     assert "εinot" not in markdown
     assert "- —" not in markdown

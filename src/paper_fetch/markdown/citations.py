@@ -34,15 +34,6 @@ PARENTHETICAL_CITATION_PATTERN = re.compile(r"\((?P<inner>[^()\n]{1,160})\)")
 ADJACENT_SENTINEL_RUN_PATTERN = re.compile(
     rf"{re.escape(NUMERIC_CITATION_SENTINEL_PREFIX)}[^@\n]+@@(?:\s*[,–-]\s*{re.escape(NUMERIC_CITATION_SENTINEL_PREFIX)}[^@\n]+@@)+"
 )
-COMMON_LABEL_PATTERN = re.compile(
-    r"\b((?:Fig|Figs|Tab|Tabs|Eq|Eqs|Ref|Refs))\.?\s+(\d+[A-Za-z]?)\b",
-    flags=re.IGNORECASE,
-)
-# Tuple wrappers are intentional extension points for provider-specific
-# additions such as Springer/Nature Extended Data labels and source-data lines.
-COMMON_LABEL_PATTERNS = (COMMON_LABEL_PATTERN,)
-COMMON_FIGURE_LINE_PATTERN = re.compile(r"(?im)^fig\.\s*[a-z0-9.-]+:.*$")
-COMMON_FIGURE_LINE_PATTERNS = (COMMON_FIGURE_LINE_PATTERN,)
 
 
 def numeric_citation_payload(text: str) -> str | None:
@@ -50,8 +41,6 @@ def numeric_citation_payload(text: str) -> str | None:
     if not normalized:
         return None
     parts = [part.strip() for part in normalized.split(",")]
-    if not parts:
-        return None
     rendered_parts: list[str] = []
     for part in parts:
         if not part:
@@ -194,15 +183,7 @@ def normalize_inline_citation_markdown(text: str) -> str:
     normalized = _normalize_inline_token_lines(normalized)
     normalized = NUMERIC_CITATION_SENTINEL_PATTERN.sub(render_sentinel, normalized)
     normalized = normalize_inline_sup_sub_tag_bodies(normalized)
-    normalized = re.sub(
-        r"(</(?:sub|sup)>)\s+([,;:?]|\.(?!\d)|!(?!\[))", r"\1\2", normalized
-    )
-    normalized = re.sub(r"\s+([,;:?]|\.(?!\d)|!(?!\[))", r"\1", normalized)
-    normalized = re.sub(r"([(\[])\s+", r"\1", normalized)
-    normalized = re.sub(r"\s+([)\]])", r"\1", normalized)
-    normalized = re.sub(r"\n{3,}", "\n\n", normalized)
-    normalized = re.sub(r"[ \t]+\n", "\n", normalized)
-    return _restore_markdown_content(normalized.strip(), protected)
+    return _finish_citation_cleanup(normalized, protected)
 
 
 def is_citation_text(text: str) -> bool:
@@ -292,34 +273,11 @@ def numeric_citation_payload_from_html_node(
     return None
 
 
-def _join_label_reference(match: re.Match[str]) -> str:
-    return f"{match.group(1)}{match.group(2)}"
+def clean_citation_markers(text: str) -> str:
+    return _finish_citation_cleanup(*_protect_markdown_content(text))
 
 
-def clean_citation_markers(
-    text: str,
-    *,
-    unwrap_inline_links: bool = False,
-    inline_link_patterns: Sequence[re.Pattern[str]] | None = None,
-    normalize_labels: bool = False,
-    label_patterns: Sequence[re.Pattern[str]] | None = None,
-    drop_figure_lines: bool = False,
-    figure_line_patterns: Sequence[re.Pattern[str]] | None = None,
-) -> str:
-    if not text:
-        return ""
-
-    cleaned = text
-    if drop_figure_lines:
-        for pattern in figure_line_patterns or COMMON_FIGURE_LINE_PATTERNS:
-            cleaned = pattern.sub("", cleaned)
-    if unwrap_inline_links:
-        for pattern in inline_link_patterns or ():
-            cleaned = pattern.sub(r"\1", cleaned)
-    if normalize_labels:
-        for pattern in label_patterns or COMMON_LABEL_PATTERNS:
-            cleaned = pattern.sub(_join_label_reference, cleaned)
-    cleaned, protected = _protect_markdown_content(cleaned)
+def _finish_citation_cleanup(cleaned: str, protected: dict[str, str]) -> str:
     cleaned = re.sub(r"\s+([,;:?]|\.(?!\d)|!(?!\[))", r"\1", cleaned)
     cleaned = re.sub(r"([(\[])\s+", r"\1", cleaned)
     cleaned = re.sub(r"\s+([)\]])", r"\1", cleaned)

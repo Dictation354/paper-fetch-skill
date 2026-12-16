@@ -17,7 +17,7 @@ from ..extraction.markdown_render.sections import (
     render_source_sections,
     source_section_payload,
 )
-from ..models import Section
+from ..models.schema import Section
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
     require_source_html_fulltext,

@@ -12,10 +12,6 @@ from tests.support.trace import trace_facts
 BRIEFING_DOI = "10.1038/s41561-022-00983-6"
 BRIEFING_URL = f"https://www.nature.com/articles/{BRIEFING_DOI}"
 BRIEFING_HTML = b"<html><head><title>Research Briefing</title></head><body>Controlled response</body></html>"
-BRIEFING_HTML_WITH_TYPE = BRIEFING_HTML.replace(
-    b"</head>",
-    b'<meta name="citation_article_type" content="Research Briefing"></head>',
-)
 
 
 def _response(*, url: str, body: bytes) -> dict[str, object]:

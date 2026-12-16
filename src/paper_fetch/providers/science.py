@@ -15,25 +15,27 @@ from ..quality.html_signals import (
     SCIENCE_SIGNAL_SET,
 )
 from ..reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
-from . import _science_html, browser_workflow
+from . import _science_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["science"]
 
 _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
-SCIENCE_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+SCIENCE_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_science_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
         supplementary_index_wait_seconds=60.0,
     ),
 )
 
 
-class ScienceClient(browser_workflow.BrowserWorkflowClient):
+class ScienceClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = SCIENCE_BROWSER_PROFILE
 

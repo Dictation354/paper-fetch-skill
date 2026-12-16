@@ -14,10 +14,9 @@ from ...extraction.html.assets import (
 )
 from ...extraction.html.signals import HtmlExtractionFailure
 from ...metadata.types import ProviderMetadata
-from ...models import Section
 from ...models.builders import article_from_markdown, metadata_only_article
 from ...models.quality import coerce_asset_failure_diagnostics
-from ...models.schema import SourceKind
+from ...models.schema import AssetProfile, Section, SourceKind
 from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import ABSTRACT_ONLY, PDF_FALLBACK
@@ -252,7 +251,7 @@ def browser_workflow_article_from_payload(
                     client,
                     content.body.decode("utf-8", errors="replace"),
                     content.source_url,
-                    asset_profile=asset_profile,
+                    asset_profile=cast(AssetProfile, asset_profile),
                     context=context,
                 )
             except HtmlExtractionFailure as exc:

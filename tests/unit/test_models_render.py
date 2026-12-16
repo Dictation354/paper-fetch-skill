@@ -5,19 +5,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from paper_fetch import service as paper_fetch
 from paper_fetch.markdown.images import render_markdown_image, short_image_alt
-from paper_fetch.models import (
-    ArticleModel,
-    Asset,
-    Metadata,
-    Quality,
-    Reference,
-    RenderOptions,
-    Section,
-    SectionHint,
-    TokenEstimateBreakdown,
-)
 from paper_fetch.models.builders import (
     article_from_markdown,
     article_from_structure,
@@ -29,9 +17,21 @@ from paper_fetch.models.quality import (
     QUALITY_FLAG_WEAK_BODY_STRUCTURE,
 )
 from paper_fetch.models.render import is_table_like_figure_asset
-from paper_fetch.models.schema import EXTRACTION_REVISION
+from paper_fetch.models.schema import (
+    EXTRACTION_REVISION,
+    ArticleModel,
+    Asset,
+    Metadata,
+    Quality,
+    Reference,
+    RenderOptions,
+    Section,
+    SectionHint,
+    TokenEstimateBreakdown,
+)
 from paper_fetch.models.tokens import estimate_tokens
 from paper_fetch.tracing import trace_event
+from paper_fetch.workflow.rendering import build_fetch_envelope
 from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support._paper_fetch_support import sample_article
 
@@ -669,7 +669,7 @@ class ModelsRenderTests(unittest.TestCase):
             ),
         ]
 
-        envelope = paper_fetch.build_fetch_envelope(
+        envelope = build_fetch_envelope(
             article, modes={"article", "markdown"}, render=RenderOptions()
         )
 
@@ -723,7 +723,7 @@ class ModelsRenderTests(unittest.TestCase):
                 article.source = source
                 article.trace = events
 
-                envelope = paper_fetch.build_fetch_envelope(
+                envelope = build_fetch_envelope(
                     article, modes={"article"}, render=RenderOptions()
                 )
 

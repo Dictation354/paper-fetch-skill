@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 from paper_fetch import config
-from paper_fetch.providers import browser_runtime
+from paper_fetch.providers.browser_runtime import api as browser_api
 
 
 class ConfigTests(unittest.TestCase):
@@ -291,7 +291,7 @@ class ConfigTests(unittest.TestCase):
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime_config = browser_runtime.load_runtime_config(
+            runtime_config = browser_api.load_runtime_config(
                 {
                     config.XDG_DATA_HOME_ENV_VAR: tmpdir,
                 },
@@ -313,12 +313,12 @@ class ConfigTests(unittest.TestCase):
                 config.XDG_DATA_HOME_ENV_VAR: tmpdir,
                 "PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling",
             }
-            science_runtime = browser_runtime.load_runtime_config(
+            science_runtime = browser_api.load_runtime_config(
                 env,
                 provider="science",
                 doi="10.1126/science.ady3136",
             )
-            pnas_runtime = browser_runtime.load_runtime_config(
+            pnas_runtime = browser_api.load_runtime_config(
                 env,
                 provider="pnas",
                 doi="10.1073/pnas.2406303121",
@@ -339,7 +339,7 @@ class ConfigTests(unittest.TestCase):
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime_config = browser_runtime.load_runtime_config(
+            runtime_config = browser_api.load_runtime_config(
                 {
                     config.USER_AGENT_ENV_VAR: "paper-fetch-test/1",
                     config.XDG_DATA_HOME_ENV_VAR: tmpdir,
@@ -354,7 +354,7 @@ class ConfigTests(unittest.TestCase):
         self,
     ) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
-            runtime_config = browser_runtime.load_runtime_config(
+            runtime_config = browser_api.load_runtime_config(
                 {
                     config.USER_AGENT_ENV_VAR: "paper-fetch-test/1",
                     config.BROWSER_USER_AGENT_ENV_VAR: "Mozilla/5.0",
@@ -371,7 +371,7 @@ class ConfigTests(unittest.TestCase):
             browser_binary = Path(tmpdir) / "chrome"
             browser_binary.write_text("#!/bin/sh\n", encoding="utf-8")
             browser_binary.chmod(0o755)
-            runtime_config = browser_runtime.load_runtime_config(
+            runtime_config = browser_api.load_runtime_config(
                 {
                     config.BROWSER_BINARY_PATH_ENV_VAR: str(browser_binary),
                     config.BROWSER_HEADLESS_ENV_VAR: "false",
@@ -395,7 +395,7 @@ class ConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             missing_binary_path = str(Path(tmpdir) / "missing-chrome")
             with self.assertRaisesRegex(Exception, config.BROWSER_BINARY_PATH_ENV_VAR):
-                browser_runtime.load_runtime_config(
+                browser_api.load_runtime_config(
                     {
                         config.BROWSER_BINARY_PATH_ENV_VAR: missing_binary_path,
                         config.XDG_DATA_HOME_ENV_VAR: tmpdir,

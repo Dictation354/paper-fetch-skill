@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from paper_fetch.http import RequestFailure
-from paper_fetch.models import ArticleModel, Metadata, Quality, Section
+from paper_fetch.models.schema import ArticleModel, Metadata, Quality, Section
 from paper_fetch.providers.base import ProviderFetchResult
 from paper_fetch.providers.protocols import FulltextProvider
 from paper_fetch.tracing import (

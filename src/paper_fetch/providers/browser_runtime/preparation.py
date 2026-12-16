@@ -20,7 +20,6 @@ from filelock import FileLock, Timeout
 
 from ...browser_runtime_policy import CHROMIUM_PACKAGE_PINS as BROWSER_PACKAGE_PINS
 from ...browser_runtime_policy import package_versions as installed_package_versions
-from ...config import BROWSER_BINARY_PATH_ENV_VAR
 from ...http import RequestCancelledError
 from ...http.transport import request_cancel_check
 from ...reason_codes import NOT_CONFIGURED
@@ -87,7 +86,6 @@ class FetchBrowserPreparation:
     def __init__(self) -> None:
         self._lock = threading.Lock()
         self._results: dict[str, Future[Any]] = {}
-        self.error: Exception | None = None
 
     def run(
         self,
@@ -126,9 +124,6 @@ class FetchBrowserPreparation:
                 future.set_exception(exc)
                 raise
             else:
-                if not getattr(result, "preparation_succeeded", True):
-                    with self._lock:
-                        self._results.pop(component, None)
                 future.set_result(result)
         while not future.done():
             cancel_check()
@@ -139,22 +134,6 @@ class FetchBrowserPreparation:
                     raise
         cancel_check()
         return future.result()
-
-    def prepare(self, env: Mapping[str, str], cancel_check: Callable[[], None]) -> None:
-        from .api import load_runtime_config, prepare_runtime
-
-        if (
-            not str(env.get(BROWSER_BINARY_PATH_ENV_VAR, "")).strip()
-            and package_versions() == BROWSER_PACKAGE_PINS
-        ):
-            config = load_runtime_config(
-                env, provider="pnas", doi="probe://browser/prepare"
-            )
-            token = preparation_cancel_check.set(cancel_check)
-            try:
-                prepare_runtime(config)
-            finally:
-                preparation_cancel_check.reset(token)
 
 
 fetch_browser_preparation: ContextVar[FetchBrowserPreparation | None] = ContextVar(

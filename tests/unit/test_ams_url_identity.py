@@ -11,11 +11,11 @@ from paper_fetch.cli import fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import HttpTransport, RequestFailure
-from paper_fetch.models import FetchEnvelope, SupplementaryResult
+from paper_fetch.models.schema import FetchEnvelope, SupplementaryResult
 from paper_fetch.providers import supplementary as provider_supplementary
 from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.base import ProviderFailure
-from paper_fetch.providers.browser_workflow import BrowserWorkflowClient
+from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.resolve.query import resolve_query
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import fulltext, supplementary

@@ -17,6 +17,7 @@ from ..common_patterns import (
     TABLE_LABEL_PREFIX_PATTERN,
     table_label_prefix_for_match,
 )
+from ..extraction.html._runtime import decode_html
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import short_text
 from ..extraction.html.tables import (
@@ -27,7 +28,7 @@ from ..http import (
 )
 from ..http.transport import request_cancel_check, request_timeout_limit
 from ..markdown.images import render_markdown_image
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..quality.access_boundary import propagate_paywall
 from ..runtime import RuntimeContext
 from ..tracing import (
@@ -298,7 +299,7 @@ def _render_table_page_markdown(
             asset,
         )
 
-    table_html = _springer_dom.decode_html(
+    table_html = decode_html(
         response["body"],
         content_type=_springer_response_content_type(response),
     )

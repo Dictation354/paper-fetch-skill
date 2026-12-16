@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22322
+token_estimate: 22279
 ---
 
 # Local Energetics of Extratropical Transition: A Case Study of Typhoon Hagibis (2019)
@@ -54,7 +54,7 @@ The ET onset and completion are defined using the CPS diagram ([Hart 2003](https
 **Equation 1.**
 
 $$
-B = {(\overline{Z_{600\text{hPa}}-Z_{900\text{hPa}}})}_{R} - {(\overline{Z_{600\text{hPa}}-Z_{900\text{hPa}}})}_{L},
+B = {(\overline{Z_{600\text{hPa}} - Z_{900\text{hPa}}})}_{R} - {(\overline{Z_{600\text{hPa}} - Z_{900\text{hPa}}})}_{L},
 $$
 
 where *Z* is the geopotential height, *R* and *L* denote the right and left sides of the storm relative to its direction of motion, and the overbar indicates the area mean within a 500-km radius of the storm center. The temperature and depth of the storm core are represented by lower-tropospheric thermal wind ($- V_{T}^{L}$), which is calculated as
@@ -118,13 +118,13 @@ By dividing the basic variables *u*, *υ*, *ω*, Φ, *θ*, and *α* into time-me
 **Equation 5a.**
 
 $$
-\begin{array}{l} {\frac{\partial u'}{\partial t} + \overline{\mathbf{u}} \cdot \nabla u' + \mathbf{u}' \cdot \nabla\overline{u} + \mathbf{u}' \cdot \nabla u' - \nabla \cdot \overline{u^{\prime}\mathbf{u}^{\prime}} - \frac{\text{tan}\varphi}{a}\left(u'\overline{\upsilon} + \overline{u}\upsilon' + u'\upsilon' - \overline{u^{\prime}\upsilon^{\prime}} \right) - f\upsilon'} \\ {= - \frac{1}{a\hspace{0.25em}\text{cos}\varphi}\frac{\partial\text{Φ}'}{\partial\lambda} + \mathcal{F}_{\lambda}',} \end{array}
+\begin{array}{l} {\frac{\partial u'}{\partial t} + \overline{\mathbf{u}} \cdot \nabla u' + \mathbf{u}' \cdot \nabla\overline{u} + \mathbf{u}' \cdot \nabla u' - \nabla \cdot \overline{u'\mathbf{u}'} - \frac{\text{tan}\varphi}{a}\left(u'\overline{\upsilon} + \overline{u}\upsilon' + u'\upsilon' - \overline{u'\upsilon'} \right) - f\upsilon'} \\ {= - \frac{1}{a\hspace{0.25em}\text{cos}\varphi}\frac{\partial\text{Φ}'}{\partial\lambda} + \mathcal{F}_{\lambda}',} \end{array}
 $$
 
 **Equation 5b.**
 
 $$
-\frac{\partial\upsilon'}{\partial t} + \overline{\mathbf{u}} \cdot \nabla\upsilon' + \mathbf{u}' \cdot \nabla\overline{\upsilon} + \mathbf{u}' \cdot \nabla\upsilon' - \nabla \cdot \overline{\upsilon^{\prime}\mathbf{u}^{\prime}} - \frac{\text{tan}\varphi}{a} \times \left(u'\overline{u} + \overline{u}u' + u'u' - \overline{u^{\prime}u^{\prime}} \right) - fu' = - \frac{1}{a}\frac{\partial\text{Φ}'}{\partial\varphi} + \mathcal{F}_{\varphi}',
+\frac{\partial\upsilon'}{\partial t} + \overline{\mathbf{u}} \cdot \nabla\upsilon' + \mathbf{u}' \cdot \nabla\overline{\upsilon} + \mathbf{u}' \cdot \nabla\upsilon' - \nabla \cdot \overline{\upsilon'\mathbf{u}'} - \frac{\text{tan}\varphi}{a} \times \left(u'\overline{u} + \overline{u}u' + u'u' - \overline{u'u'} \right) - fu' = - \frac{1}{a}\frac{\partial\text{Φ}'}{\partial\varphi} + \mathcal{F}_{\varphi}',
 $$
 
 **Equation 5c.**
@@ -136,7 +136,7 @@ $$
 **Equation 5d.**
 
 $$
-\frac{\partial\theta'}{\partial t} + \overline{\mathbf{u}} \cdot \nabla\theta' + \mathbf{u}' \cdot \nabla\overline{\theta} + \mathbf{u}' \cdot \nabla\theta' - \nabla \cdot \overline{\theta^{\prime}\mathbf{u}^{\prime}} = \left(\frac{p_{0}}{p} \right)^{\kappa}\frac{Q'}{C_{p}},
+\frac{\partial\theta'}{\partial t} + \overline{\mathbf{u}} \cdot \nabla\theta' + \mathbf{u}' \cdot \nabla\overline{\theta} + \mathbf{u}' \cdot \nabla\theta' - \nabla \cdot \overline{\theta'\mathbf{u}'} = \left(\frac{p_{0}}{p} \right)^{\kappa}\frac{Q'}{C_{p}},
 $$
 
 where **u** = (*u*, *υ*, *ω*) is the three-dimensional wind vector and ∇ is the differential operator in spherical coordinates. Unlike in [Murakami (2011)](https://journals.ametsoc.org/view/journals/atsc/83/9/JAS-D-26-0015.1.xml#bib44), the time mean is defined here as a 30-day running mean, which is sufficiently long to represent the background flow while ensuring that perturbations are well separated from the mean. In this regard, the time-mean variable represents the low-frequency variability of background flow. Although not shown, the overall results remain unchanged when a 10- or 60-day running mean is applied.
@@ -146,7 +146,7 @@ By applying the inner product to Eqs. [(5a)–(5c)](https://journals.ametsoc.org
 **Equation 6.**
 
 $$
-\begin{array}{l} {\frac{\partial K_{E}}{\partial t} + \mathbf{u} \cdot \nabla K_{E} + \mathbf{u}' \cdot \nabla\text{Φ}' - u'\nabla \cdot \overline{u^{\prime}\mathbf{u}^{\prime}} - \upsilon'\nabla \cdot \overline{\upsilon^{\prime}\mathbf{u}^{\prime}} + \frac{\text{tan}\varphi}{a} \times \left(u'\overline{u^{\prime}\upsilon^{\prime}} - \upsilon'\overline{u^{\prime}u^{\prime}} \right) = - \omega'\alpha' - u'\mathbf{u}' \cdot \nabla\overline{u} - \upsilon'\mathbf{u}' \cdot \nabla\overline{\upsilon}} \\ {- \frac{\text{tan}\varphi}{a}\left(\overline{u}u'\upsilon' - \overline{\upsilon}u'u' \right) + \mathbf{u}' \cdot \mathcal{F}',} \end{array}
+\begin{array}{l} {\frac{\partial K_{E}}{\partial t} + \mathbf{u} \cdot \nabla K_{E} + \mathbf{u}' \cdot \nabla\text{Φ}' - u'\nabla \cdot \overline{u'\mathbf{u}'} - \upsilon'\nabla \cdot \overline{\upsilon'\mathbf{u}'} + \frac{\text{tan}\varphi}{a} \times \left(u'\overline{u'\upsilon'} - \upsilon'\overline{u'u'} \right) = - \omega'\alpha' - u'\mathbf{u}' \cdot \nabla\overline{u} - \upsilon'\mathbf{u}' \cdot \nabla\overline{\upsilon}} \\ {- \frac{\text{tan}\varphi}{a}\left(\overline{u}u'\upsilon' - \overline{\upsilon}u'u' \right) + \mathbf{u}' \cdot \mathcal{F}',} \end{array}
 $$
 
 where
@@ -188,7 +188,7 @@ By multiplying Eq. [(5d)](https://journals.ametsoc.org/view/journals/atsc/83/9/J
 **Equation 10.**
 
 $$
-\frac{\partial}{\partial t}\left(\frac{{\theta'}^{2}}{2} \right) + \mathbf{u} \cdot \nabla\left(\frac{{\theta'}^{2}}{2} \right) - \theta'\nabla \cdot \overline{\theta^{\prime}\mathbf{u}^{\prime}} = \left(\frac{p_{0}}{p} \right)^{\kappa}\frac{\theta'Q'}{C_{p}} - \theta'\omega'\frac{\partial\left\langle \overline{\theta} \right\rangle}{\partial p} - \theta'\mathbf{u}' \cdot \nabla\left(\overline{\theta} - \left\langle \overline{\theta} \right\rangle \right),
+\frac{\partial}{\partial t}\left(\frac{{\theta'}^{2}}{2} \right) + \mathbf{u} \cdot \nabla\left(\frac{{\theta'}^{2}}{2} \right) - \theta'\nabla \cdot \overline{\theta'\mathbf{u}'} = \left(\frac{p_{0}}{p} \right)^{\kappa}\frac{\theta'Q'}{C_{p}} - \theta'\omega'\frac{\partial\left\langle \overline{\theta} \right\rangle}{\partial p} - \theta'\mathbf{u}' \cdot \nabla\left(\overline{\theta} - \left\langle \overline{\theta} \right\rangle \right),
 $$
 
 where ⟨·⟩ denotes the global average. By multiplying Eq. [(10)](https://journals.ametsoc.org/view/journals/atsc/83/9/JAS-D-26-0015.1.xml#E10) by *C<sub>p</sub>*(*p*/*p*<sub>0</sub>)<sup>2</sup>*<sup>κ</sup>γ*, the equation is rewritten as
@@ -196,7 +196,7 @@ where ⟨·⟩ denotes the global average. By multiplying Eq. [(10)](https://jou
 **Equation 11.**
 
 $$
-\begin{array}{l} {\frac{\partial}{\partial t}\left\lbrack \frac{C_{p}}{2}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma{\theta'}^{2} \right\rbrack + C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\mathbf{u} \cdot \nabla\left(\frac{{\theta'}^{2}}{2} \right) - C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\theta'\nabla \cdot \overline{\theta^{\prime}\mathbf{u}^{\prime}}} \\ {= \gamma Q'\theta'\left(\frac{p}{p_{0}} \right)^{\kappa} - \omega'C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\theta'\frac{\partial\left\langle \overline{\theta} \right\rangle}{\partial p} - C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\theta'\mathbf{u}' \cdot \nabla\left(\overline{\theta} - \left\langle \overline{\theta} \right\rangle \right).} \end{array}
+\begin{array}{l} {\frac{\partial}{\partial t}\left\lbrack \frac{C_{p}}{2}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma{\theta'}^{2} \right\rbrack + C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\mathbf{u} \cdot \nabla\left(\frac{{\theta'}^{2}}{2} \right) - C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\theta'\nabla \cdot \overline{\theta'\mathbf{u}'}} \\ {= \gamma Q'\theta'\left(\frac{p}{p_{0}} \right)^{\kappa} - \omega'C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\theta'\frac{\partial\left\langle \overline{\theta} \right\rangle}{\partial p} - C_{p}\left(\frac{p}{p_{0}} \right)^{2\kappa}\gamma\theta'\mathbf{u}' \cdot \nabla\left(\overline{\theta} - \left\langle \overline{\theta} \right\rangle \right).} \end{array}
 $$
 
 After neglecting higher-order perturbation terms and the contribution associated with the vertical gradient of γ, and rearranging the eddy available potential energy (EAPE; *A<sub>E</sub>*) advection (the second term on the left-hand side) by considering the cyclone phase speed and the adjusted background flow, the EAPE equation is derived:

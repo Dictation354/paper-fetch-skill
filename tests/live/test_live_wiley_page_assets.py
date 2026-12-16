@@ -20,8 +20,9 @@ from paper_fetch.http import HttpTransport
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers._wiley_page_assets import WileyPageAssetFetcher
 from paper_fetch.runtime import RuntimeContext
-from paper_fetch.service import FetchStrategy, fetch_paper, resolve_paper
+from paper_fetch.service import fetch_paper, resolve_paper
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+from paper_fetch.workflow.types import FetchStrategy
 from tests.live._runtime_env import build_isolated_live_env
 
 

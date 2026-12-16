@@ -8,7 +8,7 @@ from unittest.mock import Mock
 from paper_fetch.providers import _elsevier_html
 from paper_fetch.providers._elsevier_assets import extract_elsevier_asset_references
 from paper_fetch.providers._payloads import build_provider_payload
-from paper_fetch.providers.browser_runtime import (
+from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,
 )

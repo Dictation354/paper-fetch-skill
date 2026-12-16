@@ -9,10 +9,8 @@ from .assets import FIGURE_KIND, download_assets, extract_html_assets
 from .landing import LandingHtmlFetchResult, fetch_landing_html
 from .renderer import (
     HtmlMarkdownRenderer,
-    RenderedHtmlFragment,
     clean_rendered_markdown,
     render_html_markdown,
-    render_provider_html_fragment,
 )
 from .shared import (
     append_text_block,
@@ -30,7 +28,6 @@ __all__ = [
     "FIGURE_KIND",
     "HtmlMarkdownRenderer",
     "LandingHtmlFetchResult",
-    "RenderedHtmlFragment",
     "append_text_block",
     "attr_text",
     "class_tokens",
@@ -49,7 +46,6 @@ __all__ = [
     "merge_html_metadata",
     "parse_html_metadata",
     "render_html_markdown",
-    "render_provider_html_fragment",
     "short_text",
     "soup_root",
 ]

@@ -92,10 +92,13 @@ def test_four_stage_order_and_short_circuit(monkeypatch, success, expected):
     monkeypatch.setattr(
         client, "validate_raw_payload_identity", lambda doi, meta, raw: raw
     )
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=bootstrap,
-        fetch_seeded_browser_pdf_payload=lambda **kw: run("browser_pdf"),
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        bootstrap,
+    )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        lambda **kw: run("browser_pdf"),
     )
     result = client.fetch_raw_fulltext(DOI, META)
     assert calls == expected
@@ -114,9 +117,9 @@ def test_missing_key_skips_both_api_stages(monkeypatch):
         client, "validate_raw_payload_identity", lambda doi, meta, raw: raw
     )
     html = payload("browser_html")
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=lambda *a, **k: BrowserWorkflowBootstrapResult(
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        lambda *a, **k: BrowserWorkflowBootstrapResult(
             DOI, None, None, [], [], html_payload=html
         ),
     )
@@ -138,9 +141,9 @@ def test_api_not_entitled_continues_to_html(monkeypatch, status):
     monkeypatch.setattr(
         client, "validate_raw_payload_identity", lambda doi, meta, raw: raw
     )
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=lambda *a, **k: BrowserWorkflowBootstrapResult(
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        lambda *a, **k: BrowserWorkflowBootstrapResult(
             DOI, None, None, [], [], html_payload=payload("browser_html")
         ),
     )
@@ -162,8 +165,9 @@ def test_html_confirmed_paywall_is_terminal(monkeypatch):
     failure = paywall_failure(
         {"confirmed_article_paywall": {"confirmed": True, "provider": "elsevier"}}
     )
-    client.deps = replace(
-        client.deps, bootstrap_browser_workflow=Mock(side_effect=failure)
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        Mock(side_effect=failure),
     )
     with pytest.raises(ProviderFailure) as caught:
         client.fetch_raw_fulltext(DOI, META)
@@ -217,9 +221,9 @@ def test_html_identity_mismatch_continues_to_api_pdf(monkeypatch):
         return raw
 
     monkeypatch.setattr(client, "validate_raw_payload_identity", validate)
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=lambda *a, **k: BrowserWorkflowBootstrapResult(
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        lambda *a, **k: BrowserWorkflowBootstrapResult(
             DOI, None, None, [], [], html_payload=payload("browser_html")
         ),
     )
@@ -236,6 +240,10 @@ def test_real_html_paywall_signal_stops_before_both_pdf_routes(monkeypatch):
     client = elsevier.ElsevierClient(Mock(), {})
     api_pdf, browser_pdf = Mock(), Mock()
     monkeypatch.setattr(client, "_fetch_official_pdf_payload", api_pdf)
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        browser_pdf,
+    )
     client.deps = replace(
         client.deps,
         load_runtime_config=lambda *a, **k: SimpleNamespace(
@@ -245,7 +253,6 @@ def test_real_html_paywall_signal_stops_before_both_pdf_routes(monkeypatch):
         fetch_html_with_browser=lambda *a, **k: BrowserFetchedHtml(
             url, url, gate, 200, {}, "Example", "Purchase PDF", {}
         ),
-        fetch_seeded_browser_pdf_payload=browser_pdf,
     )
     with pytest.raises(ProviderFailure) as caught:
         client.fetch_raw_fulltext(DOI, META)
@@ -292,20 +299,21 @@ def test_exhausted_routes_retain_bound_preview_sections(monkeypatch, route):
         )
         partial = raw
 
-    client.deps = replace(
-        client.deps,
-        bootstrap_browser_workflow=lambda *args, **kwargs: (
-            BrowserWorkflowBootstrapResult(
-                DOI,
-                SimpleNamespace(),
-                None,
-                [],
-                [],
-                html_failure_reason="insufficient_body",
-                partial_html_payload=partial,
-            )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.bootstrap.bootstrap_browser_workflow",
+        lambda *args, **kwargs: BrowserWorkflowBootstrapResult(
+            DOI,
+            SimpleNamespace(),
+            None,
+            [],
+            [],
+            html_failure_reason="insufficient_body",
+            partial_html_payload=partial,
         ),
-        fetch_seeded_browser_pdf_payload=missing_pdf,
+    )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+        missing_pdf,
     )
     monkeypatch.setattr(
         client, "validate_raw_payload_identity", lambda doi, meta, raw: raw

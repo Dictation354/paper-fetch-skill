@@ -20,6 +20,7 @@ import pytest
 
 from paper_fetch import cli
 from paper_fetch import runtime as runtime_module
+from paper_fetch.acquisition import AcquisitionProvenance
 from paper_fetch.cli import commands, fetch_runner
 from paper_fetch.cli.progress import FetchProgress
 from paper_fetch.delivery import contracts
@@ -30,7 +31,8 @@ from paper_fetch.manifest import (
     ManifestRecordStatus,
     parse_manifest_record,
 )
-from paper_fetch.models import AcquisitionProvenance, Asset, SemanticLosses, schema
+from paper_fetch.models import schema
+from paper_fetch.models.schema import Asset, SemanticLosses
 from paper_fetch.providers import _pdf_browser, _springer_downloads
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
 from paper_fetch.providers.base import ProviderFailure

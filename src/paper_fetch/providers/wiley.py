@@ -40,7 +40,7 @@ from ..reason_codes import NO_RESULT, NOT_CONFIGURED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import fulltext_event, trace_event
 from ..utils import normalize_text
-from . import _wiley_html, browser_workflow
+from . import _wiley_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_common import (
     PdfFetchFailure,
@@ -79,8 +79,15 @@ from .base import (
 )
 from .browser_runtime.profile import profile_path
 from .browser_runtime.types import BrowserRuntimeConfig
-from .browser_workflow.profile import BrowserWorkflowBootstrapResult
-from .browser_workflow.shared import BrowserWorkflowDeps, default_browser_workflow_deps
+from .browser_workflow import bootstrap as browser_bootstrap
+from .browser_workflow import pdf_fallback as browser_pdf_fallback
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import (
+    BrowserWorkflowBootstrapResult,
+    BrowserWorkflowPolicy,
+    ProviderBrowserProfile,
+)
+from .browser_workflow.shared import BrowserWorkflowDeps
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["wiley"]
 
@@ -89,10 +96,10 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 WILEY_TDM_CLIENT_TOKEN_ENV_VAR = "WILEY_TDM_CLIENT_TOKEN"
 WILEY_TDM_API_TEMPLATE_NAME = "tdm_pdf"
 
-WILEY_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+WILEY_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_wiley_html.extract_authors,
-    policy=browser_workflow.BrowserWorkflowPolicy(figure_page_discovery=False),
+    policy=BrowserWorkflowPolicy(figure_page_discovery=False),
 )
 _NAVIGATION_TIMEOUT_TTL_SECONDS = 60
 
@@ -204,7 +211,7 @@ def _fetch_wiley_tdm_pdf_result(
     )
 
 
-class WileyClient(browser_workflow.BrowserWorkflowClient):
+class WileyClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = WILEY_BROWSER_PROFILE
 
@@ -212,7 +219,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
         self,
         transport,
         env: Mapping[str, str],
-        deps: BrowserWorkflowDeps = default_browser_workflow_deps(),
+        deps: BrowserWorkflowDeps | None = None,
     ) -> None:
         super().__init__(transport, env, deps=deps)
         self.tdm_client_token = str(
@@ -296,13 +303,12 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
             if context.batch_providers
             else None
         )
-        result = self.deps.bootstrap_browser_workflow(
+        result = browser_bootstrap.bootstrap_browser_workflow(
             self,
             doi,
             metadata,
             allow_runtime_failure=True,
             context=context,
-            deps=self.deps,
             **(
                 {"runtime_config": runtime_config} if runtime_config is not None else {}
             ),
@@ -421,7 +427,7 @@ class WileyClient(browser_workflow.BrowserWorkflowClient):
                 else [],
             )
         try:
-            return self.deps.fetch_seeded_browser_pdf_payload(
+            return browser_pdf_fallback.fetch_seeded_browser_pdf_payload(
                 provider=self.name,
                 doi=bootstrap.normalized_doi,
                 expected_title=metadata.get("title"),
@@ -710,7 +716,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         click_supplements=True,
         retry_supplementary=False,
         annotate_preview=annotate_wiley_preview,
-        preview_uses_merged_failures=True,
         small_formula_images=True,
         target_match_kinds=("figure",),
         wait_for_target_image=True,

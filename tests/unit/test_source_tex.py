@@ -160,12 +160,9 @@ def test_arxiv_annotation_and_alttext_keep_nonempty_source(monkeypatch):
 
 
 def test_display_tex_with_internal_dollar_runs_survives_final_assembly():
-    from paper_fetch.extraction.markdown_render import MarkdownFormula, render_formula
 
     source = r"\text{two  $$ signs and $x$}" + " % comment  \n" + r"\mathop\sum_{i j} x"
-    markdown = "\n".join(
-        render_formula(MarkdownFormula(label="", latex=source, display_mode=True))
-    )
+    markdown = f"$$\n{source}\n$$\n"
     article = article_from_markdown(
         source="springer_html",
         metadata={"title": "Formulas"},
@@ -176,7 +173,7 @@ def test_display_tex_with_internal_dollar_runs_survives_final_assembly():
 
 
 def test_atypon_inline_normalization_chooses_sibling_tex_once(monkeypatch):
-    from paper_fetch.models import SemanticLosses
+    from paper_fetch.models.schema import SemanticLosses
     from paper_fetch.providers.atypon_browser_workflow.formulas import (
         _normalize_inline_math_nodes,
     )

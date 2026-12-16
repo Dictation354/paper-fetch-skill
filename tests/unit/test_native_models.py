@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope
 from paper_fetch.models.codec import (
     article_from_payload,
     envelope_from_payload,
     trace_from_payload,
 )
+from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.tracing import TraceContext, trace_event
 from tests.support.fetch_fixtures import sample_envelope
 

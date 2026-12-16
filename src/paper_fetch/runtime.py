@@ -152,8 +152,8 @@ class RuntimeContext:
     )
 
     @contextlib.contextmanager
-    def fetch_browser_preparation(self, *, prepare: bool = False) -> Iterator[None]:
-        """Prepare once per fetch transaction, including nested service calls."""
+    def fetch_browser_preparation(self) -> Iterator[None]:
+        """Share on-demand browser preparation, including nested service calls."""
         from .providers.browser_runtime.preparation import (
             FetchBrowserPreparation,
             fetch_browser_preparation,
@@ -168,19 +168,10 @@ class RuntimeContext:
         token = fetch_browser_preparation.set(prepared)
         cancellation_token = preparation_cancel_check.set(self.raise_if_cancelled)
         try:
-            if prepare:
-                self.prepare_fetch_browser()
             yield
         finally:
             preparation_cancel_check.reset(cancellation_token)
             fetch_browser_preparation.reset(token)
-
-    def prepare_fetch_browser(self) -> None:
-        from .providers.browser_runtime.preparation import fetch_browser_preparation
-
-        prepared = fetch_browser_preparation.get()
-        assert prepared is not None
-        prepared.prepare(self.env or {}, self.raise_if_cancelled)
 
     def __post_init__(self) -> None:
         self._owns_transport = self.transport is None

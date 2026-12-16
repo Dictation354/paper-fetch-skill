@@ -8,7 +8,7 @@ from paper_fetch.extraction.html.formula_rules import (
     is_display_formula_node,
     is_formula_container,
 )
-from paper_fetch.models import SemanticLosses
+from paper_fetch.models.schema import SemanticLosses
 from paper_fetch.providers import _tandf_dom
 from paper_fetch.providers.atypon_browser_workflow.formulas import (
     _normalize_display_formula_blocks,

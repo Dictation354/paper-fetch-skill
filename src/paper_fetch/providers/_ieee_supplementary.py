@@ -29,7 +29,7 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.markdown_render.sections import source_selector
 from ..http import RequestFailure
 from ..http.headers import header_value
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
@@ -413,8 +413,6 @@ def download_ieee_related_assets(
             content=content,
             browser_runtime_config=browser_runtime_config,
             runtime_context=runtime_context,
-            download_assets_fn=download_assets,
-            split_assets_fn=split_body_and_supplementary_assets,
         )
     if not body_assets and not supplementary_assets:
         return empty_asset_results()

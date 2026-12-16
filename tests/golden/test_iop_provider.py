@@ -13,24 +13,12 @@ from tests.support.replay import build_article_from_fixture, persisted_fixture_m
 
 IOP_SAMPLE_DOI = "10.1088/1748-9326/ab7d02"
 IOP_SAMPLE_LANDING = f"https://iopscience.iop.org/article/{IOP_SAMPLE_DOI}"
-IOP_SAMPLE_TITLE = (
-    "Quantifying the role of internal variability in the temperature we expect "
-    "to observe in the coming decades"
-)
 IOP_TABLE_FORMULA_DOI = "10.1088/2058-9565/ac3460"
 IOP_TABLE_FORMULA_LANDING = (
     f"https://iopscience.iop.org/article/{IOP_TABLE_FORMULA_DOI}"
 )
 IOP_TABLE_FORMULA_TITLE = "Quantum pattern recognition in photonic circuits"
 IOP_PDF_FALLBACK_DOI = "10.1088/1748-9326/aa9f73"
-IOP_CURRENT_SUPPLEMENTARY_DOI = "10.1088/2752-5295/ae2d89"
-IOP_CURRENT_SUPPLEMENTARY_LANDING = (
-    f"https://iopscience.iop.org/article/{IOP_CURRENT_SUPPLEMENTARY_DOI}"
-)
-IOP_TEST_SIGNED_SUPPLEMENTARY_URL = (
-    "https://iop-supplements.example.test/path/erclae2d89supp1.docx"
-    "?X-Amz-Signature=test"
-)
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -44,18 +32,6 @@ def _golden_fixture_text(doi: str, filename: str) -> str:
         / filename
     )
     return path.read_text(encoding="utf-8", errors="ignore")
-
-
-def _golden_fixture_bytes(doi: str, filename: str) -> bytes:
-    path = (
-        REPO_ROOT
-        / "tests"
-        / "fixtures"
-        / "golden_criteria"
-        / doi.replace("/", "_")
-        / filename
-    )
-    return path.read_bytes()
 
 
 def test_iop_real_article_replay_does_not_promote_figure_controls_or_qr_to_supplementary() -> (

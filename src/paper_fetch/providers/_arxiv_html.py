@@ -25,8 +25,8 @@ from ..extraction.markdown_render.sections import (
 )
 from ..formula.validation import formula_diagnostics, formula_document
 from ..metadata.types import ProviderMetadata
-from ..models import Section
 from ..models.markdown import normalize_markdown_text
+from ..models.schema import Section
 from ..quality.html_availability import assess_html_fulltext_availability
 from ..reason_codes import NO_RESULT
 from ..utils import normalize_text

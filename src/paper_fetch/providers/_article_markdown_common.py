@@ -32,7 +32,7 @@ from ..utils import normalize_text
 
 if TYPE_CHECKING:
     from ..extraction.xml_formulas import FormulaRenderResult
-    from ..models import SemanticLosses
+    from ..models.schema import SemanticLosses
 
 
 XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
@@ -464,7 +464,7 @@ def xml_conversion_diagnostics(
     formula_renders: Sequence[FormulaRenderResult],
 ) -> tuple[SemanticLosses, list[str]]:
     from ..formula.validation import capture_formula_diagnostics
-    from ..models import SemanticLosses
+    from ..models.schema import SemanticLosses
 
     notes: list[str] = []
     seen: set[tuple[str, str]] = set()

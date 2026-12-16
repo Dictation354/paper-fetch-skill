@@ -2,16 +2,14 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from functools import cache
 from unittest import mock
 
 import pytest
 
+from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.providers import (
     _ams_assets,
     _ams_authors,
-    browser_runtime,
-    browser_workflow,
 )
 from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
@@ -20,9 +18,9 @@ from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
 )
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.tracing import trace_event
-from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._atypon_browser_workflow_provider_support import (
     AtyponBrowserWorkflowProviderTestCase,
     _payload_events,
@@ -44,37 +42,6 @@ AMS_PDF_URL = (
 AMS_XML_URL = (
     "https://journals.ametsoc.org/doc/journals/clim/37/24/JCLI-D-23-0738.1.xml"
 )
-
-
-def _fixture_metadata(doi: str) -> dict[str, object]:
-    sample = golden_criteria_sample_for_doi(doi)
-    return {
-        "doi": doi,
-        "title": sample.get("title"),
-        "landing_page_url": sample.get("landing_url") or sample.get("source_url"),
-    }
-
-
-def _fixture_source_url(doi: str) -> str:
-    sample = golden_criteria_sample_for_doi(doi)
-    return str(sample.get("source_url") or sample.get("landing_url") or "")
-
-
-def _fixture_html(doi: str) -> str:
-    return golden_criteria_asset(doi, "original.html").read_text(
-        encoding="utf-8",
-        errors="ignore",
-    )
-
-
-@cache
-def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, object]]:
-    return extract_atypon_browser_workflow_markdown(
-        _fixture_html(doi),
-        _fixture_source_url(doi),
-        "ams",
-        metadata=_fixture_metadata(doi),
-    )
 
 
 class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
@@ -120,7 +87,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             mocked_load_runtime = mock.Mock(return_value=runtime)
             mocked_ensure_runtime = mock.Mock()
             mocked_browser_html = mock.Mock(
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url=AMS_LANDING_URL,
                     final_url=AMS_LANDING_URL,
                     html=html,
@@ -134,17 +101,22 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
                     },
                 )
             )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                    mock.Mock(
+                        return_value=(
+                            f"# {AMS_TITLE}\n\n## Results\n\n" + ("Body text " * 120),
+                            {"title": AMS_TITLE},
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mocked_load_runtime,
                 ensure_runtime_ready=mocked_ensure_runtime,
                 fetch_html_with_browser=mocked_browser_html,
-                extract_atypon_browser_workflow_markdown=mock.Mock(
-                    return_value=(
-                        f"# {AMS_TITLE}\n\n## Results\n\n" + ("Body text " * 120),
-                        {"title": AMS_TITLE},
-                    )
-                ),
             )
 
             raw_payload = client.fetch_raw_fulltext(AMS_DOI, self._metadata())
@@ -204,18 +176,23 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             runtime = self._runtime_config(tmpdir, "ams", AMS_DOI)
             client = AmsClient(transport=mock.Mock(), env={})
             mocked_pdf = mock.Mock(return_value=pdf_payload)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "cloudflare_challenge",
                         "AWS WAF verification page remained active.",
                         browser_context_seed=seed,
                     )
                 ),
-                fetch_seeded_browser_pdf_payload=mocked_pdf,
             )
 
             raw_payload = client.fetch_raw_fulltext(AMS_DOI, self._metadata())
@@ -282,7 +259,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         <html><head><meta name="citation_pdf_url" content="{citation_pdf_url}"></head>
         <body><article><section role="doc-abstract"><p>Abstract only.</p></section></article></body></html>
         """
-        browser_html = browser_runtime.BrowserFetchedHtml(
+        browser_html = browser_types.BrowserFetchedHtml(
             source_url=AMS_LANDING_URL,
             final_url=AMS_LANDING_URL,
             html=html,
@@ -305,17 +282,27 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             runtime = self._runtime_config(tmpdir, "ams", AMS_DOI)
             client = AmsClient(transport=mock.Mock(), env={})
             mocked_pdf = mock.Mock(return_value=pdf_payload)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                    mock.Mock(
+                        side_effect=HtmlExtractionFailure(
+                            "abstract_only", "Abstract only."
+                        )
+                    ),
+                )
+            )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(return_value=browser_html),
-                extract_atypon_browser_workflow_markdown=mock.Mock(
-                    side_effect=browser_workflow.HtmlExtractionFailure(
-                        "abstract_only", "Abstract only."
-                    )
-                ),
-                fetch_seeded_browser_pdf_payload=mocked_pdf,
             )
 
             raw_payload = client.fetch_raw_fulltext(
@@ -666,9 +653,9 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertNotIn("Stale meta reference", str(references[0]["raw"]))
 
     def test_source_order_roles_and_component_controls(self) -> None:
-        from paper_fetch.models import Section
         from paper_fetch.models.builders import article_from_markdown
         from paper_fetch.models.codec import article_from_payload
+        from paper_fetch.models.schema import Section
 
         prose = (
             "Observations were compared at the study sites across three successive years. "

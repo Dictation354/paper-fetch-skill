@@ -9,6 +9,7 @@ from zipfile import ZipFile
 import pytest
 from bs4 import BeautifulSoup
 
+from paper_fetch.providers.browser_runtime import types as browser_types
 from tests.golden_corpus import (
     build_article_from_fixture,
     golden_corpus_fixture_for_doi,
@@ -17,12 +18,7 @@ from tests.golden_criteria import golden_criteria_asset, golden_criteria_dir_for
 from tests.support.reviewed_publisher_content import _words
 
 AIP_STRUCTURE_DOI = "10.1063/5.0129134"
-AIP_STRUCTURE_LANDING = (
-    "https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/"
-    "On-chip-on-demand-delivery-of-K-for-in-vitro"
-)
 AIP_TABLE_FORMULA_DOI = "10.1063/5.0188905"
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.mark.parametrize(
@@ -244,7 +240,6 @@ def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from paper_fetch.providers import browser_runtime
     from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
     from paper_fetch.providers.aip import AipClient
     from tests.support._browser_workflow_deps import install_browser_workflow_deps
@@ -257,7 +252,7 @@ def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
     assert soup.select_one("meta[name=citation_doi]")["content"] == doi
     pdf_url = soup.select_one("meta[name=citation_pdf_url]")["content"]
     pdf = golden_corpus_fixture_for_doi(doi, historical=True).raw_path.read_bytes()
-    page = browser_runtime.BrowserFetchedHtml(
+    page = browser_types.BrowserFetchedHtml(
         source_url=fixture.source_url,
         final_url=fixture.source_url,
         html=fixture.raw_path.read_text(),
@@ -267,7 +262,7 @@ def test_abstract_only_capture_routes_to_same_article_pdf(tmp_path):
         response_headers={"content-type": "text/html"},
         browser_context_seed={},
     )
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider="aip",
         doi=doi,
         artifact_dir=tmp_path,

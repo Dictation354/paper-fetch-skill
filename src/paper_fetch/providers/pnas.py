@@ -11,10 +11,12 @@ from ..extraction.html.provider_rules import (
 )
 from ..publisher_identity import normalize_doi
 from ..quality.html_signals import PNAS_SIGNAL_SET
-from . import _pnas_html, browser_workflow
+from . import _pnas_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
-from .browser_runtime import BrowserHtmlReadiness
+from .browser_runtime.types import BrowserHtmlReadiness
+from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["pnas"]
 
@@ -29,11 +31,11 @@ def _is_sidebar_metrics_url(url: str) -> bool:
     )
 
 
-PNAS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
+PNAS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_pnas_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-    policy=browser_workflow.BrowserWorkflowPolicy(
+    policy=BrowserWorkflowPolicy(
         preview_fallback=False,
         supplementary_index_wait_seconds=8.0,
         blocked_resource_types=("image", "font", "media"),
@@ -41,7 +43,7 @@ PNAS_BROWSER_PROFILE = browser_workflow.ProviderBrowserProfile(
 )
 
 
-class PnasClient(browser_workflow.BrowserWorkflowClient):
+class PnasClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = PNAS_BROWSER_PROFILE
 

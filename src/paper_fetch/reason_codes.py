@@ -15,7 +15,6 @@ ASSET_CANCELLED = "asset_cancelled"
 ASSET_CONTENT_ENCODING_UNSUPPORTED = "asset_content_encoding_unsupported"
 ASSET_FILE_LIMIT_EXCEEDED = "asset_file_limit_exceeded"
 ASSET_PIXEL_LIMIT_EXCEEDED = "asset_pixel_limit_exceeded"
-BROWSER_STREAM_UNAVAILABLE = "browser_stream_unavailable"
 IMAGE_CONVERSION_BACKEND_ERROR = "image_conversion_backend_error"
 IMAGE_CONVERSION_BACKEND_MISSING = "image_conversion_backend_missing"
 IMAGE_CONVERSION_BACKEND_READY = "image_conversion_backend_ready"
@@ -28,7 +27,6 @@ AUTH_FINAL_URL_INVALID = "auth_final_url_invalid"
 AUTH_REPLAY_FAILED = "auth_replay_failed"
 AUTH_REQUIRED = "auth_required"
 AUTH_STATE_SAVE_FAILED = "auth_state_save_failed"
-AUTH_STATE_STAGE_FAILED = "auth_state_stage_failed"
 XML_SIZE_EXCEEDED = "xml_size_exceeded"
 XML_DEPTH_EXCEEDED = "xml_depth_exceeded"
 XML_NODE_LIMIT_EXCEEDED = "xml_node_limit_exceeded"
@@ -37,12 +35,6 @@ XML_MALFORMED = "xml_malformed"
 BROWSER_CONTEXT_CREATE_FAILED = "browser_context_create_failed"
 BROWSER_PAGE_CREATE_FAILED = "browser_page_create_failed"
 BROWSER_PROFILE_EXTERNAL_OCCUPANCY = "browser_profile_external_occupancy"
-BROWSER_RUNTIME_FAILURE_CODES = frozenset(
-    {
-        BROWSER_CONTEXT_CREATE_FAILED,
-        BROWSER_PAGE_CREATE_FAILED,
-    }
-)
 
 ABSTRACT_ONLY = "abstract_only"
 METADATA_ONLY = "metadata_only"
@@ -86,14 +78,11 @@ __all__ = [
     "AUTH_REPLAY_FAILED",
     "AUTH_REQUIRED",
     "AUTH_STATE_SAVE_FAILED",
-    "AUTH_STATE_STAGE_FAILED",
     "AWS_WAF_CHALLENGE",
     "BODY_SUFFICIENT",
     "BROWSER_CONTEXT_CREATE_FAILED",
     "BROWSER_PAGE_CREATE_FAILED",
     "BROWSER_PROFILE_EXTERNAL_OCCUPANCY",
-    "BROWSER_RUNTIME_FAILURE_CODES",
-    "BROWSER_STREAM_UNAVAILABLE",
     "CITATION_ABSTRACT_HTML_URL",
     "CLOUDFLARE_CHALLENGE",
     "DATA_ARTICLE_ACCESS_ABSTRACT",

@@ -19,8 +19,8 @@ from paper_fetch.providers import (
     _pdf_http,
     _pdf_request,
     _pdf_response,
-    browser_runtime,
 )
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.browser_workflow import pdf_fallback as browser_pdf_fallback
 from paper_fetch.runtime import RuntimeContext
@@ -32,8 +32,8 @@ from tests.support._paper_fetch_support import (
 )
 
 
-def _browser_config(artifact_dir: Path) -> browser_runtime.BrowserRuntimeConfig:
-    return browser_runtime.BrowserRuntimeConfig(
+def _browser_config(artifact_dir: Path) -> browser_types.BrowserRuntimeConfig:
+    return browser_types.BrowserRuntimeConfig(
         provider="unit",
         doi="10.0000/unit",
         artifact_dir=artifact_dir,

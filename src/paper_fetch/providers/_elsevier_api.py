@@ -19,7 +19,7 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..metadata.types import ProviderMetadata
-from ..models import (
+from ..models.schema import (
     AssetProfile,
 )
 from ..pdf_limits import pdf_max_bytes

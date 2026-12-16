@@ -81,4 +81,3 @@ def test_pnas_attachment_mode(tmp_path):
     )
     assert captured[0]["browser_options"].file_fetch_mode == "direct_then_click"
     assert captured[0]["browser_options"].runtime_config is config
-    assert captured[0]["use_runtime_shared_browser"] is True

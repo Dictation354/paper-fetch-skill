@@ -16,7 +16,6 @@ from paper_fetch.providers import (
     aip,
     ams,
     annualreviews,
-    browser_runtime,
     iop,
     mdpi,
     oxfordacademic,
@@ -27,6 +26,7 @@ from paper_fetch.providers import (
     wiley,
 )
 from paper_fetch.providers._pdf_common import PdfFetchFailure
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.tracing import trace_event
 from tests.block_fixtures import iter_block_samples
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
@@ -104,14 +104,14 @@ def test_original_rejection_page_obeys_fixed_stop_or_fallback_expectation(
             envelope = _fetch_through_service(client, fixture, metadata)
     else:
         client = CLIENTS[fixture.provider](None, {})
-        runtime = browser_runtime.BrowserRuntimeConfig(
+        runtime = browser_types.BrowserRuntimeConfig(
             provider=fixture.provider,
             doi=fixture.doi,
             artifact_dir=tmp_path,
             headless=True,
             user_agent=None,
         )
-        fetched = browser_runtime.BrowserFetchedHtml(
+        fetched = browser_types.BrowserFetchedHtml(
             source_url=fixture.source_url,
             final_url=fixture.source_url,
             html=raw,
@@ -129,7 +129,7 @@ def test_original_rejection_page_obeys_fixed_stop_or_fallback_expectation(
             ensure_runtime_ready=mock.Mock(),
             fetch_html_with_browser=mock.Mock(return_value=fetched),
             warm_browser_context=mock.Mock(
-                return_value=browser_runtime.BrowserWarmResult(
+                return_value=browser_types.BrowserWarmResult(
                     seed={},
                     changed=False,
                     accepted=False,

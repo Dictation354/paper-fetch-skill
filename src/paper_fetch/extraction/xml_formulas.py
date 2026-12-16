@@ -12,7 +12,6 @@ from ..formula.convert import normalize_latex
 from ..formula.validation import same_node_mathml, select_formula_latex
 from ..markdown.images import render_markdown_image
 from ..markdown.math import render_inline_latex_markdown
-from .mathml import render_presentation_mathml
 from .xml_nodes import (
     child_text,
     first_descendant,
@@ -131,16 +130,6 @@ def _mathml_formula_result(
         fallback_kind="missing",
         note="Formula MathML conversion failed and exposed no usable fallback.",
     )
-
-
-def render_mathml_expression(element: ET.Element | None) -> str:
-    if element is None:
-        return ""
-    source = _source_tex_result(element)
-    if source.expression:
-        return source.expression
-
-    return render_presentation_mathml(element)
 
 
 def xml_formula_image_source(element: ET.Element) -> str:

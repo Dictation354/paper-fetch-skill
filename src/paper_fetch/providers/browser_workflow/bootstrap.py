@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Mapping
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from ...extraction.html.signals import HtmlExtractionFailure
 from ...metadata.types import ProviderMetadata
@@ -22,10 +22,6 @@ from ..browser_runtime.types import (
 )
 from . import html_extraction as _html_extraction
 from .profile import BrowserWorkflowBootstrapResult
-from .shared import (
-    BrowserWorkflowDeps,
-    default_browser_workflow_deps,
-)
 from .shared import (
     preferred_html_candidate_from_landing_page as _preferred_html_candidate_from_landing_page,
 )
@@ -54,28 +50,16 @@ def _structured_browser_failure_message(exc: BrowserRuntimeFailure) -> str:
     return message
 
 
-def _fetch_browser_html_payload(
-    *args, deps: BrowserWorkflowDeps | None = None, **kwargs
-):
-    deps = deps or default_browser_workflow_deps()
-    kwargs.setdefault(
-        "html_fetcher",
-        deps.fetch_html_with_browser,
-    )
-    return _html_extraction._fetch_browser_html_payload(*args, **kwargs)
-
-
 def bootstrap_browser_workflow(
     client: BrowserWorkflowClient,
     doi: str,
-    metadata: ProviderMetadata,
+    metadata: Mapping[str, Any],
     *,
     allow_runtime_failure: bool = False,
     context: RuntimeContext | None = None,
-    deps: BrowserWorkflowDeps | None = None,
     runtime_config: BrowserRuntimeConfig | None = None,
 ) -> BrowserWorkflowBootstrapResult:
-    deps = deps or default_browser_workflow_deps()
+    deps = client.deps
     context = client._runtime_context(context)
     normalized_doi = normalize_doi(doi)
     if not normalized_doi:
@@ -86,7 +70,9 @@ def bootstrap_browser_workflow(
     profile = client.require_profile()
     landing_page_url = str(metadata.get("landing_page_url") or "") or None
     html_candidates = client.html_candidates(normalized_doi, metadata)
-    pdf_candidates = client.pdf_candidates(normalized_doi, metadata)
+    pdf_candidates = client.pdf_candidates(
+        normalized_doi, cast(ProviderMetadata, metadata)
+    )
     result = BrowserWorkflowBootstrapResult(
         normalized_doi=normalized_doi,
         runtime=runtime_config,
@@ -135,14 +121,14 @@ def bootstrap_browser_workflow(
         result.partial_html_payload = payload
 
     try:
-        html_result, html_payload = _fetch_browser_html_payload(
+        html_result, html_payload = _html_extraction._fetch_browser_html_payload(
             client,
             html_candidates,
             runtime=result.runtime,
-            metadata=metadata,
+            metadata=cast(ProviderMetadata, metadata),
             context=context,
             warnings=result.warnings,
-            deps=deps,
+            html_fetcher=deps.fetch_html_with_browser,
             record_partial=record_partial,
         )
         result.browser_context_seed = html_result.browser_context_seed

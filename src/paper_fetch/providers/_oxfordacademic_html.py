@@ -27,7 +27,7 @@ from ..extraction.markdown_render.sections import (
     source_selector,
 )
 from ..metadata.types import ReferenceMetadata
-from ..models import AssetProfile, Section
+from ..models.schema import AssetProfile, Section
 from ..provider_catalog import host_matches_domain
 from ..publisher_identity import normalize_doi
 from ..utils import extend_unique, normalize_text

@@ -4,7 +4,7 @@ from unittest import mock
 
 from bs4 import BeautifulSoup
 
-from paper_fetch.quality import html_availability as availability
+from paper_fetch.quality import _container_cleanup as cleanup
 
 
 def _soup_and_policy(monkeypatch):
@@ -14,12 +14,12 @@ def _soup_and_policy(monkeypatch):
         "html.parser",
     )
     monkeypatch.setattr(
-        availability,
+        cleanup,
         "site_rule_for_publisher",
         lambda _: {"candidate_selectors": ["body", "article", "article p"]},
     )
     soup.body.append("Page shell. " * 100)
-    return soup, availability.HtmlContainerSelectionPolicy(
+    return soup, cleanup.HtmlContainerSelectionPolicy(
         prefer_complete_ancestor=True,
         avoid_page_level_container=True,
     )
@@ -29,21 +29,21 @@ def test_selection_scores_each_node_once_including_shared_ancestors(monkeypatch)
     soup, policy = _soup_and_policy(monkeypatch)
     with (
         mock.patch.object(
-            availability, "score_container", wraps=availability.score_container
+            cleanup, "score_container", wraps=cleanup.score_container
         ) as scores,
         mock.patch.object(
-            availability,
+            cleanup,
             "container_completeness_score",
-            wraps=availability.container_completeness_score,
+            wraps=cleanup.container_completeness_score,
         ) as completeness,
         mock.patch.object(
-            availability,
+            cleanup,
             "_prefer_complete_ancestor",
-            wraps=availability._prefer_complete_ancestor,
+            wraps=cleanup._prefer_complete_ancestor,
         ) as ancestors,
     ):
         assert (
-            availability.select_best_container(soup, None, policy=policy)
+            cleanup.select_container(soup, None, policy=policy)
             is soup.select("article")[0]
         )
         for operation in (scores, completeness, ancestors):
@@ -52,18 +52,18 @@ def test_selection_scores_each_node_once_including_shared_ancestors(monkeypatch)
         assert len(scores.call_args_list) == 5
         # Equal BeautifulSoup Tags are still separate scoring identities.
         assert soup.select("article")[0] == soup.select("article")[1]
-        availability.select_best_container(soup, None, policy=policy)
+        cleanup.select_container(soup, None, policy=policy)
         assert scores.call_count == 10
 
 
 def test_equal_candidate_scores_keep_first_node(monkeypatch):
     soup, policy = _soup_and_policy(monkeypatch)
     monkeypatch.setattr(
-        availability,
+        cleanup,
         "site_rule_for_publisher",
         lambda _: {"candidate_selectors": ["article"]},
     )
-    selected = availability.select_best_container(
+    selected = cleanup.select_container(
         soup,
         None,
         policy=replace(policy, prefer_complete_ancestor=False),
@@ -88,11 +88,11 @@ def test_mutating_refiner_keeps_order_and_gets_uncached_callbacks(monkeypatch):
         return node
 
     monkeypatch.setattr(
-        availability,
+        cleanup,
         "site_rule_for_publisher",
         lambda _: {"candidate_selectors": ["body", "article"]},
     )
-    selected = availability.select_best_container(
+    selected = cleanup.select_container(
         soup,
         None,
         policy=replace(
@@ -108,7 +108,7 @@ def test_mutating_refiner_keeps_order_and_gets_uncached_callbacks(monkeypatch):
     # A new selection must score the modified DOM rather than reuse old values.
     articles[1].append("Much more body text. " * 100)
     assert (
-        availability.select_best_container(
+        cleanup.select_container(
             soup,
             None,
             policy=replace(policy, prefer_complete_ancestor=False),

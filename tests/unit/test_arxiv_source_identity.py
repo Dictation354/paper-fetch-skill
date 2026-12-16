@@ -2,7 +2,7 @@
 
 import pytest
 
-from paper_fetch.models import FetchEnvelope, Quality
+from paper_fetch.models.schema import FetchEnvelope, Quality
 from paper_fetch.providers._arxiv_figures import (
     _match_source_figures_to_html_placeholders,
 )

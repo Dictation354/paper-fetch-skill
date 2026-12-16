@@ -32,9 +32,9 @@ from ..http import (
     RequestFailure,
 )
 from ..metadata.types import ProviderMetadata
-from ..models import AssetProfile, SourceKind
 from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import AssetProfile, SourceKind
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
 from ..reason_codes import NO_ACCESS, NO_RESULT, NOT_SUPPORTED, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext

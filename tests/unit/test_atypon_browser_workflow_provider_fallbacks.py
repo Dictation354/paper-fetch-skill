@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+from paper_fetch.providers._pdf_common import PdfFetchFailure
 from paper_fetch.providers.annualreviews import AnnualreviewsClient
 from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.iop import IopClient
 from paper_fetch.providers.tandf import TandfClient
@@ -22,11 +24,17 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             with self.subTest(doi=doi), tempfile.TemporaryDirectory() as tmpdir:
                 client = client_type(None, {})
                 routes = mock.Mock()
-                routes.html.side_effect = browser_runtime.BrowserRuntimeFailure(
+                routes.html.side_effect = browser_types.BrowserRuntimeFailure(
                     "insufficient_body", "Empty HTML shell"
                 )
-                routes.pdf.side_effect = browser_workflow.PdfFetchFailure(
+                routes.pdf.side_effect = PdfFetchFailure(
                     "pdf_download_failed", "PDF unavailable"
+                )
+                self.enterContext(
+                    mock.patch(
+                        "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                        routes.pdf,
+                    )
                 )
                 install_browser_workflow_deps(
                     client,
@@ -35,7 +43,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                     ),
                     ensure_runtime_ready=mock.Mock(),
                     fetch_html_with_browser=routes.html,
-                    fetch_seeded_browser_pdf_payload=routes.pdf,
                 )
                 with self.assertRaisesRegex(ProviderFailure, "PDF unavailable"):
                     client.fetch_raw_fulltext(doi, {"doi": doi})
@@ -104,7 +111,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "redirected_to_abstract",
                         "Abstract redirect",
                         browser_context_seed=seed,
@@ -151,12 +158,24 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "pnas", PNAS_SAMPLE.doi)
             mocked_pdf = mock.Mock()
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                    mock.Mock(
+                        return_value=(
+                            f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
+                            + ("Body text " * 120),
+                            {"title": PNAS_SAMPLE.title},
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    return_value=browser_runtime.BrowserFetchedHtml(
+                    return_value=browser_types.BrowserFetchedHtml(
                         source_url=PNAS_SAMPLE.landing_url,
                         final_url=PNAS_SAMPLE.landing_url,
                         html="<html></html>",
@@ -165,13 +184,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                         title=PNAS_SAMPLE.title,
                         summary="Example summary",
                         browser_context_seed={},
-                    )
-                ),
-                extract_atypon_browser_workflow_markdown=mock.Mock(
-                    return_value=(
-                        f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
-                        + ("Body text " * 120),
-                        {"title": PNAS_SAMPLE.title},
                     )
                 ),
                 fetch_pdf_with_browser=mocked_pdf,
@@ -208,7 +220,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             "browser_final_url": PNAS_SAMPLE.landing_url,
         }
         mocked_runtime = mock.Mock(
-            return_value=browser_runtime.BrowserRuntimeConfig(
+            return_value=browser_types.BrowserRuntimeConfig(
                 provider="pnas",
                 doi=PNAS_SAMPLE.doi,
                 artifact_dir=Path("/tmp/paper-fetch-test-pnas"),
@@ -217,7 +229,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             )
         )
         mocked_browser = mock.Mock(
-            return_value=browser_runtime.BrowserFetchedHtml(
+            return_value=browser_types.BrowserFetchedHtml(
                 source_url=PNAS_SAMPLE.landing_url,
                 final_url=PNAS_SAMPLE.landing_url,
                 html="<html><body><main>PNAS browser full text</main></body></html>",
@@ -228,17 +240,23 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 browser_context_seed=seed,
             )
         )
+        self.enterContext(
+            mock.patch(
+                "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                mock.Mock(
+                    return_value=(
+                        f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
+                        + ("Body text " * 120),
+                        {"title": PNAS_SAMPLE.title},
+                    )
+                ),
+            )
+        )
         install_browser_workflow_deps(
             client,
             load_runtime_config=mocked_runtime,
             ensure_runtime_ready=mock.Mock(),
             fetch_html_with_browser=mocked_browser,
-            extract_atypon_browser_workflow_markdown=mock.Mock(
-                return_value=(
-                    f"# {PNAS_SAMPLE.title}\n\n## Results\n\n" + ("Body text " * 120),
-                    {"title": PNAS_SAMPLE.title},
-                )
-            ),
         )
         raw_payload = client.fetch_raw_fulltext(
             PNAS_SAMPLE.doi,
@@ -279,7 +297,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             runtime = self._runtime_config(tmpdir, "pnas", PNAS_SAMPLE.doi)
             mocked_runtime = mock.Mock(return_value=runtime)
             mocked_browser = mock.Mock(
-                return_value=browser_runtime.BrowserFetchedHtml(
+                return_value=browser_types.BrowserFetchedHtml(
                     source_url=PNAS_SAMPLE.landing_url,
                     final_url=PNAS_SAMPLE.landing_url,
                     html="<html></html>",
@@ -290,18 +308,23 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                     browser_context_seed={},
                 )
             )
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+                    mock.Mock(
+                        return_value=(
+                            f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
+                            + ("Body text " * 120),
+                            {"title": PNAS_SAMPLE.title},
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mocked_runtime,
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_browser,
-                extract_atypon_browser_workflow_markdown=mock.Mock(
-                    return_value=(
-                        f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
-                        + ("Body text " * 120),
-                        {"title": PNAS_SAMPLE.title},
-                    )
-                ),
             )
             raw_payload = client.fetch_raw_fulltext(
                 PNAS_SAMPLE.doi,
@@ -350,15 +373,20 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "wiley", doi)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mock.Mock(
+                        side_effect=PdfFetchFailure(
+                            "pdf_download_failed", "Wiley PDF fallback failed."
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                fetch_seeded_browser_pdf_payload=mock.Mock(
-                    side_effect=browser_workflow.PdfFetchFailure(
-                        "pdf_download_failed", "Wiley PDF fallback failed."
-                    )
-                ),
             )
             with mock.patch.object(
                 client, "fetch_raw_fulltext", return_value=html_payload
@@ -420,18 +448,23 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "wiley", doi)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mocked_pdf,
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "cloudflare_challenge",
                         "Encountered a challenge or CAPTCHA page while loading publisher HTML.",
                         browser_context_seed=seed,
                     )
                 ),
-                fetch_seeded_browser_pdf_payload=mocked_pdf,
             )
             raw_payload = client.fetch_raw_fulltext(
                 doi,
@@ -473,20 +506,25 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = self._runtime_config(tmpdir, "wiley", doi)
+            self.enterContext(
+                mock.patch(
+                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
+                    mock.Mock(
+                        side_effect=PdfFetchFailure(
+                            "pdf_download_failed",
+                            "Wiley PDF fallback failed.",
+                        )
+                    ),
+                )
+            )
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "cloudflare_challenge",
                         "Encountered a challenge page.",
-                    )
-                ),
-                fetch_seeded_browser_pdf_payload=mock.Mock(
-                    side_effect=browser_workflow.PdfFetchFailure(
-                        "pdf_download_failed",
-                        "Wiley PDF fallback failed.",
                     )
                 ),
             )
@@ -559,7 +597,7 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mock.Mock(
-                    side_effect=browser_runtime.BrowserRuntimeFailure(
+                    side_effect=browser_types.BrowserRuntimeFailure(
                         "redirected_to_abstract",
                         "Abstract redirect",
                         browser_context_seed=seed,

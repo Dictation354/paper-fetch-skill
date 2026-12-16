@@ -1,6 +1,7 @@
 """Source-derived numbering and list assertions for paired Elsevier replays."""
 
 import re
+import unittest
 from copy import deepcopy
 
 from tests.support.markdown_lists import ancestor, inline_text, markdown_tree
@@ -153,3 +154,15 @@ def assert_list_structure(source, markdown, *, route):
             assert len(
                 [n for n in images if ancestor(n, "list_item") is parent]
             ) == len(content.select("figure"))
+
+
+def assert_markdown_table_row(
+    test_case: unittest.TestCase,
+    markdown: str,
+    cells: list[str],
+    *,
+    allow_more_cells: bool = False,
+) -> None:
+    cell_pattern = r"\s*\|\s*".join(re.escape(cell) for cell in cells)
+    suffix = r"(?:\s*\|.*)?$" if allow_more_cells else r"\s*\|$"
+    test_case.assertRegex(markdown, rf"(?m)^\|\s*{cell_pattern}{suffix}")

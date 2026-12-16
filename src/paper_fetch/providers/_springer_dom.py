@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import urllib.parse
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable
 from copy import deepcopy
 from typing import Any
 
@@ -17,7 +17,6 @@ from ..common_patterns import (
     LABEL_NUMBER_PATTERN,
     TABLE_LABEL_PREFIX_PATTERN,
 )
-from ..extraction.html import decode_html as _decode_html
 from ..extraction.html._metadata import (
     parse_html_metadata as parse_generic_html_metadata,
 )
@@ -148,10 +147,6 @@ SPRINGER_PEER_REVIEW_TOKENS = (
     "peer reviewer reports",
     "transparent peer review",
 )
-
-
-def decode_html(body: bytes, *, content_type: str | None = None) -> str:
-    return _decode_html(body, content_type=content_type)
 
 
 _SPRINGER_BASE_FIRST_SCALAR_KEYS = frozenset(
@@ -437,48 +432,6 @@ def promote_springer_media_url_to_full_size(url: str | None) -> str | None:
             parsed.fragment,
         )
     )
-
-
-def extract_full_size_figure_image_url(html_text: str, source_url: str) -> str | None:
-    metadata = parse_html_metadata(html_text, source_url)
-    raw_meta = metadata.get("raw_meta") if isinstance(metadata, Mapping) else {}
-    if isinstance(raw_meta, Mapping):
-        for key in ("twitter:image", "twitter:image:src", "og:image"):
-            for value in raw_meta.get(key, []):
-                candidate = urllib.parse.urljoin(
-                    source_url, normalize_text(str(value or ""))
-                )
-                if candidate:
-                    return candidate
-    soup = BeautifulSoup(html_text, choose_parser())
-    fallback_candidate = None
-    promoted_candidate = None
-    seen: set[str] = set()
-    for tag in soup.find_all(["img", "source"]):
-        candidate = _soup_attr_url(
-            tag,
-            *FULL_SIZE_IMAGE_ATTRS,
-            "data-src",
-            "src",
-            "data-lazy-src",
-            "srcset",
-            "data-srcset",
-        )
-        if not candidate:
-            continue
-        absolute_candidate = urllib.parse.urljoin(source_url, candidate)
-        if not absolute_candidate or absolute_candidate in seen:
-            continue
-        seen.add(absolute_candidate)
-        if looks_like_full_size_asset_url(absolute_candidate.lower()):
-            return absolute_candidate
-        if promoted_candidate is None:
-            promoted_candidate = promote_springer_media_url_to_full_size(
-                absolute_candidate
-            )
-        if fallback_candidate is None:
-            fallback_candidate = absolute_candidate
-    return promoted_candidate or fallback_candidate
 
 
 def _springer_table_number_from_label(label: str) -> str:

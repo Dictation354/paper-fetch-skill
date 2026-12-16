@@ -198,8 +198,6 @@ def classify_availability_node(
     rules: AvailabilityContainerRules,
     *,
     browser_workflow: bool = False,
-    identity: str | None = None,
-    text: str | None = None,
     matched_selector: str | None = None,
     is_mathml_script: bool = False,
 ) -> CleanupDecision:
@@ -209,12 +207,8 @@ def classify_availability_node(
         return CleanupDecision("drop", "availability_selector")
 
     element_name = _element_name(element)
-    normalized_text = normalize_text(
-        text if text is not None else _element_text(element)
-    )
-    node_identity = normalize_text(
-        identity if identity is not None else node_identity_text(element)
-    ).lower()
+    normalized_text = _element_text(element)
+    node_identity = normalize_text(node_identity_text(element)).lower()
 
     if browser_workflow:
         if element_name in rules.drop_tags_for(browser_workflow=True):
@@ -247,17 +241,7 @@ def classify_dom_cleanup_node(
     element: Any,
     *,
     policy: CleanupPolicy,
-    stage: str,
-    identity: str | None = None,
-    text: str | None = None,
-    matched_selector: str | None = None,
-    is_mathml_script: bool = False,
 ) -> CleanupDecision:
-    if is_mathml_script:
-        return KEEP_CLEANUP_DECISION
-    if matched_selector:
-        return CleanupDecision("drop", f"{stage}_selector")
-
     # Text and attribute hints can refine a known action control. Neither
     # identifies article prose, an object or its ancestors as page chrome.
     if element.get("role") != "button" and not (
@@ -266,9 +250,7 @@ def classify_dom_cleanup_node(
     ):
         return KEEP_CLEANUP_DECISION
     element_name = _element_name(element)
-    normalized_text = normalize_text(
-        text if text is not None else _element_text(element)
-    )
+    normalized_text = _element_text(element)
 
     if not normalized_text:
         return KEEP_CLEANUP_DECISION

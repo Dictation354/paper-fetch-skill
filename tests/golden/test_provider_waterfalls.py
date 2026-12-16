@@ -3,13 +3,9 @@ from __future__ import annotations
 import unittest
 import urllib.parse
 from dataclasses import replace
-from pathlib import Path
 from unittest import mock
 
 from paper_fetch.http import RequestFailure
-from paper_fetch.providers import (
-    browser_runtime,
-)
 from paper_fetch.providers import (
     elsevier as elsevier_provider,
 )
@@ -20,7 +16,6 @@ from paper_fetch.providers.base import (
 from paper_fetch.tracing import trace_event
 from tests.paths import FIXTURE_DIR
 from tests.provider_benchmark_samples import (
-    WILEY_PDF_FALLBACK_SAMPLE,
     provider_benchmark_sample,
 )
 from tests.support._paper_fetch_support import RecordingTransport
@@ -43,24 +38,9 @@ def _payload_events(raw_payload: RawFulltextPayload) -> list[str]:
 
 
 ELSEVIER_SAMPLE = provider_benchmark_sample("elsevier")
-SPRINGER_SAMPLE = provider_benchmark_sample("springer")
-WILEY_SAMPLE = provider_benchmark_sample("wiley")
-WILEY_PDF_SAMPLE = WILEY_PDF_FALLBACK_SAMPLE
 
 
 class PublisherWaterfallTests(unittest.TestCase):
-    def _runtime_config(
-        self, tmpdir: str, provider: str, doi: str
-    ) -> browser_runtime.BrowserRuntimeConfig:
-        tmp = Path(tmpdir)
-        return browser_runtime.BrowserRuntimeConfig(
-            provider=provider,
-            doi=doi,
-            artifact_dir=tmp / "artifacts",
-            headless=True,
-            user_agent="paper-fetch-test/1",
-        )
-
     def test_elsevier_official_xml_success_keeps_elsevier_xml_source(self) -> None:
         doi = ELSEVIER_SAMPLE.doi
         metadata = {

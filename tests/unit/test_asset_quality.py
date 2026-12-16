@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from paper_fetch.artifacts import ArtifactStore
-from paper_fetch.models import (
+from paper_fetch.models.schema import (
     ArticleModel,
     Asset,
     FetchEnvelope,

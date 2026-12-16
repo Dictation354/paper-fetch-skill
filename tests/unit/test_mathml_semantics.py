@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from paper_fetch.extraction.xml_formulas import render_mathml_expression
+from paper_fetch.extraction.mathml import render_presentation_mathml
 from paper_fetch.formula.semantics import (
     mathml_space_latex,
     prepare_mathml_semantics,
@@ -40,7 +40,7 @@ from paper_fetch.formula.semantics import (
 def test_mathml_node_boundaries_terminate_control_words_without_splitting_source(
     body, expected
 ):
-    assert render_mathml_expression(ET.fromstring(f"<math>{body}</math>")) == expected
+    assert render_presentation_mathml(ET.fromstring(f"<math>{body}</math>")) == expected
 
 
 @pytest.mark.parametrize(
@@ -87,7 +87,7 @@ def test_mspace_preserves_known_dimensions_without_font_size_assumptions(
     assert mathml_space_latex(width) == expected
     if expected is not None:
         assert (
-            render_mathml_expression(
+            render_presentation_mathml(
                 ET.fromstring(f'<math><mspace width="{width}"/></math>')
             )
             == expected.strip()
@@ -99,7 +99,7 @@ def test_merror_children_keep_fraction_structure_and_closing_parenthesis():
     prepared, markers = prepare_mathml_semantics(raw)
     assert "merror" in raw and "merror" not in prepared
     assert "mfrac" in prepared and markers == {}
-    assert render_mathml_expression(ET.fromstring(raw)) == r"\frac{k - 1}{K})"
+    assert render_presentation_mathml(ET.fromstring(raw)) == r"\frac{k - 1}{K})"
 
 
 def test_spacing_marker_is_unique_and_must_survive_once():

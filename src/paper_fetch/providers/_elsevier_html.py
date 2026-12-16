@@ -27,9 +27,9 @@ from ..extraction.markdown_render.sections import (
 )
 from ..formula.validation import capture_formula_diagnostics, formula_document
 from ..markdown.images import render_markdown_image
-from ..models import Section, SemanticLosses
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import render_section
+from ..models.schema import Section, SemanticLosses
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import raise_for_paywall
 from ..quality.html_availability import (

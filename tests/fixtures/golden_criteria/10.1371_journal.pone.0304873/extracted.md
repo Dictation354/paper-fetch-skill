@@ -8,7 +8,7 @@ source: "plos_xml"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 18344
+token_estimate: 18345
 ---
 
 # Efficient implementation of the linear layer of block ciphers with large MDS matrices based on a new lookup table technique
@@ -195,7 +195,7 @@ $$
 L(X) = X \times M = \left({x_{0},x_{1},\ldots,x_{m - 1}} \right) \times \begin{pmatrix} b_{0,0} & b_{0,1} & \cdots & b_{0,m - 1} \\ b_{1,0} & b_{1,1} & \cdots & b_{1,m - 1} \\ \vdots & \vdots & \ddots & \vdots \\ b_{m - 1,0} & b_{m - 1,1} & \cdots & b_{m - 1,m - 1} \end{pmatrix}
 $$
 
-where $M = \left(b_{i,j} \right)_{m \times m},b_{i,j} \in GF\left(2^{n} \right),i,j = 0,1,\ldots,m - 1$, and $X = \left({x_{0},x_{1},\ldots,x_{m - 1}} \right) \in V_{mn}$. Consider the linear transformation $\left. L_{i}^{\mathrm{*}}:\hspace{0.25em}V_{n}\rightarrow V_{mn},i = \overline{0,m-1} \right.$:
+where $M = \left(b_{i,j} \right)_{m \times m},b_{i,j} \in GF\left(2^{n} \right),i,j = 0,1,\ldots,m - 1$, and $X = \left({x_{0},x_{1},\ldots,x_{m - 1}} \right) \in V_{mn}$. Consider the linear transformation $\left. L_{i}^{\mathrm{*}}:\hspace{0.25em}V_{n}\rightarrow V_{mn},i = \overline{0,m - 1} \right.$:
 
 (7)
 
@@ -305,7 +305,7 @@ $$
 
 where $b_{i,j} \in GF\left(2^{n} \right),i = 0,1,\ldots,m - 1;\hspace{0.25em}j = \frac{m}{2},\frac{m}{2} + 1,\ldots,m - 1$.
 
-Consider the linear transformation: $\left. L_{i}^{\mathrm{*}}:\hspace{0.25em}V_{n}\rightarrow V_{\frac{mn}{2}},i = \overline{0,m-1} \right.$:
+Consider the linear transformation: $\left. L_{i}^{\mathrm{*}}:\hspace{0.25em}V_{n}\rightarrow V_{\frac{mn}{2}},i = \overline{0,m - 1} \right.$:
 
 (16)
 

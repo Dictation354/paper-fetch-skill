@@ -13,7 +13,7 @@ from paper_fetch.extraction.html._runtime import body_metrics
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.manifest import build_manifest_record
 from paper_fetch.manifest_writer import write_manifest_record
-from paper_fetch.models import Asset, FetchEnvelope, Metadata
+from paper_fetch.models.schema import Asset, FetchEnvelope, Metadata
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -28,6 +28,7 @@ from paper_fetch.targeted_assets import (
 from tests.golden_criteria import golden_criteria_asset
 from tests.paths import FIXTURE_DIR
 from tests.provider_benchmark_samples import provider_benchmark_sample
+from tests.support._browser_workflow_deps import extract_atypon_fixture_markdown
 from tests.support._paper_fetch_support import RecordingTransport, http_response
 from tests.support.canonical_content import comparable_cell
 from tests.support.fetch_fixtures import sample_article
@@ -159,28 +160,8 @@ def test_wiley_formula_positions_and_selection_from_retained_body(tmp_path):
 
 
 class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
-    def _extract_fixture_markdown(
-        self,
-        fixture_path,
-        source_url: str,
-        publisher: str,
-        doi: str,
-        *,
-        title: str | None = None,
-    ):
-        metadata = {"doi": doi}
-        if title:
-            metadata["title"] = title
-        html = fixture_path.read_text(encoding="utf-8")
-        return extract_atypon_browser_workflow_markdown(
-            html,
-            source_url,
-            publisher,
-            metadata=metadata,
-        )
-
     def _extract_sample_markdown(self, sample):
-        return self._extract_fixture_markdown(
+        return extract_atypon_fixture_markdown(
             FIXTURE_DIR / sample.fixture_name,
             sample.landing_url,
             sample.provider,
@@ -210,7 +191,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         )
         soup = BeautifulSoup(fixture.read_text(encoding="utf-8"), "lxml")
         self.assertIsNotNone(soup.select_one(f'img[src="{original_path}"]'))
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             fixture,
             source_url,
             "wiley",
@@ -225,7 +206,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
     def test_wiley_labeled_formula_image_fixture_does_not_render_label_as_math(
         self,
     ) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             golden_criteria_asset("10.1111/gcb.16011", "original.html"),
             "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.16011",
             "wiley",
@@ -247,7 +228,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         )
         title = panel.h3.get_text(strip=True)
 
-        markdown, info = self._extract_fixture_markdown(
+        markdown, info = extract_atypon_fixture_markdown(
             fixture_path,
             "https://onlinelibrary.wiley.com/doi/full/10.1111/gcb.15322",
             "wiley",
@@ -274,7 +255,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         html = fixture_path.read_text(encoding="utf-8", errors="ignore")
         self.assertIn("statement of competing interests", html.casefold())
 
-        markdown, info = self._extract_fixture_markdown(
+        markdown, info = extract_atypon_fixture_markdown(
             fixture_path,
             "https://www.science.org/doi/10.1126/sciadv.abg9690",
             "science",
@@ -308,7 +289,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         for doi, expected_tokens in cases:
             with self.subTest(doi=doi):
-                _, info = self._extract_fixture_markdown(
+                _, info = extract_atypon_fixture_markdown(
                     golden_criteria_asset(doi, "original.html"),
                     f"https://onlinelibrary.wiley.com/doi/full/{doi}",
                     "wiley",
@@ -323,7 +304,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
                 self.assertNotIn("Google Scholar", references[0]["raw"])
 
     def test_wiley_fixture_renders_rule_table_as_markdown_table(self) -> None:
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             golden_criteria_asset("10.1111/cas.16395", "original.html"),
             "https://onlinelibrary.wiley.com/doi/full/10.1111/cas.16395",
             "wiley",
@@ -345,7 +326,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
     def test_science_real_tables_preserve_headers_cells_and_scripts(self) -> None:
         # abj3309 Table 1: three model groups, four header levels, nine columns.
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             golden_criteria_asset("10.1126/sciadv.abj3309", "original.html"),
             "https://www.science.org/doi/10.1126/sciadv.abj3309",
             "science",
@@ -407,7 +388,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
 
         # adm9732 Table 1: the final group declares rowspan=4 for three rows.
         # Covariate continuation rows must retain column/model association.
-        markdown, _ = self._extract_fixture_markdown(
+        markdown, _ = extract_atypon_fixture_markdown(
             golden_criteria_asset("10.1126/sciadv.adm9732", "original.html"),
             "https://www.science.org/doi/10.1126/sciadv.adm9732",
             "science",
@@ -585,7 +566,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
         self.assertLess(markdown.index("**Figure 4.**"), markdown.index("**Table 1.**"))
 
     def test_pnas_collateral_data_availability_fixture_is_not_duplicated(self) -> None:
-        markdown, info = self._extract_fixture_markdown(
+        markdown, info = extract_atypon_fixture_markdown(
             PNAS_COLLATERAL_FIXTURE,
             "https://www.pnas.org/doi/full/10.1073/pnas.2309123120",
             "pnas",
@@ -658,7 +639,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
     def test_science_perspective_fixture_extracts_fulltext_without_section_headings(
         self,
     ) -> None:
-        markdown, info = self._extract_fixture_markdown(
+        markdown, info = extract_atypon_fixture_markdown(
             SCIENCE_PERSPECTIVE_FIXTURE,
             "https://www.science.org/doi/full/10.1126/science.aeg3511",
             "science",
@@ -706,7 +687,7 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
     def test_science_adp0212_fixture_splits_display_equations_and_caption_sentences(
         self,
     ) -> None:
-        markdown, extraction = self._extract_fixture_markdown(
+        markdown, extraction = extract_atypon_fixture_markdown(
             SCIENCE_ADP0212_FIXTURE,
             "https://www.science.org/doi/full/10.1126/science.adp0212",
             "science",

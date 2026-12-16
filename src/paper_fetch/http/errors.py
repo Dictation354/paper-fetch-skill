@@ -30,6 +30,14 @@ class RequestErrorCategory(StrEnum):
     RESPONSE_SCHEMA_MISMATCH = "response_schema_mismatch"
 
 
+TRANSIENT_RETRY_CATEGORIES = (
+    RequestErrorCategory.TIMEOUT,
+    RequestErrorCategory.CONNECTION_RESET,
+    RequestErrorCategory.CONNECTION_CLOSED,
+    RequestErrorCategory.DNS_ERROR,
+)
+
+
 class RequestFailure(Exception):
     """HTTP or transport failure."""
 
@@ -105,13 +113,6 @@ def iter_network_error_causes(exc: Exception) -> Iterator[BaseException]:
                 pending.append(item)
 
 
-def is_timeout_network_error(exc: Exception) -> bool:
-    return any(
-        isinstance(item, TimeoutError | urllib3.exceptions.TimeoutError)
-        for item in iter_network_error_causes(exc)
-    )
-
-
 def classify_network_error(exc: Exception) -> RequestErrorCategory:
     """Classify third-party network exceptions into stable retry categories."""
 
@@ -182,14 +183,8 @@ def is_retryable_network_error(exc: Exception) -> bool:
     """Allow only transient connection failures; TLS/security errors never retry."""
 
     category = classify_network_error(exc)
-    if category in {
-        RequestErrorCategory.TIMEOUT,
-        RequestErrorCategory.CONNECTION_RESET,
-        RequestErrorCategory.CONNECTION_CLOSED,
-    }:
-        return True
     if category != RequestErrorCategory.DNS_ERROR:
-        return False
+        return category in TRANSIENT_RETRY_CATEGORIES
     for cause in iter_network_error_causes(exc):
         if isinstance(cause, socket.gaierror) and cause.errno == socket.EAI_AGAIN:
             return True
@@ -215,6 +210,5 @@ __all__ = [
     "build_network_error_detail",
     "classify_network_error",
     "is_retryable_network_error",
-    "is_timeout_network_error",
     "iter_network_error_causes",
 ]

@@ -9,6 +9,7 @@ from contextlib import nullcontext
 from time import monotonic, perf_counter
 from typing import TYPE_CHECKING, Any
 
+from ..extraction.html._runtime import decode_html
 from ..extraction.html.assets.requester import (
     build_cookie_seeded_opener,
     request_with_opener,
@@ -25,7 +26,7 @@ from ..http import (
     HttpTransport,
     RequestFailure,
 )
-from ..models import AssetProfile
+from ..models.schema import AssetProfile
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import raise_for_paywall
@@ -241,7 +242,7 @@ def _fetch_html_response(
             if discovery_deadline is not None:
                 continue
             _raise_for_springer_paywall(
-                _springer_dom.decode_html(
+                decode_html(
                     response["body"],
                     content_type=_springer_response_content_type(response),
                 ),

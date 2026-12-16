@@ -6,7 +6,7 @@ source: "ams_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22793
+token_estimate: 22796
 ---
 
 # Optimal Transition Paths for AMOC Collapse and Recovery in a Stochastic Box Model
@@ -76,7 +76,7 @@ The important consequence of [(2)](https://journals.ametsoc.org/view/journals/ph
 **Equation 4.**
 
 $$
-\boldsymbol{ϕ}^{*}{(t)} = \underset{\{{\boldsymbol{ϕ}{(0)} = \mathbf{x},\boldsymbol{ϕ}{(T)} = \mathbf{y}}\}}{\text{arg min}}S_{T}{\lbrack\boldsymbol{ϕ}\rbrack}
+\boldsymbol{ϕ}^{*}{(t)} = \underset{\{{\boldsymbol{ϕ}{(0)} = \mathbf{x},\boldsymbol{ϕ}{(T)} = \mathbf{y}}\}}{\text{arg\,min}}S_{T}{\lbrack\boldsymbol{ϕ}\rbrack}
 $$
 
 is the instanton (or maximum likelihood pathway), and for *δ* &gt; 0, sufficiently small
@@ -472,7 +472,7 @@ $$
 with normalization factor
 
 $$
-f_{\text{norm}} = \left. {0.106\hspace{0.25em}318\hspace{0.25em}1}/\sqrt{{\sum\limits_{i}\left(\frac{A_{i}}{V_{i}} \right)}^{2}} \right.,
+f_{\text{norm}} = \left. {0.106\hspace{0.25em}318\hspace{0.25em}1} \middle/ \sqrt{{\sum\limits_{i}\left(\frac{A_{i}}{V_{i}} \right)}^{2}} \right.,
 $$
 
 such that the norm ‖<strong><em>σ</em></strong>‖ is 0.106 318 1 as is the case for the original parameters, and a fair comparison can be made. Following these computations, the earlier used (*A<sub>N</sub>*, *A<sub>T</sub>*, *A<sub>s</sub>*, *A*<sub>IP</sub>) = (0.070, 0.752, −0.257, −0.565) is achieved using (*γ*<sub>1</sub>, *γ*<sub>2</sub>) = (0.09, 0.31). The results are in [Table 1](https://journals.ametsoc.org/view/journals/phoc/54/12/JPO-D-23-0234.1.xml#tbl1), where the ratios of the probability of an AMOC collapse for various (*γ*<sub>1</sub>, *γ*<sub>2</sub>) values compared to the probability of an AMOC collapse under the standard parameters are listed.

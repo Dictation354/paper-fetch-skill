@@ -4,11 +4,8 @@ import importlib.machinery
 from pathlib import Path
 from typing import Any
 
-from paper_fetch.provider_catalog import (
-    PROVIDER_CATALOG,
-    ProviderRouteSpec,
-    ProviderSpec,
-)
+from paper_fetch.provider_catalog import PROVIDER_CATALOG
+from paper_fetch.provider_contracts import ProviderRouteSpec, ProviderSpec
 from paper_fetch.providers.base import ProviderClient
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.reason_codes import NOT_CONFIGURED, OK, READY

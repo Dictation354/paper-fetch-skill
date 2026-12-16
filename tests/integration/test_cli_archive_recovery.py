@@ -208,7 +208,7 @@ def test_legacy_audited_paper_json_supplies_supplement_checksum(
 ):
     from paper_fetch.artifacts import ArtifactStore
     from paper_fetch.delivery.supplementary_reuse import SupplementaryArchive
-    from paper_fetch.models import Asset, AssetDiagnostic, AssetQualitySummary
+    from paper_fetch.models.schema import Asset, AssetDiagnostic, AssetQualitySummary
 
     asset = {"kind": "supplementary", "heading": "Data", "url": URL + "&file=1"}
     local = tmp_path / "data.csv"

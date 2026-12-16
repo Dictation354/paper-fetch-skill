@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from dataclasses import dataclass, replace
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ...asset_budget import AssetBudget, current_asset_budget
 from ...config import DEFAULT_ASSET_DOWNLOAD_CONCURRENCY
@@ -19,18 +19,18 @@ from ...extraction.html.assets import (
     AssetDownloadOptions,
     AssetFetchPolicy,
     browser_asset_recovery_allowed,
-    extract_scoped_html_assets,
+    split_body_and_supplementary_assets,
 )
 from ...http import RequestCancelledError
-from ...models import AssetProfile
+from ...models.schema import AssetProfile
 from ...provider_catalog import compile_route_execution_policy_for_kind
 from ...utils import dedupe_normalized, empty_asset_results, normalize_text
 from .._registry import BrowserAssetPolicy, browser_asset_policy
-from ..browser_runtime import (
+from ..browser_runtime.seed import merge_browser_context_seeds
+from ..browser_runtime.types import (
     BrowserHtmlFetchOptions,
     BrowserHtmlReadiness,
     BrowserRuntimeFailure,
-    merge_browser_context_seeds,
 )
 from .assets import (
     BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
@@ -41,8 +41,11 @@ from .assets import (
     _download_asset_match_tokens,
     _merge_download_attempt_results,
 )
-from .profile import DEFAULT_BROWSER_WORKFLOW_POLICY
 from .shared import BrowserWorkflowDeps
+
+if TYPE_CHECKING:
+    from ...runtime import RuntimeContext
+    from .client import BrowserWorkflowClient
 
 
 @dataclass(frozen=True)
@@ -78,28 +81,21 @@ class BrowserAssetDownloadResult:
 
 def plan_browser_asset_download(
     *,
-    article_id,
-    output_dir,
-    html_text,
-    source_url,
-    profile,
-    deps: BrowserWorkflowDeps,
+    article_id: str,
+    output_dir: Path,
+    html_text: str,
+    source_url: str,
+    client: BrowserWorkflowClient,
+    context: RuntimeContext,
+    asset_profile: AssetProfile,
+    assets: Sequence[Mapping[str, Any]] | None = None,
 ) -> BrowserAssetDownloadPlan:
-    asset_profile = _asset_profile_from_plan_profile(profile)
-    article_assets = _article_assets_from_plan_profile(
-        profile,
-        html_text=html_text,
-        source_url=source_url,
-        asset_profile=asset_profile,
-    )
-    body_assets, supplementary_assets = deps.split_body_and_supplementary_assets(
-        article_assets
-    )
-    client = profile.get("client") if isinstance(profile, Mapping) else None
-    provider_profile = getattr(client, "profile", None)
-    profile_policy = (
-        getattr(provider_profile, "policy", None) or DEFAULT_BROWSER_WORKFLOW_POLICY
-    )
+    if assets is None:
+        assets = _cached_browser_workflow_assets(
+            client, html_text, source_url, asset_profile=asset_profile, context=context
+        )
+    body_assets, supplementary_assets = split_body_and_supplementary_assets(assets)
+    profile_policy = client.require_profile().policy
     candidate_builder = (
         partial(
             _browser_workflow_image_download_candidates,
@@ -112,8 +108,8 @@ def plan_browser_asset_download(
         article_id=normalize_text(str(article_id or "")),
         output_dir=Path(output_dir),
         asset_profile=asset_profile,
-        body_assets=[dict(asset) for asset in body_assets],
-        supplementary_assets=[dict(asset) for asset in supplementary_assets],
+        body_assets=body_assets,
+        supplementary_assets=supplementary_assets,
         candidate_builder=candidate_builder,
         figure_page_discovery=bool(profile_policy.figure_page_discovery),
         preview_fallback=bool(profile_policy.preview_fallback),
@@ -154,30 +150,30 @@ def retry_failed_browser_assets(
     deps: BrowserWorkflowDeps,
 ) -> BrowserAssetDownloadResult:
     _raise_if_cancelled(recovery.runtime_context)
-    failed_body_assets = _assets_matching_download_failures(
-        plan.body_assets,
-        previous.failures,
-        retry_scope="body",
-    )
-    failed_supplementary_assets = _assets_matching_download_failures(
-        plan.supplementary_assets,
-        [
-            failure
-            for failure in previous.failures
-            if not any(
-                attempt.get("stage") == "page_click"
-                for attempt in failure.get("recovery_attempts") or ()
-            )
-        ],
-        retry_scope="supplementary",
-    )
-    if not browser_asset_policy(recovery.provider).retry_supplementary:
-        failed_supplementary_assets = []
-    if plan.fetch_policy == "browser_only":
-        failed_body_assets = []
-    if not failed_body_assets and not failed_supplementary_assets:
-        return previous
     if recovery.runtime is None:
+        return previous
+    failed_body_assets = (
+        []
+        if plan.fetch_policy == "browser_only"
+        else _assets_matching_download_failures(
+            plan.body_assets, previous.failures, retry_scope="body"
+        )
+    )
+    failed_supplementary_assets = []
+    if browser_asset_policy(recovery.provider).retry_supplementary:
+        failed_supplementary_assets = _assets_matching_download_failures(
+            plan.supplementary_assets,
+            [
+                failure
+                for failure in previous.failures
+                if not any(
+                    attempt.get("stage") == "page_click"
+                    for attempt in failure.get("recovery_attempts") or ()
+                )
+            ],
+            retry_scope="supplementary",
+        )
+    if not failed_body_assets and not failed_supplementary_assets:
         return previous
 
     _raise_if_cancelled(recovery.runtime_context)
@@ -206,7 +202,7 @@ def retry_failed_browser_assets(
         _result_mapping(retry_result),
         provider=recovery.provider,
     )
-    return _download_result_from_mapping(merged, deps=deps)
+    return _download_result_from_mapping(merged)
 
 
 def download_browser_backed_related_assets(
@@ -217,7 +213,6 @@ def download_browser_backed_related_assets(
     file_fetcher_factory,
     download_settings: Mapping[str, Any],
     deps: BrowserWorkflowDeps,
-    refresh_once: bool = True,
 ) -> dict[str, list[dict[str, Any]]]:
     """Run one bounded browser-aware asset attempt and one optional seed refresh."""
 
@@ -229,19 +224,7 @@ def download_browser_backed_related_assets(
         download_settings=download_settings,
         deps=deps,
     )
-    recovery_allowed = bool(
-        _assets_matching_download_failures(
-            plan.body_assets,
-            result.failures,
-            retry_scope="body",
-        )
-        or _assets_matching_download_failures(
-            plan.supplementary_assets,
-            result.failures,
-            retry_scope="supplementary",
-        )
-    )
-    if refresh_once and result.failures and recovery_allowed:
+    if result.failures:
         result = retry_failed_browser_assets(
             plan,
             result,
@@ -330,16 +313,8 @@ def _tier_candidate_builder(
 def _assets_matching_any_failure(
     assets: list[dict[str, Any]], failures: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    failure_tokens = [_download_asset_match_tokens(failure) for failure in failures]
-    return [
-        asset
-        for asset in assets
-        if any(
-            _download_asset_match_tokens(asset) & tokens
-            for tokens in failure_tokens
-            if tokens
-        )
-    ]
+    tokens = set().union(*map(_download_asset_match_tokens, failures))
+    return [asset for asset in assets if _download_asset_match_tokens(asset) & tokens]
 
 
 def _attempt_from_failure(
@@ -368,6 +343,42 @@ def _attempt_from_failure(
     }
 
 
+def record_preview_attempt(
+    outcome: dict[str, Any],
+    attempts: list[dict[str, Any]],
+    *,
+    recovered: bool,
+    browser_backend: str,
+    provider: str | None = None,
+) -> None:
+    attempts.extend(outcome.get("recovery_attempts") or [])
+    if recovered:
+        final_fetcher = normalize_text(
+            str(outcome.get("final_fetcher") or browser_backend or "selected_browser")
+        )
+        attempts.append(
+            {
+                key: value
+                for key, value in {
+                    "stage": "preview_fallback",
+                    "provider": provider,
+                    "browser_backend": browser_backend or None,
+                    "content_type": outcome.get("content_type"),
+                    "reason": "recovered",
+                    "final_fetcher": final_fetcher,
+                }.items()
+                if value not in (None, "")
+            }
+        )
+    else:
+        attempts.append(
+            _attempt_from_failure(
+                "preview_fallback", outcome, browser_backend=browser_backend
+            )
+        )
+    outcome["recovery_attempts"] = attempts
+
+
 def _matching_failure(
     asset: Mapping[str, Any], failures: list[dict[str, Any]]
 ) -> Mapping[str, Any] | None:
@@ -379,53 +390,6 @@ def _matching_failure(
             if asset_tokens & _download_asset_match_tokens(failure)
         ),
         None,
-    )
-
-
-def _asset_profile_from_plan_profile(profile: Any) -> AssetProfile:
-    value: Any
-    if isinstance(profile, Mapping):
-        value = profile.get("asset_profile", profile.get("profile", "all"))
-    else:
-        value = getattr(profile, "asset_profile", None)
-        if value is None:
-            value = profile
-    if value not in {"none", "body", "all"}:
-        return "all"
-    return value
-
-
-def _article_assets_from_plan_profile(
-    profile: Any,
-    *,
-    html_text: str,
-    source_url: str,
-    asset_profile: AssetProfile,
-) -> list[dict[str, Any]]:
-    if isinstance(profile, Mapping):
-        if "assets" in profile:
-            return [dict(asset) for asset in list(profile.get("assets") or [])]
-        client = profile.get("client")
-        context = profile.get("context")
-    else:
-        assets = getattr(profile, "assets", None)
-        if assets is not None:
-            return [dict(asset) for asset in list(assets or [])]
-        client = getattr(profile, "client", None)
-        context = getattr(profile, "context", None)
-
-    if client is not None and context is not None:
-        return _cached_browser_workflow_assets(
-            client,
-            html_text,
-            source_url,
-            asset_profile=asset_profile,
-            context=context,
-        )
-    return extract_scoped_html_assets(
-        html_text,
-        source_url,
-        asset_profile=asset_profile,
     )
 
 
@@ -450,7 +414,7 @@ def _build_attempt_figure_page_fetcher(
                     wait_for_article_body=False,
                     selector=wait_for_selector,
                 ),
-                wait_seconds=policy.figure_page_wait_seconds,
+                wait_seconds=2,
                 runtime_context=recovery.runtime_context,
                 options=BrowserHtmlFetchOptions(
                     reuse_runtime_page=bool(wait_for_selector)
@@ -613,29 +577,12 @@ def _download_body_assets(
     full_failures = [
         dict(failure) for failure in list(merged_result.get("asset_failures") or [])
     ]
-    eligible_failures = [
-        failure
-        for failure in full_failures
-        if _asset_failure_allows_browser_recovery(failure)
-    ]
-    browser_failures = (
-        full_failures
-        if policy.preview_uses_merged_failures
-        else (eligible_failures if image_document_fetcher is not None else [])
-    )
-
     if not plan.preview_fallback:
         return merged_result
 
     preview_assets = [
         asset
-        for asset in _assets_matching_any_failure(
-            body_assets,
-            [
-                dict(failure)
-                for failure in list(merged_result.get("asset_failures") or [])
-            ],
-        )
+        for asset in _assets_matching_any_failure(body_assets, full_failures)
         if normalize_text(str(asset.get("preview_url") or asset.get("url") or ""))
     ]
     if not preview_assets:
@@ -665,11 +612,12 @@ def _download_body_assets(
     preview_result = policy.annotate_preview(
         preview_result,
         direct_failures=full_failures,
-        browser_failures=(
-            list(merged_result.get("asset_failures") or [])
-            if policy.preview_uses_merged_failures
-            else browser_failures
-        ),
+        browser_failures=[
+            failure
+            for failure in full_failures
+            if image_document_fetcher is not None
+            and _asset_failure_allows_browser_recovery(failure)
+        ],
     )
     return merge_results(merged_result, preview_result)
 
@@ -855,7 +803,7 @@ def _run_browser_asset_download_attempt(
     ):
         route_cap = compile_route_execution_policy_for_kind(
             recovery.provider, "assets"
-        ).asset_concurrency_cap
+        ).concurrency
         budget = (
             getattr(recovery.runtime_context, "asset_budget", None)
             or current_asset_budget()
@@ -978,10 +926,8 @@ def _result_mapping(
 
 def _download_result_from_mapping(
     result: Mapping[str, Any],
-    *,
-    deps: BrowserWorkflowDeps,
 ) -> BrowserAssetDownloadResult:
-    body_results, supplementary_results = deps.split_body_and_supplementary_assets(
+    body_results, supplementary_results = split_body_and_supplementary_assets(
         [dict(asset) for asset in list(result.get("assets") or [])]
     )
     return BrowserAssetDownloadResult(

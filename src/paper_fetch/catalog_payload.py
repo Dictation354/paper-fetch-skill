@@ -17,25 +17,32 @@ from .browser_runtime_policy import (
     selected_backend,
 )
 from .config import DEFAULT_USER_AGENT
+from .http.errors import TRANSIENT_RETRY_CATEGORIES
+from .http.provider_policy import (
+    ROUTE_RATE_LIMIT_RETRIES,
+    ROUTE_RATE_LIMIT_WAIT_SECONDS,
+)
+from .provider_contracts import ProviderRouteSpec, RouteExecutionPolicy
 
 PROVIDER_CATALOG_ID = "paper-fetch/provider-catalog"
 PROVIDER_CATALOG_SCHEMA_VERSION = 1
 
 
-def _route_payload(route: Any) -> dict[str, Any]:
-    """Return a route mapping whose containers already match its JSON form."""
+def _route_payload(route: ProviderRouteSpec | RouteExecutionPolicy) -> dict[str, Any]:
+    return {
+        **asdict(route),
+        "rate_limit_wait_budget_seconds": ROUTE_RATE_LIMIT_WAIT_SECONDS,
+        "transient_retry_categories": TRANSIENT_RETRY_CATEGORIES,
+        "rate_limit_retries": ROUTE_RATE_LIMIT_RETRIES,
+    }
 
-    return json.loads(json.dumps(asdict(route)))
 
-
-def _compiled_route_payload(provider: str, route: Any) -> dict[str, Any]:
+def _compiled_route_payload(provider: str, route: ProviderRouteSpec) -> dict[str, Any]:
     payload = _route_payload(route)
-    payload["execution_policy"] = json.loads(
-        json.dumps(
-            asdict(runtime_catalog.compile_route_execution_policy(provider, route.name))
-        )
+    payload["execution_policy"] = _route_payload(
+        runtime_catalog.compile_route_execution_policy(provider, route.name)
     )
-    return payload
+    return json.loads(json.dumps(payload))
 
 
 def runtime_tool_version() -> str:

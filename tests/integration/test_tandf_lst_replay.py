@@ -18,8 +18,7 @@ from paper_fetch.extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
 )
-from paper_fetch.models import RenderOptions
-from paper_fetch.models.schema import EXTRACTION_REVISION
+from paper_fetch.models.schema import EXTRACTION_REVISION, RenderOptions
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
@@ -124,8 +123,9 @@ def replay(monkeypatch):
                 output_dir=output_dir,
                 html_text=self.html,
                 source_url=URL,
-                profile={"client": self, "context": context, "asset_profile": "body"},
-                deps=self.deps,
+                client=self,
+                context=context,
+                asset_profile="body",
             )
             captured = {}
             for index in range(1, 2):

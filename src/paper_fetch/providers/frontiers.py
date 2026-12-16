@@ -16,8 +16,8 @@ from ..http import (
     PDF_MIME_TYPE,
     HttpTransport,
 )
-from ..models import AssetProfile, SourceKind
 from ..models.builders import article_from_markdown, metadata_only_article
+from ..models.schema import AssetProfile, SourceKind
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK

@@ -5,14 +5,11 @@ from __future__ import annotations
 import copy
 import functools
 import warnings
-from collections.abc import Iterator, Mapping
-from collections.abc import Mapping as MappingABC
-from collections.abc import Set as SetABC
+from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
 from ...common_patterns import EXTENDED_DATA_LABEL
-from ...utils import normalize_text
 from .availability_policy import AvailabilityContainerRules, AvailabilityPolicy
 from .cleanup_policy import (
     AVAILABILITY_DROP_TAGS,
@@ -267,11 +264,6 @@ class ProviderAssetRules:
     supplementary_text_tokens: tuple[str, ...] = ()
 
 
-@dataclass(frozen=True)
-class ProviderHeadingRules:
-    normalizations: Mapping[str, str] = field(default_factory=dict)
-
-
 def _empty_availability_policy() -> AvailabilityPolicy:
     return AvailabilityPolicy(name="")
 
@@ -345,7 +337,6 @@ class ProviderHtmlRules:
     )
     formula: ProviderFormulaRules = field(default_factory=ProviderFormulaRules)
     assets: ProviderAssetRules = field(default_factory=ProviderAssetRules)
-    heading: ProviderHeadingRules = field(default_factory=ProviderHeadingRules)
     availability: AvailabilityPolicy = field(default_factory=_empty_availability_policy)
 
     def __post_init__(self) -> None:
@@ -376,19 +367,6 @@ def provider_html_rules(name: str | None) -> ProviderHtmlRules:
         )
         return GENERIC_HTML_RULES
     return rules
-
-
-def require_provider_html_rules(name: str | None) -> ProviderHtmlRules:
-    normalized = normalize_provider_key(name)
-    if normalized == DEFAULT_NOISE_PROFILE:
-        return GENERIC_HTML_RULES
-    try:
-        rules = _rules_for_key(normalized)
-        if rules is None:
-            raise KeyError(normalized)
-        return rules
-    except KeyError as exc:
-        raise KeyError(f"Unknown provider HTML rules provider: {name!r}") from exc
 
 
 def cleanup_policy_for_profile(noise_profile: str | None) -> CleanupPolicy:
@@ -429,62 +407,12 @@ def provider_supplementary_text_tokens(noise_profile: str | None) -> tuple[str, 
     return asset_rules_for_provider(noise_profile).supplementary_text_tokens
 
 
-class _ProviderHtmlRulesMapping(MappingABC[str, ProviderHtmlRules]):
-    def __getitem__(self, key: str) -> ProviderHtmlRules:
-        if key not in self:
-            raise KeyError(key)
-        rules = _rules_for_key(key)
-        assert rules is not None
-        return rules
-
-    def __iter__(self) -> Iterator[str]:
-        from ...providers._definitions import BUILTIN_PROVIDER_DEFINITIONS
-
-        return iter(
-            definition.rules_name
-            for definition in BUILTIN_PROVIDER_DEFINITIONS
-            if definition.rules_name
-        )
-
-    def __len__(self) -> int:
-        return sum(1 for _ in self)
-
-    def __contains__(self, key: object) -> bool:
-        return any(name == key for name in self)
-
-
-PROVIDER_HTML_RULES: Mapping[str, ProviderHtmlRules] = _ProviderHtmlRulesMapping()
-
-
 def _rules_for_key(key: str, *, noise: bool = False) -> ProviderHtmlRules | None:
     from ...providers._definitions import NOISE_PROVIDER_INDEX, RULE_PROVIDER_INDEX
     from ...providers._registry import provider_bundle
 
     provider = (NOISE_PROVIDER_INDEX if noise else RULE_PROVIDER_INDEX).get(key)
     return provider_bundle(provider).html_rules if provider else None
-
-
-def _registered_noise_profiles() -> frozenset[str]:
-    from ...providers._definitions import NOISE_PROVIDER_INDEX
-
-    return frozenset({DEFAULT_NOISE_PROFILE, *NOISE_PROVIDER_INDEX})
-
-
-class _RegisteredNoiseProfiles(SetABC[str]):
-    def __contains__(self, value: object) -> bool:
-        return normalize_provider_key(str(value)) in _registered_noise_profiles()
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(_registered_noise_profiles())
-
-    def __len__(self) -> int:
-        return len(_registered_noise_profiles())
-
-    def __repr__(self) -> str:
-        return repr(_registered_noise_profiles())
-
-
-REGISTERED_NOISE_PROFILES: SetABC[str] = _RegisteredNoiseProfiles()
 
 
 def _cleanup_policy_from_rules(rules: ProviderHtmlRules) -> CleanupPolicy:
@@ -524,16 +452,6 @@ def front_matter_publication_keywords_for_profile(
     return front_matter_rules_for_profile(noise_profile).publication_keywords
 
 
-def normalize_provider_heading(provider_name: str | None, heading: str | None) -> str:
-    normalized = normalize_text(heading)
-    if not normalized:
-        return ""
-    replacement = provider_html_rules(provider_name).heading.normalizations.get(
-        normalized.lower()
-    )
-    return replacement or normalized
-
-
 __all__ = [
     "AMS_SITE_RULE_OVERRIDES",
     "COMMON_ACCESS_BLOCK_TOKENS",
@@ -548,8 +466,6 @@ __all__ = [
     "IEEE_EXTRACTION_CLEANUP_SELECTORS",
     "IEEE_SITE_RULE_OVERRIDES",
     "PNAS_SITE_RULE_OVERRIDES",
-    "PROVIDER_HTML_RULES",
-    "REGISTERED_NOISE_PROFILES",
     "SCIENCE_FRONT_MATTER_PUBLICATION_KEYWORDS",
     "SCIENCE_SITE_RULE_OVERRIDES",
     "SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS",
@@ -562,7 +478,6 @@ __all__ = [
     "ProviderCleanupRules",
     "ProviderFormulaRules",
     "ProviderFrontMatterRules",
-    "ProviderHeadingRules",
     "ProviderHtmlRules",
     "asset_rules_for_provider",
     "availability_rules_for_provider",
@@ -574,12 +489,10 @@ __all__ = [
     "front_matter_rules_for_profile",
     "merged_site_rule",
     "normalize_noise_profile",
-    "normalize_provider_heading",
     "provider_display_formula_selectors",
     "provider_formula_container_tokens",
     "provider_html_rules",
     "provider_supplementary_text_tokens",
-    "require_provider_html_rules",
 ]
 
 
@@ -599,7 +512,6 @@ def should_drop_html_element(
         classify_dom_cleanup_node(
             element,
             policy=cleanup_rules,
-            stage="extraction",
         ).action
         == "drop"
     )

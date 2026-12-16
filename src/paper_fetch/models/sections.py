@@ -43,15 +43,6 @@ BODY_SECTION_EXCLUDED_KINDS = frozenset(
 RETAINED_NON_BODY_SECTION_KINDS = frozenset({"data_availability", "code_availability"})
 
 
-PRESERVE_EMPTY_PARENT_SECTION_HEADINGS = frozenset(
-    {
-        "methods",
-        "materials and methods",
-        "methodology",
-    }
-)
-
-
 SECTION_PRIORITY = {
     "significance": -1,
     "significance statement": -1,
@@ -760,7 +751,6 @@ __all__ = [
     "BODY_ABSTRACT_PARAGRAPH_NEAR_DUPLICATE_SIMILARITY_THRESHOLD",
     "BODY_SECTION_EXCLUDED_KINDS",
     "LEADING_ABSTRACT_CONTEXT_HEADINGS",
-    "PRESERVE_EMPTY_PARENT_SECTION_HEADINGS",
     "RETAINED_NON_BODY_SECTION_KINDS",
     "SECTION_PRIORITY",
     "abstract_sections",

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import functools
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -10,14 +9,8 @@ from typing import Any
 
 from ...provider_catalog import host_matches_domain
 from ...provider_contracts import ProviderSpec
-from ...quality import html_profiles as _html_profiles
 from ...utils import extend_unique, normalize_text
 
-HTML_STRONG_FULLTEXT_MARKERS = _html_profiles.HTML_STRONG_FULLTEXT_MARKERS
-HTML_STRUCTURE_MARKERS = _html_profiles.HTML_STRUCTURE_MARKERS
-dedupe_signals = _html_profiles.dedupe_signals
-default_positive_signals = _html_profiles.default_positive_signals
-looks_like_abstract_redirect = _html_profiles.looks_like_abstract_redirect
 BROWSER_HTML_BLOCKED_RESOURCE_TYPES = {"image", "font", "stylesheet", "media"}
 
 
@@ -51,39 +44,30 @@ class BrowserWorkflowDeps:
     probe_runtime_status: Callable[..., Any]
     fetch_html_with_browser: Callable[..., Any]
     warm_browser_context: Callable[..., Any]
-    fetch_seeded_browser_pdf_payload: Callable[..., Any]
     fetch_pdf_with_browser: Callable[..., Any]
     download_assets: Callable[..., Any]
-    split_body_and_supplementary_assets: Callable[..., Any]
-    bootstrap_browser_workflow: Callable[..., Any]
     _build_shared_browser_file_fetcher: Callable[..., Any]
     _build_shared_browser_image_fetcher: Callable[..., Any]
-    extract_atypon_browser_workflow_markdown: Callable[..., Any]
 
 
-@functools.cache
 def default_browser_workflow_deps() -> BrowserWorkflowDeps:
-    """Assemble and cache the default production ``BrowserWorkflowDeps``."""
+    """Assemble the default production ``BrowserWorkflowDeps``."""
 
     from ...extraction.html.assets import (
         download_assets,
-        split_body_and_supplementary_assets,
     )
     from .._pdf_browser import fetch_pdf_with_browser
-    from ..atypon_browser_workflow import extract_atypon_browser_workflow_markdown
-    from ..browser_runtime import (
+    from ..browser_runtime.api import (
         ensure_runtime_ready,
         fetch_html_with_browser,
         load_runtime_config,
         probe_runtime_status,
         warm_browser_context,
     )
-    from .bootstrap import bootstrap_browser_workflow
     from .fetchers import (
         _build_shared_browser_file_fetcher,
         _build_shared_browser_image_fetcher,
     )
-    from .pdf_fallback import fetch_seeded_browser_pdf_payload
 
     return BrowserWorkflowDeps(
         load_runtime_config=load_runtime_config,
@@ -91,14 +75,10 @@ def default_browser_workflow_deps() -> BrowserWorkflowDeps:
         probe_runtime_status=probe_runtime_status,
         fetch_html_with_browser=fetch_html_with_browser,
         warm_browser_context=warm_browser_context,
-        fetch_seeded_browser_pdf_payload=fetch_seeded_browser_pdf_payload,
         fetch_pdf_with_browser=fetch_pdf_with_browser,
         download_assets=download_assets,
-        split_body_and_supplementary_assets=split_body_and_supplementary_assets,
-        bootstrap_browser_workflow=bootstrap_browser_workflow,
         _build_shared_browser_file_fetcher=_build_shared_browser_file_fetcher,
         _build_shared_browser_image_fetcher=_build_shared_browser_image_fetcher,
-        extract_atypon_browser_workflow_markdown=extract_atypon_browser_workflow_markdown,
     )
 
 

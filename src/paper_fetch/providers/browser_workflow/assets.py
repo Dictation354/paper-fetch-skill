@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ...extraction.html.assets import (
     browser_asset_recovery_allowed,
@@ -12,6 +12,8 @@ from ...extraction.html.assets import (
     html_asset_identity_key,
     looks_like_full_size_asset_url,
 )
+from ...models.schema import AssetProfile
+from ...runtime import RuntimeContext
 from ...utils import dedupe_normalized, normalize_text
 from .._asset_retry import (
     AssetRetryPolicy,
@@ -22,20 +24,45 @@ from .._asset_retry import (
 )
 from .._atypon_browser_workflow_profiles import publisher_profile
 from .._registry import browser_asset_policy
-from . import html_extraction as _html_extraction
+
+if TYPE_CHECKING:
+    from .client import BrowserWorkflowClient
 
 
-def _cached_browser_workflow_assets(*args, **kwargs):
-    client = args[0] if args else None
-    provider_name = normalize_text(getattr(client, "name", "")).lower()
-    profile = getattr(client, "profile", None)
-    kwargs.setdefault(
-        "scoped_asset_extractor",
-        getattr(profile, "scoped_asset_extractor", None)
-        or publisher_profile(provider_name).scoped_asset_extractor
-        or extract_scoped_html_assets,
+def _cached_browser_workflow_assets(
+    client: BrowserWorkflowClient,
+    html_text: str,
+    source_url: str,
+    *,
+    asset_profile: AssetProfile,
+    context: RuntimeContext,
+) -> list[dict[str, Any]]:
+    key = context.build_parse_cache_key(
+        provider=client.name,
+        role="browser_workflow_assets",
+        source=source_url,
+        body=html_text,
+        parser="BeautifulSoup:browser_workflow_assets",
+        config={"publisher": client.name, "asset_profile": asset_profile},
     )
-    return _html_extraction._cached_browser_workflow_assets(*args, **kwargs)
+
+    def extract_assets() -> list[dict[str, Any]]:
+        body_asset_html, supplementary_asset_html = client.extract_asset_html_scopes(
+            html_text, source_url
+        )
+        scoped_asset_extractor = (
+            client.require_profile().scoped_asset_extractor
+            or publisher_profile(client.name).scoped_asset_extractor
+            or extract_scoped_html_assets
+        )
+        return scoped_asset_extractor(
+            body_asset_html,
+            source_url,
+            asset_profile=asset_profile,
+            supplementary_html_text=supplementary_asset_html,
+        )
+
+    return context.get_or_set_parse_cache(key, extract_assets, copy_value=True)
 
 
 def _download_asset_result_key(asset: Mapping[str, Any]) -> str:
@@ -313,31 +340,27 @@ def _merge_download_attempt_results(
         list(retry.get("assets") or []),
         policy=policy,
     )
-    resolved_tokens = (
-        set().union(
-            *(_download_asset_match_tokens(asset) for asset in merged_downloads)
-        )
-        if merged_downloads
-        else set()
-    )
     failure_candidates = merge_asset_failures(
         list(initial.get("asset_failures") or []),
         list(retry.get("asset_failures") or []),
         policy=policy,
     )
-    unresolved_failures = []
-    for failure in failure_candidates:
-        failure_tokens = _download_failure_match_tokens(failure)
-        if capabilities.exact_retry_identity:
-            if any(
-                policy.key_fn(asset) == policy.key_fn(failure)
-                for asset in merged_downloads
-            ):
-                continue
-        elif failure_tokens and failure_tokens & resolved_tokens:
-            continue
-        unresolved_failures.append(dict(failure))
-
+    if capabilities.retry_policy is not None:
+        resolved_keys = {policy.key_fn(asset) for asset in merged_downloads}
+        unresolved_failures = [
+            failure
+            for failure in failure_candidates
+            if policy.key_fn(failure) not in resolved_keys
+        ]
+    else:
+        resolved_tokens = set().union(
+            *map(_download_asset_match_tokens, merged_downloads)
+        )
+        unresolved_failures = [
+            failure
+            for failure in failure_candidates
+            if not _download_failure_match_tokens(failure) & resolved_tokens
+        ]
     return {
         "assets": merged_downloads,
         "asset_failures": unresolved_failures,

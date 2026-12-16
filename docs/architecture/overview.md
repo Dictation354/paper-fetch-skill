@@ -39,7 +39,24 @@
 
 入口：`src/paper_fetch/service.py`
 
-只保留公共入口与兼容导出：`FetchStrategy`、`PaperFetchFailure`、`RuntimeContext`，以及 `resolve_paper()`、`probe_has_fulltext()`、`fetch_paper()`。provider route 判断、HTML 提取、payload 写盘策略都由 workflow / provider / artifact 层负责。
+服务层提供 `resolve_paper()`、`probe_has_fulltext()` 和 `fetch_paper()`。CLI 单篇入口与批量调度器分别管理请求上下文，抓取和交付复用同一个 `RuntimeContext`。provider route 判断、HTML 提取、payload 写盘策略都由 workflow / provider / artifact 层负责。
+
+#### Python 导入迁移
+
+包根的常用入口仍按需加载。直接使用内部模块的调用方采用以下路径，表中省略 `paper_fetch.` 前缀。
+
+| 用途 | 定义模块 |
+| --- | --- |
+| `FetchStrategy`、`PaperFetchFailure`、`HasFulltextProbeResult` | `workflow.types` |
+| `RuntimeContext`、`ResolvedQuery` | `runtime`、`resolve.query` |
+| 模型、获取来源、出版日期 | `models.schema`、`acquisition`、`publication_dates` |
+| 客户端工厂、元数据合并、结果组装 | `providers.registry`、`workflow.metadata`、`workflow.rendering` |
+| 路由声明与执行策略类型 | `provider_contracts` |
+| 按状态顺序列出全部来源 | `provider_catalog.provider_names()` |
+| 浏览器客户端与配置 | `providers.browser_workflow.client`、`providers.browser_workflow.profile` |
+| 浏览器运行时函数、类型、会话种子 | `providers.browser_runtime.api`、`providers.browser_runtime.types`、`providers.browser_runtime.seed` |
+
+通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。静态别名和噪声配置索引由 `providers._definitions` 提供。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
 
 ### 5. Workflow 编排层
 
@@ -148,10 +165,10 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | `html-cleanup` | `paper_fetch.extraction.html.cleanup_policy.CleanupPolicy`、`_runtime`、`inline`、provider cleanup policy | 站点 chrome、UI 噪声、caption fallback 和正文清洗。 |
 | `availability-quality` | `paper_fetch.extraction.html.availability_policy.AvailabilityPolicy`、`paper_fetch.quality.html_availability`、`html_signals` | fulltext / abstract-only 判定、availability container cleanup、正文充分性度量。 |
 | `section-classification` | `paper_fetch.extraction.section_hints`、`paper_fetch.extraction.html.semantics` | section kind、frontmatter、back matter、availability 与 section hints。 |
-| `article-assembly` | `paper_fetch.models`、`models.builders`、`models.schema` | 中间结构合并成 `ArticleModel`。 |
+| `article-assembly` | `models.builders`、`models.schema` | 中间结构合并成 `ArticleModel`。 |
 | `asset-discovery` | `paper_fetch.extraction.html.assets`、`providers._html_asset_engine`、`extraction.html.figure_links`、`provider_rules`、provider asset policies | figure、table、formula、supplementary 资产候选识别。 |
 | `asset-download` | `paper_fetch.extraction.html.assets.{download,state,streaming,recovery,conversion,requester}`、`providers.browser_workflow.fetchers`、provider asset clients | 两阶段 HTTP/browser 资产调度、每主机恢复断路器、流式读取、格式转换、cookie-aware opener 和 provider-owned 下载链路。 |
-| `asset-validation` | `paper_fetch.extraction.image_payloads`、`extraction.html.assets`、`models.Quality` | 真实图片校验、尺寸阈值、preview acceptance 和失败诊断。 |
+| `asset-validation` | `paper_fetch.extraction.image_payloads`、`extraction.html.assets`、`models.schema.Quality` | 真实图片校验、尺寸阈值、preview acceptance 和失败诊断。 |
 | `asset-link-rewrite` | `paper_fetch.extraction.html.figure_links`、`extraction.html.object_links`、`workflow.rendering.rewrite_markdown_asset_links`、model asset link rewrite helpers | 远程 / 绝对资产链接改写为本地 Markdown 链接；按原 DOM 核验来源页对象链接。 |
 | `table-rendering` | `paper_fetch.extraction.table_grid`、`paper_fetch.extraction.xml_tables`、`paper_fetch.extraction.markdown_render.table_format`、HTML/provider adapters | provider-neutral cell/row IR、HTML/JATS/CALS 网格规范化、pipe-table/列表投影、降级和语义损失标记。 |
 | `formula-rendering` | `paper_fetch.extraction.markdown_render.formulas`、`paper_fetch.extraction.html.formula_rules`、`provider_rules`、`extraction.xml_formulas`、`extraction.mathml`、`markdown.math`、`paper_fetch.formula.convert` | MathML / LaTeX / 公式图片 fallback 渲染。 |
@@ -187,7 +204,9 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 `BUILTIN_PROVIDER_DEFINITIONS` 中的 `ProviderDefinition` 与运行时 `ProviderBundle` 共享同一个不可变的 `ProviderSpec`。它在初始化时按 `sources` 补齐路由来源，并一次性确定路由顺序和默认策略。HTML 规则身份与实现引用由静态定义持有。catalog 导入只构造静态映射并验证 name、status order、source、身份、规则键和实现引用冲突，不加载 client、浏览器或提取实现。provider entry 从定义读取配置并继续导出 `PROVIDER_BUNDLE`；`provider_bundle()` 在首次使用时加锁加载、核对并缓存选中 bundle，client 工厂仍返回原 client 类型，导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider。注册测试遍历 `PROVIDER_CATALOG` 并逐个调用 `provider_bundle(name)`，检查客户端工厂唯一性。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
 
-`compile_route_execution_policy()` 是 catalog 到 runtime 的唯一非授权执行策略边界。Catalog 合并并公开 exact/suffix/base、API/template/route host 供 routing 与诊断使用，但 `provider_request_policy()` 不把这些 host 或 catalog sensitive headers 自动接入 HTTP/PDF/body/supplementary allowlist；它投影 transport 实际读取的 timeout、transient/rate retry、QPS/minimum interval 与 rate-wait budget，并仅为 HTML/XML/PDF 正文 route 设置可选的 `body_access_provider`，供 HTTP 失败重试前检查同篇访问限制；资产与 metadata route 不启用该检查，也不从 cooldown 名称推断 provider。调用方显式提供的 `HttpRequestPolicy.allowed_hosts` / `SafeRemoteUrlPolicy.allowed_hosts` 仍逐跳 fail closed。minimum interval 通过每 scope 串行 start gate 执行；未显式提供 asset profile 时，compiled route 的 `asset_scope` 选择执行范围，acceptance owner 使用 compiled `acceptance_policy` 验证真实 representation。固定 catalog 的身份重叠直接拒绝，不保留未被内置 provider 使用的 priority/reason 豁免。
+`compile_route_execution_policy()` 编译每条路由的主机、超时、并发、QPS、瞬时重试次数、资产范围和验收策略。`provider_request_policy()` 将请求设置交给 HTTP 层。catalog 的主机和敏感头用于路由与诊断。调用方显式指定的主机许可范围仍逐跳校验。HTML/XML/PDF 正文请求在重试前检查同篇访问限制，资产和元数据请求保持原有行为。
+
+`http.errors.TRANSIENT_RETRY_CATEGORIES` 定义超时、连接重置、连接关闭和 DNS 错误。DNS 只重试临时故障，TLS 错误不重试。路由限流重试上限为 2 次，等待预算为 5 秒，由 `http.provider_policy` 统一声明。HTTP 状态码重试仍由 `http.retry` 判断。`doctor --catalog --json` 从同一组常量生成路由及其 `execution_policy` 的固定字段。
 
 ### 8. Runtime / Artifact / Cache 边界
 
@@ -262,7 +281,7 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 
 ## 数据契约与角色边界
 
-`paper_fetch.models` 与随包类型声明显式列出核心数据模型和必要类型。构造、质量判断、Markdown 处理、章节、token 估算与渲染分别从 `models.builders`、`models.quality`、`models.markdown`、`models.sections`、`models.tokens` 和 `models.render` 导入。最终公式诊断在抓取结束后采集，`models.quality` 仅更新新增 fallback 对应的标记、警告和置信度。
+`paper_fetch.models.schema` 定义核心数据模型与类型。构造、质量判断、Markdown 处理、章节、token 估算与渲染分别从 `models.builders`、`models.quality`、`models.markdown`、`models.sections`、`models.tokens` 和 `models.render` 导入。最终公式诊断在抓取结束后采集，`models.quality` 仅更新新增 fallback 对应的标记、警告和置信度。
 
 ### `ResolvedQuery`
 

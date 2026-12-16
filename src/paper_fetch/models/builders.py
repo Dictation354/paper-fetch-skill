@@ -607,7 +607,9 @@ def article_from_markdown(
             )
             if promoted_section is None:
                 continue
-            section = _normalize_inline_citations_in_section(promoted_section)
+            section = promoted_section
+            if section.text != original_section.text:
+                section = _normalize_inline_citations_in_section(section)
             if section.kind == "abstract" and not extracted_abstract:
                 extracted_abstract = strip_markdown_images(section.text)
             sections.append(section)

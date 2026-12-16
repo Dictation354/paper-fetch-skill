@@ -349,7 +349,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
         return original_parse(data)
 
     monkeypatch.setattr(lookup_delivery, "parse_manifest_record", parse_candidate)
-    assert lookup_delivery.lookup_receipt(doi, (project,)) == receipt
+    assert lookup_delivery.lookup_receipts([doi], (project,))[doi] == receipt
     assert validated == [doi]
 
     queries = tmp_path / "queries.txt"
@@ -629,7 +629,7 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
         from pathlib import Path
         from paper_fetch import cli
         from paper_fetch.cli import fetch_runner
-        from paper_fetch.service import PaperFetchFailure
+        from paper_fetch.workflow.types import PaperFetchFailure
         from tests.support.fetch_fixtures import sample_envelope, sample_resolved_query
 
         def fetch(query, **kwargs):

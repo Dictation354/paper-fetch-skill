@@ -34,16 +34,18 @@ from ._ieee_browser_readiness import (
     _unready_browser_failure,
 )
 from .base import ProviderFailure, RawFulltextPayload
-from .browser_runtime import (
-    BrowserRuntimeConfig,
-    BrowserRuntimeFailure,
-    browser_context,
+from .browser_runtime.context import browser_context
+from .browser_runtime.navigation import navigate_page
+from .browser_runtime.seed import (
     browser_context_seed_from_session,
-    browser_page_user_agent,
     merge_browser_context_seeds,
 )
-from .browser_runtime.navigation import navigate_page
-from .browser_runtime.types import BROWSER_BODY_READINESS_SECONDS
+from .browser_runtime.telemetry import browser_page_user_agent
+from .browser_runtime.types import (
+    BROWSER_BODY_READINESS_SECONDS,
+    BrowserRuntimeConfig,
+    BrowserRuntimeFailure,
+)
 from .browser_workflow.fetchers.context import runtime_article_page_session
 from .browser_workflow.shared import BROWSER_HTML_BLOCKED_RESOURCE_TYPES
 

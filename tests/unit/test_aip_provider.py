@@ -13,14 +13,15 @@ from paper_fetch.provider_catalog import (
     provider_html_path_templates,
     provider_pdf_path_templates,
 )
-from paper_fetch.providers import _aip_html, browser_runtime
+from paper_fetch.providers import _aip_html
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     publisher_profile,
 )
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-from paper_fetch.providers.browser_workflow import BrowserWorkflowClient
+from paper_fetch.providers.browser_runtime import types as browser_types
+from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
 
 AIP_STRUCTURE_DOI = "10.1063/5.0129134"
@@ -28,16 +29,15 @@ AIP_STRUCTURE_LANDING = (
     "https://pubs.aip.org/aip/adv/article/12/12/125205/2820011/"
     "On-chip-on-demand-delivery-of-K-for-in-vitro"
 )
-AIP_TABLE_FORMULA_DOI = "10.1063/5.0188905"
-REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_aip_normal_html_load_retains_seed_with_native_profile(
+    monkeypatch,
     tmp_path,
 ) -> None:
     client = AipClient(transport=None, env={})
     profile_dir = tmp_path / "aip"
-    runtime = browser_runtime.BrowserRuntimeConfig(
+    runtime = browser_types.BrowserRuntimeConfig(
         provider="aip",
         doi=AIP_STRUCTURE_DOI,
         artifact_dir=tmp_path / "artifacts",
@@ -58,7 +58,7 @@ def test_aip_normal_html_load_retains_seed_with_native_profile(
     }
     mocked_browser = mock.Mock(
         side_effect=[
-            browser_runtime.BrowserFetchedHtml(
+            browser_types.BrowserFetchedHtml(
                 source_url=AIP_STRUCTURE_LANDING,
                 final_url=AIP_STRUCTURE_LANDING,
                 html="<html><body><article>Full article</article></body></html>",
@@ -81,12 +81,15 @@ def test_aip_normal_html_load_retains_seed_with_native_profile(
             ),
         ]
     )
+    monkeypatch.setattr(
+        "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
+        mocked_extractor,
+    )
     install_browser_workflow_deps(
         client,
         load_runtime_config=mock.Mock(return_value=runtime),
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=mocked_browser,
-        extract_atypon_browser_workflow_markdown=mocked_extractor,
     )
 
     raw_payload = client.fetch_raw_fulltext(
