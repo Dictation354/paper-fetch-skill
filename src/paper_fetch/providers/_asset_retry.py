@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import chain
 from typing import Any
@@ -41,22 +41,16 @@ def _matches_failure(
 
 def is_retryable_asset_failure(
     failure: Mapping[str, Any],
-    *,
-    retryable_error_categories: Collection[
-        str
-    ] = DEFAULT_RETRYABLE_ASSET_ERROR_CATEGORIES,
-    retryable_reason_tokens: Sequence[str] = NETWORK_RETRYABLE_REASON_TOKENS,
-    non_retryable_reason_tokens: Sequence[str] = ("unsupported asset url scheme",),
 ) -> bool:
     if failure.get("status") is not None:
         return False
     error_category = normalize_text(str(failure.get("error_category") or "")).lower()
     if error_category:
-        return error_category in retryable_error_categories
+        return error_category in DEFAULT_RETRYABLE_ASSET_ERROR_CATEGORIES
     reason = normalize_text(str(failure.get("reason") or "")).lower()
-    if not reason or any(token in reason for token in non_retryable_reason_tokens):
+    if not reason or "unsupported asset url scheme" in reason:
         return False
-    return any(token in reason for token in retryable_reason_tokens)
+    return any(token in reason for token in NETWORK_RETRYABLE_REASON_TOKENS)
 
 
 def merge_asset_retry_results(

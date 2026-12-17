@@ -16,6 +16,12 @@ from ...formula.convert import normalize_latex
 from ...formula.validation import formula_document
 from ...markdown.citations import numeric_citation_payload_from_html_node
 from ...markdown.images import render_markdown_image
+from ...markdown.inline_tokens import (
+    InlineToken,
+    escape_markdown_text,
+    needs_space_between_inline_text,
+    render_inline_tokens,
+)
 from ...markdown.math import protect_markdown_math, restore_markdown_math
 from ...markdown.math import (
     render_inline_latex_markdown as _render_inline_latex_markdown,
@@ -25,13 +31,7 @@ from ...models.schema import Section
 from ...models.sections import first_abstract_text
 from ...utils import normalize_text
 from ..html.html_tags import HTML_DROP_TAGS
-from ..html.inline import (
-    InlineToken,
-    html_inline_tokens,
-    needs_space_between_inline_text,
-    render_html_inline_node,
-    render_inline_tokens,
-)
+from ..html.inline import html_inline_tokens, render_html_inline_node
 from ..html.language import html_node_language_hint
 from ..html.provider_rules import (
     should_drop_html_element,
@@ -87,7 +87,7 @@ UNORDERED_LIST_PREFIX_PATTERN = re.compile(r"^\s*[•◦▪▫‣⁃∙●○◾
 MARKDOWN_LIST_ITEM_PATTERN = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 
 
-def _render_heading_inline_node(node: Any, *, text_style: str | None = None) -> str:
+def render_heading_text_from_html(node: Any) -> str:
     if isinstance(node, Tag):
         node = deepcopy(node)
         for label in node.select("span"):
@@ -100,13 +100,8 @@ def _render_heading_inline_node(node: Any, *, text_style: str | None = None) -> 
     return render_html_inline_node(
         node,
         policy="heading",
-        text_style=text_style,
         raw_markdown_from_node=_raw_inline_markdown_from_node,
     )
-
-
-def render_heading_text_from_html(node: Any) -> str:
-    return _render_heading_inline_node(node)
 
 
 def extract_section_title(section: Any) -> str:
@@ -141,12 +136,11 @@ def render_section_markdown(
     lines: list[str],
     *,
     level: int,
-    force_heading: str | None = None,
     section_content_selectors: tuple[str, ...] = ("div.c-article-section__content",),
     preserve_heading_levels: bool = False,
     render_table_cell: Callable[[Any], str] | None = None,
 ) -> None:
-    heading = force_heading or extract_section_title(section)
+    heading = extract_section_title(section)
     content_root = _select_first(section, section_content_selectors) or section
     rendered_content: list[str] = []
     render_container_markdown(
@@ -795,8 +789,6 @@ def render_clean_html_node(node: Any) -> str:
     if node is None or isinstance(node, Comment):
         return ""
     if isinstance(node, NavigableString):
-        from ..html.inline import escape_markdown_text
-
         return escape_markdown_text(str(node))
     if not isinstance(node, Tag):
         return ""

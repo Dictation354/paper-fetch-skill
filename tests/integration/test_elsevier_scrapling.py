@@ -46,8 +46,8 @@ def config(tmp_path):
 
 @pytest.fixture
 def article_server():
-    fitz = pytest.importorskip("pymupdf")
-    with fitz.open() as doc:
+    pymupdf = pytest.importorskip("pymupdf")
+    with pymupdf.open() as doc:
         doc.new_page().insert_text((50, 50), f"Local Chromium article, DOI {DOI}")
         pdf = doc.tobytes()
     slow = threading.Event()

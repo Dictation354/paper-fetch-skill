@@ -129,35 +129,23 @@ def _matches_selector(node: Tag, selector: str) -> bool:
         return False
 
 
-def html_container_evidence(
-    node: Tag,
-    *,
-    policy: HtmlContainerSelectionPolicy | None = None,
-    selector: str | None = None,
-    scope: HtmlContainerScope | None = None,
-    synthetic: bool = False,
-) -> HtmlContainerEvidence:
+def html_container_evidence(node: Tag) -> HtmlContainerEvidence:
     """Describe the original trust scope of a selected container."""
-    active_policy = policy or HtmlContainerSelectionPolicy()
     node_name = normalize_text(node.name or "").lower() or None
-    resolved_scope = scope
-    if resolved_scope is None:
-        if looks_like_explicit_body_container(node) or any(
-            _matches_selector(node, candidate)
-            for candidate in active_policy.body_selectors
-        ):
-            resolved_scope = HTML_CONTAINER_SCOPE_EXPLICIT_BODY
-        elif node_name == "article" or _ARTICLE_TOKEN_RE.search(
-            node_identity_text(node)
-        ):
-            resolved_scope = HTML_CONTAINER_SCOPE_ARTICLE
-        else:
-            resolved_scope = HTML_CONTAINER_SCOPE_PAGE
+    scope: HtmlContainerScope
+    if looks_like_explicit_body_container(node) or any(
+        _matches_selector(node, candidate)
+        for candidate in HTML_CONTAINER_BODY_SELECTORS
+    ):
+        scope = HTML_CONTAINER_SCOPE_EXPLICIT_BODY
+    elif node_name == "article" or _ARTICLE_TOKEN_RE.search(node_identity_text(node)):
+        scope = HTML_CONTAINER_SCOPE_ARTICLE
+    else:
+        scope = HTML_CONTAINER_SCOPE_PAGE
     return HtmlContainerEvidence(
         tag=node_name,
-        selector=normalize_text(selector or node_source_selector(node)) or None,
-        scope=resolved_scope,
-        synthetic=synthetic,
+        selector=normalize_text(node_source_selector(node)) or None,
+        scope=scope,
     )
 
 

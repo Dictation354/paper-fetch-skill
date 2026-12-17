@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from ....asset_budget import AssetBudgetExceeded
-from ....http import HttpTransport, RequestCancelledError, RequestFailure
+from ....http import RequestCancelledError, RequestFailure
 from ....http.headers import header_value
 from ....image_tools import ImageConversionFailure, source_image_format_from_payload
 from ....reason_codes import OFFICIAL_FULL_SIZE_ACCESS_RESTRICTED
@@ -43,8 +43,7 @@ from .streaming import (
     with_asset_timing,
 )
 
-ImageDocumentFetcher = Callable[[str, Mapping[str, Any]], Mapping[str, Any] | None]
-FileDocumentFetcher = Callable[[str, Mapping[str, Any]], Mapping[str, Any] | None]
+DocumentFetcher = Callable[[str, Mapping[str, Any]], Mapping[str, Any] | None]
 
 _BROWSER_RECOVERABLE_NETWORK_CATEGORIES = {
     "connection_closed",
@@ -112,7 +111,7 @@ def _candidate_source_image_format(candidate_url: str) -> str:
 def should_use_document_fetcher_for_candidate(
     kind: AssetDownloadKind,
     candidate_url: str,
-    document_fetcher: ImageDocumentFetcher | FileDocumentFetcher | None,
+    document_fetcher: DocumentFetcher | None,
 ) -> bool:
     if document_fetcher is None:
         return False
@@ -124,7 +123,7 @@ def should_use_document_fetcher_for_candidate(
 
 
 def document_fetch_failure(
-    fetcher: ImageDocumentFetcher | FileDocumentFetcher | None,
+    fetcher: DocumentFetcher | None,
     candidate_url: str,
 ) -> dict[str, Any]:
     reporter = getattr(fetcher, "failure_for", None)
@@ -139,14 +138,12 @@ def document_fetch_failure(
 
 def fetch_document_fallback(
     kind: AssetDownloadKind,
-    fetcher: ImageDocumentFetcher | FileDocumentFetcher | None,
+    fetcher: DocumentFetcher | None,
     candidate_url: str,
     asset: Mapping[str, Any],
     *,
-    transport: HttpTransport | None = None,
     request_context: AssetRequestContext | None = None,
 ) -> AssetFetchResponse | None:
-    del transport
     if fetcher is None:
         return None
     if kind.name == "figure" and not _requires_image_payload(asset):
@@ -457,9 +454,8 @@ def browser_first_candidate_recovery(
     asset: Mapping[str, Any],
     candidate: AssetDownloadCandidate,
     *,
-    transport: HttpTransport,
     request_context: AssetRequestContext,
-    document_fetcher: ImageDocumentFetcher | FileDocumentFetcher | None,
+    document_fetcher: DocumentFetcher | None,
     preview_url: str,
     full_size_url: str,
 ) -> CandidateRecoveryResult:
@@ -469,7 +465,6 @@ def browser_first_candidate_recovery(
             document_fetcher,
             candidate.url,
             asset,
-            transport=transport,
             request_context=request_context,
         )
     except AssetBudgetExceeded as exc:
@@ -491,7 +486,6 @@ def browser_first_candidate_recovery(
                 response,
                 source_url=candidate.url,
                 asset_budget=request_context.asset_budget,
-                path_converter=request_context.path_converter,
             )
     except AssetBudgetExceeded as exc:
         return CandidateRecoveryResult(
@@ -522,9 +516,8 @@ def recover_failed_candidate(
     asset: Mapping[str, Any],
     candidate: AssetDownloadCandidate,
     *,
-    transport: HttpTransport,
     request_context: AssetRequestContext,
-    document_fetcher: ImageDocumentFetcher | FileDocumentFetcher | None,
+    document_fetcher: DocumentFetcher | None,
     last_attempt: AssetDownloadAttempt,
     preview_url: str,
     full_size_url: str,
@@ -547,7 +540,6 @@ def recover_failed_candidate(
             document_fetcher,
             candidate.url,
             asset,
-            transport=transport,
             request_context=request_context,
         )
     except AssetBudgetExceeded as exc:
@@ -609,7 +601,6 @@ def recover_failed_candidate(
                 response,
                 source_url=candidate.url,
                 asset_budget=request_context.asset_budget,
-                path_converter=request_context.path_converter,
             )
     except AssetBudgetExceeded as exc:
         return CandidateRecoveryResult(
@@ -643,9 +634,8 @@ def browser_preview_upgrade(
     *,
     candidate_url: str,
     response: AssetFetchResponse,
-    transport: HttpTransport,
     request_context: AssetRequestContext,
-    document_fetcher: ImageDocumentFetcher | FileDocumentFetcher,
+    document_fetcher: DocumentFetcher,
     preview_url: str,
     full_size_url: str,
 ) -> CandidateRecoveryResult:
@@ -665,7 +655,6 @@ def browser_preview_upgrade(
                 document_fetcher,
                 upgrade_target,
                 asset,
-                transport=transport,
                 request_context=request_context,
             )
         except AssetBudgetExceeded as exc:
@@ -683,7 +672,6 @@ def browser_preview_upgrade(
                     fallback_response,
                     source_url=upgrade_target,
                     asset_budget=request_context.asset_budget,
-                    path_converter=request_context.path_converter,
                 )
         except AssetBudgetExceeded as exc:
             rollback_response_reservation(response)
@@ -718,8 +706,7 @@ __all__ = [
     "AssetFetchPolicy",
     "CandidateRecoveryResult",
     "CandidateResolutionLoopState",
-    "FileDocumentFetcher",
-    "ImageDocumentFetcher",
+    "DocumentFetcher",
     "blocked_response_attempt",
     "browser_asset_recovery_allowed",
     "browser_first_candidate_recovery",

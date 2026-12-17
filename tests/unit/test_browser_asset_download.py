@@ -99,7 +99,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 user_agent="test-agent",
                 asset_profile="body",
                 options=AssetDownloadOptions(
-                    image_document_fetcher=browser_fetcher,
+                    document_fetcher=browser_fetcher,
                     fetch_policy="direct_then_browser",
                 ),
             )
@@ -135,7 +135,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         user_agent="test-agent",
                         asset_profile="body",
                         options=AssetDownloadOptions(
-                            image_document_fetcher=mock.Mock(),
+                            document_fetcher=mock.Mock(),
                             fetch_policy="direct_then_browser",
                             provider_name=provider,
                         ),
@@ -196,7 +196,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         user_agent="test-agent",
                         asset_profile="body",
                         options=AssetDownloadOptions(
-                            image_document_fetcher=browser_fetcher,
+                            document_fetcher=browser_fetcher,
                             fetch_policy="direct_then_browser",
                         ),
                     )
@@ -274,7 +274,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 asset_profile="body",
                 options=AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=browser_fetcher,
+                    document_fetcher=browser_fetcher,
                     asset_download_concurrency=3,
                     fetch_policy="direct_then_browser",
                     provider_name="mdpi",
@@ -350,7 +350,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         user_agent="test-agent",
                         asset_profile="body",
                         options=AssetDownloadOptions(
-                            image_document_fetcher=browser_fetcher,
+                            document_fetcher=browser_fetcher,
                             fetch_policy="direct_then_browser",
                         ),
                     )
@@ -378,7 +378,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 user_agent="test-agent",
                 asset_profile="body",
                 options=AssetDownloadOptions(
-                    image_document_fetcher=browser_fetcher,
+                    document_fetcher=browser_fetcher,
                     fetch_policy="direct_then_browser",
                 ),
             )
@@ -436,7 +436,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         full_url,
                         preview_url,
                     ],
-                    image_document_fetcher=browser_fetcher,
+                    document_fetcher=browser_fetcher,
                     fetch_policy="direct_then_browser",
                 ),
             )
@@ -487,7 +487,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 user_agent="test-agent",
                 asset_profile="all",
                 options=AssetDownloadOptions(
-                    file_document_fetcher=file_fetcher,
+                    document_fetcher=file_fetcher,
                     fetch_policy="direct_then_browser",
                 ),
             )
@@ -742,7 +742,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         figure_options = figure_call.kwargs["options"]
         supplementary_options = supplementary_call.kwargs["options"]
         self.assertIs(figure_call.args[0], FIGURE_KIND)
-        self.assertIs(figure_options.image_document_fetcher, image_fetcher)
+        self.assertIs(figure_options.document_fetcher, image_fetcher)
         self.assertEqual(figure_options.asset_download_concurrency, 3)
         self.assertEqual(
             figure_options.browser_context_seed,
@@ -765,7 +765,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         self.assertEqual(figure_call.kwargs["user_agent"], "seed-agent")
         self.assertIs(supplementary_call.args[0], SUPPLEMENTARY_KIND)
         self.assertIs(
-            supplementary_options.file_document_fetcher,
+            supplementary_options.document_fetcher,
             file_fetcher,
         )
         self.assertEqual(

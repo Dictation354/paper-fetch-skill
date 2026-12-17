@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any
 
 from ..config import build_publisher_user_agent
@@ -17,7 +17,7 @@ from ..http import (
     HttpTransport,
 )
 from ..models.builders import article_from_markdown, metadata_only_article
-from ..models.schema import AssetProfile, SourceKind
+from ..models.schema import SourceKind
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
@@ -97,46 +97,15 @@ class FrontiersClient(ProviderClient):
             ],
         )
 
-    def _landing_headers(self) -> dict[str, str]:
-        return _landing_headers(
-            self,
-        )
-
-    def _xml_headers(self) -> dict[str, str]:
-        return _xml_headers(
-            self,
-        )
-
-    def _asset_headers(self) -> dict[str, str]:
-        return _asset_headers(
-            self,
-        )
-
-    def _landing_original_graphics(self, landing_url: str) -> dict[str, str]:
-        return _landing_original_graphics(self, landing_url)
-
-    def landing_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
-        return landing_candidates(self, doi, metadata)
-
-    def route_candidates(
-        self,
-        doi: str,
-        metadata: Mapping[str, Any],
-        *,
-        discover_landing: bool = True,
-        context: RuntimeContext | None = None,
-    ) -> list[FrontiersArticleRoutes]:
-        return route_candidates(
-            self, doi, metadata, discover_landing=discover_landing, context=context
-        )
-
-    def _fetch_xml_payload(
-        self,
-        route: FrontiersArticleRoutes,
-        doi: str,
-        metadata: Mapping[str, Any],
-    ) -> RawFulltextPayload:
-        return _fetch_xml_payload(self, route, doi, metadata)
+    _landing_headers = _landing_headers
+    _xml_headers = _xml_headers
+    _asset_headers = _asset_headers
+    _landing_original_graphics = _landing_original_graphics
+    landing_candidates = landing_candidates
+    route_candidates = route_candidates
+    _fetch_xml_payload = _fetch_xml_payload
+    _resolve_supplementary_urls = _resolve_supplementary_urls
+    download_related_assets = download_related_assets
 
     def _fetch_pdf_payload(
         self,
@@ -317,45 +286,6 @@ class FrontiersClient(ProviderClient):
                 fulltext_event(self.name, "fail", route="pdf"),
                 *combined.trace,
             ],
-        )
-
-    def should_download_related_assets_for_result(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        provisional_article=None,
-    ) -> bool:
-        del provisional_article
-        content = raw_payload.content
-        return normalize_text(content.route_kind).lower() != PDF_FALLBACK
-
-    def _resolve_supplementary_urls(
-        self,
-        assets: Sequence[Mapping[str, Any]],
-        doi: str,
-    ) -> list[dict[str, Any]]:
-        return _resolve_supplementary_urls(self, assets, doi)
-
-    def download_related_assets(
-        self,
-        doi: str,
-        metadata: Mapping[str, Any],
-        raw_payload: RawFulltextPayload,
-        output_dir,
-        *,
-        asset_profile: AssetProfile = "all",
-        context: RuntimeContext | None = None,
-        discover_originals: bool = True,
-    ) -> dict[str, list[dict[str, Any]]]:
-        return download_related_assets(
-            self,
-            doi,
-            metadata,
-            raw_payload,
-            output_dir,
-            asset_profile=asset_profile,
-            context=context,
-            discover_originals=discover_originals,
         )
 
     def to_article_model(

@@ -17,13 +17,8 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..publisher_identity import normalize_doi
-from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
 from ..utils import extend_unique, normalize_text
-from .base import (
-    ProviderFailure,
-    map_request_failure,
-)
 
 if TYPE_CHECKING:
     from .frontiers import FrontiersClient
@@ -266,7 +261,6 @@ def route_candidates(
     if not discover_landing:
         return routes
 
-    last_failure: ProviderFailure | None = None
     for landing_url in self.landing_candidates(doi, metadata):
         try:
             landing = fetch_landing_html(
@@ -277,21 +271,13 @@ def route_candidates(
                 retry_on_transient=True,
                 max_redirects=self.landing_max_redirects,
             )
-        except RequestFailure as exc:
-            last_failure = map_request_failure(exc)
+        except RequestFailure:
             continue
         status_code = int(landing.status_code or 200)
         if status_code >= 400:
-            last_failure = ProviderFailure(
-                NO_RESULT, f"Frontiers landing page returned HTTP {status_code}."
-            )
             continue
         content_type = header_value(landing.headers, "content-type", "text/html")
         if "html" not in normalize_text(content_type).lower():
-            last_failure = ProviderFailure(
-                NO_RESULT,
-                f"Frontiers landing page returned non-HTML content: {content_type or 'unknown'}.",
-            )
             continue
         raw_meta = (
             landing.metadata.get("raw_meta")
@@ -330,8 +316,4 @@ def route_candidates(
                 )
 
     append_route(_legacy_routes_from_doi(doi))
-    if routes:
-        return routes
-    if last_failure is not None:
-        raise last_failure
-    raise ProviderFailure(NO_RESULT, "No Frontiers route candidates were available.")
+    return routes

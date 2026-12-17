@@ -4,9 +4,10 @@ from paper_fetch.providers._arxiv_source_archive import (
     _extract_arxiv_source_figure_references,
 )
 from tests.golden_criteria import golden_criteria_asset
+from tests.support.fetch_fixtures import stage_arxiv_members
 
 
-def test_original_tex_resolves_nested_figure_paths_and_exact_bytes():
+def test_original_tex_resolves_nested_figure_paths_and_exact_bytes(tmp_path):
     doi = "10.48550/arxiv.2606.00587v2"
     names = [
         "figs/Near_peak_Event.png",
@@ -27,10 +28,12 @@ def test_original_tex_resolves_nested_figure_paths_and_exact_bytes():
     for name in names:
         assert "{" + name + "}" in tex
         assert len(files[name]) > 1000
-    figures = _extract_arxiv_source_figure_references(files)
+    figures = _extract_arxiv_source_figure_references(
+        stage_arxiv_members(tmp_path, files)
+    )
     assert [figure["source_path"] for figure in figures] == names
     for figure in figures:
-        assert figure["body"] == files[figure["source_path"]]
+        assert figure["source_member"].path.read_bytes() == files[figure["source_path"]]
     assert (
         "Threshold-like wholesale-electricity-price responsiveness"
         in figures[3]["caption"]

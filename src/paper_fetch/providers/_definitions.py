@@ -329,7 +329,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
             sensitive_headers=("wiley-tdm-client-token",),
-            env_requirements=(),
             batch_concurrency=1,
             sources=("wiley_browser",),
             routes=(

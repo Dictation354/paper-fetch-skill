@@ -309,7 +309,7 @@ def test_next_candidate_round_uses_http_pool_after_serial_recovery(
         options=AssetDownloadOptions(
             fetch_policy="direct_then_browser",
             batch_browser_recovery=True,
-            image_document_fetcher=browser,
+            document_fetcher=browser,
             asset_download_concurrency=concurrency,
         ),
     )

@@ -97,30 +97,14 @@ def extract_assignment_json(text: str, assignment: str | Pattern[str]) -> Any | 
     return loads_json(balanced_payload)
 
 
-def _matches_filter(value: str, pattern: str | Pattern[str] | None) -> bool:
-    if pattern is None:
-        return True
-    if isinstance(pattern, str):
-        return pattern.lower() in value.lower()
-    return bool(pattern.search(value))
-
-
-def extract_script_json(
-    html_text: str,
-    *,
-    type_pattern: str | Pattern[str] | None = None,
-    id_pattern: str | Pattern[str] | None = None,
-) -> list[Any]:
+def extract_script_json(html_text: str, *, type_pattern: str) -> list[Any]:
     soup = BeautifulSoup(html_text, choose_parser())
     payloads: list[Any] = []
     for script in soup.find_all("script"):
         if not isinstance(script, Tag):
             continue
         script_type = normalize_text(str(script.get("type") or ""))
-        script_id = normalize_text(str(script.get("id") or ""))
-        if not _matches_filter(script_type, type_pattern):
-            continue
-        if not _matches_filter(script_id, id_pattern):
+        if type_pattern.lower() not in script_type.lower():
             continue
         payload_text = script.string if script.string is not None else script.get_text()
         payload = loads_json(payload_text)

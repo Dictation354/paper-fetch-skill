@@ -181,14 +181,6 @@ class BrowserWorkflowClient(ProviderClient):
             == "direct_http"
         )
 
-    def allow_pdf_fallback_after_html_failure(
-        self,
-        *,
-        html_failure_reason: str | None,
-        html_failure_message: str | None,
-    ) -> bool:
-        return True
-
     def _recover_pdf_payload_from_abstract_only_html(
         self,
         doi: str,
@@ -298,42 +290,6 @@ class BrowserWorkflowClient(ProviderClient):
         )
         if bootstrap.html_payload is not None:
             return bootstrap.html_payload
-
-        if not self.allow_pdf_fallback_after_html_failure(
-            html_failure_reason=bootstrap.html_failure_reason,
-            html_failure_message=bootstrap.html_failure_message,
-        ):
-            if bootstrap.partial_html_payload is not None:
-                return bootstrap.partial_html_payload
-            reason = bootstrap.html_failure_message or f"{self.name} HTML route failed."
-            raise ProviderFailure(
-                self._html_failure_code(bootstrap.html_failure_reason),
-                (
-                    f"{self.name} HTML route was not usable ({bootstrap.html_failure_reason or 'html_failed'}); "
-                    f"PDF fallback is disabled. {reason}"
-                ),
-                warnings=[
-                    f"{self.name} HTML route was not usable; skipping PDF fallback."
-                ],
-                trace=(
-                    [
-                        *([fulltext_event(self.name, "fail", route="html")] or []),
-                        *(
-                            [
-                                trace_event(
-                                    "fulltext",
-                                    f"{self.name}_html",
-                                    "fail",
-                                    code=bootstrap.html_failure_reason,
-                                    message=bootstrap.html_failure_message,
-                                )
-                            ]
-                            if bootstrap.html_failure_reason
-                            else [] or []
-                        ),
-                    ]
-                ),
-            )
 
         initial_warning = (
             f"{self.name} HTML route was not usable "
@@ -480,12 +436,6 @@ class BrowserWorkflowClient(ProviderClient):
             # This structurally identified preview was recovered after the PDF attempt.
             return prepared
         if provisional_article.quality.content_kind != ABSTRACT_ONLY:
-            return prepared
-
-        if not self.allow_pdf_fallback_after_html_failure(
-            html_failure_reason=ABSTRACT_ONLY,
-            html_failure_message=f"{self.name} HTML route only exposed abstract-level content after markdown extraction.",
-        ):
             return prepared
 
         try:

@@ -206,11 +206,8 @@ def _copy_pdf_markdown_render_result(
 def _pdf_page_count(pdf_path: Path) -> int | None:
     try:
         import pymupdf
-    except Exception:  # pragma: no cover - PyMuPDF is a pymupdf4llm dependency
-        try:
-            import fitz as pymupdf
-        except Exception:
-            return None
+    except Exception:
+        return None
     try:
         with pymupdf.open(str(pdf_path)) as document:
             page_count = getattr(document, "page_count", None)
@@ -226,11 +223,8 @@ def _pdf_identity_evidence(pdf_path: Path) -> dict[str, Any]:
 
     try:
         import pymupdf
-    except Exception:  # pragma: no cover - supported installs include PyMuPDF
-        try:
-            import fitz as pymupdf
-        except Exception:
-            return {}
+    except Exception:
+        return {}
     try:
         with pymupdf.open(str(pdf_path)) as document:
             metadata = getattr(document, "metadata", None)
@@ -512,13 +506,8 @@ def _render_transparent_pdf_markdown_in_process(pdf_path: Path) -> str:
 def _pdf_text_layer_stats(pdf_path: Path) -> _PdfTextLayerStats:
     try:
         import pymupdf
-    except (
-        Exception
-    ):  # pragma: no cover - PyMuPDF is a pymupdf4llm dependency in supported installs
-        try:
-            import fitz as pymupdf
-        except Exception:
-            return _PdfTextLayerStats(raw_words=0, visible_words=0, transparent_words=0)
+    except Exception:
+        return _PdfTextLayerStats(raw_words=0, visible_words=0, transparent_words=0)
 
     raw_words = 0
     transparent_words = 0

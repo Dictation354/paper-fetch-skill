@@ -148,9 +148,9 @@ jobs:
             "$smoke_python" -c "import importlib.util; import paper_fetch.cli; assert importlib.util.find_spec('mcp') is None"
             "$smoke_python" -m paper_fetch.cli --version
             if [ "$install_kind" = "full" ]; then
-              "$smoke_python" -c "import fitz, lxml, pymupdf4llm, trafilatura; from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation; verify_runtime_package_installation()"
+              "$smoke_python" -c "import pymupdf, lxml, pymupdf4llm, trafilatura; from paper_fetch.providers.browser_runtime.api import verify_runtime_package_installation; verify_runtime_package_installation()"
             else
-              "$smoke_python" -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ('fitz', 'lxml', 'patchright', 'playwright', 'scrapling', 'pymupdf4llm', 'trafilatura'))"
+              "$smoke_python" -c "import importlib.util; assert all(importlib.util.find_spec(name) is None for name in ('pymupdf', 'lxml', 'patchright', 'playwright', 'scrapling', 'pymupdf4llm', 'trafilatura'))"
             fi
           done
 

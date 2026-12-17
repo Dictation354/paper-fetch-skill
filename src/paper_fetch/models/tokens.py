@@ -73,10 +73,10 @@ def build_token_estimate_breakdown(
     )
     body = estimate_tokens(
         "\n\n".join(
-            strip_markdown_images(section.text)
+            text
             for section in sections
             if section.kind not in BODY_SECTION_EXCLUDED_KINDS
-            and strip_markdown_images(section.text)
+            and (text := strip_markdown_images(section.text))
         )
     )
     refs = estimate_tokens(

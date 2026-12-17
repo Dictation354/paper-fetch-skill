@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
+
 from .acquisition import is_pdf_article
 from .formula.convert import formula_runtime_env
 from .formula.validation import capture_formula_diagnostics, formula_validation_session
@@ -26,13 +28,8 @@ def resolve_paper(
     *,
     context: RuntimeContext | None = None,
 ) -> ResolvedQuery:
-    owns_runtime = context is None
-    runtime = context or RuntimeContext()
-    try:
+    with RuntimeContext() if context is None else nullcontext(context) as runtime:
         return resolution.resolve_paper(query, context=runtime)
-    finally:
-        if owns_runtime:
-            runtime.close()
 
 
 def probe_has_fulltext(
@@ -40,13 +37,8 @@ def probe_has_fulltext(
     *,
     context: RuntimeContext | None = None,
 ) -> HasFulltextProbeResult:
-    owns_runtime = context is None
-    runtime = context or RuntimeContext()
-    try:
+    with RuntimeContext() if context is None else nullcontext(context) as runtime:
         return workflow_probe_has_fulltext(query, context=runtime)
-    finally:
-        if owns_runtime:
-            runtime.close()
 
 
 def fetch_paper(
@@ -60,9 +52,7 @@ def fetch_paper(
 ) -> FetchEnvelope:
     if target not in {"paper", "supplementary"}:
         raise ValueError("target must be paper or supplementary")
-    owns_runtime = context is None
-    runtime = context or RuntimeContext()
-    try:
+    with RuntimeContext() if context is None else nullcontext(context) as runtime:
         with runtime.fetch_browser_preparation():
             if target == "supplementary":
                 from .workflow.supplementary import fetch_supplementary
@@ -108,6 +98,3 @@ def fetch_paper(
                     diagnostic_artifacts=list(runtime.diagnostic_artifacts),
                 )
             return envelope
-    finally:
-        if owns_runtime:
-            runtime.close()

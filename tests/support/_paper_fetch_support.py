@@ -395,9 +395,9 @@ def sample_html_article() -> ArticleModel:
 
 
 def build_pdf_bytes(lines: list[str]) -> bytes:
-    import fitz
+    import pymupdf
 
-    document = fitz.open()
+    document = pymupdf.open()
     page = document.new_page()
     y = 72
     for line in lines:

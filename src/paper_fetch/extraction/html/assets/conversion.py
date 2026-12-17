@@ -5,9 +5,9 @@ from __future__ import annotations
 import contextlib
 import time
 import urllib.parse
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from ....asset_budget import AssetBudget, AssetBudgetExceeded, AssetReservation
 from ....http.headers import header_value
@@ -39,9 +39,6 @@ from .streaming import (
     unique_asset_staging_path,
     with_asset_timing,
 )
-
-if TYPE_CHECKING:
-    pass
 
 _SUPPLEMENTARY_PASSTHROUGH_FIELDS = (
     "anchor_key",
@@ -75,7 +72,6 @@ def _convert_staged_figure_response(
     *,
     source_url: str,
     asset_budget: AssetBudget | None,
-    path_converter: Callable[..., Any],
 ) -> tuple[AssetFetchResponse, str]:
     source_path = response.payload.staging_path
     source_reservation = response.payload.reservation
@@ -105,7 +101,7 @@ def _convert_staged_figure_response(
     converted_reservation = asset_budget.reserve()
     converted_reservation.register_staging(converted_path)
     try:
-        path_conversion = path_converter(
+        path_conversion = convert_source_image_path_to_png(
             source_path,
             converted_path,
             content_type=content_type,
@@ -168,14 +164,12 @@ def converted_figure_response(
     *,
     source_url: str,
     asset_budget: AssetBudget | None = None,
-    path_converter: Callable[..., Any] = convert_source_image_path_to_png,
 ) -> tuple[AssetFetchResponse, str]:
     conversion_started_at = time.monotonic()
     converted, source_format = _convert_staged_figure_response(
         response,
         source_url=source_url,
         asset_budget=asset_budget,
-        path_converter=path_converter,
     )
     return (
         with_asset_timing(
@@ -278,7 +272,6 @@ def _publish_staged_resolution(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
     response: AssetFetchResponse,
-    reservation: AssetReservation | None,
     staging_path: Path,
     source_url: str,
     final_url: str,
@@ -295,6 +288,7 @@ def _publish_staged_resolution(
         if isinstance(artifact_store, ArtifactStore)
         else ArtifactStore.from_download_dir(target_asset_dir.parent)
     )
+    reservation = response.payload.reservation
     if reservation is None:
         with contextlib.suppress(OSError):
             staging_path.unlink(missing_ok=True)
@@ -531,7 +525,6 @@ def save_asset_resolution(
         kind=kind,
         asset=asset,
         response=response,
-        reservation=resolved.reservation,
         staging_path=staging_path,
         source_url=source_url,
         final_url=final_url,

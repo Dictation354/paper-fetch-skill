@@ -422,17 +422,11 @@ def _looks_like_access_block(
     return lowered.rstrip(".") in cleanup_rules.markdown_short_tokens
 
 
-def _looks_like_promo_block(
-    text: str,
-    *,
-    rules: CleanupPolicy | None = None,
-    noise_profile: str | None = None,
-) -> bool:
+def _looks_like_promo_block(text: str, *, rules: CleanupPolicy) -> bool:
     lowered = normalize_text(text).lower()
     if not lowered:
         return False
-    cleanup_profile = rules or html_cleanup_rules(noise_profile)
-    return looks_like_markdown_promo_line(lowered, policy=cleanup_profile)
+    return looks_like_markdown_promo_line(lowered, policy=rules)
 
 
 def _looks_like_caption_block(text: str) -> bool:

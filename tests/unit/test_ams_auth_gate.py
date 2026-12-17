@@ -137,7 +137,9 @@ def test_missing_byparr_dependency_precedes_ams_auth(environment, monkeypatch):
     with pytest.raises(ProviderFailure) as caught:
         auth.require_ams_auth(environment, provider="ams")
     assert caught.value.code == "not_configured"
-    with RuntimeContext(env=environment) as runtime:
+    with RuntimeContext(
+        env=environment, clients={"ams": AmsClient(Mock(), environment)}
+    ) as runtime:
         with pytest.raises(PaperFetchFailure) as receipt:
             _try_official_provider(
                 doi=DOI,
@@ -146,7 +148,6 @@ def test_missing_byparr_dependency_precedes_ams_auth(environment, monkeypatch):
                 strategy=FetchStrategy(allow_metadata_only_fallback=True),
                 artifact_store=runtime.artifact_store,
                 context=runtime,
-                clients={"ams": AmsClient(Mock(), environment)},
                 outputs=_ProviderAttemptOutputs(),
             )
     assert receipt.value.status == "not_configured"
@@ -240,7 +241,9 @@ def test_fulltext_failure_requires_auth_only_for_site_blocks(
         "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
         Mock(side_effect=PdfFetchFailure(pdf_reason, "No PDF received")),
     )
-    with RuntimeContext(env=environment, download_dir=tmp_path) as runtime:
+    with RuntimeContext(
+        env=environment, download_dir=tmp_path, clients={"ams": client}
+    ) as runtime:
         arguments = dict(
             doi=DOI,
             metadata={"doi": DOI, "landing_page_url": landing_url},
@@ -248,7 +251,6 @@ def test_fulltext_failure_requires_auth_only_for_site_blocks(
             strategy=FetchStrategy(allow_metadata_only_fallback=True),
             artifact_store=runtime.artifact_store,
             context=runtime,
-            clients={"ams": client},
             outputs=_ProviderAttemptOutputs(),
         )
         if auth_reason is None:

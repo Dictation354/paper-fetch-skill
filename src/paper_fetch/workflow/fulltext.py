@@ -29,7 +29,11 @@ from ..providers.base import (
     restricted_provider_result,
 )
 from ..providers.protocols import FulltextProvider
-from ..publisher_identity import normalize_doi, validate_extracted_identity
+from ..publisher_identity import (
+    ProviderIdentityCandidate,
+    normalize_doi,
+    validate_extracted_identity,
+)
 from ..quality.access_boundary import (
     CONFIRMED_PAYWALL,
     confirmed_paywall,
@@ -156,7 +160,6 @@ def _try_official_provider(
     strategy: FetchStrategy,
     artifact_store: ArtifactStore,
     context: RuntimeContext,
-    clients: Mapping[str, object],
     outputs: _ProviderAttemptOutputs,
 ) -> ArticleModel | None:
     events = outputs.events
@@ -166,7 +169,7 @@ def _try_official_provider(
         extend_trace(events, [fulltext_event(provider_name, "skipped")])
         return None
 
-    provider_client = clients.get(provider_name)
+    provider_client = context.get_clients().get(provider_name)
     if not isinstance(provider_client, FulltextProvider):
         return None
     resolved_asset_profile = strategy.effective_asset_profile_for_provider(
@@ -540,7 +543,7 @@ def _ranked_fulltext_provider_candidates(
     metadata: Mapping[str, Any],
     selected_provider: str | None,
     strategy: FetchStrategy,
-) -> list[tuple[str, str, str]]:
+) -> list[ProviderIdentityCandidate]:
     """Return deduplicated, evidence-ranked official full-text candidates."""
 
     evidence = build_official_provider_candidate_evidence(
@@ -548,30 +551,21 @@ def _ranked_fulltext_provider_candidates(
         routing_metadata=metadata,
         strategy=strategy,
     )
-    evidence_by_provider = {item.provider: item for item in evidence}
-    ranked: list[tuple[str, str, str]] = []
-    seen: set[str] = set()
     if (
         selected_provider
         and is_official_provider(selected_provider)
         and provider_allowed(selected_provider, strategy)
     ):
-        selected_evidence = evidence_by_provider.get(selected_provider)
-        ranked.append(
-            (
-                selected_provider,
-                "metadata_selected",
-                selected_evidence.strength if selected_evidence is not None else "weak",
-            )
+        strength = "weak"
+        for index, candidate in enumerate(evidence):
+            if candidate.provider == selected_provider:
+                strength = evidence.pop(index).strength
+                break
+        evidence.insert(
+            0,
+            ProviderIdentityCandidate(selected_provider, "metadata_selected", strength),
         )
-        seen.add(selected_provider)
-    for candidate in evidence:
-        provider_name = candidate.provider
-        if provider_name in seen:
-            continue
-        seen.add(provider_name)
-        ranked.append((provider_name, candidate.signal, candidate.strength))
-    return ranked
+    return evidence
 
 
 def _primary_provider_failure(
@@ -650,7 +644,6 @@ def fetch_article(
     assert runtime.transport is not None
     assert runtime.artifact_store is not None
     runtime.fetch_trace = []
-    client_registry = runtime.get_clients()
     runtime.raise_if_cancelled()
     runtime.report_progress("stage", stage="identity")
     resolved = resolve_query_with_session_cache(query, context=runtime)
@@ -688,7 +681,6 @@ def fetch_article(
     runtime.report_progress("stage", stage="fetching")
     metadata, provider_name, metadata_trail = fetch_metadata_for_resolved_query(
         resolved,
-        clients=client_registry,
         strategy=strategy,
         context=runtime,
     )
@@ -706,17 +698,19 @@ def fetch_article(
         selected_provider=provider_name,
         strategy=strategy,
     )
-    for rank, (candidate_provider, signal, identity_strength) in enumerate(
+    for rank, candidate in enumerate(
         provider_candidates,
         start=1,
     ):
-        provider_name = candidate_provider
+        provider_name = candidate.provider
         events.append(
-            route_event(f"provider_candidate_{candidate_provider}_{signal}_rank_{rank}")
+            route_event(
+                f"provider_candidate_{provider_name}_{candidate.signal}_rank_{rank}"
+            )
         )
         events.append(
             route_event(
-                f"provider_candidate_{candidate_provider}_identity_{identity_strength}"
+                f"provider_candidate_{provider_name}_identity_{candidate.strength}"
             )
         )
         attempt_outputs = _ProviderAttemptOutputs(
@@ -727,18 +721,15 @@ def fetch_article(
         article = _try_official_provider(
             doi=doi,
             metadata=metadata,
-            provider_name=candidate_provider,
+            provider_name=provider_name,
             strategy=strategy,
             artifact_store=runtime.artifact_store,
             context=runtime,
-            clients=client_registry,
             outputs=attempt_outputs,
         )
         provider_failures.extend(attempt_outputs.failures)
         if article is not None:
-            events.append(
-                route_event(f"provider_candidate_{candidate_provider}_accepted")
-            )
+            events.append(route_event(f"provider_candidate_{provider_name}_accepted"))
             article = finalize_article(
                 article,
                 warnings=warnings,
@@ -746,20 +737,18 @@ def fetch_article(
             )
             runtime.fetch_trace = merge_trace(events, trace)
             break
-        events.append(route_event(f"provider_candidate_{candidate_provider}_rejected"))
-        if identity_strength == "strong" and any(
+        events.append(route_event(f"provider_candidate_{provider_name}_rejected"))
+        if candidate.strength == "strong" and any(
             failure.code == NO_ACCESS for failure in attempt_outputs.failures
         ):
             events.append(
-                route_event(
-                    f"provider_candidate_{candidate_provider}_access_boundary_stop"
-                )
+                route_event(f"provider_candidate_{provider_name}_access_boundary_stop")
             )
             break
         if any(failure.code == NO_ACCESS for failure in attempt_outputs.failures):
             events.append(
                 route_event(
-                    f"provider_candidate_{candidate_provider}_access_boundary_weak_continue"
+                    f"provider_candidate_{provider_name}_access_boundary_weak_continue"
                 )
             )
 

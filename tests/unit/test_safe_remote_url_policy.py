@@ -15,9 +15,9 @@ from paper_fetch.http import (
     RequestErrorCategory,
     RequestFailure,
     SafeRemoteUrlPolicy,
-    _PreparedRequest,
     provider_request_policy,
 )
+from paper_fetch.http.transport import _PreparedRequest
 
 
 def _resolver_for(mapping: dict[str, tuple[str, ...]]):
@@ -71,9 +71,6 @@ class _StreamingResponse(_Response):
 
     def read(self, amount: int, **_kwargs: object) -> bytes:
         return self._stream.read(amount)
-
-    def geturl(self) -> str:
-        return ""
 
     def release_conn(self) -> None:
         self.released = True

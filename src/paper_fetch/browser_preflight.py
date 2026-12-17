@@ -794,8 +794,6 @@ def run_browser_provider_preflight(
     cancel_check: Callable[[], bool] | None = None,
     target_url: str | None = None,
     profile_dir: Path | None = None,
-    cancel_as_result: bool = False,
-    on_result: Callable[[BrowserPreflightResult, int, int], None] | None = None,
     runtime_options: BrowserPreflightRuntimeOptions | None = None,
 ) -> list[BrowserPreflightResult]:
     active_runtime_options = runtime_options or BrowserPreflightRuntimeOptions()
@@ -816,50 +814,19 @@ def run_browser_provider_preflight(
             "target_url and profile_dir require exactly one preflight provider.",
         )
     results: list[BrowserPreflightResult] = []
-    total = len(selected_providers)
     for provider in selected_providers:
         if cancel_check is not None and cancel_check():
-            if not cancel_as_result:
-                raise RequestCancelledError("Request cancelled.")
-            result = _failure_result(
-                provider,
-                target_url=target_url,
-                reason_code="request_cancelled",
-                stage="not_started",
-                message="Browser preflight was cancelled before this provider ran.",
-            )
-            results.append(result)
-            if on_result is not None:
-                on_result(result, len(results), total)
-            break
-        try:
-            result = preflight_browser_provider(
-                provider,
-                env=runtime_env,
-                target_url=target_url,
-                profile_dir=profile_dir,
-                cancel_check=cancel_check,
-                download_dir=active_runtime_options.download_dir,
-                artifact_mode=active_runtime_options.artifact_mode,
-            )
-        except RequestCancelledError:
-            if not cancel_as_result:
-                raise
-            result = _failure_result(
-                provider,
-                target_url=target_url,
-                profile_dir=profile_dir,
-                reason_code="request_cancelled",
-                stage="preflight",
-                message="Browser preflight was cancelled while this provider ran.",
-            )
-            results.append(result)
-            if on_result is not None:
-                on_result(result, len(results), total)
-            break
+            raise RequestCancelledError("Request cancelled.")
+        result = preflight_browser_provider(
+            provider,
+            env=runtime_env,
+            target_url=target_url,
+            profile_dir=profile_dir,
+            cancel_check=cancel_check,
+            download_dir=active_runtime_options.download_dir,
+            artifact_mode=active_runtime_options.artifact_mode,
+        )
         results.append(result)
-        if on_result is not None:
-            on_result(result, len(results), total)
         if result.status == "cancelled":
             break
     return results

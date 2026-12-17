@@ -50,13 +50,29 @@
 | `FetchStrategy`、`PaperFetchFailure`、`HasFulltextProbeResult` | `workflow.types` |
 | `RuntimeContext`、`ResolvedQuery` | `runtime`、`resolve.query` |
 | 模型、获取来源、出版日期 | `models.schema`、`acquisition`、`publication_dates` |
-| 客户端工厂、元数据合并、结果组装 | `providers.registry`、`workflow.metadata`、`workflow.rendering` |
+| 客户端工厂、元数据合并、结果组装 | `providers.registry`、`metadata.types`、`workflow.rendering` |
 | 路由声明与执行策略类型 | `provider_contracts` |
 | 按状态顺序列出全部来源 | `provider_catalog.provider_names()` |
 | 浏览器客户端与配置 | `providers.browser_workflow.client`、`providers.browser_workflow.profile` |
 | 浏览器运行时函数、类型、会话种子 | `providers.browser_runtime.api`、`providers.browser_runtime.types`、`providers.browser_runtime.seed` |
 
 通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。静态别名和噪声配置索引由 `providers._definitions` 提供。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
+
+直接调用下列 Python 接口时，请使用关键字传参。删除字段后，后续位置参数的含义可能改变。
+
+| 原调用或配置 | 迁移方式 |
+| --- | --- |
+| workflow 同时接收 `clients` 和 `context` | 用 `RuntimeContext(clients=clients)` 注入客户端，向工作流传 `context`。调用方负责关闭传入的上下文。 |
+| `workflow.metadata.merge_primary_secondary_metadata` | 从 `metadata.types` 导入同名函数。`MetadataMergeRule` 删除 `fill_empty` 和 `take_first_non_empty`，默认取首个非空值。覆盖、列表去重和显式空白仍按规则处理。 |
+| `HtmlMarkdownRenderer(**options).render(html, url)` | 调用 `extraction.html.render_html_markdown(html, url, **options)`。纯 Markdown 的 token、转义与间距函数从 `markdown.inline_tokens` 导入。 |
+| `filter_inline_body_figure_assets`、`filter_inline_body_table_assets` | 使用 `models.render.filter_inline_body_assets(assets, sections=sections)`，可将图和表一起传入。文章构造器的 `events` 合并到 `trace`，原事件在前。 |
+| `ImageDocumentFetcher`、`FileDocumentFetcher` | 使用 `extraction.html.assets.DocumentFetcher`。下载图片和附件时，分别将对应实例传给 `AssetDownloadOptions(document_fetcher=...)`，替代 `image_document_fetcher` 和 `file_document_fetcher`。 |
+| `AssetDownloadAttempt.reservation`、`AssetDownloadResolution.reservation` | 有响应时使用 `response.payload.reservation`。转换前的原图有独立的 `response.original_payload.reservation`。 |
+| 基类默认状态探测、`ProviderSpec.env_requirements` | 自定义客户端实现 `probe_status()`，在其中检查本站依赖。浏览器客户端沿用 HTML、PDF、局部正文回退顺序，移除 `allow_pdf_fallback_after_html_failure()`。 |
+| `probe_runtime_status(deep=True)` | 静态诊断直接调用 `probe_runtime_status()`。验证实际启动时，配置临时 profile，用 `create_runtime_manager(config)` 创建管理器，在同一线程调用 `new_context()` 并在 `finally` 中调用 `close()`。 |
+| `run_browser_provider_preflight(on_result=..., cancel_as_result=...)` | 逐站调用 `preflight_browser_provider(provider, env=env, cancel_check=...)`，由调用方报告进度、处理 `RequestCancelledError`，并在结果为 `cancelled` 时停止。 |
+
+资产重试分类使用内置网络错误规则，`merge_assets_by_identity()` 使用来源锚点或默认身份键。HTTP 测试从 `http.cache`、`http.transport` 访问实现，缓存限制仍通过 `HttpTransport` 构造参数设置。PDF 依赖统一以 `pymupdf` 导入。
 
 ### 5. Workflow 编排层
 

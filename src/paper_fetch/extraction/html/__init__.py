@@ -8,7 +8,6 @@ from ._runtime import clean_markdown, decode_html, extract_article_markdown
 from .assets import FIGURE_KIND, download_assets, extract_html_assets
 from .landing import LandingHtmlFetchResult, fetch_landing_html
 from .renderer import (
-    HtmlMarkdownRenderer,
     clean_rendered_markdown,
     render_html_markdown,
 )
@@ -26,7 +25,6 @@ from .shared import (
 
 __all__ = [
     "FIGURE_KIND",
-    "HtmlMarkdownRenderer",
     "LandingHtmlFetchResult",
     "append_text_block",
     "attr_text",

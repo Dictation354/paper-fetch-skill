@@ -12,6 +12,9 @@
 
 - 公式工具和离线包升级至 texmath 0.13.5。新版对格式错误的 MathML 和未声明的实体检查更严格。
 - Linux 和 Windows x86_64 的 AMS 浏览器后端升级至 `invisible-playwright` 0.64.1。各平台离线包内置 Node.js 26.15.0，Windows 可选图片工具升级至 Ghostscript 10.08.1。
+- Python 调用方改用 `render_html_markdown()`、`filter_inline_body_assets()` 和 `AssetDownloadOptions(document_fetcher=...)`，通过 `response.payload.reservation` 读取预算预留。元数据合并默认取首个非空值，请移除规则中的 `fill_empty` 和 `take_first_non_empty`。
+- 自定义客户端须实现 `probe_status()`。浏览器诊断只做静态检查，进度与取消由调用方逐站调用 `preflight_browser_provider()` 处理。详见 [Python 迁移表](docs/architecture/overview.md#python-导入迁移)。
+- 统一使用 `pymupdf` 和响应属性 `url`、`status`。CLI 参数、JSON 字段、PDF 转换和归档格式保持不变。
 
 ## 8.5.4 - 2026-12-16
 

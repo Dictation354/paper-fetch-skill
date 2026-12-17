@@ -357,10 +357,6 @@ class HttpTransport:
             max_cacheable_body_bytes=max_cacheable_body_bytes,
             max_total_cache_bytes=max_total_cache_bytes,
         )
-        self.cache_ttl = self._response_cache.ttl
-        self.cache_capacity = self._response_cache.capacity
-        self.max_cacheable_body_bytes = self._response_cache.max_cacheable_body_bytes
-        self.max_total_cache_bytes = self._response_cache.max_total_cache_bytes
         self.max_response_bytes = max(0, int(max_response_bytes))
         self.pool_num_pools = max(1, int(pool_num_pools or DEFAULT_POOL_NUM_POOLS))
         self.pool_maxsize = max(1, int(pool_maxsize or DEFAULT_POOL_MAXSIZE))
@@ -371,7 +367,6 @@ class HttpTransport:
         self.remote_url_policy = (
             transport_options.remote_url_policy or DEFAULT_SAFE_REMOTE_URL_POLICY
         )
-        self._cache = self._response_cache.entries
         self._rate_gate = RequestRateGate(
             per_host_concurrency=self.per_host_concurrency,
             clock=lambda: time.monotonic(),
@@ -742,10 +737,7 @@ class HttpTransport:
         raw_result = self._perform_request(request, timeout=timeout)
         if isinstance(raw_result, _PoolCallResult):
             return raw_result
-        geturl = getattr(raw_result, "geturl", None)
-        resolved_url = (
-            str(geturl() or "") if callable(geturl) else ""
-        ) or request.full_url
+        resolved_url = str(getattr(raw_result, "url", None) or request.full_url)
         return _PoolCallResult(response=raw_result, final_url=resolved_url)
 
     @staticmethod

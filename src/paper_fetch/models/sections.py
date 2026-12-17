@@ -204,8 +204,10 @@ def abstract_sections(sections: Sequence[Section]) -> list[Section]:
     return [
         section
         for section in sections
-        if strip_markdown_images(_normalized_text_field(getattr(section, "text", None)))
-        and _normalized_text_field(getattr(section, "kind", None)).lower() == "abstract"
+        if _normalized_text_field(getattr(section, "kind", None)).lower() == "abstract"
+        and strip_markdown_images(
+            _normalized_text_field(getattr(section, "text", None))
+        )
     ]
 
 

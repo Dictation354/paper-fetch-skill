@@ -157,7 +157,7 @@ def replay(monkeypatch):
                 asset_profile="body",
                 options=AssetDownloadOptions(
                     candidate_builder=plan.candidate_builder,
-                    image_document_fetcher=recovered_image,
+                    document_fetcher=recovered_image,
                     fetch_policy="browser_first",
                     asset_download_concurrency=2,
                     provider_name="tandf",

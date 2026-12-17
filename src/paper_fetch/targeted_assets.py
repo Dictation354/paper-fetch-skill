@@ -616,7 +616,6 @@ def context_from_query(query: str, runtime: RuntimeContext) -> AssetContext:
 
         metadata, _, _ = fetch_metadata_for_resolved_query(
             resolved,
-            clients=runtime.get_clients(),
             strategy=FetchStrategy(),
             context=runtime,
         )
@@ -735,7 +734,7 @@ def _download_selected(
                 asset_download_concurrency=resolve_asset_download_concurrency(
                     runtime.env
                 ),
-                image_document_fetcher=browser_fetcher,
+                document_fetcher=browser_fetcher,
                 provider_name=state.provider or None,
                 runtime_context=runtime,
                 fetch_policy="direct_then_browser",

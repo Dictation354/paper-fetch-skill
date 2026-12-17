@@ -25,6 +25,14 @@ def landing(doi=DOI):
     }
 
 
+def test_local_requirements():
+    result = InnovationClient(Mock(), {}).probe_status()
+    assert result.available and result.status == "ready"
+    assert [check.to_dict()["name"] for check in result.checks] == [
+        "local_requirements"
+    ]
+
+
 def test_official_routes_and_elsevier_journal():
     assert ordered_provider_candidates(doi=DOI, landing_urls=[URL]) == [
         ("innovation", "domain")

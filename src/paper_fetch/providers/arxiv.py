@@ -45,7 +45,6 @@ from ._arxiv_asset_strategy import (
     ArxivHtmlAssetDownloadPlan,
     download_arxiv_html_figure_assets,
 )
-from ._arxiv_assets import ARXIV_IMAGE_ACCEPT
 from ._arxiv_browser import ArxivBrowser
 from ._arxiv_html import _extract_arxiv_html_markdown, _looks_like_html
 from ._arxiv_inline_images import (
@@ -90,6 +89,7 @@ from .base import (
     map_request_failure,
 )
 
+ARXIV_IMAGE_ACCEPT = "image/avif,image/webp,image/*,*/*;q=0.8"
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["arxiv"]
 _CONTINUE_CODES = tuple(
     code

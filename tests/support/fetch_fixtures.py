@@ -107,3 +107,23 @@ def source_tar(files: dict[str, bytes]) -> bytes:
             info.size = len(body)
             archive.addfile(info, io.BytesIO(body))
     return buffer.getvalue()
+
+
+def stage_arxiv_members(tmp_path, contents):
+    from io import BytesIO
+
+    from paper_fetch.asset_budget import AssetBudget
+    from paper_fetch.providers._arxiv_source_archive import _retain_arxiv_source_member
+
+    budget = AssetBudget()
+    members = {}
+    for name, data in contents.items():
+        _retain_arxiv_source_member(
+            members,
+            name=name,
+            declared_size=len(data),
+            handle=BytesIO(data),
+            staging_dir=tmp_path,
+            asset_budget=budget,
+        )
+    return members

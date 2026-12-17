@@ -30,7 +30,6 @@ def coerce_section_hint_dicts(
     section_hints: Any,
     *,
     allowed_kinds: Container[str] = SECTION_HINT_KINDS,
-    default_level: int = 2,
 ) -> list[dict[str, Any]]:
     hints: list[dict[str, Any]] = []
     for index, hint in enumerate(section_hints or []):
@@ -39,7 +38,7 @@ def coerce_section_hint_dicts(
         if not heading or kind not in allowed_kinds:
             continue
         order = _coerce_int_field(_section_hint_value(hint, "order"), index)
-        level = _coerce_int_field(_section_hint_value(hint, "level"), default_level)
+        level = _coerce_int_field(_section_hint_value(hint, "level"), 2)
         hints.append(
             {
                 "heading": heading,

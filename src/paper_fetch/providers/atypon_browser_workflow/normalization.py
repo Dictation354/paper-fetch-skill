@@ -60,11 +60,10 @@ def _numeric_citation_payload_from_inline_node(node: Any) -> str | None:
     )
 
 
-def _render_non_table_inline_node(node: Any, *, text_style: str | None = None) -> str:
+def _render_non_table_inline_node(node: Any) -> str:
     return render_html_inline_node(
         node,
         policy="body",
-        text_style=text_style,
         citation_payload_from_node=_numeric_citation_payload_from_inline_node,
         raw_markdown_from_node=_non_table_raw_markdown_from_node,
     )

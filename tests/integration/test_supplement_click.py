@@ -147,7 +147,7 @@ def test_each_provider_downloads_existing_link_serially(
             assets=assets,
             asset_profile="all",
             options=AssetDownloadOptions(
-                file_document_fetcher=fetcher,
+                document_fetcher=fetcher,
                 runtime_context=runtime,
                 fetch_policy="browser_only",
                 asset_download_concurrency=1,
@@ -341,7 +341,7 @@ def test_click_response_and_failure_boundaries(
                 assets=[asset],
                 asset_profile="all",
                 options=AssetDownloadOptions(
-                    file_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     runtime_context=runtime,
                     fetch_policy="browser_only",
                     asset_budget=runtime.asset_budget,
@@ -541,7 +541,7 @@ def test_atypon_download_without_network_chain(
                 assets=[asset],
                 asset_profile="all",
                 options=AssetDownloadOptions(
-                    file_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     runtime_context=runtime,
                     fetch_policy="browser_only",
                     asset_download_concurrency=1,
@@ -1199,7 +1199,7 @@ def test_direct_attachment_archives_once(
                 output_dir=tmp_path,
                 user_agent="test",
                 options=AssetDownloadOptions(
-                    file_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     runtime_context=runtime,
                     fetch_policy="browser_only",
                 ),
@@ -1306,7 +1306,7 @@ def test_direct_waits_for_target_after_intermediate_page(
                     output_dir=tmp_path,
                     user_agent="test",
                     options=AssetDownloadOptions(
-                        file_document_fetcher=fetcher,
+                        document_fetcher=fetcher,
                         runtime_context=runtime,
                         fetch_policy="browser_only",
                     ),
@@ -1425,7 +1425,7 @@ def test_transfer_uses_remaining_attempt_time(
                 output_dir=tmp_path,
                 user_agent="test",
                 options=AssetDownloadOptions(
-                    file_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     runtime_context=runtime,
                     fetch_policy="browser_only",
                 ),

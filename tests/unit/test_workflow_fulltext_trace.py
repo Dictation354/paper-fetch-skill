@@ -58,8 +58,9 @@ def test_official_provider_structured_fallback_trace_reaches_article() -> None:
         provider_name="wiley",
         strategy=fulltext.FetchStrategy(),
         artifact_store=artifact_store,
-        context=SimpleNamespace(asset_profile=None),
-        clients={"wiley": provider},
+        context=SimpleNamespace(
+            asset_profile=None, get_clients=lambda: {"wiley": provider}
+        ),
         outputs=fulltext._ProviderAttemptOutputs(trace=workflow_trace),
     )
 
@@ -94,8 +95,9 @@ def test_official_provider_structures_exhausted_request_failure():
             provider_name="wiley",
             strategy=fulltext.FetchStrategy(),
             artifact_store=mock.Mock(),
-            context=SimpleNamespace(asset_profile=None),
-            clients={"wiley": provider},
+            context=SimpleNamespace(
+                asset_profile=None, get_clients=lambda: {"wiley": provider}
+            ),
             outputs=outputs,
         )
         is None

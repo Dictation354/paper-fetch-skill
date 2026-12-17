@@ -201,7 +201,7 @@ def test_png_url_webp_response_keeps_bytes_and_mime_extension(tmp_path):
         user_agent="test",
         asset_profile="body",
         options=AssetDownloadOptions(
-            image_document_fetcher=fetcher, fetch_policy="browser_only"
+            document_fetcher=fetcher, fetch_policy="browser_only"
         ),
     )
     assert not result["asset_failures"]
@@ -230,7 +230,7 @@ def test_browser_only_failure_never_uses_http(tmp_path, fetcher):
         user_agent="test",
         asset_profile="body",
         options=AssetDownloadOptions(
-            image_document_fetcher=fetcher, fetch_policy="browser_only"
+            document_fetcher=fetcher, fetch_policy="browser_only"
         ),
     )
     assert result["asset_failures"]
@@ -251,7 +251,7 @@ def test_browser_only_propagates_cancellation(tmp_path):
             output_dir=tmp_path,
             user_agent="test",
             options=AssetDownloadOptions(
-                image_document_fetcher=fetcher, fetch_policy="browser_only"
+                document_fetcher=fetcher, fetch_policy="browser_only"
             ),
         )
     transport.request.assert_not_called()
@@ -447,7 +447,7 @@ def test_browser_only_never_invokes_figure_page_or_deferred_candidates(tmp_path)
         user_agent="test",
         asset_profile="body",
         options=AssetDownloadOptions(
-            image_document_fetcher=Mock(return_value=None),
+            document_fetcher=Mock(return_value=None),
             figure_page_fetcher=figure_page,
             fallback_candidate_builder=fallback,
             fetch_policy="browser_only",

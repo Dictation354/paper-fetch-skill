@@ -3,10 +3,7 @@
 from __future__ import annotations
 
 import os
-import tempfile
-import time
 from collections.abc import Mapping
-from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -148,7 +145,6 @@ def probe_runtime_status(
     *,
     provider: str,
     doi: str = "probe://browser/status",
-    deep: bool = False,
 ) -> ProviderStatusResult:
     checks = []
     backend = selected_backend(provider=provider)
@@ -169,7 +165,6 @@ def probe_runtime_status(
         "required_versions": pins,
         "package_ready": package_ready,
     }
-    config = None
     available = False
     runtime_details: dict[str, Any] = {"backend": backend, "engine": engine}
     try:
@@ -235,35 +230,6 @@ def probe_runtime_status(
             ),
         ]
     )
-    if deep and config is not None and available:
-        started = time.monotonic()
-        with tempfile.TemporaryDirectory(
-            prefix=f"paper-fetch-{engine}-probe-"
-        ) as directory:
-            manager = create_runtime_manager(
-                replace(config, profile_dir=Path(directory), headless=True)
-            )
-            try:
-                manager.new_context()
-                check = build_provider_status_check(
-                    "browser_context",
-                    OK,
-                    f"{label} context opened.",
-                    details={
-                        **manager.diagnostics,
-                        "duration_seconds": round(time.monotonic() - started, 3),
-                    },
-                )
-            except Exception as exc:
-                check = build_provider_status_check(
-                    "browser_context",
-                    ERROR,
-                    str(exc),
-                    details=getattr(exc, "details", {}),
-                )
-            finally:
-                manager.close()
-        checks.append(check)
     status = (
         ERROR
         if any(check.status == ERROR for check in checks)

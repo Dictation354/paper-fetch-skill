@@ -52,6 +52,7 @@ from paper_fetch.providers import _pdf_candidates, html_springer_nature
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.registry import build_clients
 from paper_fetch.quality.html_profiles import site_rule_for_publisher
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import fulltext, routing
 
 
@@ -392,7 +393,7 @@ class ProviderCatalogTests(unittest.TestCase):
         result = routing.probe_official_provider(
             "arxiv",
             doi="10.48550/arxiv.2605.06663",
-            clients={},
+            context=RuntimeContext(clients={}),
         )
 
         self.assertEqual(result.state, "positive")
@@ -436,8 +437,7 @@ class ProviderCatalogTests(unittest.TestCase):
             provider_name="crossref",
             strategy=fulltext.FetchStrategy(),
             artifact_store=object(),
-            context=object(),
-            clients={"crossref": provider},
+            context=RuntimeContext(clients={"crossref": provider}),
             outputs=fulltext._ProviderAttemptOutputs(
                 warnings=warnings,
                 events=events,

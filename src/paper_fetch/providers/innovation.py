@@ -40,7 +40,7 @@ from ..quality.access_boundary import (
     raise_for_paywall,
 )
 from ..quality.html_availability import assess_html_fulltext_availability
-from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT
+from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, OK, READY
 from ..tracing import fulltext_event
 from ._definitions import PROVIDER_DEFINITIONS
 from ._html_asset_engine import (
@@ -50,7 +50,13 @@ from ._html_asset_engine import (
 from ._payloads import build_provider_payload
 from ._reference_doi import reference_doi
 from ._registry import ProviderBundle
-from .base import ProviderClient, ProviderFailure, map_request_failure
+from .base import (
+    ProviderClient,
+    ProviderFailure,
+    ProviderStatusResult,
+    build_provider_status_check,
+    map_request_failure,
+)
 
 _DEFINITION = PROVIDER_DEFINITIONS["innovation"]
 _HOST = "www.the-innovation.org"
@@ -171,6 +177,21 @@ class InnovationClient(ProviderClient):
         self.transport = transport
         self.env = env
         self.user_agent = build_publisher_user_agent(env)
+
+    def probe_status(self) -> ProviderStatusResult:
+        return ProviderStatusResult(
+            provider=self.name,
+            status=READY,
+            available=True,
+            official_provider=_DEFINITION.catalog.official,
+            checks=[
+                build_provider_status_check(
+                    "local_requirements",
+                    OK,
+                    f"{_DEFINITION.catalog.display_name} has no local provider requirements.",
+                )
+            ],
+        )
 
     def fetch_raw_fulltext(self, doi, metadata, *, context=None):
         doi = normalize_doi(doi)

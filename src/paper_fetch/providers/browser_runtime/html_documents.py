@@ -5,7 +5,7 @@ from __future__ import annotations
 import urllib.parse
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from ...publisher_identity import extract_doi_from_url, normalize_doi
 from ...utils import normalize_text
@@ -15,9 +15,6 @@ from .telemetry import (
     _diagnostic_event_attr,
     _diagnostic_event_value,
 )
-
-if TYPE_CHECKING:
-    pass
 
 
 def _reject_http_access_status_review(

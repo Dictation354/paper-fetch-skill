@@ -3,7 +3,7 @@
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.extraction.html.inline import escape_markdown_text
+from paper_fetch.markdown.inline_tokens import escape_markdown_text
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.support.markdown_presentation import visible_markdown
 from tests.support.replay import build_article_from_fixture

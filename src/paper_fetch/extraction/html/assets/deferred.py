@@ -83,7 +83,6 @@ def _resume_deferred_browser_resolution(
                 kind,
                 asset,
                 current_candidate,
-                transport=caller_options.transport,
                 request_context=caller_options.request.for_asset(kind, asset),
                 document_fetcher=caller_options.document_fetcher,
                 last_attempt=deferred.direct_attempt,

@@ -466,7 +466,7 @@ def _download_body_assets(
     attempt_seed_snapshot: Callable[[], dict[str, Any]],
     figure_page_fetcher: Callable[[str], tuple[str, str] | None] | None,
     figure_page_browser_requires_caller_thread: bool,
-    image_document_fetcher: Any,
+    document_fetcher: Any,
     attempt_settings: Mapping[str, Any],
     deps: BrowserWorkflowDeps,
 ) -> Mapping[str, Any]:
@@ -541,7 +541,7 @@ def _download_body_assets(
             options=replace(
                 common_options,
                 candidate_builder=base_candidate_builder,
-                image_document_fetcher=image_document_fetcher,
+                document_fetcher=document_fetcher,
                 asset_download_concurrency=configured_concurrency,
                 fetch_policy=plan.fetch_policy,
             ),
@@ -558,7 +558,7 @@ def _download_body_assets(
         options=replace(
             common_options,
             candidate_builder=full_candidate_builder,
-            image_document_fetcher=image_document_fetcher,
+            document_fetcher=document_fetcher,
             asset_download_concurrency=configured_concurrency,
             fetch_policy="direct_then_browser",
         ),
@@ -597,7 +597,7 @@ def _download_body_assets(
             candidate_builder=_tier_candidate_builder(
                 base_candidate_builder, preview=True
             ),
-            image_document_fetcher=image_document_fetcher,
+            document_fetcher=document_fetcher,
             asset_download_concurrency=configured_concurrency,
             fetch_policy="direct_then_browser",
         ),
@@ -615,7 +615,7 @@ def _download_body_assets(
         browser_failures=[
             failure
             for failure in full_failures
-            if image_document_fetcher is not None
+            if document_fetcher is not None
             and _asset_failure_allows_browser_recovery(failure)
         ],
     )
@@ -629,7 +629,7 @@ def _download_supplementary_assets(
     policy: BrowserAssetPolicy,
     attempt_supplementary_assets: list[dict[str, Any]],
     attempt_seed_snapshot: Callable[[], dict[str, Any]],
-    file_document_fetcher: Any,
+    document_fetcher: Any,
     attempt_settings: Mapping[str, Any],
     deps: BrowserWorkflowDeps,
 ) -> Mapping[str, Any]:
@@ -655,7 +655,7 @@ def _download_supplementary_assets(
         runtime_context=recovery.runtime_context,
     )
     if recovery.runtime is not None and policy.click_supplements:
-        if file_document_fetcher is None:
+        if document_fetcher is None:
             return {
                 "assets": [],
                 "asset_failures": [
@@ -669,7 +669,7 @@ def _download_supplementary_assets(
             assets=attempt_supplementary_assets,
             options=replace(
                 common_options,
-                file_document_fetcher=file_document_fetcher,
+                document_fetcher=document_fetcher,
                 asset_download_concurrency=1,
                 fetch_policy="browser_only",
             ),
@@ -682,7 +682,7 @@ def _download_supplementary_assets(
         assets=attempt_supplementary_assets,
         options=replace(
             common_options,
-            file_document_fetcher=file_document_fetcher,
+            document_fetcher=document_fetcher,
             asset_download_concurrency=min(
                 2, attempt_settings.get("asset_download_concurrency") or 2
             ),
@@ -770,7 +770,7 @@ def _run_browser_asset_download_attempt(
         attempt_seed_snapshot=attempt_seed_snapshot,
         figure_page_fetcher=figure_page_fetcher,
         figure_page_browser_requires_caller_thread=figure_page_browser_requires_caller_thread,
-        image_document_fetcher=image_document_fetcher,
+        document_fetcher=image_document_fetcher,
         attempt_settings=attempt_settings,
         deps=deps,
     )
@@ -781,7 +781,7 @@ def _run_browser_asset_download_attempt(
         policy=policy,
         attempt_supplementary_assets=attempt_supplementary_assets,
         attempt_seed_snapshot=attempt_seed_snapshot,
-        file_document_fetcher=file_document_fetcher,
+        document_fetcher=file_document_fetcher,
         attempt_settings=attempt_settings,
         deps=deps,
     )

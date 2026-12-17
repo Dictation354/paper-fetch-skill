@@ -11,6 +11,7 @@ from paper_fetch import cli
 from paper_fetch.providers.browser_runtime import html_page as browser_page
 from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
 from paper_fetch.providers.springer import SpringerClient
+from paper_fetch.publisher_identity import ProviderIdentityCandidate
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import resolution, supplementary
@@ -99,7 +100,7 @@ def supplementary_server(monkeypatch, request):
     monkeypatch.setattr(
         supplementary,
         "_ranked_fulltext_provider_candidates",
-        lambda **kwargs: [(provider, "doi", "strong")],
+        lambda **kwargs: [ProviderIdentityCandidate(provider, "doi", "strong")],
     )
     monkeypatch.setattr(
         RuntimeContext,

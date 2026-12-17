@@ -8,62 +8,20 @@ from typing import Any
 from bs4 import Comment
 
 from ...markdown.inline_tokens import (
-    HTML_NO_SPACE_AFTER_CHARS as HTML_NO_SPACE_AFTER_CHARS,
-)
-from ...markdown.inline_tokens import (
-    HTML_NO_SPACE_BEFORE_CHARS as HTML_NO_SPACE_BEFORE_CHARS,
-)
-from ...markdown.inline_tokens import (
-    INLINE_CHEMICAL_BASE_PATTERN as INLINE_CHEMICAL_BASE_PATTERN,
-)
-from ...markdown.inline_tokens import (
-    INLINE_COMPACT_UNIT_SYMBOL_PATTERN as INLINE_COMPACT_UNIT_SYMBOL_PATTERN,
-)
-from ...markdown.inline_tokens import (
-    INLINE_EXPONENT_BODY_PATTERN as INLINE_EXPONENT_BODY_PATTERN,
-)
-from ...markdown.inline_tokens import (
-    INLINE_MARKDOWN_TOKEN_PATTERN as INLINE_MARKDOWN_TOKEN_PATTERN,
-)
-from ...markdown.inline_tokens import (
-    INLINE_MARKED_SINGLE_LETTER_PATTERN as INLINE_MARKED_SINGLE_LETTER_PATTERN,
-)
-from ...markdown.inline_tokens import (
-    INLINE_SUBSCRIPT_BODY_PATTERN as INLINE_SUBSCRIPT_BODY_PATTERN,
-)
-from ...markdown.inline_tokens import INLINE_TOKEN_PATTERN as INLINE_TOKEN_PATTERN
-from ...markdown.inline_tokens import (
-    INLINE_UNSIGNED_INTEGER_BODY_PATTERN as INLINE_UNSIGNED_INTEGER_BODY_PATTERN,
-)
-from ...markdown.inline_tokens import (
-    NUMERIC_CITATION_SENTINEL_PREFIX as NUMERIC_CITATION_SENTINEL_PREFIX,
-)
-from ...markdown.inline_tokens import BreakToken as BreakToken
-from ...markdown.inline_tokens import CitationPayloadFn as CitationPayloadFn
-from ...markdown.inline_tokens import CitationToken as CitationToken
-from ...markdown.inline_tokens import DropNodeFn as DropNodeFn
-from ...markdown.inline_tokens import InlineTextPolicy as InlineTextPolicy
-from ...markdown.inline_tokens import InlineToken as InlineToken
-from ...markdown.inline_tokens import RawMarkdownFn as RawMarkdownFn
-from ...markdown.inline_tokens import RawMarkdownToken as RawMarkdownToken
-from ...markdown.inline_tokens import SupSubTag as SupSubTag
-from ...markdown.inline_tokens import SupSubToken as SupSubToken
-from ...markdown.inline_tokens import TextToken as TextToken
-from ...markdown.inline_tokens import (
+    BreakToken,
+    CitationPayloadFn,
+    CitationToken,
+    DropNodeFn,
+    InlineTextPolicy,
+    InlineToken,
+    RawMarkdownFn,
+    RawMarkdownToken,
+    TextToken,
     _sup_sub_token_from_body,
-)
-from ...markdown.inline_tokens import code_span as code_span
-from ...markdown.inline_tokens import escape_markdown_text as escape_markdown_text
-from ...markdown.inline_tokens import first_significant_char as first_significant_char
-from ...markdown.inline_tokens import inline_markdown_tokens as inline_markdown_tokens
-from ...markdown.inline_tokens import last_significant_char as last_significant_char
-from ...markdown.inline_tokens import (
-    needs_space_between_inline_text as needs_space_between_inline_text,
-)
-from ...markdown.inline_tokens import piece_is_image as piece_is_image
-from ...markdown.inline_tokens import render_inline_tokens as render_inline_tokens
-from ...markdown.inline_tokens import (
-    wrap_html_inline_text_fragment as wrap_html_inline_text_fragment,
+    code_span,
+    escape_markdown_text,
+    render_inline_tokens,
+    wrap_html_inline_text_fragment,
 )
 from ...markdown.math import protect_markdown_math
 

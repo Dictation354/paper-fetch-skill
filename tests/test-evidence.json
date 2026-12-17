@@ -33,7 +33,7 @@
     "tests/unit/test_innovation_provider.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "Official HTML identity, access and inline math contracts.",
+        "scope": "Official HTML identity, access, local status and inline math contracts.",
         "reason": "Minimal landing and endpoint responses isolate the HTTP and rendering decisions."
       }
     },
@@ -214,7 +214,7 @@
     "tests/unit/test_asset_budget.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "asset budget",
+        "scope": "资产预算、原图与转换图的独立预留、发布和回滚。",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -399,7 +399,7 @@
     "tests/unit/test_browser_preflight.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "browser preflight",
+        "scope": "浏览器逐站预检顺序、失败分类、取消传播和运行时准备取消。",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -467,7 +467,7 @@
     "tests/unit/test_cookie_requester.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "cookie requester",
+        "scope": "Cookie 请求的响应及 HTTP 错误属性、重定向安全、大小限制与取消。",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -918,7 +918,7 @@
     "tests/unit/test_models_render.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "models render; CommonMark image splitting/boundaries retain list item and caption ownership for bullet and multi-digit ordered markers.",
+        "scope": "模型构造的 token 估算、降级重算、图表共用扫描及无资产渲染往返。CommonMark image splitting/boundaries retain list item and caption ownership for bullet and multi-digit ordered markers.",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
@@ -1028,13 +1028,6 @@
       "default": {
         "kind": "mechanism",
         "scope": "presets contract",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
-      }
-    },
-    "tests/unit/test_probe_status_default.py": {
-      "default": {
-        "kind": "mechanism",
-        "scope": "probe status default",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -3682,7 +3675,7 @@
     "tests/golden/test_arxiv_original_source_figures.py": {
       "default": {
         "kind": "content",
-        "scope": "原始 TeX 中七个嵌套图路径、顺序、图三标签及采集图片字节；不证明 tar 下载和缺图恢复",
+        "scope": "原始 TeX 与图片按成员暂存，核对七个嵌套图路径、顺序、图注、标签和图片字节。未覆盖 tar 下载和缺图恢复。",
         "primary": [
           "source",
           "asset"
@@ -3695,7 +3688,7 @@
     "tests/unit/test_arxiv_source_figures.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "figure/extdatafigure 环境与 caption/label 的最小边界契约",
+        "scope": "暂存成员中的 figure/extdatafigure 环境与 caption/label 的最小边界契约",
         "reason": "合成 TeX 和占位字节只隔离语法；原始 TeX/图片由 golden 独立覆盖。"
       }
     },

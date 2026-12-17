@@ -27,7 +27,6 @@ from ....http import (
 )
 from ....http.headers import header_value
 from ....http.ranges import RangeDownloads, TransferProgress
-from ....image_tools import convert_source_image_path_to_png
 from ....reason_codes import (
     ASSET_BYTES_PER_ASSET_EXCEEDED,
     ASSET_BYTES_TOTAL_EXCEEDED,
@@ -84,7 +83,6 @@ class AssetRequestContext:
     sensitive_headers: tuple[str, ...] = ()
     provider_name: str | None = None
     route_name: str | None = None
-    path_converter: Callable[..., Any] = convert_source_image_path_to_png
     range_downloads: RangeDownloads | None = None
     transfer_report: Callable[..., None] | None = None
     transfer_diagnostics: list[dict[str, Any]] | None = None

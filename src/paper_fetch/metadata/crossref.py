@@ -27,10 +27,6 @@ from ..utils import (
 )
 
 
-def _map_crossref_request_failure(exc: RequestFailure) -> ProviderFailure:
-    return map_request_failure(exc)
-
-
 class CrossrefLookupClient:
     """Low-level Crossref HTTP lookup and metadata normalization client."""
 
@@ -51,6 +47,33 @@ class CrossrefLookupClient:
             params["mailto"] = self.mailto
         return params
 
+    def _request_message(
+        self, url: str, params: dict[str, str], *, timeout: float | None = None
+    ) -> tuple[Mapping[str, Any], str]:
+        try:
+            response = self.transport.request(
+                "GET",
+                url,
+                timeout=timeout,
+                headers=self.headers(),
+                query=params,
+                request_policy=provider_request_policy("crossref", "metadata"),
+            )
+            payload = decode_json_object_response(
+                response, label="Crossref", required_keys=("message",)
+            )
+            message = payload["message"]
+            if not isinstance(message, Mapping):
+                raise RequestFailure(
+                    int(response.get("status_code") or 200),
+                    "Crossref message must be an object.",
+                    url=str(response.get("url") or ""),
+                    error_category="response_schema_mismatch",
+                )
+            return message, response["url"]
+        except RequestFailure as exc:
+            raise map_request_failure(exc) from exc
+
     def fetch_metadata(
         self, query: Mapping[str, str | None], *, timeout: float | None = None
     ) -> CrossrefMetadata:
@@ -60,38 +83,16 @@ class CrossrefLookupClient:
 
         if doi:
             url = f"https://api.crossref.org/works/{urllib.parse.quote(doi, safe='')}"
-            try:
-                response = self.transport.request(
-                    "GET",
-                    url,
-                    headers=self.headers(),
-                    query=self.query_params(),
-                    request_policy=provider_request_policy("crossref", "metadata"),
-                    timeout=timeout,
-                )
-            except RequestFailure as exc:
-                raise _map_crossref_request_failure(exc) from exc
-            try:
-                payload = decode_json_object_response(
-                    response, label="Crossref", required_keys=("message",)
-                )
-                message = payload["message"]
-                if not isinstance(message, Mapping):
-                    raise RequestFailure(
-                        int(response.get("status_code") or 200),
-                        "Crossref message must be an object.",
-                        url=str(response.get("url") or ""),
-                        error_category="response_schema_mismatch",
-                    )
-            except RequestFailure as exc:
-                raise _map_crossref_request_failure(exc) from exc
+            message, source_url = self._request_message(
+                url, self.query_params(), timeout=timeout
+            )
             observed_doi = normalize_doi(str(message.get("DOI") or ""))
             if observed_doi and observed_doi != doi:
                 raise ProviderFailure(
                     IDENTITY_MISMATCH,
                     "Crossref response DOI does not match the endpoint DOI.",
                 )
-            return self.normalize_message(message, response["url"])
+            return self.normalize_message(message, source_url)
 
         if not article_title:
             raise ProviderFailure(
@@ -131,36 +132,14 @@ class CrossrefLookupClient:
         if doi_prefix and doi_prefix.strip():
             params["filter"] = f"prefix:{doi_prefix.strip().rstrip('/')}"
 
-        try:
-            response = self.transport.request(
-                "GET",
-                "https://api.crossref.org/works",
-                headers=self.headers(),
-                query=params,
-                request_policy=provider_request_policy("crossref", "metadata"),
-            )
-        except RequestFailure as exc:
-            raise _map_crossref_request_failure(exc) from exc
-
-        try:
-            payload = decode_json_object_response(
-                response, label="Crossref", required_keys=("message",)
-            )
-            message = payload["message"]
-            if not isinstance(message, Mapping):
-                raise RequestFailure(
-                    int(response.get("status_code") or 200),
-                    "Crossref message must be an object.",
-                    url=str(response.get("url") or ""),
-                    error_category="response_schema_mismatch",
-                )
-        except RequestFailure as exc:
-            raise _map_crossref_request_failure(exc) from exc
+        message, source_url = self._request_message(
+            "https://api.crossref.org/works", params
+        )
         items = message.get("items", [])
         if not items:
             return []
         return [
-            self.normalize_message(item, response["url"])
+            self.normalize_message(item, source_url)
             for item in items
             if isinstance(item, dict)
         ]

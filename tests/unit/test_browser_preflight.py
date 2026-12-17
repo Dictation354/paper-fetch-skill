@@ -661,47 +661,17 @@ def test_browser_preflight_records_failure_and_continues(tmp_path: Path) -> None
     assert results[1].ready is True
 
 
-def test_browser_preflight_cancellation_keeps_completed_provider_result() -> None:
-    cancelled = False
-    progress: list[tuple[str, int, int]] = []
-
-    def fake_preflight(provider, **_kwargs):
-        return browser_preflight.BrowserPreflightResult(
-            provider=provider,
-            provider_label=provider.upper(),
-            status="ready",
-            reason_code="browser_preflight_ready",
-        )
-
-    def on_result(result, completed, total):
-        nonlocal cancelled
-        progress.append((result.provider, completed, total))
-        if result.provider == "science":
-            cancelled = True
-
-    with mock.patch.object(
-        browser_preflight,
-        "preflight_browser_provider",
-        side_effect=fake_preflight,
-    ):
-        results = browser_preflight.run_browser_provider_preflight(
-            providers=["science", "wiley", "pnas"],
-            cancel_check=lambda: cancelled,
-            cancel_as_result=True,
-            on_result=on_result,
-            runtime_options=browser_preflight.BrowserPreflightRuntimeOptions(env={}),
-        )
-
-    assert [result.provider for result in results] == ["science", "wiley"]
-    assert results[0].ready is True
-    assert results[1].ready is False
-    assert results[1].status == "cancelled"
-    assert results[1].reason_code == "request_cancelled"
-    assert progress == [("science", 1, 3), ("wiley", 2, 3)]
+def test_browser_preflight_propagates_cancellation_between_providers() -> None:
+    with mock.patch.object(browser_preflight, "preflight_browser_provider") as run:
+        with pytest.raises(browser_preflight.RequestCancelledError):
+            browser_preflight.run_browser_provider_preflight(
+                providers=["science", "wiley"], cancel_check=lambda: run.called
+            )
+    assert run.call_count == 1
+    assert run.call_args.args == ("science",)
 
 
 def test_browser_preflight_stops_after_runtime_preparation_cancellation() -> None:
-    progress: list[tuple[str, int, int]] = []
 
     def fake_preflight(provider, **_kwargs):
         return browser_preflight.BrowserPreflightResult(
@@ -718,15 +688,10 @@ def test_browser_preflight_stops_after_runtime_preparation_cancellation() -> Non
     ):
         results = browser_preflight.run_browser_provider_preflight(
             providers=["science", "wiley"],
-            cancel_as_result=True,
-            on_result=lambda result, completed, total: progress.append(
-                (result.provider, completed, total)
-            ),
             runtime_options=browser_preflight.BrowserPreflightRuntimeOptions(env={}),
         )
 
     assert [result.provider for result in results] == ["science"]
-    assert progress == [("science", 1, 2)]
 
 
 def test_browser_preflight_does_not_use_pdf_fallback(tmp_path: Path) -> None:

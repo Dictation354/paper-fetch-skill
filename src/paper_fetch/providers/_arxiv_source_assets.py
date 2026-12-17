@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import contextlib
-import io
 import math
 import os
 import time
@@ -19,9 +18,7 @@ from ..extraction.html import assets as html_assets
 from ..extraction.html.assets.state import empty_asset_timing
 from ..extraction.html.assets.streaming import AssetStreamTransport
 from ..extraction.image_payloads import (
-    image_dimensions_from_bytes,
     image_dimensions_from_path,
-    image_mime_type_from_bytes,
     payload_mime_type_from_path,
 )
 from ..extraction.markdown_render.sections import (
@@ -53,37 +50,11 @@ from ._arxiv_source_archive import (
     _cleanup_arxiv_source_members,
     _extract_arxiv_source_figure_references,
     _read_arxiv_source_files_from_path,
-    _read_bounded_stream,
 )
 
 ARXIV_SOURCE_ACCEPT = (
     "application/gzip,application/x-gzip,application/x-tar,application/zip,*/*;q=0.8"
 )
-
-
-def _render_pdf_source_figure_to_png(body: bytes) -> tuple[bytes, int, int] | None:
-    try:
-        import pymupdf
-    except Exception:
-        try:
-            import fitz as pymupdf
-        except Exception:
-            return None
-    try:
-        with pymupdf.open(stream=body, filetype="pdf") as document:
-            if len(document) <= 0:
-                return None
-            page = document.load_page(0)
-            rect = page.rect
-            projected_width = max(1, math.ceil(float(rect.width) * 2))
-            projected_height = max(1, math.ceil(float(rect.height) * 2))
-            if projected_width * projected_height > 64_000_000:
-                return None
-            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
-            payload = bytes(pixmap.tobytes("png"))
-            return payload, int(pixmap.width), int(pixmap.height)
-    except Exception:
-        return None
 
 
 def _render_pdf_source_figure_path_to_png(
@@ -96,11 +67,8 @@ def _render_pdf_source_figure_path_to_png(
 
     try:
         import pymupdf
-    except Exception:
-        try:
-            import fitz as pymupdf
-        except Exception as exc:
-            raise RuntimeError("PyMuPDF is unavailable") from exc
+    except Exception as exc:
+        raise RuntimeError("PyMuPDF is unavailable") from exc
     reservation.register_staging(destination)
     try:
         with pymupdf.open(str(source_path)) as document:
@@ -131,26 +99,6 @@ def _render_pdf_source_figure_path_to_png(
         with contextlib.suppress(OSError):
             destination.unlink(missing_ok=True)
         raise
-
-
-def _source_figure_image_payload(
-    source_path: str, body: bytes
-) -> tuple[bytes, str, int | None, int | None] | None:
-    suffix = Path(source_path).suffix.lower()
-    if suffix == ".pdf":
-        rendered = _render_pdf_source_figure_to_png(body)
-        if rendered is None:
-            return None
-        png_body, png_width, png_height = rendered
-        return png_body, "image/png", png_width, png_height
-    mime_type = image_mime_type_from_bytes(body)
-    if not mime_type:
-        return None
-    dimensions = image_dimensions_from_bytes(body)
-    width: int | None
-    height: int | None
-    width, height = dimensions if dimensions is not None else (None, None)
-    return bytes(body), mime_type, width, height
 
 
 def _unique_source_asset_path(
@@ -477,12 +425,7 @@ def download_arxiv_source_figure_assets(
         ]
         record_source_attempt(missing, status="failed")
         return {"assets": [], "asset_failures": [*missing, *rejected]}
-    referenced_member_ids = {
-        id(member)
-        for figure in source_figures
-        for member in [figure.get("source_member")]
-        if isinstance(member, _ArxivSourceMember)
-    }
+    referenced_member_ids = {id(figure["source_member"]) for figure in source_figures}
     _cleanup_arxiv_source_members(files, keep_ids=referenced_member_ids)
     used_names = {path.name for path in asset_dir.iterdir() if path.is_file()}
     downloaded_assets: list[dict[str, Any]] = []
@@ -503,11 +446,7 @@ def download_arxiv_source_figure_assets(
                 continue
             source_path = normalize_text(str(source_figure.get("source_path") or ""))
             source_member = source_figure.get("source_member")
-            source_body = source_figure.get("body")
-            if not source_path or not (
-                isinstance(source_member, _ArxivSourceMember)
-                or isinstance(source_body, (bytes, bytearray))
-            ):
+            if not source_path or not isinstance(source_member, _ArxivSourceMember):
                 asset_failures.append(
                     _arxiv_source_asset_failure(
                         placeholder,
@@ -517,88 +456,60 @@ def download_arxiv_source_figure_assets(
                 )
                 continue
 
-            if isinstance(source_member, _ArxivSourceMember):
-                cached_publication = published_members.get(id(source_member))
-                if cached_publication is not None:
-                    (
-                        saved_path,
-                        content_type,
-                        output_bytes,
-                        cached_width,
-                        cached_height,
-                    ) = cached_publication
-                    downloaded_assets.append(
-                        _arxiv_source_downloaded_asset(
-                            placeholder,
-                            arxiv_id=arxiv_id,
-                            source_archive_url=source_archive_url,
-                            source_path=source_path,
-                            content_type=content_type,
-                            saved_path=saved_path,
-                            output_bytes=output_bytes,
-                            width=cached_width,
-                            height=cached_height,
-                        )
+            cached_publication = published_members.get(id(source_member))
+            if cached_publication is not None:
+                (
+                    saved_path,
+                    content_type,
+                    output_bytes,
+                    cached_width,
+                    cached_height,
+                ) = cached_publication
+                downloaded_assets.append(
+                    _arxiv_source_downloaded_asset(
+                        placeholder,
+                        arxiv_id=arxiv_id,
+                        source_archive_url=source_archive_url,
+                        source_path=source_path,
+                        content_type=content_type,
+                        saved_path=saved_path,
+                        output_bytes=output_bytes,
+                        width=cached_width,
+                        height=cached_height,
                     )
-                    continue
+                )
+                continue
 
             width: int | None = None
             height: int | None = None
-            output_bytes = 0
             reservation: AssetReservation
-            output_staging: Path | None = None
             suffix = Path(source_path).suffix.lower()
             try:
-                if isinstance(source_member, _ArxivSourceMember):
-                    if suffix == ".pdf":
-                        content_type = "image/png"
-                        reservation = active_budget.reserve()
-                        output_staging = (
-                            asset_dir
-                            / f".paper-fetch-arxiv-render-{uuid.uuid4().hex}.part"
-                        )
-                        width, height, output_bytes = (
-                            _render_pdf_source_figure_path_to_png(
-                                source_member.path,
-                                output_staging,
-                                reservation=reservation,
-                            )
-                        )
-                    else:
-                        content_type = payload_mime_type_from_path(source_member.path)
-                        if not content_type.startswith("image/"):
-                            raise ValueError("arXiv source figure is not an image")
-                        dimensions = image_dimensions_from_path(source_member.path)
-                        width, height = (
-                            dimensions if dimensions is not None else (None, None)
-                        )
-                        if width is not None and height is not None:
-                            source_member.reservation.validate_pixels(width, height)
-                        source_member.reservation.promote_file()
-                        reservation = source_member.reservation
-                        output_staging = source_member.path
-                        output_bytes = source_member.size
-                else:
-                    if not isinstance(source_body, (bytes, bytearray)):
-                        raise ValueError("arXiv source figure body is unavailable")
-                    image_payload = _source_figure_image_payload(
-                        source_path, bytes(source_body)
-                    )
-                    if image_payload is None:
-                        raise ValueError("arXiv source figure is not an image")
-                    image_body, content_type, width, height = image_payload
-                    reservation = active_budget.reserve(declared_bytes=len(image_body))
-                    if width is not None and height is not None:
-                        reservation.validate_pixels(width, height)
+                if suffix == ".pdf":
+                    content_type = "image/png"
+                    reservation = active_budget.reserve()
                     output_staging = (
-                        asset_dir / f".paper-fetch-arxiv-compat-{uuid.uuid4().hex}.part"
+                        asset_dir / f".paper-fetch-arxiv-render-{uuid.uuid4().hex}.part"
                     )
-                    _read_bounded_stream(
-                        io.BytesIO(image_body),
+                    width, height, output_bytes = _render_pdf_source_figure_path_to_png(
+                        source_member.path,
+                        output_staging,
                         reservation=reservation,
-                        destination=output_staging,
                     )
-                    output_bytes = len(image_body)
+                else:
+                    content_type = payload_mime_type_from_path(source_member.path)
+                    if not content_type.startswith("image/"):
+                        raise ValueError("arXiv source figure is not an image")
+                    dimensions = image_dimensions_from_path(source_member.path)
+                    width, height = (
+                        dimensions if dimensions is not None else (None, None)
+                    )
+                    if width is not None and height is not None:
+                        source_member.reservation.validate_pixels(width, height)
+                    source_member.reservation.promote_file()
+                    reservation = source_member.reservation
+                    output_staging = source_member.path
+                    output_bytes = source_member.size
             except AssetBudgetExceeded as exc:
                 failure = _arxiv_source_asset_failure(
                     placeholder,
@@ -632,7 +543,6 @@ def download_arxiv_source_figure_assets(
                 else ArtifactStore.from_download_dir(output_dir)
             )
             try:
-                assert output_staging is not None
                 with reservation.commit_critical_section():
                     saved_path = str(
                         store.publish_staged_file(output_staging, output_path)
@@ -643,16 +553,15 @@ def download_arxiv_source_figure_assets(
                 reservation.rollback()
                 raise
             finally:
-                if suffix == ".pdf" and isinstance(source_member, _ArxivSourceMember):
+                if suffix == ".pdf":
                     source_member.cleanup()
-            if isinstance(source_member, _ArxivSourceMember):
-                published_members[id(source_member)] = (
-                    saved_path,
-                    content_type,
-                    output_bytes,
-                    width,
-                    height,
-                )
+            published_members[id(source_member)] = (
+                saved_path,
+                content_type,
+                output_bytes,
+                width,
+                height,
+            )
             downloaded_assets.append(
                 _arxiv_source_downloaded_asset(
                     placeholder,

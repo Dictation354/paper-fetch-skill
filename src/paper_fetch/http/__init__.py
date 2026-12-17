@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import time
-
 from .body import (
     DEFAULT_MAX_COMPRESSED_BODY_MULTIPLIER,
     DEFAULT_MAX_RESPONSE_BYTES,
@@ -24,7 +22,6 @@ from .cache import (
     SENSITIVE_CACHE_HEADER_NAMES,
     SENSITIVE_QUERY_PARAM_NAMES,
     UNSTABLE_CACHE_HEADER_NAMES,
-    _CacheKey,
     diagnostic_url_payload,
     is_sensitive_query_param_name,
     redact_text_for_diagnostics,
@@ -68,8 +65,6 @@ from .transport import (
     HttpStreamOptions,
     HttpTransport,
     HttpTransportOptions,
-    _PreparedRequest,
-    logger,
     request_cancel_check,
 )
 from .url_policy import (
@@ -115,8 +110,6 @@ __all__ = [
     "RequestFailure",
     "SafeRemoteUrlPolicy",
     "ValidatedRemoteUrl",
-    "_CacheKey",
-    "_PreparedRequest",
     "build_http_error_message",
     "build_network_error_detail",
     "build_text_preview",
@@ -132,7 +125,6 @@ __all__ = [
     "is_transient_http_status",
     "is_xml_content_type",
     "iter_network_error_causes",
-    "logger",
     "normalize_content_encoding",
     "parse_retry_after_seconds",
     "provider_request_policy",
@@ -140,5 +132,4 @@ __all__ = [
     "redact_url_for_cache",
     "redact_url_for_diagnostics",
     "request_cancel_check",
-    "time",
 ]

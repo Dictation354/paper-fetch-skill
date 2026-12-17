@@ -245,17 +245,6 @@ def _provider_summary(
     }
 
 
-def _configuration_names(selected_names: tuple[str, ...]) -> set[str]:
-    return {
-        *_GLOBAL_CONFIGURATION_NAMES,
-        *(
-            name
-            for provider in selected_names
-            for name in PROVIDER_CATALOG[provider].env_requirements
-        ),
-    }
-
-
 def _sensitive_configuration_names(names: set[str]) -> set[str]:
     return {name for name in names if is_sensitive_configuration_name(name)}
 
@@ -356,7 +345,7 @@ def provider_status_payload(
         "providers": providers,
     }
     if detail_key == "full":
-        configuration_names = _configuration_names(selected_names)
+        configuration_names = _GLOBAL_CONFIGURATION_NAMES
         payload["configuration"] = runtime_configuration_report(
             configuration_names,
             base_env=env,

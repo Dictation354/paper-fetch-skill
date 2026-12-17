@@ -24,9 +24,9 @@ from paper_fetch.models.schema import RenderOptions
 from paper_fetch.providers import (
     _arxiv_ancillary,
     _arxiv_asset_strategy,
-    _arxiv_assets,
     _arxiv_html,
     _arxiv_inline_images,
+    arxiv,
 )
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.runtime import RuntimeContext
@@ -1366,7 +1366,7 @@ class ArxivProviderTests(unittest.TestCase):
             self.assertGreater(len(asset_calls), 0)
             self.assertTrue(
                 all(
-                    call["headers"]["Accept"] == _arxiv_assets.ARXIV_IMAGE_ACCEPT
+                    call["headers"]["Accept"] == arxiv.ARXIV_IMAGE_ACCEPT
                     for call in asset_calls
                 )
             )
@@ -1511,7 +1511,7 @@ class ArxivProviderTests(unittest.TestCase):
         for call in downloader.call_args_list:
             self.assertEqual(
                 call.kwargs["options"].headers["Accept"],
-                _arxiv_assets.ARXIV_IMAGE_ACCEPT,
+                arxiv.ARXIV_IMAGE_ACCEPT,
             )
             self.assertNotIn("text/html", call.kwargs["options"].headers["Accept"])
 
@@ -2219,7 +2219,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 response = _FakeStreamResponse(
                     b"%PDF-1.4\n%%EOF", headers={"content-type": "application/pdf"}
                 )
-                response._paper_fetch_final_url = url
+                response.url = url
                 with (
                     RuntimeContext(
                         env={}, download_dir=Path(tmpdir), asset_budget=budget

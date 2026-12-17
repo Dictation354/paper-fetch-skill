@@ -29,7 +29,6 @@ from ..publisher_identity import (
     infer_provider_from_url,
     normalize_doi,
     ordered_provider_candidate_evidence,
-    ordered_provider_candidates,
 )
 from ..quality.access_boundary import CONFIRMED_PAYWALL
 from ..reason_codes import (
@@ -98,25 +97,6 @@ def route_signal_events(
     ):
         extend_trace(markers, [route_event(f"signal_{signal}_{provider}")])
     return markers
-
-
-def build_official_provider_candidates(
-    resolved, *, routing_metadata: Mapping[str, Any] | None, strategy: FetchStrategy
-) -> list[tuple[str, str]]:
-    candidates = ordered_provider_candidates(
-        landing_urls=[
-            resolved.landing_url,
-            safe_text((routing_metadata or {}).get("landing_page_url")),
-        ],
-        publishers=[safe_text((routing_metadata or {}).get("publisher"))],
-        doi=resolved.doi,
-    )
-    return [
-        (provider, signal)
-        for provider, signal in candidates
-        if provider in official_provider_names()
-        and provider_allowed(provider, strategy)
-    ]
 
 
 def build_official_provider_candidate_evidence(
@@ -202,8 +182,9 @@ def _landing_page_citation_pdf_probe(
 
 
 def fetch_crossref_metadata_with_session_cache(
-    doi: str | None, crossref_client: object, *, context: RuntimeContext | None = None
+    doi: str | None, *, context: RuntimeContext
 ) -> ProviderMetadata | None:
+    crossref_client = context.get_clients().get("crossref")
     if not doi or not isinstance(crossref_client, MetadataProvider):
         return None
     normalized_doi = normalize_doi(doi) or doi
@@ -214,10 +195,8 @@ def fetch_crossref_metadata_with_session_cache(
             dict(crossref_client.fetch_metadata({"doi": normalized_doi})),
         )
 
-    return (
-        cached_call(CROSSREF_METADATA_KEY, (normalized_doi,), context, fetch_metadata)
-        if context is not None
-        else fetch_metadata()
+    return cached_call(
+        CROSSREF_METADATA_KEY, (normalized_doi,), context, fetch_metadata
     )
 
 
@@ -225,12 +204,11 @@ def fetch_provider_metadata_probe_with_session_cache(
     provider_name: str,
     doi: str | None,
     *,
-    clients: Mapping[str, object],
-    context: RuntimeContext | None = None,
+    context: RuntimeContext,
 ) -> ProviderMetadata | None:
     if not doi:
         return None
-    client = clients.get(provider_name)
+    client = context.get_clients().get(provider_name)
     if not isinstance(client, MetadataProvider):
         return None
     normalized_doi = normalize_doi(doi) or doi
@@ -242,15 +220,11 @@ def fetch_provider_metadata_probe_with_session_cache(
             else None
         )
 
-    return (
-        cached_call(
-            PROVIDER_PROBE_KEY,
-            (normalize_text(provider_name).lower(), normalized_doi),
-            context,
-            fetch_metadata,
-        )
-        if context is not None
-        else fetch_metadata()
+    return cached_call(
+        PROVIDER_PROBE_KEY,
+        (normalize_text(provider_name).lower(), normalized_doi),
+        context,
+        fetch_metadata,
     )
 
 
@@ -277,7 +251,6 @@ def landing_page_citation_pdf_probe_with_session_cache(
                 fetch_provider_metadata_probe_with_session_cache(
                     "arxiv",
                     canonical_arxiv_doi(version),
-                    clients=context.get_clients(),
                     context=context,
                 )
                 or {}
@@ -301,9 +274,9 @@ def landing_page_citation_pdf_probe_with_session_cache(
 def get_cached_landing_page_citation_pdf_probe(
     landing_url: str | None,
     *,
-    context: RuntimeContext | None,
+    context: RuntimeContext,
 ) -> LandingPageCitationPdfProbeResult | None:
-    if context is None or not landing_url:
+    if not landing_url:
         return None
     return cast(
         LandingPageCitationPdfProbeResult | None,
@@ -319,8 +292,7 @@ def probe_official_provider(
     provider_name: str,
     *,
     doi: str,
-    clients: Mapping[str, object],
-    context: RuntimeContext | None = None,
+    context: RuntimeContext,
 ) -> RouteProbeResult:
     if not provider_supports_metadata_api_probe(provider_name):
         return RouteProbeResult(provider=provider_name, state="unknown")
@@ -342,13 +314,12 @@ def probe_official_provider(
                 metadata=cast(ProviderMetadata, dict(metadata)),
             )
         return RouteProbeResult(provider=provider_name, state="negative")
-    if not isinstance(clients.get(provider_name), MetadataProvider):
+    if not isinstance(context.get_clients().get(provider_name), MetadataProvider):
         return RouteProbeResult(provider=provider_name, state="unknown")
     try:
         probe_metadata = fetch_provider_metadata_probe_with_session_cache(
             provider_name,
             doi,
-            clients=clients,
             context=context,
         )
     except (ProviderFailure, RequestFailure) as exc:
@@ -369,11 +340,11 @@ def metadata_api_probe_provider_names(
     resolved, *, routing_metadata: Mapping[str, Any] | None, strategy: FetchStrategy
 ) -> list[str]:
     return [
-        provider_name
-        for provider_name, _signal in build_official_provider_candidates(
+        candidate.provider
+        for candidate in build_official_provider_candidate_evidence(
             resolved, routing_metadata=routing_metadata, strategy=strategy
         )
-        if provider_supports_metadata_api_probe(provider_name)
+        if provider_supports_metadata_api_probe(candidate.provider)
     ]
 
 
@@ -430,13 +401,11 @@ def probe_has_fulltext(
     )
 
     def fetch_crossref_metadata() -> ProviderMetadata | None:
-        return fetch_crossref_metadata_with_session_cache(
-            doi, crossref_client, context=runtime
-        )
+        return fetch_crossref_metadata_with_session_cache(doi, context=runtime)
 
     def fetch_provider_probe_metadata(provider_name: str) -> ProviderMetadata | None:
         return fetch_provider_metadata_probe_with_session_cache(
-            provider_name, doi, clients=client_registry, context=runtime
+            provider_name, doi, context=runtime
         )
 
     def fetch_landing_probe(landing_url: str) -> LandingPageCitationPdfProbeResult:

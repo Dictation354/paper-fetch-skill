@@ -18,6 +18,7 @@ from paper_fetch.providers.base import (
 )
 from paper_fetch.providers.browser_runtime import html_candidate, html_page
 from paper_fetch.providers.wiley import WileyClient
+from paper_fetch.publisher_identity import ProviderIdentityCandidate
 from paper_fetch.quality.access_boundary import (
     CONFIRMED_PAYWALL,
     confirmed_paywall,
@@ -353,7 +354,10 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
         mock.patch.object(
             fulltext,
             "_ranked_fulltext_provider_candidates",
-            return_value=[("wiley", "test", "weak"), ("elsevier", "test", "strong")],
+            return_value=[
+                ProviderIdentityCandidate("wiley", "test", "weak"),
+                ProviderIdentityCandidate("elsevier", "test", "strong"),
+            ],
         ),
     ):
 

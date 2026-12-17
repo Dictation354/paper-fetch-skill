@@ -2,24 +2,18 @@
 
 from __future__ import annotations
 
-import importlib.util
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from ..http import RequestFailure
-from ..provider_catalog import PROVIDER_CATALOG, sources_by_provider
+from ..provider_catalog import sources_by_provider
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import CONFIRMED_PAYWALL
 from ..reason_codes import (
-    ERROR,
     IDENTITY_MISMATCH,
-    NOT_CONFIGURED,
     NOT_SUPPORTED,
-    OK,
-    PARTIAL,
-    READY,
 )
 from ..tracing import TraceEvent, trace_event
 from ..utils import empty_asset_results, normalize_text, provider_display_name
@@ -44,13 +38,6 @@ if TYPE_CHECKING:
     from ..metadata.types import ProviderMetadata
     from ..models.schema import ArticleModel, AssetProfile
     from ..runtime import RuntimeContext
-
-
-def _module_available(module_name: str) -> bool:
-    try:
-        return importlib.util.find_spec(module_name) is not None
-    except (ModuleNotFoundError, ValueError):
-        return False
 
 
 def restricted_provider_result(
@@ -398,154 +385,7 @@ class ProviderClient:
         return empty_asset_results()
 
     def probe_status(self) -> ProviderStatusResult:
-        catalog = PROVIDER_CATALOG.get(str(self.name or "").strip().lower())
-        if catalog is None:
-            return ProviderStatusResult(
-                provider=self.name,
-                status=ERROR,
-                available=False,
-                official_provider=self.official_provider,
-                notes=["Provider catalog entry was not found for this client."],
-                checks=[
-                    build_provider_status_check(
-                        "provider_catalog",
-                        ERROR,
-                        f"Unknown provider bundle: {self.name!r}",
-                    )
-                ],
-            )
-
-        env = getattr(self, "env", {}) or {}
-        checks: list[ProviderStatusCheck] = []
-        env_requirements = tuple(catalog.env_requirements or ())
-        missing_env = [
-            env_name
-            for env_name in env_requirements
-            if not str(env.get(env_name, "")).strip()
-        ]
-        if env_requirements:
-            checks.append(
-                build_provider_status_check(
-                    "environment",
-                    NOT_CONFIGURED if missing_env else OK,
-                    (
-                        f"{catalog.display_name} required environment variables are configured."
-                        if not missing_env
-                        else f"{catalog.display_name} is missing required environment variables."
-                    ),
-                    missing_env=missing_env,
-                    details={"env_requirements": list(env_requirements)},
-                )
-            )
-
-        has_browser_route = any(
-            route.browser_required or route.browser_optional for route in catalog.routes
-        )
-        browser_is_required = any(route.browser_required for route in catalog.routes)
-        if has_browser_route:
-            playwright_available = _module_available("playwright.sync_api")
-            checks.append(
-                build_provider_status_check(
-                    "playwright",
-                    (
-                        OK
-                        if playwright_available
-                        else (NOT_CONFIGURED if browser_is_required else PARTIAL)
-                    ),
-                    (
-                        "Playwright Python package is importable; browser installation is not probed."
-                        if playwright_available
-                        else "Playwright Python package is not installed."
-                    ),
-                    details={"probe": "importlib.find_spec"},
-                )
-            )
-
-            from .browser_runtime.api import probe_runtime_status
-
-            runtime_status = probe_runtime_status(env, provider=self.name)
-            runtime_probe = "paper_fetch.providers.browser_runtime.probe_runtime_status"
-            if runtime_status.status == ERROR:
-                browser_runtime_status = ERROR
-            elif runtime_status.status == READY:
-                browser_runtime_status = OK
-            else:
-                browser_runtime_status = (
-                    NOT_CONFIGURED if browser_is_required else PARTIAL
-                )
-            checks.append(
-                build_provider_status_check(
-                    "browser_runtime",
-                    browser_runtime_status,
-                    (
-                        "Browser runtime is configured; no browser is launched."
-                        if browser_runtime_status == OK
-                        else "Browser runtime is not configured."
-                    ),
-                    missing_env=runtime_status.missing_env,
-                    details={
-                        "probe": runtime_probe,
-                        "checks": [check.to_dict() for check in runtime_status.checks],
-                    },
-                ),
-            )
-
-        if any(route.requires_pdf_conversion for route in catalog.routes):
-            pdf_packages = {
-                "fitz": _module_available("fitz"),
-                "pymupdf4llm": _module_available("pymupdf4llm"),
-            }
-            pdf_ready = all(pdf_packages.values())
-            checks.append(
-                build_provider_status_check(
-                    "pdf_conversion",
-                    OK if pdf_ready else PARTIAL,
-                    (
-                        "PDF validation and Markdown conversion packages are importable."
-                        if pdf_ready
-                        else "PDF fallback is only partially ready because PDF conversion packages are missing."
-                    ),
-                    details={
-                        "packages": pdf_packages,
-                        "missing_packages": [
-                            name
-                            for name, available in pdf_packages.items()
-                            if not available
-                        ],
-                    },
-                )
-            )
-
-        if not checks:
-            checks.append(
-                build_provider_status_check(
-                    "local_requirements",
-                    OK,
-                    f"{catalog.display_name} has no local provider requirements.",
-                )
-            )
-
-        result_missing_env: list[str] = []
-        for check in checks:
-            for env_name in check.missing_env:
-                if env_name not in result_missing_env:
-                    result_missing_env.append(env_name)
-        if any(check.status == ERROR for check in checks):
-            status = ERROR
-        elif any(check.status == NOT_CONFIGURED for check in checks):
-            status = NOT_CONFIGURED
-        elif any(check.status == PARTIAL for check in checks):
-            status = PARTIAL
-        else:
-            status = READY
-        return ProviderStatusResult(
-            provider=self.name,
-            status=status,
-            available=status in {READY, PARTIAL},
-            official_provider=catalog.official,
-            missing_env=result_missing_env,
-            checks=checks,
-        )
+        raise NotImplementedError(f"{self.name} must implement probe_status()")
 
 
 __all__ = [

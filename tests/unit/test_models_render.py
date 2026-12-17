@@ -6,11 +6,13 @@ from types import SimpleNamespace
 from unittest import mock
 
 from paper_fetch.markdown.images import render_markdown_image, short_image_alt
+from paper_fetch.models import quality, render, tokens
 from paper_fetch.models.builders import (
     article_from_markdown,
     article_from_structure,
     metadata_only_article,
 )
+from paper_fetch.models.codec import article_from_payload
 from paper_fetch.models.markdown import normalize_markdown_text
 from paper_fetch.models.quality import (
     QUALITY_FLAG_ACCESS_GATE_DETECTED,
@@ -280,6 +282,70 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertNotIn("## Supplementary Materials", markdown)
         self.assertNotIn("[Supplementary Data](downloads/supplement.csv)", markdown)
 
+    def test_builders_estimate_each_body_section_once(self):
+        with (
+            mock.patch.object(
+                tokens, "strip_markdown_images", wraps=tokens.strip_markdown_images
+            ) as strip,
+            mock.patch.object(
+                quality,
+                "build_token_estimate_breakdown",
+                wraps=tokens.build_token_estimate_breakdown,
+            ) as estimate,
+        ):
+            metadata_only_article(
+                source="crossref_meta", metadata={"abstract": "Summary"}
+            )
+            article_from_structure(
+                source="elsevier_xml",
+                metadata={},
+                doi=None,
+                abstract_lines=[],
+                body_lines=["Structured body."],
+                figure_entries=[],
+                table_entries=[],
+                supplement_entries=[],
+                conversion_notes=[],
+            )
+            article_from_markdown(
+                source="springer_html",
+                metadata={},
+                doi=None,
+                markdown_text="Markdown body.",
+            )
+        self.assertEqual(estimate.call_count, 3)
+        self.assertEqual(
+            strip.call_args_list,
+            [mock.call("Structured body."), mock.call("Markdown body.")],
+        )
+
+    def test_render_without_assets_skips_asset_scans_and_preserves_source_order(self):
+        article = ArticleModel(
+            doi=None,
+            source="springer_html",
+            metadata=Metadata(title="Sample"),
+            sections=[
+                Section("Results", 2, "body", "First.", source_selector="#results"),
+                Section(
+                    "Data availability",
+                    2,
+                    "data_availability",
+                    "Second.",
+                    source_selector="#data",
+                ),
+            ],
+        )
+        with (
+            mock.patch.object(render, "_inline_markdown_image_urls") as images,
+            mock.patch.object(render, "render_section") as prerender,
+        ):
+            markdown = article.to_ai_markdown(asset_profile="all")
+        images.assert_not_called()
+        prerender.assert_not_called()
+        self.assertLess(markdown.index("First."), markdown.index("Second."))
+        restored = article_from_payload(json.loads(article.to_json()))
+        self.assertEqual(restored.to_ai_markdown(asset_profile="all"), markdown)
+
     def test_to_ai_markdown_body_profile_renders_body_assets_only(self) -> None:
         article = sample_article()
         article.assets = [
@@ -312,7 +378,13 @@ class ModelsRenderTests(unittest.TestCase):
             ),
         ]
 
-        markdown = article.to_ai_markdown(asset_profile="body")
+        with mock.patch.object(
+            render,
+            "_inline_markdown_image_urls",
+            wraps=render._inline_markdown_image_urls,
+        ) as images:
+            markdown = article.to_ai_markdown(asset_profile="body")
+        images.assert_called_once()
 
         self.assertIn("![Figure 1](downloads/figure-1.png)", markdown)
         self.assertIn("## Tables", markdown)
@@ -1418,6 +1490,10 @@ class ModelsRenderTests(unittest.TestCase):
             allow_downgrade_from_diagnostics=True,
         )
 
+        self.assertEqual(article.quality.token_estimate_breakdown.body, 0)
+        self.assertEqual(
+            article.quality.token_estimate, estimate_tokens("Short abstract.")
+        )
         self.assertEqual(article.quality.content_kind, "abstract_only")
         self.assertEqual([section.kind for section in article.sections], ["abstract"])
         self.assertEqual(article.quality.confidence, "low")

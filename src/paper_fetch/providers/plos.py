@@ -786,16 +786,6 @@ class PlosClient(ProviderClient):
             ],
         )
 
-    def should_download_related_assets_for_result(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        provisional_article=None,
-    ) -> bool:
-        del provisional_article
-        content = raw_payload.content
-        return normalize_text(content.route_kind).lower() != PDF_FALLBACK
-
     def download_related_assets(
         self,
         doi: str,

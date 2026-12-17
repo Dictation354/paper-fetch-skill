@@ -295,18 +295,6 @@ class AssetDownloadAttempt:
     source_url: str = ""
     failure: AssetDownloadFailure | None = None
     download_tier_override: str = ""
-    reservation: AssetReservation | None = None
-
-    def __post_init__(self) -> None:
-        if self.response is not None:
-            response = AssetFetchResponse.from_mapping(self.response)
-            if self.reservation is not None and response.payload.reservation is None:
-                response = response.copy()
-                response.payload = replace(
-                    response.payload, reservation=self.reservation
-                )
-            object.__setattr__(self, "response", response)
-            object.__setattr__(self, "reservation", response.payload.reservation)
 
 
 @dataclass(frozen=True)
@@ -334,26 +322,12 @@ class AssetDownloadResolution:
     full_size_url: str = ""
     download_tier_override: str = ""
     provenance: tuple[str, ...] = ()
-    reservation: AssetReservation | None = None
     deferred_browser: AssetDeferredBrowserWork | None = None
     next_direct: Callable[[], AssetDownloadResolution] | None = None
-
-    def __post_init__(self) -> None:
-        if self.response is not None:
-            response = AssetFetchResponse.from_mapping(self.response)
-            if self.reservation is not None and response.payload.reservation is None:
-                response = response.copy()
-                response.payload = replace(
-                    response.payload, reservation=self.reservation
-                )
-            object.__setattr__(self, "response", response)
-            object.__setattr__(self, "reservation", response.payload.reservation)
 
     def rollback(self) -> None:
         if self.response is not None:
             self.response.rollback()
-        elif self.reservation is not None:
-            self.reservation.rollback()
 
 
 def _timed_resolution(
@@ -480,7 +454,6 @@ def resolution_from_attempt(
         full_size_url=full_size_url,
         download_tier_override=attempt.download_tier_override,
         provenance=tuple(dict.fromkeys(provenance)),
-        reservation=attempt.reservation,
     )
 
 

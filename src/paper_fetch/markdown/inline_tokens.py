@@ -71,7 +71,6 @@ def _normalize_inline_text_fragment(
     text: str,
     *,
     collapse_newlines: bool,
-    preserve_edge_space: bool = True,
 ) -> str:
     value = text.replace("\xa0", " ")
     has_leading_space = bool(value[:1].isspace())
@@ -81,14 +80,10 @@ def _normalize_inline_text_fragment(
     else:
         normalized = re.sub(r"[ \t\r\f\v]+", " ", value).strip(" ")
     if not normalized:
-        return (
-            " "
-            if preserve_edge_space and (has_leading_space or has_trailing_space)
-            else ""
-        )
-    if preserve_edge_space and has_leading_space:
+        return " " if (has_leading_space or has_trailing_space) else ""
+    if has_leading_space:
         normalized = f" {normalized}"
-    if preserve_edge_space and has_trailing_space:
+    if has_trailing_space:
         normalized = f"{normalized} "
     return normalized
 
@@ -415,8 +410,6 @@ def needs_space_between_inline_text(
     left: str,
     right: str,
     *,
-    previous_is_tight: bool = False,
-    current_is_tight: bool = False,
     right_is_markdown_image: bool = False,
 ) -> bool:
     if not left or not right:
@@ -425,8 +418,6 @@ def needs_space_between_inline_text(
         return False
     if right_is_markdown_image:
         return True
-    if previous_is_tight or current_is_tight:
-        return False
 
     left_char = last_significant_char(left)
     right_char = first_significant_char(right)

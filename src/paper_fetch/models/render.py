@@ -320,71 +320,75 @@ def _build_markdown_render_plan(
         article.assets,
         asset_profile=asset_profile,
     )
-    rendered_text = "\n".join(
-        render_section(section) for section in source_ordered_main_sections
-    )
-    source_supplements = "\n".join(
-        render_section(s) for s in supplementary_sections if s.source_selector
-    )
-    source_supplements = _rewrite_supplementary_destinations(
-        source_supplements, supplementary_targets
-    )
-    source_keys: dict[str, set[str]] = {}
-    for asset in supplementary_assets:
-        if asset.anchor_key:
-            link = asset_link(asset)
-            destination = supplementary_targets.get(link, link)
-            source_keys.setdefault(destination, set()).add(asset.anchor_key)
-    represented_links: dict[tuple[str, str], int] = {}
     source_ordered = any(s.source_selector for s in article.sections)
-    seen_supplementary = set()
     filtered_supplementary = []
-    for asset in supplementary_assets:
-        link = asset_link(asset)
-        if link in supplementary_targets:
-            link = supplementary_targets[link]
-            asset = replace(asset, path=link)
-        key = (
-            asset.path
-            or asset.download_url
-            or asset.url
-            or asset.original_url
-            or asset.anchor_key
-            or asset.heading
+    if supplementary_assets:
+        rendered_text = "\n".join(
+            render_section(section) for section in source_ordered_main_sections
         )
-        if source_ordered and asset.anchor_key:
-            # An ordinary prose link may point to the same file. Only an
-            # attachment representation in a supplementary region consumes it.
-            if link:
-                # Several distinct attachments can share a publisher's landing
-                # page. Match its link label before consuming a representation.
-                label = f"[{asset.heading}" if len(source_keys[link]) > 1 else ""
-                identity = (label, link)
-                if identity not in represented_links:
-                    represented_links[identity] = source_supplements.count(
-                        f"{label}]({link})"
-                    ) + source_supplements.count(f"{label}](<{link}>)")
-                if represented_links[identity]:
-                    represented_links[identity] -= 1
-                    continue
-            key = ("source", asset.anchor_key)
-        elif link and (
-            f"]({link})" in rendered_text or f"](<{link}>)" in rendered_text
-        ):
-            continue
-        if key in seen_supplementary:
-            continue
-        seen_supplementary.add(key)
-        filtered_supplementary.append(asset)
-    figure_assets = selected_figure_assets(article.assets, asset_profile=asset_profile)
+        source_supplements = "\n".join(
+            render_section(s) for s in supplementary_sections if s.source_selector
+        )
+        source_supplements = _rewrite_supplementary_destinations(
+            source_supplements, supplementary_targets
+        )
+        source_keys: dict[str, set[str]] = {}
+        for asset in supplementary_assets:
+            if asset.anchor_key:
+                link = asset_link(asset)
+                destination = supplementary_targets.get(link, link)
+                source_keys.setdefault(destination, set()).add(asset.anchor_key)
+        represented_links: dict[tuple[str, str], int] = {}
+        seen_supplementary = set()
+        for asset in supplementary_assets:
+            link = asset_link(asset)
+            if link in supplementary_targets:
+                link = supplementary_targets[link]
+                asset = replace(asset, path=link)
+            key = (
+                asset.path
+                or asset.download_url
+                or asset.url
+                or asset.original_url
+                or asset.anchor_key
+                or asset.heading
+            )
+            if source_ordered and asset.anchor_key:
+                # An ordinary prose link may point to the same file. Only an
+                # attachment representation in a supplementary region consumes it.
+                if link:
+                    # Several distinct attachments can share a publisher's landing
+                    # page. Match its link label before consuming a representation.
+                    label = f"[{asset.heading}" if len(source_keys[link]) > 1 else ""
+                    identity = (label, link)
+                    if identity not in represented_links:
+                        represented_links[identity] = source_supplements.count(
+                            f"{label}]({link})"
+                        ) + source_supplements.count(f"{label}](<{link}>)")
+                    if represented_links[identity]:
+                        represented_links[identity] -= 1
+                        continue
+                key = ("source", asset.anchor_key)
+            elif link and (
+                f"]({link})" in rendered_text or f"](<{link}>)" in rendered_text
+            ):
+                continue
+            if key in seen_supplementary:
+                continue
+            seen_supplementary.add(key)
+            filtered_supplementary.append(asset)
+    candidates = [
+        *selected_figure_assets(article.assets, asset_profile=asset_profile),
+        *selected_table_assets(article.assets, asset_profile=asset_profile),
+    ]
     if not effective_include_supplementary:
-        figure_assets = [
+        candidates = [
             asset
-            for asset in figure_assets
+            for asset in candidates
             if normalize_asset_section(asset) != "supplementary"
         ]
-    figure_assets = filter_inline_body_figure_assets(
-        figure_assets,
+    remaining = filter_inline_body_assets(
+        candidates,
         sections=(
             *lead_sections,
             *rendered_abstract_sections,
@@ -394,26 +398,10 @@ def _build_markdown_render_plan(
         ),
     )
     figure_assets = suppress_repeated_body_figure_captions(
-        figure_assets,
+        [asset for asset in remaining if asset.kind == "figure"],
         sections=(*rendered_abstract_sections, *body_sections, *retained_sections),
     )
-    table_assets = selected_table_assets(article.assets, asset_profile=asset_profile)
-    if not effective_include_supplementary:
-        table_assets = [
-            asset
-            for asset in table_assets
-            if normalize_asset_section(asset) != "supplementary"
-        ]
-    table_assets = filter_inline_body_table_assets(
-        table_assets,
-        sections=(
-            *lead_sections,
-            *rendered_abstract_sections,
-            *remaining_body_sections,
-            *retained_sections,
-            *supplementary_sections,
-        ),
-    )
+    table_assets = [asset for asset in remaining if asset.kind == "table"]
     return _MarkdownRenderPlan(
         token_budget=token_budget,
         abstract_text=""
@@ -433,7 +421,6 @@ def _build_markdown_render_plan(
         ),
         lead_sections=lead_sections,
         body_sections=source_ordered_main_sections,
-        retained_sections=(),
         figure_assets=tuple(figure_assets),
         table_assets=tuple(table_assets),
         supplementary_assets=tuple(filtered_supplementary),
@@ -738,6 +725,8 @@ def filter_inline_body_assets(
     *,
     sections: Sequence[Section],
 ) -> list[Asset]:
+    if not assets:
+        return []
     # Source-associated inline objects have already been selected out by
     # render_state. An explicitly separate asset can reuse an image or caption.
     has_sources = any(s.source_selector for s in sections)
@@ -769,22 +758,6 @@ def filter_inline_body_assets(
             continue
         remaining.append(asset)
     return remaining
-
-
-def filter_inline_body_figure_assets(
-    assets: Sequence[Asset],
-    *,
-    sections: Sequence[Section],
-) -> list[Asset]:
-    return filter_inline_body_assets(assets, sections=sections)
-
-
-def filter_inline_body_table_assets(
-    assets: Sequence[Asset],
-    *,
-    sections: Sequence[Section],
-) -> list[Asset]:
-    return filter_inline_body_assets(assets, sections=sections)
 
 
 def _caption_match_text(value: str | None) -> str:
@@ -1073,8 +1046,8 @@ def render_heading(section: Section, *, level_shift: int = 0) -> str:
     return f"{'#' * level} {section.heading}"
 
 
-def render_section(section: Section, *, level_shift: int = 0) -> str:
-    heading = render_heading(section, level_shift=level_shift)
+def render_section(section: Section) -> str:
+    heading = render_heading(section)
     if not heading:
         return section.text.strip()
     return f"{heading}\n\n{section.text}".strip()
@@ -1128,8 +1101,7 @@ __all__ = [
     "asset_link",
     "build_rendered_block",
     "compute_level_shift",
-    "filter_inline_body_figure_assets",
-    "filter_inline_body_table_assets",
+    "filter_inline_body_assets",
     "is_table_like_figure_asset",
     "normalize_asset_render_state",
     "normalize_asset_section",

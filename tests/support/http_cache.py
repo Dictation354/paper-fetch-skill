@@ -15,7 +15,7 @@ class FakeHTTPResponse:
         headers: dict[str, str] | None = None,
     ) -> None:
         self._stream = io.BytesIO(body)
-        self._url = url
+        self.url = url
         self.status = status
         self.headers = headers or {"content-type": "text/plain"}
         self.closed = False
@@ -23,9 +23,6 @@ class FakeHTTPResponse:
 
     def read(self, size: int = -1, *args, **kwargs) -> bytes:
         return self._stream.read(size)
-
-    def geturl(self) -> str:
-        return self._url
 
     def close(self) -> None:
         self.closed = True

@@ -161,7 +161,6 @@ _SPRINGER_BASE_FIRST_SCALAR_KEYS = frozenset(
     }
 )
 _SPRINGER_HTML_METADATA_MERGE_RULE = MetadataMergeRule(
-    fill_empty=tuple(_SPRINGER_BASE_FIRST_SCALAR_KEYS),
     overwrite=(
         "abstract",
         "raw_meta",
@@ -170,7 +169,6 @@ _SPRINGER_HTML_METADATA_MERGE_RULE = MetadataMergeRule(
         "identifier_value",
     ),
     concat_unique=("authors", "keywords"),
-    take_first_non_empty=("references",),
 )
 
 

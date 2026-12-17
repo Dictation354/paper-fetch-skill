@@ -15,7 +15,6 @@ from ..acquisition import (
 )
 from ..publication_dates import PublicationDate
 from ..tracing import TraceEvent
-from ..utils import normalize_text
 
 SourceKind = Literal[
     "elsevier_xml",
@@ -388,7 +387,6 @@ class _MarkdownRenderPlan:
     reference_count: int
     lead_sections: tuple[Section, ...]
     body_sections: tuple[Section, ...]
-    retained_sections: tuple[Section, ...]
     figure_assets: tuple[Asset, ...]
     table_assets: tuple[Asset, ...]
     supplementary_assets: tuple[Asset, ...]
@@ -518,25 +516,10 @@ class ArticleModel:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
 
     def __post_init__(self) -> None:
-        from .quality import apply_quality_assessment, classify_content
-        from .sections import first_abstract_text
+        from .quality import _refresh_article_quality, apply_quality_assessment
 
         self.acquisition = coerce_acquisition_provenance(self.acquisition)
-        abstract_text = first_abstract_text(
-            abstract_text=self.metadata.abstract, sections=self.sections
-        )
-        if not abstract_text:
-            abstract_text = ""
-        if abstract_text and not normalize_text(self.metadata.abstract):
-            self.metadata.abstract = abstract_text
-        content_kind = classify_content(
-            sections=self.sections,
-            abstract_text=abstract_text,
-            quality_flags=self.quality.flags,
-        )
-        self.quality.content_kind = content_kind
-        self.quality.has_abstract = bool(abstract_text)
-        self.quality.has_fulltext = content_kind == "fulltext"
+        _refresh_article_quality(self, recompute_tokens=False)
         apply_quality_assessment(
             self,
             semantic_losses=self.quality.semantic_losses,
@@ -611,7 +594,7 @@ class ArticleModel:
             )
         _append_sections_with_budget(
             lines,
-            sections=render_plan.body_sections + render_plan.retained_sections,
+            sections=render_plan.body_sections,
             level_shift=render_plan.level_shift,
             context=context,
             preserve_text=preserve_pdf,

@@ -27,13 +27,6 @@ from ._kind import (
 )
 from .candidates import AssetDownloadOptions as AssetDownloadOptions
 from .candidates import AssetResolutionOptions as AssetResolutionOptions
-from .candidates import BrowserRecoveryFilter as BrowserRecoveryFilter
-from .candidates import (
-    _active_path_converter,
-)
-from .candidates import _converted_figure_response as _converted_figure_response
-from .candidates import _next_candidate_round as _next_candidate_round
-from .candidates import _resolve_candidate_loop as _resolve_candidate_loop
 from .candidates import resolve_asset_download as resolve_asset_download
 from .conversion import (
     save_asset_resolution,
@@ -46,11 +39,6 @@ from .dom import (
     SUPPLEMENTARY_BLOCKING_BODY_TOKENS,
     SUPPLEMENTARY_BLOCKING_TITLE_TOKENS,
 )
-from .download_results import _DeferredCandidatePause as _DeferredCandidatePause
-from .download_results import (
-    _finalize_circuit_route_diagnostics as _finalize_circuit_route_diagnostics,
-)
-from .download_results import _finish_candidate_loop as _finish_candidate_loop
 from .figures import figure_download_candidates
 from .identity import (
     concrete_image_file,
@@ -59,8 +47,7 @@ from .identity import (
 )
 from .recovery import (
     AssetFetchPolicy,
-    FileDocumentFetcher,
-    ImageDocumentFetcher,
+    DocumentFetcher,
     browser_asset_recovery_allowed,
     requires_caller_thread,
 )
@@ -184,12 +171,6 @@ def _resolution_options(
     )
     normalized_allowed_hosts = tuple(active_options.allowed_hosts or ()) or None
     active_document_fetcher = active_options.document_fetcher
-    if active_document_fetcher is None:
-        active_document_fetcher = (
-            active_options.image_document_fetcher
-            if kind.file_document_fetcher_kind == "image"
-            else active_options.file_document_fetcher
-        )
     caller_thread_browser = requires_caller_thread(active_document_fetcher) or (
         active_options.batch_browser_recovery and active_document_fetcher is not None
     )
@@ -278,7 +259,6 @@ def _resolution_options(
         allowed_hosts=normalized_allowed_hosts,
         provider_name=provider_name,
         route_name=asset_route_name,
-        path_converter=_active_path_converter,
         range_downloads=active_options.range_downloads,
         transfer_report=runtime_context.report_progress
         if runtime_context is not None
@@ -608,8 +588,7 @@ __all__ = [
     "AssetDownloadOptions",
     "AssetFetchPolicy",
     "AssetResolutionOptions",
-    "FileDocumentFetcher",
-    "ImageDocumentFetcher",
+    "DocumentFetcher",
     "asset_work_key",
     "browser_asset_recovery_allowed",
     "download_assets",

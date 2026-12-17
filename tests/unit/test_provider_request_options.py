@@ -1407,7 +1407,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=asset_impl.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                 ),
             )
 
@@ -1456,7 +1456,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=asset_impl.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     asset_download_concurrency=1,
                 ),
             )
@@ -1515,7 +1515,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=asset_impl.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     asset_download_concurrency=4,
                 ),
             )
@@ -1582,7 +1582,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=asset_impl.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     asset_download_concurrency=1,
                 ),
             )
@@ -1633,7 +1633,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=asset_impl.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=FailingFetcher(),
+                    document_fetcher=FailingFetcher(),
                     asset_download_concurrency=1,
                 ),
             )
@@ -1682,7 +1682,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=asset_impl.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                 ),
             )
 
@@ -1920,7 +1920,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 asset_profile="body",
                 options=html_assets.AssetDownloadOptions(
                     headers={"Referer": landing_url},
-                    image_document_fetcher=browser_fetcher,
+                    document_fetcher=browser_fetcher,
                     asset_download_concurrency=1,
                     fetch_policy="direct_then_browser",
                 ),

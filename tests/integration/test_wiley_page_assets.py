@@ -99,7 +99,7 @@ def download(fetcher, assets, tmp_path):
         user_agent="test",
         asset_profile="body",
         options=AssetDownloadOptions(
-            image_document_fetcher=fetcher, fetch_policy="browser_only"
+            document_fetcher=fetcher, fetch_policy="browser_only"
         ),
     )
     transport.request.assert_not_called()

@@ -383,18 +383,12 @@ def ordered_provider_candidates(
     publishers: list[str | None] | None = None,
     doi: str | None = None,
 ) -> list[tuple[str, str]]:
-    candidates: list[tuple[str, str]] = []
-    seen: set[str] = set()
-    for provider, signal in _ordered_provider_signals(
-        landing_urls=landing_urls,
-        publishers=publishers,
-        doi=doi,
-    ):
-        if provider in seen:
-            continue
-        seen.add(provider)
-        candidates.append((provider, signal))
-    return candidates
+    return [
+        (item.provider, item.signal)
+        for item in ordered_provider_candidate_evidence(
+            landing_urls=landing_urls, publishers=publishers, doi=doi
+        )
+    ]
 
 
 @dataclass(frozen=True)
@@ -425,17 +419,13 @@ def ordered_provider_candidate_evidence(
         publishers=publishers,
         doi=doi,
     )
-    signals_by_provider: dict[str, set[str]] = {}
+    signals_by_provider: dict[str, dict[str, None]] = {}
     for provider, signal in ordered:
-        signals_by_provider.setdefault(provider, set()).add(signal)
+        signals_by_provider.setdefault(provider, {})[signal] = None
 
     result: list[ProviderIdentityCandidate] = []
-    seen: set[str] = set()
-    for provider, signal in ordered:
-        if provider in seen:
-            continue
-        seen.add(provider)
-        signals = signals_by_provider[provider]
+    for provider, signals in signals_by_provider.items():
+        signal = next(iter(signals))
         strong = "doi" in signals or len(signals) >= 2
         result.append(
             ProviderIdentityCandidate(
@@ -453,12 +443,12 @@ def infer_provider_from_signals(
     publishers: list[str | None] | None = None,
     doi: str | None = None,
 ) -> str | None:
-    candidates = ordered_provider_candidates(
+    candidates = ordered_provider_candidate_evidence(
         landing_urls=landing_urls,
         publishers=publishers,
         doi=doi,
     )
-    return candidates[0][0] if candidates else None
+    return candidates[0].provider if candidates else None
 
 
 @dataclass(frozen=True)

@@ -229,7 +229,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 asset_profile="body",
                 options=html_assets.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **_kwargs: [large_url],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     fetch_policy="direct_then_browser",
                 ),
             )

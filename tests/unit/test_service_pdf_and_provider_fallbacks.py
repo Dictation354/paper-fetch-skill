@@ -3,11 +3,11 @@ from __future__ import annotations
 from unittest import mock
 
 from paper_fetch.errors import ProviderFailure
+from paper_fetch.metadata.types import merge_primary_secondary_metadata
 from paper_fetch.providers.registry import build_clients
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
-from paper_fetch.workflow.metadata import merge_primary_secondary_metadata
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
 

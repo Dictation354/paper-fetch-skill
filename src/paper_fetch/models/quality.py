@@ -694,11 +694,7 @@ def _refresh_article_quality(
         quality_flags=article.quality.flags,
     )
     article.quality.content_kind = content_kind
-    article.quality.has_abstract = bool(
-        first_abstract_text(
-            abstract_text=article.metadata.abstract, sections=article.sections
-        )
-    )
+    article.quality.has_abstract = bool(abstract_text)
     article.quality.has_fulltext = content_kind == FULLTEXT
 
 
@@ -819,7 +815,8 @@ def apply_quality_assessment(
         article, availability_diagnostics=availability_diagnostics
     )
     flags = _dedupe_strings(extra_flags)
-    if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags:
+    retained = QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags
+    if retained:
         flags.append(QUALITY_FLAG_RETAINED_SOURCE_SECTIONS)
     reason = normalize_text(
         (availability_diagnostics or {}).get("reason")
@@ -873,7 +870,9 @@ def apply_quality_assessment(
                 else "metadata_only"
             )
         _downgrade_article(article, target_kind=target_kind)
-    else:
+    elif recompute_tokens or (
+        not retained and QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in flags
+    ):
         _refresh_article_quality(article, recompute_tokens=recompute_tokens)
 
     article.quality.body_metrics = body_metrics

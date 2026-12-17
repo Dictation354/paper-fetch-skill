@@ -70,7 +70,7 @@ __all__ = [
 
 def _normalize_xml_character_data(value: str | None) -> str:
     """Normalize XML text without letting literal stars become Markdown emphasis."""
-    from ..extraction.html.inline import escape_markdown_text
+    from ..markdown.inline_tokens import escape_markdown_text
 
     return escape_markdown_text(re.sub(r"[ \t\r\n]+", " ", value or ""))
 
@@ -312,7 +312,7 @@ def render_inline_text(
                     "</sub>"
                 )
             elif local_name in {"monospace", "code", "preformat"}:
-                from ..extraction.html.inline import code_span
+                from ..markdown.inline_tokens import code_span
 
                 parts.append(code_span("".join(child.itertext())))
             elif local_name == "etal":

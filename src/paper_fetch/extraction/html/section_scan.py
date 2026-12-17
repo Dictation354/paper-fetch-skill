@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -112,24 +111,9 @@ class SectionScanState:
         elif state_name == "auxiliary":
             self.in_auxiliary = True
 
-    def _clear_sections(self, states: Iterable[SectionStateName] | None = None) -> None:
-        target_states = set(
-            states
-            or (
-                "abstract",
-                "back_matter",
-                "front_matter",
-                "data_availability",
-                "auxiliary",
-            )
-        )
-        if "abstract" in target_states:
-            self.in_abstract = False
-        if "back_matter" in target_states:
-            self.in_back_matter = False
-        if "front_matter" in target_states:
-            self.in_front_matter = False
-        if "data_availability" in target_states:
-            self.in_data_availability = False
-        if "auxiliary" in target_states:
-            self.in_auxiliary = False
+    def _clear_sections(self) -> None:
+        self.in_abstract = False
+        self.in_back_matter = False
+        self.in_front_matter = False
+        self.in_data_availability = False
+        self.in_auxiliary = False

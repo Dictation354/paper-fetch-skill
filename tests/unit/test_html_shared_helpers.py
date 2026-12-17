@@ -33,10 +33,6 @@ from paper_fetch.extraction.html.formula_rules import (
 from paper_fetch.extraction.html.formula_rules import (
     _class_tokens as _formula_class_tokens,
 )
-from paper_fetch.extraction.html.inline import (
-    inline_markdown_tokens,
-    render_inline_tokens,
-)
 from paper_fetch.extraction.html.provider_rules import (
     availability_rules_for_provider,
     cleanup_policy_for_profile,
@@ -59,6 +55,10 @@ from paper_fetch.extraction.markdown_render.sections import (
 )
 from paper_fetch.http import HttpTransport
 from paper_fetch.image_tools import ImageConversionFailure, SourceImagePathConversion
+from paper_fetch.markdown.inline_tokens import (
+    inline_markdown_tokens,
+    render_inline_tokens,
+)
 from paper_fetch.providers import _springer_assets
 from paper_fetch.providers.atypon_browser_workflow import (
     asset_scopes as atypon_browser_workflow_asset_scopes,
@@ -1096,12 +1096,12 @@ class SharedHtmlHelperTests(unittest.TestCase):
                 }
             }
         )
-        image_document_fetcher = mock.Mock()
+        document_fetcher = mock.Mock()
 
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.extraction.html.assets.candidates.convert_source_image_path_to_png",
+                "paper_fetch.extraction.html.assets.conversion.convert_source_image_path_to_png",
                 side_effect=lambda source, destination, **kwargs: (
                     destination.write_bytes(converted_body),
                     SourceImagePathConversion(
@@ -1133,12 +1133,12 @@ class SharedHtmlHelperTests(unittest.TestCase):
                 user_agent="paper-fetch-test",
                 asset_profile="all",
                 options=html_assets.AssetDownloadOptions(
-                    image_document_fetcher=image_document_fetcher
+                    document_fetcher=document_fetcher
                 ),
             )
 
             self.assertEqual([call["url"] for call in transport.calls], [source_url])
-            image_document_fetcher.assert_not_called()
+            document_fetcher.assert_not_called()
             converter.assert_called_once()
             self.assertEqual(result["asset_failures"], [])
             self.assertEqual(len(result["assets"]), 1)
@@ -1185,7 +1185,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.extraction.html.assets.candidates.convert_source_image_path_to_png",
+                "paper_fetch.extraction.html.assets.conversion.convert_source_image_path_to_png",
                 side_effect=ImageConversionFailure("missing ghostscript"),
             ) as converter,
         ):
@@ -1239,7 +1239,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
         with (
             tempfile.TemporaryDirectory() as tmpdir,
             mock.patch(
-                "paper_fetch.extraction.html.assets.candidates.convert_source_image_path_to_png",
+                "paper_fetch.extraction.html.assets.conversion.convert_source_image_path_to_png",
                 side_effect=ImageConversionFailure(
                     "missing ghostscript",
                     reason_code="image_conversion_backend_missing",

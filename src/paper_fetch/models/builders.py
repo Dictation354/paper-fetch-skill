@@ -13,7 +13,6 @@ from ..markdown.citations import normalize_inline_citation_markdown
 from ..publication_dates import normalize_publication_dates
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import confirmed_paywall, paywall_failure
-from ..reason_codes import FULLTEXT
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text, safe_text
 from .markdown import (
@@ -27,7 +26,6 @@ from .markdown import (
 )
 from .quality import (
     apply_quality_assessment,
-    classify_content,
     coerce_asset_provenance,
     coerce_asset_timing,
 )
@@ -56,7 +54,6 @@ from .sections import (
     lines_to_sections,
     split_leading_inline_abstract,
 )
-from .tokens import build_token_estimate_breakdown
 
 
 def local_asset_link(value: Any) -> str | None:
@@ -219,35 +216,20 @@ def metadata_only_article(
     metadata: Mapping[str, Any],
     doi: str | None = None,
     warnings: list[str] | None = None,
-    events: list[TraceEvent] | None = None,
     trace: list[TraceEvent] | None = None,
 ) -> ArticleModel:
     article_metadata = build_metadata(metadata)
     references = build_references(metadata.get("references"))
-    effective_trace = [*(events or []), *(trace or [])]
-    token_estimate_breakdown = build_token_estimate_breakdown(
-        abstract_text=article_metadata.abstract,
-        sections=[],
-        references=references,
-    )
-    token_estimate = token_estimate_breakdown.abstract + token_estimate_breakdown.body
-    article = ArticleModel(
+    return ArticleModel(
         doi=doi or safe_text(metadata.get("doi")) or None,
         source=source,
         metadata=article_metadata,
         sections=[],
         references=references,
         assets=[],
-        trace=effective_trace,
-        quality=Quality(
-            has_fulltext=False,
-            token_estimate=token_estimate,
-            has_abstract=bool(article_metadata.abstract),
-            warnings=list(warnings or []),
-            token_estimate_breakdown=token_estimate_breakdown,
-        ),
+        trace=list(trace or []),
+        quality=Quality(warnings=list(warnings or [])),
     )
-    return apply_quality_assessment(article)
 
 
 def build_references(raw_references: Any) -> list[Reference]:
@@ -363,7 +345,6 @@ def article_from_structure(
     conversion_notes: list[str],
     references: list[Reference] | None = None,
     warnings: list[str] | None = None,
-    events: list[TraceEvent] | None = None,
     trace: list[TraceEvent] | None = None,
     availability_diagnostics: Mapping[str, Any] | None = None,
     semantic_losses: SemanticLosses | Mapping[str, Any] | None = None,
@@ -376,7 +357,6 @@ def article_from_structure(
         metadata, availability_diagnostics, abstract_sections, abstract_lines
     )
     article_metadata = build_metadata(metadata)
-    effective_trace = [*(events or []), *(trace or [])]
     if body_sections is None:
         explicit_abstracts = _abstract_sections_from_blocks(
             abstract_sections
@@ -441,16 +421,6 @@ def article_from_structure(
     normalized_references = list(
         references or build_references(metadata.get("references"))
     )
-    token_estimate_breakdown = build_token_estimate_breakdown(
-        abstract_text=article_metadata.abstract,
-        sections=sections,
-        references=normalized_references,
-    )
-    token_estimate = token_estimate_breakdown.abstract + token_estimate_breakdown.body
-
-    content_kind = classify_content(
-        sections=sections, abstract_text=article_metadata.abstract
-    )
     article = ArticleModel(
         doi=doi or safe_text(metadata.get("doi")) or None,
         source=source,
@@ -458,15 +428,8 @@ def article_from_structure(
         sections=sections,
         references=normalized_references,
         assets=assets,
-        trace=effective_trace,
-        quality=Quality(
-            has_fulltext=content_kind == FULLTEXT,
-            token_estimate=token_estimate,
-            content_kind=content_kind,
-            has_abstract=bool(article_metadata.abstract),
-            warnings=list(warnings or []),
-            token_estimate_breakdown=token_estimate_breakdown,
-        ),
+        trace=list(trace or []),
+        quality=Quality(warnings=list(warnings or [])),
     )
     diagnostics_payload = availability_diagnostics
     has_provider_diagnostics = diagnostics_payload is not None
@@ -483,6 +446,7 @@ def article_from_structure(
         availability_diagnostics=diagnostics_payload,
         semantic_losses=semantic_losses,
         extra_flags=quality_flags,
+        recompute_tokens=False,
         allow_downgrade_from_diagnostics=allow_downgrade_from_diagnostics
         and has_provider_diagnostics,
     )
@@ -500,7 +464,6 @@ def article_from_markdown(
     section_hints: Sequence[SectionHint | Mapping[str, Any]] | None = None,
     assets: Sequence[Mapping[str, Any]] | None = None,
     warnings: list[str] | None = None,
-    events: list[TraceEvent] | None = None,
     trace: list[TraceEvent] | None = None,
     availability_diagnostics: Mapping[str, Any] | None = None,
     semantic_losses: SemanticLosses | Mapping[str, Any] | None = None,
@@ -511,7 +474,6 @@ def article_from_markdown(
     is_pdf = pdf_representation or source.endswith("_pdf")
     _check_access_diagnostics(metadata, availability_diagnostics, abstract_sections)
     article_metadata = build_metadata(metadata)
-    effective_trace = [*(events or []), *(trace or [])]
     normalized_assets = [
         _asset_from_entry(
             item,
@@ -623,15 +585,6 @@ def article_from_markdown(
             or None
         )
     references = build_references(metadata.get("references"))
-    token_estimate_breakdown = build_token_estimate_breakdown(
-        abstract_text=article_metadata.abstract,
-        sections=sections,
-        references=references,
-    )
-    token_estimate = token_estimate_breakdown.abstract + token_estimate_breakdown.body
-    content_kind = classify_content(
-        sections=sections, abstract_text=article_metadata.abstract
-    )
     article = ArticleModel(
         doi=doi or safe_text(metadata.get("doi")) or None,
         source=source,
@@ -639,15 +592,8 @@ def article_from_markdown(
         sections=sections,
         references=references,
         assets=normalized_assets,
-        trace=effective_trace,
-        quality=Quality(
-            has_fulltext=content_kind == FULLTEXT,
-            token_estimate=token_estimate,
-            content_kind=content_kind,
-            has_abstract=bool(article_metadata.abstract),
-            warnings=list(warnings or []),
-            token_estimate_breakdown=token_estimate_breakdown,
-        ),
+        trace=list(trace or []),
+        quality=Quality(warnings=list(warnings or [])),
     )
     if is_pdf and not source.endswith("_pdf"):
         from ..provider_catalog import (
@@ -674,6 +620,7 @@ def article_from_markdown(
         availability_diagnostics=diagnostics_payload,
         semantic_losses=semantic_losses,
         extra_flags=quality_flags,
+        recompute_tokens=False,
         allow_downgrade_from_diagnostics=allow_downgrade_from_diagnostics
         and has_provider_diagnostics,
     )

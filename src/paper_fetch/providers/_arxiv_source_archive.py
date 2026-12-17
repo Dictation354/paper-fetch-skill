@@ -425,11 +425,11 @@ def _source_candidate_paths(tex_name: str, graphic_path: str) -> list[str]:
 
 
 def _resolve_arxiv_source_graphic(
-    files: Mapping[str, bytes | _ArxivSourceMember],
+    files: Mapping[str, _ArxivSourceMember],
     *,
     tex_name: str,
     graphic_path: str,
-) -> tuple[str, bytes | _ArxivSourceMember] | None:
+) -> tuple[str, _ArxivSourceMember] | None:
     by_lower = {name.lower(): name for name in files}
     for candidate in _source_candidate_paths(tex_name, graphic_path):
         exact = files.get(candidate)
@@ -442,7 +442,7 @@ def _resolve_arxiv_source_graphic(
 
 
 def _extract_arxiv_source_figure_references(
-    files: Mapping[str, bytes | _ArxivSourceMember],
+    files: Mapping[str, _ArxivSourceMember],
 ) -> list[dict[str, Any]]:
     tex_names = sorted(
         (
@@ -457,19 +457,16 @@ def _extract_arxiv_source_figure_references(
     for tex_name in tex_names:
         try:
             source = files[tex_name]
-            if isinstance(source, _ArxivSourceMember):
-                with source.path.open("rb") as handle:
-                    tex_body = bytearray()
-                    while True:
-                        chunk = handle.read(_ARXIV_SOURCE_STREAM_CHUNK_BYTES)
-                        if not chunk:
-                            break
-                        tex_body.extend(chunk)
-                        if len(tex_body) > source.size:
-                            raise OSError("arXiv source member changed while reading")
-                tex = bytes(tex_body).decode("utf-8", errors="replace")
-            else:
-                tex = bytes(source).decode("utf-8", errors="replace")
+            with source.path.open("rb") as handle:
+                tex_body = bytearray()
+                while True:
+                    chunk = handle.read(_ARXIV_SOURCE_STREAM_CHUNK_BYTES)
+                    if not chunk:
+                        break
+                    tex_body.extend(chunk)
+                    if len(tex_body) > source.size:
+                        raise OSError("arXiv source member changed while reading")
+            tex = bytes(tex_body).decode("utf-8", errors="replace")
         except Exception:
             continue
         tex = _strip_latex_comments(tex)
@@ -490,15 +487,12 @@ def _extract_arxiv_source_figure_references(
                 )
                 if resolved is None:
                     continue
-                source_path, source_body = resolved
+                source_path, source_member = resolved
                 figure: dict[str, Any] = {
                     "source_path": source_path,
+                    "source_member": source_member,
                     "caption": caption,
                     "label": label,
                 }
-                if isinstance(source_body, _ArxivSourceMember):
-                    figure["source_member"] = source_body
-                else:
-                    figure["body"] = source_body
                 figures.append(figure)
     return figures

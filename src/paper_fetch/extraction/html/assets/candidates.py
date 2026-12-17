@@ -14,7 +14,6 @@ from ....http.headers import header_value
 from ....http.ranges import RangeDownloads
 from ....image_tools import (
     ImageConversionFailure,
-    convert_source_image_path_to_png,
 )
 from ....utils import normalize_text
 from ...image_payloads import image_mime_type_from_bytes
@@ -32,17 +31,14 @@ from ._kind import (
 )
 from .conversion import (
     conversion_failure_attempt,
-)
-from .conversion import (
-    converted_figure_response as _converted_figure_response_with_converter,
+    converted_figure_response,
 )
 from .download_results import _DeferredCandidatePause, _finish_candidate_loop
 from .figures import FigurePageFetcher
 from .recovery import (
     AssetFetchPolicy,
     CandidateResolutionLoopState,
-    FileDocumentFetcher,
-    ImageDocumentFetcher,
+    DocumentFetcher,
     blocked_response_attempt,
     browser_asset_recovery_allowed,
     browser_first_candidate_recovery,
@@ -71,25 +67,6 @@ from .streaming import (
     rollback_response_reservation,
 )
 
-
-def _active_path_converter(*args: Any, **kwargs: Any) -> Any:
-    return convert_source_image_path_to_png(*args, **kwargs)
-
-
-def _converted_figure_response(
-    response: AssetFetchResponse,
-    *,
-    source_url: str,
-    asset_budget: AssetBudget | None = None,
-) -> tuple[AssetFetchResponse, str]:
-    return _converted_figure_response_with_converter(
-        response,
-        source_url=source_url,
-        asset_budget=asset_budget,
-        path_converter=_active_path_converter,
-    )
-
-
 BrowserRecoveryFilter = Callable[[int | None, Mapping[str, Any] | None, bytes], bool]
 
 
@@ -99,7 +76,7 @@ class AssetResolutionOptions:
 
     transport: HttpTransport
     request: AssetRequestContext
-    document_fetcher: ImageDocumentFetcher | FileDocumentFetcher | None = None
+    document_fetcher: DocumentFetcher | None = None
     candidate_url_resolver: Callable[[Mapping[str, Any]], list[str]] | None = None
     fallback_candidate_url_resolver: Callable[[Mapping[str, Any]], list[str]] | None = (
         None
@@ -122,9 +99,7 @@ class AssetDownloadOptions:
     figure_page_fetcher: FigurePageFetcher | None = None
     candidate_builder: Callable[..., list[str]] | None = None
     fallback_candidate_builder: Callable[..., list[str]] | None = None
-    document_fetcher: ImageDocumentFetcher | FileDocumentFetcher | None = None
-    image_document_fetcher: ImageDocumentFetcher | None = None
-    file_document_fetcher: FileDocumentFetcher | None = None
+    document_fetcher: DocumentFetcher | None = None
     asset_download_concurrency: int | None = None
     range_downloads: RangeDownloads | None = None
     transfer_diagnostics: list[dict[str, Any]] | None = None
@@ -282,7 +257,6 @@ def _recover_direct_failure(
         kind,
         asset,
         candidate,
-        transport=options.transport,
         request_context=request_context,
         document_fetcher=document_fetcher,
         last_attempt=failed_attempt,
@@ -303,7 +277,6 @@ def _finish_direct_response(
 ) -> AssetDownloadResolution | None:
     candidate_url = candidate.url
     request_context = options.request
-    transport = options.transport
     active_budget = request_context.asset_budget
     document_fetcher = options.document_fetcher
     fetch_policy = request_context.fetch_policy
@@ -323,7 +296,6 @@ def _finish_direct_response(
             asset,
             candidate_url=candidate_url,
             response=response,
-            transport=transport,
             request_context=request_context,
             document_fetcher=document_fetcher,
             preview_url=loop_state.preview_url,
@@ -343,7 +315,7 @@ def _finish_direct_response(
             response = response.copy()
             response.final_fetcher = "direct_http"
         response, _ = (
-            _converted_figure_response(
+            converted_figure_response(
                 response,
                 source_url=candidate_url,
                 asset_budget=active_budget,
@@ -412,7 +384,6 @@ def _attempt_candidate(
     candidate_url: str,
 ) -> AssetDownloadResolution | _DeferredCandidatePause | None:
     request_context = options.request
-    transport = options.transport
     document_fetcher = options.document_fetcher
     fetch_policy = request_context.fetch_policy
     candidate = AssetDownloadCandidate(candidate_url)
@@ -438,7 +409,6 @@ def _attempt_candidate(
             kind,
             asset,
             candidate,
-            transport=transport,
             request_context=request_context,
             document_fetcher=document_fetcher,
             preview_url=loop_state.preview_url,
@@ -449,7 +419,7 @@ def _attempt_candidate(
     try:
         response = request_asset_candidate(
             kind,
-            transport,
+            options.transport,
             candidate_url,
             request_context=request_context,
         )

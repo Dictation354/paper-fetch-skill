@@ -352,7 +352,7 @@ def request_with_opener(
     request = urllib.request.Request(url, headers=dict(headers))
     try:
         with opener.open(request, timeout=timeout) as response:
-            final_url = str(response.geturl() or url)
+            final_url = str(response.url or url)
             _validated_http_url(
                 final_url,
                 label="redirect result URL",
@@ -361,7 +361,7 @@ def request_with_opener(
                 resolve_dns=policy is not None,
             )
             return {
-                "status_code": int(getattr(response, "status", response.getcode())),
+                "status_code": int(response.status),
                 "headers": {
                     str(key).lower(): str(value)
                     for key, value in response.headers.items()
@@ -377,7 +377,7 @@ def request_with_opener(
     except (RequestFailure, RequestCancelledError):
         raise
     except urllib.error.HTTPError as exc:
-        final_url = str(exc.geturl() or url)
+        final_url = str(exc.url or url)
         _validated_http_url(
             final_url,
             label="HTTP error URL",
@@ -386,8 +386,8 @@ def request_with_opener(
             resolve_dns=policy is not None,
         )
         raise RequestFailure(
-            exc.code,
-            f"HTTP {exc.code} for {redact_url_for_cache(final_url)}",
+            exc.status,
+            f"HTTP {exc.status} for {redact_url_for_cache(final_url)}",
             body=_read_bounded(
                 exc,
                 max_response_bytes=max_response_bytes,

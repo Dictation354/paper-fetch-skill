@@ -16,7 +16,7 @@ class _FakeStreamResponse:
         self.status = status
         self.headers = headers or {}
         self._body = BytesIO(body)
-        self._paper_fetch_final_url = "https://assets.example/file.bin"
+        self.url = "https://assets.example/file.bin"
         self.closed = False
         self.released = False
         self.bytes_read = 0
@@ -25,9 +25,6 @@ class _FakeStreamResponse:
         payload = self._body.read(amount)
         self.bytes_read += len(payload)
         return payload
-
-    def geturl(self) -> str:
-        return self._paper_fetch_final_url
 
     def close(self) -> None:
         self.closed = True

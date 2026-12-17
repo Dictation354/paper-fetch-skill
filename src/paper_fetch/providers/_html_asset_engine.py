@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -72,10 +72,6 @@ def extract_scoped_assets_with_policy(
 
 def merge_assets_by_identity(
     assets: list[dict[str, str]],
-    *,
-    key_builder: Callable[
-        [Mapping[str, Any]], str
-    ] = html_assets.html_asset_identity_key,
 ) -> list[dict[str, str]]:
     merged: list[dict[str, str]] = []
     by_key: dict[str | tuple[Any, str], int] = {}
@@ -83,7 +79,7 @@ def merge_assets_by_identity(
         key = (
             (asset.get("kind"), asset["anchor_key"])
             if asset.get("anchor_key")
-            else key_builder(asset)
+            else html_assets.html_asset_identity_key(asset)
         )
         if not key:
             merged.append(dict(asset))

@@ -626,7 +626,6 @@ def classify_html_paragraph(
     in_front_matter: bool = False,
     in_abstract: bool = False,
     in_data_availability: bool = False,
-    in_code_availability: bool = False,
     in_auxiliary: bool = False,
     looks_like_front_matter_paragraph: Callable[[str], bool] | None = None,
     is_substantial_prose: Callable[[str], bool] | None = None,
@@ -639,8 +638,6 @@ def classify_html_paragraph(
         return "abstract"
     if in_data_availability:
         return "data_availability"
-    if in_code_availability:
-        return "code_availability"
     if in_auxiliary:
         return "ancillary"
 

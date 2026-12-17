@@ -12,10 +12,8 @@ def test_merge_metadata_layers_respects_field_precedence_and_default_fill_empty(
     None
 ):
     rule = MetadataMergeRule(
-        fill_empty=("title",),
         overwrite=("abstract",),
         concat_unique=("keywords",),
-        take_first_non_empty=("journal_title",),
     )
 
     merged = merge_metadata_layers(
@@ -51,7 +49,6 @@ def test_merge_metadata_layers_merges_lists_by_field_rule() -> None:
     rule = MetadataMergeRule(
         overwrite=("fulltext_links",),
         concat_unique=("authors", "keywords"),
-        take_first_non_empty=("license_urls",),
     )
 
     merged = merge_metadata_layers(

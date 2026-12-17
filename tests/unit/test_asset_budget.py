@@ -25,10 +25,9 @@ from paper_fetch.extraction.html.assets import (
     FIGURE_KIND,
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
-    candidates,
+    conversion,
     download_assets,
 )
-from paper_fetch.extraction.html.assets import download as asset_download_module
 from paper_fetch.extraction.html.assets.state import (
     AssetDownloadResolution,
     resolve_and_collect_downloads_as_completed,
@@ -1540,7 +1539,7 @@ def test_streamed_tiff_conversion_publishes_source_and_png_with_one_budget(
         )
 
     monkeypatch.setattr(
-        candidates,
+        conversion,
         "convert_source_image_path_to_png",
         convert,
     )
@@ -1621,7 +1620,8 @@ def test_typed_conversion_resources_share_ownership_and_rollback_on_save_error(
     )
     resolution = resolution_from_attempt(asset={"kind": "figure"}, attempt=attempt)
     assert resolution.response.payload is attempt.response.payload
-    assert resolution.reservation is attempt.reservation is converted_reservation
+    assert resolution.response.payload.reservation is converted_reservation
+    assert resolution.response.original_payload.reservation is source_reservation
 
     def save(_resolved):
         raise OSError("publish failed")
@@ -1648,12 +1648,12 @@ def test_unstaged_conversion_and_save_require_staged_payload(tmp_path):
     response = AssetFetchResponse.from_mapping(
         {"body": source, "headers": {"content-type": "application/postscript"}}
     )
-    converted, source_format = asset_download_module._converted_figure_response(
+    converted, source_format = conversion.converted_figure_response(
         response, source_url="https://example.test/figure.eps"
     )
     assert source_format == ""
     assert converted.original_payload is None
-    saved = asset_download_module.save_asset_resolution(
+    saved = conversion.save_asset_resolution(
         FIGURE_KIND,
         AssetDownloadResolution(
             asset={"kind": "figure"},

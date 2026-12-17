@@ -12,6 +12,9 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 - Update texmath to 0.13.5 in the formula tools and offline packages. It applies stricter checks to malformed MathML and undeclared entities.
 - Update the AMS browser backend to `invisible-playwright` 0.64.1 on Linux and Windows x86_64. Bundle Node.js 26.15.0 on all offline platforms and update the optional Windows image tools to Ghostscript 10.08.1.
+- Python callers should use `render_html_markdown()`, `filter_inline_body_assets()`, and `AssetDownloadOptions(document_fetcher=...)`. Read reservations from `response.payload.reservation`. Metadata merging takes the first non-empty value by default. Remove `fill_empty` and `take_first_non_empty` from merge rules.
+- Custom providers must implement `probe_status()`. Browser diagnostics are static. For per-site progress and cancellation, call `preflight_browser_provider()`. See the [Python migration table](docs/architecture/overview.md#python-导入迁移) for details.
+- Use `pymupdf` and the response attributes `url` and `status`. CLI options, JSON fields, PDF conversion and archive formats are unchanged.
 
 ## 8.5.4 - 2026-12-16
 

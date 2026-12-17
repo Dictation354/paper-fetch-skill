@@ -27,7 +27,7 @@ def test_streams_all_files_past_former_limits(tmp_path, monkeypatch):
         if index % 2 == 0:
             headers["content-length"] = str(len(files[index]))
         response = _FakeStreamResponse(files[index], headers=headers)
-        response._paper_fetch_final_url = urls[index]
+        response.url = urls[index]
         return response
 
     monkeypatch.setattr(transport, "_perform_request", respond)

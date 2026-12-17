@@ -133,18 +133,17 @@ def _positive_attribute(
     node: ET.Element,
     attribute: str,
     *,
-    default: int = 1,
     increment: int = 0,
 ) -> tuple[int, tuple[TableConversionReason, ...]]:
     raw = node.get(attribute)
     if raw is None:
-        return default, ()
+        return 1, ()
     try:
         value = int(normalize_text(raw)) + increment
     except ValueError:
-        return default, (TableConversionReason.INVALID_SPAN,)
+        return 1, (TableConversionReason.INVALID_SPAN,)
     if value < 1:
-        return default, (TableConversionReason.INVALID_SPAN,)
+        return 1, (TableConversionReason.INVALID_SPAN,)
     return value, ()
 
 

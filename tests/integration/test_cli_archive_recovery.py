@@ -166,7 +166,7 @@ def test_interrupted_springer_read_reaches_cli_receipt_and_diagnostics(
     url = "https://www.nature.com/articles/s41561-024-01553-8"
     opener = MagicMock()
     response = opener.open.return_value.__enter__.return_value
-    response.geturl.return_value, response.status, response.headers = url, 200, {}
+    response.url, response.status, response.headers = url, 200, {}
     response.read.side_effect = http.client.IncompleteRead(b"abc", 10)
     monkeypatch.setattr(
         _springer_html, "build_cookie_seeded_opener", lambda *a, **kw: opener

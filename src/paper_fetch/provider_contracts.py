@@ -133,7 +133,6 @@ class ProviderSpec:
     emits_html_managed_marker: bool = True
     html_capable: bool = True
     body_text_thresholds: BodyTextThresholds = DEFAULT_BODY_TEXT_THRESHOLDS
-    env_requirements: tuple[str, ...] = ()
     batch_concurrency: int | None = None
     routes: tuple[ProviderRouteSpec, ...] = ()
 

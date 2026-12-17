@@ -48,7 +48,7 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
                 asset_profile="body",
                 options=html_assets.AssetDownloadOptions(
                     candidate_builder=lambda *_args, **_kwargs: [svg_url],
-                    image_document_fetcher=fetcher,
+                    document_fetcher=fetcher,
                     asset_download_concurrency=1,
                 ),
             )

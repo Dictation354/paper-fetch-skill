@@ -28,7 +28,6 @@ class AssetDownloadKind:
     response_block_reason: Callable[[str | None, bytes], str | None]
     failure_template: Callable[..., dict[str, Any]]
     output_subdir: Callable[[Mapping[str, Any]], Path | None]
-    file_document_fetcher_kind: Literal["image", "file"]
     request_headers: Callable[
         [Mapping[str, str] | None, str, Mapping[str, Any] | None], dict[str, str]
     ]
@@ -390,7 +389,6 @@ FIGURE_KIND = AssetDownloadKind(
     response_block_reason=_figure_response_block_reason,
     failure_template=_figure_failure_template,
     output_subdir=lambda _asset: None,
-    file_document_fetcher_kind="image",
     request_headers=_base_request_headers,
 )
 
@@ -402,7 +400,6 @@ SUPPLEMENTARY_KIND = AssetDownloadKind(
     response_block_reason=_supplementary_response_block_reason,
     failure_template=_supplementary_template,
     output_subdir=_source_data_output_subdir,
-    file_document_fetcher_kind="file",
     request_headers=_base_request_headers,
 )
 

@@ -16,6 +16,8 @@ from unittest import mock
 import urllib3
 
 from paper_fetch import http as http_module
+from paper_fetch.http import cache as http_cache
+from paper_fetch.http import transport as http_transport
 from paper_fetch.http.transport import request_cancel_check
 from paper_fetch.providers import base as provider_base
 from tests.support._logging_support import RecordCaptureHandler
@@ -252,7 +254,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(f"ok-{call_count}".encode(), request.full_url)
 
         with mock.patch.object(
-            http_module.time, "monotonic", side_effect=fake_monotonic
+            http_cache.time, "monotonic", side_effect=fake_monotonic
         ):
             transport = http_module.HttpTransport(cache_ttl=1, cache_capacity=128)
             with mock.patch.object(
@@ -307,7 +309,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             )
 
         self.assertEqual(call_count, 4)
-        self.assertEqual(len(transport._cache), 2)
+        self.assertEqual(len(transport._response_cache.entries), 2)
 
     def test_cache_key_redacts_sensitive_query_params_and_digests_sensitive_header_values(
         self,
@@ -353,10 +355,10 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(call_count, 2)
         self.assertEqual(first["body"], b'{"call":1}')
         self.assertEqual(second["body"], b'{"call":2}')
-        self.assertEqual(len(transport._cache), 2)
+        self.assertEqual(len(transport._response_cache.entries), 2)
 
         seen_header_values: set[str] = set()
-        for cache_key in transport._cache:
+        for cache_key in transport._response_cache.entries:
             _, cached_url, cached_headers = cache_key
             self.assertNotIn("springer-secret", cached_url)
             self.assertNotIn("alice@example.com", cached_url)
@@ -423,7 +425,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(second["body"], b"body-2")
         self.assertEqual(first_again["body"], b"body-1")
 
-        rendered_keys = json.dumps(list(transport._cache), sort_keys=True)
+        rendered_keys = json.dumps(
+            list(transport._response_cache.entries), sort_keys=True
+        )
         self.assertNotIn("first-token", rendered_keys)
         self.assertNotIn("second-token", rendered_keys)
         self.assertNotIn("Bearer", rendered_keys)
@@ -532,7 +536,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             )
 
         self.assertEqual(response["headers"]["location"], signed_location)
-        self.assertEqual(len(transport._cache), 0)
+        self.assertEqual(len(transport._response_cache.entries), 0)
 
     def test_cache_key_redacts_sensitive_query_params(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
@@ -552,7 +556,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                 query={"api_key": "springer-secret", "mailto": "alice@example.com"},
             )
 
-        cache_key = next(iter(transport._cache))
+        cache_key = next(iter(transport._response_cache.entries))
         _, cached_url, _ = cache_key
         self.assertNotIn("springer-secret", cached_url)
         self.assertNotIn("alice@example.com", cached_url)
@@ -582,7 +586,7 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(first["body"], b"scoped")
         self.assertEqual(second["body"], b"scoped")
         request.assert_called_once()
-        self.assertNotIn("alice", repr(tuple(transport._cache)))
+        self.assertNotIn("alice", repr(tuple(transport._response_cache.entries)))
 
     def test_private_no_store_and_set_cookie_responses_are_not_cached(self) -> None:
         for response_header in (
@@ -609,7 +613,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                 second = transport.request("GET", "https://example.test/article")
             self.assertEqual((first["body"], second["body"]), (b"first", b"second"))
             self.assertEqual(request.call_count, 2)
-            self.assertEqual(len(transport._cache), 0)
+            self.assertEqual(len(transport._response_cache.entries), 0)
 
     def test_multi_set_cookie_values_are_return_only_and_never_cached(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
@@ -635,7 +639,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             second = transport.request("GET", "https://example.test/article")
 
         self.assertEqual(request.call_count, 2)
-        self.assertEqual(len(transport._cache), 0)
+        self.assertEqual(len(transport._response_cache.entries), 0)
         self.assertEqual(
             first["_paper_fetch_header_values"]["set-cookie"],
             [
@@ -682,7 +686,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             )
 
         self.assertEqual(call_count, 3)
-        self.assertEqual(len(transport._cache), 3)
+        self.assertEqual(len(transport._response_cache.entries), 3)
 
     def test_default_request_headers_add_accept_encoding_gzip(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
@@ -884,7 +888,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             )
 
         self.assertEqual(call_count, 2)
-        self.assertEqual(len(transport._cache), 0)
+        self.assertEqual(len(transport._response_cache.entries), 0)
 
     def test_successful_pooled_response_releases_connection(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
@@ -976,7 +980,7 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(cached_second["body"], b"de")
         self.assertEqual(third_first["body"], b"abc")
         self.assertEqual(call_count, 3)
-        self.assertEqual(len(transport._cache), 1)
+        self.assertEqual(len(transport._response_cache.entries), 1)
         self.assertLessEqual(transport._response_cache.body_bytes, 4)
 
     def test_oversized_response_body_raises_and_is_not_cached(self) -> None:
@@ -1000,7 +1004,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                     )
 
         self.assertEqual(call_count, 2)
-        self.assertEqual(len(transport._cache), 0)
+        self.assertEqual(len(transport._response_cache.entries), 0)
         self.assertIn("Response body exceeded 4 bytes", str(context.exception))
 
     def test_retry_after_is_respected_once_for_rate_limited_requests(self) -> None:
@@ -1021,7 +1025,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1055,7 +1059,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1089,7 +1093,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1115,7 +1119,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1142,7 +1146,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                 "_perform_request",
                 side_effect=[unavailable, FakeHTTPResponse(b"ok", url)],
             ) as send,
-            mock.patch.object(http_module.time, "sleep") as sleep,
+            mock.patch.object(http_transport.time, "sleep") as sleep,
         ):
             response = transport.request(
                 "GET", url, retry_on_transient=True, transient_retries=1
@@ -1168,7 +1172,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1192,7 +1196,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1216,7 +1220,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             return FakeHTTPResponse(b"ok", request.full_url)
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -1238,7 +1242,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             raise urllib.error.URLError(OSError("connection reset"))
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 with self.assertRaises(http_module.RequestFailure):
                     transport.request(
                         "GET",
@@ -1262,7 +1266,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             )
 
         with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 with self.assertRaises(http_module.RequestFailure):
                     transport.request(
                         "GET",
@@ -1296,7 +1300,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             "_perform_request",
             side_effect=temporary_dns_failure,
         ):
-            with mock.patch.object(http_module.time, "sleep") as mocked_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 with self.assertRaises(http_module.RequestFailure) as dns_failure:
                     retrying_transport.request(
                         "GET",
@@ -1328,7 +1332,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             "_perform_request",
             side_effect=tls_failure,
         ):
-            with mock.patch.object(http_module.time, "sleep") as tls_sleep:
+            with mock.patch.object(http_transport.time, "sleep") as tls_sleep:
                 with self.assertRaises(http_module.RequestFailure) as tls_error:
                     tls_transport.request(
                         "GET",
@@ -1452,7 +1456,7 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(
             [item["body"] for item in responses], [url.encode("utf-8") for url in urls]
         )
-        self.assertLessEqual(len(transport._cache), 4)
+        self.assertLessEqual(len(transport._response_cache.entries), 4)
         self.assertTrue(call_count >= len({*urls}))
 
     def test_same_host_requests_obey_configured_concurrency_limit(self) -> None:

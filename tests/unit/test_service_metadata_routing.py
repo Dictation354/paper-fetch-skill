@@ -32,7 +32,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             ResolvedQuery(
                 query=doi, query_kind="doi", doi=doi, provider_hint="elsevier"
             ),
-            clients=provider_clients,
+            context=RuntimeContext(clients=provider_clients),
             strategy=FetchStrategy(),
         )
         assert metadata["doi"] == doi
@@ -55,33 +55,35 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
 
         metadata, provider_name, events = fetch_metadata_for_resolved_query(
             resolved,
-            clients={
-                "elsevier": FixtureProvider(
-                    metadata={
-                        "provider": "elsevier",
-                        "official_provider": True,
-                        "doi": "10.1006/jaer.1996.0085",
-                        "title": "Official Elsevier Title",
-                        "landing_page_url": "https://api.elsevier.com/content/abstract/scopus_id/0012465826",
-                        "authors": ["Alice Example"],
-                        "fulltext_links": [],
-                        "references": [],
-                    }
-                ),
-                "crossref": FixtureProvider(
-                    metadata={
-                        "provider": "crossref",
-                        "official_provider": False,
-                        "doi": "10.1006/jaer.1996.0085",
-                        "title": "Crossref Title",
-                        "publisher": "Elsevier BV",
-                        "landing_page_url": "https://linkinghub.elsevier.com/retrieve/pii/S0021863496900852",
-                        "authors": ["Alice Example"],
-                        "fulltext_links": [],
-                        "references": [],
-                    }
-                ),
-            },
+            context=RuntimeContext(
+                clients={
+                    "elsevier": FixtureProvider(
+                        metadata={
+                            "provider": "elsevier",
+                            "official_provider": True,
+                            "doi": "10.1006/jaer.1996.0085",
+                            "title": "Official Elsevier Title",
+                            "landing_page_url": "https://api.elsevier.com/content/abstract/scopus_id/0012465826",
+                            "authors": ["Alice Example"],
+                            "fulltext_links": [],
+                            "references": [],
+                        }
+                    ),
+                    "crossref": FixtureProvider(
+                        metadata={
+                            "provider": "crossref",
+                            "official_provider": False,
+                            "doi": "10.1006/jaer.1996.0085",
+                            "title": "Crossref Title",
+                            "publisher": "Elsevier BV",
+                            "landing_page_url": "https://linkinghub.elsevier.com/retrieve/pii/S0021863496900852",
+                            "authors": ["Alice Example"],
+                            "fulltext_links": [],
+                            "references": [],
+                        }
+                    ),
+                }
+            ),
             strategy=FetchStrategy(preferred_providers=["elsevier"]),
         )
 
@@ -131,25 +133,27 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
 
         metadata, provider_name, events = fetch_metadata_for_resolved_query(
             resolved,
-            clients={
-                "springer": FixtureProvider(
-                    metadata=ProviderFailure(
-                        "not_supported", "Springer metadata probe is not supported."
-                    )
-                ),
-                "crossref": FixtureProvider(
-                    metadata={
-                        "provider": "crossref",
-                        "official_provider": False,
-                        "doi": "10.1007/test",
-                        "title": "Crossref Fallback",
-                        "landing_page_url": "https://example.test/article",
-                        "authors": [],
-                        "fulltext_links": [],
-                        "references": [],
-                    }
-                ),
-            },
+            context=RuntimeContext(
+                clients={
+                    "springer": FixtureProvider(
+                        metadata=ProviderFailure(
+                            "not_supported", "Springer metadata probe is not supported."
+                        )
+                    ),
+                    "crossref": FixtureProvider(
+                        metadata={
+                            "provider": "crossref",
+                            "official_provider": False,
+                            "doi": "10.1007/test",
+                            "title": "Crossref Fallback",
+                            "landing_page_url": "https://example.test/article",
+                            "authors": [],
+                            "fulltext_links": [],
+                            "references": [],
+                        }
+                    ),
+                }
+            ),
             strategy=FetchStrategy(),
         )
 

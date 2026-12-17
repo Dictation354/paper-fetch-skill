@@ -10,7 +10,6 @@ from typing import Any
 from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.front_matter import ARTICLE_TYPE_FRONT_MATTER_PREFIXES
-from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import (
     availability_rules_for_provider,
     front_matter_footer_prefixes,
@@ -144,7 +143,6 @@ def is_substantial_prose(text: str) -> bool:
 def extract_article_type(
     metadata: Mapping[str, Any] | None,
     *,
-    html_text: str | None = None,
     soup: BeautifulSoup | None = None,
 ) -> str | None:
     metadata_map = dict(metadata or {})
@@ -153,9 +151,7 @@ def extract_article_type(
         if value:
             return value
     if soup is None:
-        if not html_text:
-            return None
-        soup = BeautifulSoup(html_text, choose_parser())
+        return None
     for selector in (
         "meta[name='citation_article_type']",
         "meta[property='article:section']",

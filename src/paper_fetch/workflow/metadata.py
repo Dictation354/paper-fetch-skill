@@ -10,12 +10,7 @@ from time import perf_counter
 from typing import Any, cast
 
 from ..http import PDF_MIME_TYPE, RequestFailure
-from ..metadata.types import (
-    ProviderMetadata,
-)
-from ..metadata.types import (
-    merge_primary_secondary_metadata as merge_metadata_layers_primary_secondary,
-)
+from ..metadata.types import ProviderMetadata, merge_primary_secondary_metadata
 from ..providers.base import ProviderFailure, map_request_failure
 from ..providers.protocols import MetadataProvider
 from ..rsc_url import is_rsc_journal_url
@@ -28,7 +23,7 @@ from ..utils import (
     safe_text,
 )
 from .routing import (
-    build_official_provider_candidates,
+    build_official_provider_candidate_evidence,
     classify_probe_state,
     crossref_allowed_as_source,
     fetch_crossref_metadata_with_session_cache,
@@ -40,13 +35,6 @@ from .routing import (
 )
 from .shared import events_for_failure
 from .types import FetchStrategy, RouteProbeResult
-
-
-def merge_primary_secondary_metadata(
-    primary: Mapping[str, Any] | None,
-    secondary: Mapping[str, Any] | None,
-) -> ProviderMetadata:
-    return merge_metadata_layers_primary_secondary(primary, secondary)
 
 
 def metadata_from_resolution(resolved) -> ProviderMetadata:
@@ -95,10 +83,8 @@ def _merge_cached_landing_probe_links(
     metadata: ProviderMetadata,
     resolved,
     *,
-    context: RuntimeContext | None,
+    context: RuntimeContext,
 ) -> ProviderMetadata:
-    if context is None:
-        return metadata
     landing_urls = [
         choose_public_landing_page_url(resolved.landing_url),
         choose_public_landing_page_url(safe_text(metadata.get("landing_page_url"))),
@@ -131,9 +117,8 @@ def _merge_cached_landing_probe_links(
 def fetch_metadata_for_resolved_query(
     resolved,
     *,
-    clients: Mapping[str, object],
     strategy: FetchStrategy,
-    context: RuntimeContext | None = None,
+    context: RuntimeContext,
 ) -> tuple[ProviderMetadata, str | None, list[TraceEvent]]:
     official_metadata: ProviderMetadata | None = None
     crossref_metadata: ProviderMetadata | None = None
@@ -141,10 +126,11 @@ def fetch_metadata_for_resolved_query(
     provider_name: str | None = None
     routing_metadata: ProviderMetadata | None = None
     crossref_is_public_source = crossref_allowed_as_source(strategy)
+    clients = context.get_clients()
     crossref_client = clients.get("crossref")
 
     initial_probe_candidates = (
-        build_official_provider_candidates(
+        build_official_provider_candidate_evidence(
             resolved, routing_metadata=None, strategy=strategy
         )
         if resolved.doi
@@ -161,7 +147,6 @@ def fetch_metadata_for_resolved_query(
         try:
             return fetch_crossref_metadata_with_session_cache(
                 resolved.doi,
-                crossref_client,
                 context=context,
             )
         except RequestFailure as exc:
@@ -177,7 +162,7 @@ def fetch_metadata_for_resolved_query(
         assert resolved.doi is not None
         try:
             probe = probe_official_provider(
-                candidate_provider, doi=resolved.doi, clients=clients, context=context
+                candidate_provider, doi=resolved.doi, context=context
             )
             return probe, (
                 events_for_failure("metadata", candidate_provider, probe.failure)
@@ -208,12 +193,10 @@ def fetch_metadata_for_resolved_query(
                 else None
             )
             probe_futures = {
-                candidate_provider: executor.submit(
-                    copy_context().run,
-                    run_probe,
-                    candidate_provider,
+                candidate.provider: executor.submit(
+                    copy_context().run, run_probe, candidate.provider
                 )
-                for candidate_provider, _signal in initial_probe_candidates
+                for candidate in initial_probe_candidates
             }
             if crossref_future is not None:
                 try:
@@ -253,11 +236,12 @@ def fetch_metadata_for_resolved_query(
 
     probes = []
     if resolved.doi:
-        for candidate_provider, _signal in build_official_provider_candidates(
+        for candidate in build_official_provider_candidate_evidence(
             resolved,
             routing_metadata=routing_metadata,
             strategy=strategy,
         ):
+            candidate_provider = candidate.provider
             probe = initial_probe_results.get(candidate_provider)
             if probe is None:
                 probe, failure_event = run_probe(candidate_provider)

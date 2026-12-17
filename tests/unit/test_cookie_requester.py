@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import io
+import urllib.error
 import urllib.request
 from email.message import Message
+from unittest.mock import Mock
 
 import pytest
 
@@ -23,7 +25,7 @@ class _Response:
         headers: dict[str, str] | None = None,
     ) -> None:
         self._stream = io.BytesIO(body)
-        self._url = url
+        self.url = url
         self.headers = Message()
         for key, value in (headers or {}).items():
             self.headers[key] = value
@@ -31,12 +33,6 @@ class _Response:
 
     def read(self, size: int = -1) -> bytes:
         return self._stream.read(size)
-
-    def geturl(self) -> str:
-        return self._url
-
-    def getcode(self) -> int:
-        return self.status
 
     def __enter__(self) -> _Response:
         return self
@@ -74,12 +70,43 @@ def test_requester_rejects_non_http_or_credentialed_urls(url: str) -> None:
     assert exc_info.value.error_category == RequestErrorCategory.UNSUPPORTED_SCHEME
 
 
+def test_requester_uses_response_url_and_status() -> None:
+    response = _Response(b"image")
+    response.status = 206
+    result = requester.request_with_opener(
+        _Opener(response), "https://publisher.example/start", headers={}, timeout=1
+    )
+    assert (result["url"], result["status_code"], result["body"]) == (
+        response.url,
+        206,
+        b"image",
+    )
+
+
+def test_requester_preserves_http_error_url_status_and_body() -> None:
+    final_url = "https://publisher.example/blocked"
+    opener = Mock(spec=urllib.request.OpenerDirector)
+    opener.open.side_effect = urllib.error.HTTPError(
+        final_url, 403, "Forbidden", Message(), io.BytesIO(b"blocked")
+    )
+    with pytest.raises(RequestFailure) as caught:
+        requester.request_with_opener(
+            opener, "https://publisher.example/start", headers={}, timeout=1
+        )
+    failure = caught.value
+    assert (failure.url, failure.status_code, failure.body) == (
+        final_url,
+        403,
+        b"blocked",
+    )
+
+
 def test_requester_rejects_declared_oversized_response_without_reading_all() -> None:
     response = _Response(b"small", headers={"Content-Length": "100"})
     with pytest.raises(RequestFailure) as exc_info:
         requester.request_with_opener(
             _Opener(response),  # type: ignore[arg-type]
-            response.geturl(),
+            response.url,
             headers={},
             timeout=1,
             max_response_bytes=10,
@@ -93,7 +120,7 @@ def test_requester_rejects_stream_that_exceeds_actual_limit() -> None:
     with pytest.raises(RequestFailure) as exc_info:
         requester.request_with_opener(
             _Opener(response),  # type: ignore[arg-type]
-            response.geturl(),
+            response.url,
             headers={},
             timeout=1,
             max_response_bytes=8,
@@ -107,7 +134,7 @@ def test_requester_checks_cancellation_between_chunks() -> None:
     with pytest.raises(RequestCancelledError):
         requester.request_with_opener(
             _Opener(response),  # type: ignore[arg-type]
-            response.geturl(),
+            response.url,
             headers={},
             timeout=1,
             max_response_bytes=100,

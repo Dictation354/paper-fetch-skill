@@ -67,12 +67,12 @@ IEEE_ASSET_URL_ATTRS = tuple(
 )
 
 
-def _small_html_dimension(value: Any, *, max_size: int = 32) -> bool:
+def _small_html_dimension(value: Any) -> bool:
     normalized = normalize_text(str(value or "")).lower().rstrip("px")
     if not normalized:
         return False
     try:
-        return 0 < int(float(normalized)) <= max_size
+        return 0 < int(float(normalized)) <= 32
     except (TypeError, ValueError):
         return False
 

@@ -61,7 +61,6 @@ def fetch_supplementary(query, *, strategy, context, modes):
         clients = context.get_clients()
         metadata, selected, metadata_trail = fetch_metadata_for_resolved_query(
             resolved,
-            clients=clients,
             strategy=strategy,
             context=context,
         )
@@ -124,7 +123,7 @@ def fetch_supplementary(query, *, strategy, context, modes):
             ),
         )
 
-    for name, _, _ in _ranked_fulltext_provider_candidates(
+    for candidate in _ranked_fulltext_provider_candidates(
         resolved=resolved,
         metadata=metadata,
         selected_provider=selected,
@@ -132,6 +131,7 @@ def fetch_supplementary(query, *, strategy, context, modes):
     ):
         context.raise_if_cancelled()
         context.report_progress("stage", stage="fetching")
+        name = candidate.provider
         client = clients.get(name)
         if client is None:
             continue

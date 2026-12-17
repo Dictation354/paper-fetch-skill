@@ -150,7 +150,7 @@ def download_arxiv_html_figure_assets(
 
     options = html_assets.AssetDownloadOptions(
         headers=plan.image_headers,
-        image_document_fetcher=_ArxivBrowserImageFetcher(plan.browser),
+        document_fetcher=_ArxivBrowserImageFetcher(plan.browser),
         fetch_policy="direct_then_browser",
         batch_browser_recovery=True,
         asset_download_concurrency=resolve_asset_download_concurrency(

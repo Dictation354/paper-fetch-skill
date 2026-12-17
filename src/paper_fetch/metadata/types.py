@@ -84,10 +84,8 @@ class HtmlMetadata(ProviderMetadata, total=False):
 class MetadataMergeRule:
     """Field-level merge behavior for ordered provider metadata layers."""
 
-    fill_empty: tuple[str, ...] = ()
     overwrite: tuple[str, ...] = ()
     concat_unique: tuple[str, ...] = ()
-    take_first_non_empty: tuple[str, ...] = ()
     scalarize: tuple[str, ...] = ()
     blank_primary_blocks_secondary: tuple[str, ...] = ()
 
@@ -191,17 +189,14 @@ def merge_metadata_layers(
     """Merge layers in order; undeclared fields default to fill-empty behavior."""
 
     merged: dict[str, Any] = {}
-    fill_empty = set(rule.fill_empty)
     overwrite = set(rule.overwrite)
     concat_unique = set(rule.concat_unique) | {
         "publication_dates",
         "relations",
         "update_to",
     }
-    take_first_non_empty = set(rule.take_first_non_empty)
     scalarize = set(rule.scalarize)
     blank_blocks = set(rule.blank_primary_blocks_secondary)
-    declared = fill_empty | overwrite | concat_unique | take_first_non_empty
     blocked_empty: set[str] = set()
 
     for layer in layers:
@@ -233,9 +228,8 @@ def merge_metadata_layers(
             if key in overwrite:
                 merged[key] = value
                 continue
-            if key in fill_empty or key in take_first_non_empty or key not in declared:
-                if _metadata_value_is_empty(merged.get(key)):
-                    merged[key] = value
+            if _metadata_value_is_empty(merged.get(key)):
+                merged[key] = value
     return merged
 
 
@@ -257,7 +251,6 @@ _PRIMARY_SECONDARY_LIST_KEYS = (
     "references",
 )
 PRIMARY_SECONDARY_METADATA_MERGE_RULE = MetadataMergeRule(
-    fill_empty=_PRIMARY_SECONDARY_SCALAR_KEYS,
     concat_unique=_PRIMARY_SECONDARY_LIST_KEYS,
     scalarize=_PRIMARY_SECONDARY_SCALAR_KEYS,
     blank_primary_blocks_secondary=_PRIMARY_SECONDARY_SCALAR_KEYS,

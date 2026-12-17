@@ -362,9 +362,8 @@ def render_table_with_missing_trailing_cells(
     return rendered + "\n\n" + "\n".join(notes)
 
 
-def science_classify_heading(heading: str, title: str | None = None) -> str | None:
+def science_classify_heading(heading: str) -> str | None:
     """AAAS labels include materials and combined data/code statements."""
-    del title
     label = normalize_section_hint_heading(heading)
     if label in {
         "data availability",
