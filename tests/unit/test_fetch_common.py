@@ -166,7 +166,7 @@ class FetchCommonTests(unittest.TestCase):
 
         pinned_versions = {
             "invisible-core": "74.88.0",
-            "invisible-playwright": "0.64.0",
+            "invisible-playwright": "0.64.1",
             "scrapling": "0.5.4",
             "patchright": "1.64.4",
             "playwright": "1.66.0",

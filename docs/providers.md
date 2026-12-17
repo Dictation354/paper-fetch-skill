@@ -713,11 +713,11 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 #### `TEXMATH_BIN`
 
 - 指定 `texmath` 可执行文件；未配置时先查找公式工具目录，再查找 `PATH`。
-- 官方公式工具安装器和全平台离线包固定使用原生 texmath 0.13.4；复用 PATH 中的同版本程序时会复制到公式工具目录，不保留指向构建机或系统路径的符号链接。
+- 官方公式工具安装器和全平台离线包固定使用原生 texmath 0.13.5；复用 PATH 中的同版本程序时会复制到公式工具目录，不保留指向构建机或系统路径的符号链接。
 
 #### `MATHML_TO_LATEX_NODE_BIN`
 
-离线安装默认使用独立 Node.js 26.14.0（POSIX：`runtime/node/bin/node`；Windows：`runtime/node/node.exe`），与 `PLAYWRIGHT_NODEJS_PATH` 共用运行时；可显式覆盖。在线公式依赖安装要求 Node ≥22.12.0。
+离线安装默认使用独立 Node.js 26.15.0（POSIX：`runtime/node/bin/node`；Windows：`runtime/node/node.exe`），与 `PLAYWRIGHT_NODEJS_PATH` 共用运行时；可显式覆盖。在线公式依赖安装要求 Node ≥22.12.0。
 
 - 指定 Node 可执行文件；默认是 `node`。
 - Windows 离线安装器会将它写为包内 `runtime/Lib/site-packages/playwright/driver/node.exe`，避免 Codex Desktop 的 WindowsApps/MSIX 内部 `node.exe` 被外部子进程调用时触发 `[WinError 5]`。

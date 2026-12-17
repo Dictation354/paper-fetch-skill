@@ -85,7 +85,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.formula-haskell.outputs.cabal-store }}
-          key: cabal-${{ runner.os }}-${{ runner.arch }}-ghc-9.14.2-texmath-0.13.4
+          key: cabal-${{ runner.os }}-${{ runner.arch }}-ghc-9.14.2-texmath-0.13.5
       - name: Prepare both real formula backends
         run: |
           PYTHONPATH=src uv run python - <<'PY'
@@ -223,7 +223,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.formula-haskell.outputs.cabal-store }}
-          key: cabal-macOS-ARM64-ghc-9.14.2-texmath-0.13.4
+          key: cabal-macOS-ARM64-ghc-9.14.2-texmath-0.13.5
       - name: Build native macOS arm64 offline package
         env:
           PYTHON_BIN: .venv/bin/python

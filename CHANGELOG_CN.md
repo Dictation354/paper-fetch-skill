@@ -8,6 +8,11 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.5 - 2026-12-17
+
+- 公式工具和离线包升级至 texmath 0.13.5。新版对格式错误的 MathML 和未声明的实体检查更严格。
+- Linux 和 Windows x86_64 的 AMS 浏览器后端升级至 `invisible-playwright` 0.64.1。各平台离线包内置 Node.js 26.15.0，Windows 可选图片工具升级至 Ghostscript 10.08.1。
+
 ## 8.5.4 - 2026-12-16
 
 - 各平台离线安装包和公式工具安装器将 texmath 升至 0.13.4，修正 MathML 转换后部分公式标识符中下划线的转义。提取修订号升至 43。

@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.5 - 2026-12-17
+
+- Update texmath to 0.13.5 in the formula tools and offline packages. It applies stricter checks to malformed MathML and undeclared entities.
+- Update the AMS browser backend to `invisible-playwright` 0.64.1 on Linux and Windows x86_64. Bundle Node.js 26.15.0 on all offline platforms and update the optional Windows image tools to Ghostscript 10.08.1.
+
 ## 8.5.4 - 2026-12-16
 
 - Update texmath to 0.13.4 in the formula tools installer and all offline packages. Fix underscore escaping in identifiers during MathML conversion. Bump the extraction revision to 43.
