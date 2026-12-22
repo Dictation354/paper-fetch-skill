@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import os
 import threading
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
@@ -89,8 +88,53 @@ class _HttpResponse:
         return self.content
 
     def dispose(self) -> None:
-        # The worker has already disposed its Playwright request context.
+        # The Playwright request context has already been disposed.
         pass
+
+
+async def _request_get(url, cookies, timeout, budget: PreparationBudget, **kwargs):
+    from playwright.async_api import async_playwright
+
+    in_flight = False
+
+    async def request():
+        nonlocal in_flight
+        async with async_playwright() as playwright:
+            budget.check()
+            http = await playwright.request.new_context(
+                storage_state={"cookies": cookies, "origins": []}
+            )
+            try:
+                budget.check()
+                in_flight = True
+                response = await http.get(url, timeout=timeout, **kwargs)
+                return (
+                    _HttpResponse(
+                        response.status,
+                        response.headers,
+                        response.url,
+                        await response.body(),
+                    ),
+                    (await http.storage_state())["cookies"],
+                )
+            finally:
+                in_flight = False
+                await http.dispose()
+
+    task = asyncio.create_task(request())
+    try:
+        while not task.done():
+            await asyncio.wait({task}, timeout=min(0.05, budget.remaining()))
+        budget.check()
+    except BaseException:
+        # Let driver startup finish so __aexit__ can stop it. Only interrupt
+        # the HTTP operation, never disposal or driver shutdown.
+        if in_flight:
+            task.cancel()
+        with contextlib.suppress(asyncio.CancelledError, Exception):
+            await asyncio.wait_for(task, timeout=5)
+        raise
+    return task.result()
 
 
 class ByparrManager:
@@ -231,45 +275,19 @@ class ByparrManager:
         """Use the shared Playwright HTTP lane with a snapshot of native cookies."""
         self._check_owner()
         budget = self._budget(timeout)
+        budget.check()
         cookies = _cookie_parameters(self.context.cookies())
         for cookie in cookies:
             cookie.setdefault("sameSite", "Lax")
         timeout = max(1, int(budget.remaining() * 1000))
 
-        def request():
-            from playwright.sync_api import sync_playwright
-
-            with sync_playwright() as playwright:
-                http = playwright.request.new_context(
-                    storage_state={"cookies": cookies, "origins": []}
-                )
-                try:
-                    response = http.get(url, timeout=timeout, **kwargs)
-                    return (
-                        _HttpResponse(
-                            response.status,
-                            response.headers,
-                            response.url,
-                            response.body(),
-                        ),
-                        http.storage_state()["cookies"],
-                    )
-                finally:
-                    http.dispose()
-
-        pool = ThreadPoolExecutor(max_workers=1)
-        try:
-            future = pool.submit(request)
-            while not future.done():
-                with contextlib.suppress(FutureTimeout):
-                    future.result(timeout=min(0.05, budget.remaining()))
-            response, cookies = future.result()
-            budget.check()
-            if cookies:
-                self.context.add_cookies(cookies)
-            return response
-        finally:
-            pool.shutdown(wait=False, cancel_futures=True)
+        response, cookies = self.context._sync(
+            _request_get(url, cookies, timeout, budget, **kwargs)
+        )
+        budget.check()
+        if cookies:
+            self.context.add_cookies(cookies)
+        return response
 
     def close(self) -> None:
         self._check_owner()

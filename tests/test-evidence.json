@@ -424,6 +424,13 @@
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
+    "tests/unit/test_byparr_backend.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Byparr HTTP 请求取消、请求上下文释放和驱动关闭顺序。",
+        "reason": "使用异步 Playwright 边界 mock 验证取消时序。"
+      }
+    },
     "tests/unit/test_chromium_backend.py": {
       "default": {
         "kind": "mechanism",
@@ -4698,7 +4705,7 @@
     "tests/integration/test_byparr_runtime.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "AMS 通过真实 Byparr 原生会话访问本地 HTTP 页面，保留附件字节与阻塞回应。",
+        "scope": "AMS 通过真实 Byparr 原生会话访问本地 HTTP 页面，验证附件字节、阻塞回应、取消和超时后的重定向、Cookie 同步及会话复用。",
         "reason": "浏览器和本地 HTTP 合约。"
       }
     },

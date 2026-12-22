@@ -1,12 +1,16 @@
 """AMS navigation, attachments and blocked responses in a real native context."""
 
+import threading
+
 import pytest
 
 from paper_fetch.browser_runtime_policy import selected_backend
+from paper_fetch.http import RequestCancelledError
 from paper_fetch.providers.browser_runtime.api import (
     fetch_html_with_browser,
     load_runtime_config,
 )
+from paper_fetch.providers.browser_runtime.navigation import context_get
 from paper_fetch.providers.browser_runtime.profile import (
     _native_profile_occupied,
     profile_path,
@@ -28,13 +32,19 @@ from tests.support.offline_byparr import prepare_offline_byparr
 pytestmark = pytest.mark.browser
 
 
-def test_ams_native_byparr_navigation_download_and_block(
-    local_responses, tmp_path, monkeypatch
-):
+@pytest.fixture
+def byparr_env(tmp_path, monkeypatch):
     if selected_backend(provider="ams") != "byparr":
         pytest.skip("AMS uses Chromium on this platform")
     prepare_offline_byparr(monkeypatch)
+    return {
+        "XDG_DATA_HOME": str(tmp_path),
+        "BROWSER_TIMEZONE": "UTC",
+        "BROWSER_LOCALE": "en-US",
+    }
 
+
+def test_ams_native_byparr_navigation_download_and_block(local_responses, byparr_env):
     attachment = b"%PDF-1.7\nOriginal local attachment bytes\n%%EOF"
     blocked = (
         b"<html><title>Just a moment...</title><body>Verify you are human</body></html>"
@@ -66,14 +76,9 @@ def test_ams_native_byparr_navigation_download_and_block(
         )
 
     base = local_responses(respond)
-    env = {
-        "XDG_DATA_HOME": str(tmp_path),
-        "BROWSER_TIMEZONE": "UTC",
-        "BROWSER_LOCALE": "en-US",
-    }
-    config = load_runtime_config(env, provider="ams", doi="10.1175/local")
+    config = load_runtime_config(byparr_env, provider="ams", doi="10.1175/local")
 
-    with RuntimeContext(env=env) as runtime:
+    with RuntimeContext(env=byparr_env) as runtime:
 
         def fetch_html(path):
             return fetch_html_with_browser(
@@ -110,8 +115,6 @@ def test_ams_native_byparr_navigation_download_and_block(
         finally:
             fetcher.close()
 
-        from paper_fetch.providers.browser_runtime.navigation import context_get
-
         response = context_get(context, base + "/blocked.pdf", timeout=10000)
         assert (response.status, response.body()) == (403, blocked)
         assert requests.count(("/blocked.pdf", "test=profile")) == 1
@@ -123,3 +126,58 @@ def test_ams_native_byparr_navigation_download_and_block(
     assert owner.diagnostics["session_closed"] is True
     assert owner.context is None
     assert not _native_profile_occupied(profile_path(config), config.backend)
+
+
+@pytest.mark.parametrize("expired", [False, True], ids=["cancel", "timeout"])
+def test_byparr_stops_pending_get_before_late_redirect(
+    local_responses, byparr_env, expired
+):
+    cancelled = threading.Event()
+    release = threading.Event()
+    redirected = threading.Event()
+    requests = []
+
+    def respond(path, headers):
+        requests.append((path, headers.get("x-test")))
+        if path == "/start":
+            return 302, {"Location": "/pending", "Set-Cookie": "partial=1; Path=/"}, b""
+        if path == "/pending":
+            if expired:
+                runtime.browser_deadline_monotonic = 0
+            else:
+                cancelled.set()
+            release.wait(10)
+            return 302, {"Location": "/late"}, b""
+        if path == "/late":
+            redirected.set()
+        return 200, {"Set-Cookie": "complete=1; Path=/"}, b"done"
+
+    base = local_responses(respond)
+    config = load_runtime_config(byparr_env, provider="ams", doi="10.1175/local")
+    with RuntimeContext(env=byparr_env, cancel_check=cancelled.is_set) as runtime:
+        context = runtime.new_browser_context_for_runtime_config(config)
+        deadline = runtime.browser_deadline_monotonic
+        try:
+            expected = BrowserRuntimeFailure if expired else RequestCancelledError
+            with pytest.raises(expected) as error:
+                context_get(context, base + "/start", headers={"X-Test": "pending"})
+            if expired:
+                assert error.value.kind == "byparr_timeout"
+        finally:
+            release.set()
+            cancelled.clear()
+            runtime.browser_deadline_monotonic = deadline
+
+        assert not redirected.wait(0.5)
+        assert requests == [("/start", "pending"), ("/pending", "pending")]
+        assert not context.cookies()
+        assert runtime.new_browser_context_for_runtime_config(config) is context
+        response = context_get(context, base + "/next")
+        assert (response.status, response.url, response.body()) == (
+            200,
+            base + "/next",
+            b"done",
+        )
+        assert [(c["name"], c["value"]) for c in context.cookies()] == [
+            ("complete", "1")
+        ]
