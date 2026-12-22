@@ -5,7 +5,7 @@ source: "ieee_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 6351
+token_estimate: 6433
 ---
 
 # A Note on State Minimization of Asynchronous Sequential Functions
@@ -63,9 +63,11 @@ RESTRICTION Rl For example,
 
 
 
-RESTRICTION Rl
+One such restriction is described in reference [4]. Another that is 0,0,0,1,1, <sup>0 0</sup> <sup>-</sup> 0,1, 0 -0,0,1,
 
-One such restriction is described in reference [4]. Another that is 0,0,0,1,1, <sup>0 0</sup> <sup>-</sup> 0,1, 0 -0,0,1, 0
+
+
+0
 
 
 
@@ -110,7 +112,13 @@ to the state table in Fig. 1 gives the impression that the number of Advantage m
 states in this table is already minimal. On the other hand, we shall redefining the notion of "compatible states" [2 ], [3]. To include RI,
 see that we can make use of restriction Rl to reduce this state table
 we define two states, a and b, as being compatible if for every input i,
+to one containing three states. 4s(a, i) a-4,s(b, i) and the state S(a, i) is compatible with S(b, i). This
+
+
+
+we define two states, a and b, as being compatible if for every input i,
 to oneBeforecontainingsuggestingthreeanystates.solution to this problem, we need a few definition4s(a, i) a-4,s(b,formsi)aandbasistheforstatefindingS(a,compatiblei) is compatiblestates. withTheS(b,remainderi). This
+
 definitions.dfntions.*' eitonfrsabssfrfnigcmailsttsThreadr
 of the minimizing procedure may be taken from reference [2] or [3].
 DEFINITIONS This seems a sufficiently straightforward technique so that a formal
@@ -171,9 +179,13 @@ cares in a state table and which is also often encountered in practice C ( O (, 
 
 
 
-cares in a state table and which is also often encountered in practice C ( O (, 1 D i <sup>d</sup>
+cares in a state table and which is also often encountered in practice C ( O (, 1 D i d
 
 with asynchronous sequential functions is:
+
+
+
+i
 
 
 
@@ -217,9 +229,8 @@ don't cares. Since the output in state A with an input of or 1 is a 4) The outpu
 0,,st(A, I3) must be either 1, 1, 1, 1 orO, 1, 1, 1 orO, 0, 1, 1 or 0, 0, 0,1 by using the relationship:
 for restriction R2 to hold.' k(p', <sup>i)</sup> <sup>=</sup> qk(S(P, <sup>i),</sup> <sup>i).</sup>
 
-
-
 INCLUDING R1 AND R2 IN THE MINIMIZATION PROCEDURE Example 1
+
 We will not consider a solution to the minimizing problem when An application of these rules to the state table shown in Fig. 4
 only R2 is in effect, but will instead consider the more likely situa- results in the equivalent state table shown in Fig. 5. The state
 tion of an asynchronous sequential function which is to operate under minimization procedures when applied to the state table in Fig. 5
@@ -266,25 +277,47 @@ I I_1_ _ t I2 I3 I4
 -~~A .~1 A 0 OA
 A | (0),1 | B,1 ®A.,0 | 0dd,1 i(1B, A,1
 
+
+
+i(1B,
+
+0dd,1 A,1
+
+
+
+B BC,O0,0 O0,1 d,d A,1~ ~ 0d1 ddd A, 1
+
+
+
 B BC,O0,0 O0,1 d,d 0d1 ddd A, 1
+
 A,1~ ~ C B, BlB, 1 A~A, d~d,d
 C (:), 0 B, 0 A, 0 d,~ d Fig. 7. State table taking advantage of restrictions R1 and R2;
 
+
+
 equivalent to the state table in Fig. 5.
 Fig. <sup>6.</sup> Example <sup>of</sup> <sup>an</sup> overspecified <sup>state</sup> <sup>table.</sup>
+
 
 
 every transition is between pairs of stable states. Such a case is stable states pi, p2, - According <sup>to</sup> <sup>restriction</sup> R2, we must
 shown in Fig. 6. Application of the state minimization procedures to apply <sup>ii</sup> <sup>to</sup> Ps <sup>until</sup> P <sup>is</sup> <sup>in</sup> <sup>stable</sup> <sup>state</sup> PI, <sup>then</sup> change ii to i2 <sup>with</sup> Pi
 this figure indicates that three states are necessary. On the other still the present state, and apply i2 until P is in stable state P2 with
 hand, application of these procedures to the equivalent state table in input i2, <sup>etc.</sup> <sup>In</sup> general, pj=S(pj, ij) <sup>and</sup> p+l =S(p1, ij+l). Thus, <sup>we</sup>
-Fig. 7 constructed according to the aforementioned rules shows that pass successively through the following total states (with the cortwo states are sufficient. States B and C in this figure can be merged responding outputs <sup>indicated</sup> below):
+Fig. 7 constructed according to the aforementioned rules shows that pass successively through the following total states (with the cor
+
+
+two states are sufficient. States B and C in this figure can be merged responding outputs <sup>indicated</sup> below):
 together. (PO, <sup>il),</sup> <sup>(*o),</sup> <sup>(Pl,</sup> <sup>il),</sup> (PI, <sup>i2),</sup> (*I), <sup>(p2,</sup> <sup>i2),</sup> <sup>(P2,</sup> <sup>i3),</sup> <sup>(*2),</sup> <sup>(p3,</sup> <sup>i3)</sup>
 This reduction is due to the overspecification of the state table in P il), 0 P l P i2), (* i),
 Fig. 6 with respect to restriction R2. In particular, the state table O((pP, 1),,( *),PePi(pi,i),22),P(i)3
 should have a B, d entry rather than a B, 0 entry for the present ' (P2, i2), 14P2, i3), q$(*2), ¢(p2, i)
 state-input combination of C, 12. A second overspecification of a where the general terms are
 C, 0 entry rather than a C, d entry for the present state-input com- . .
+
+
+
 binations of B, A1 has no effect upon the ability to reduce the state (Pj, i1) (Pi, 4+'), (*j), (Pi, 4+2)
 table. O(pi, ij), O(pj, ij+0), 0(*j), 0(Pj+1, ij+0).
 Finally, we give a simple corollary, previously proved by Reed [7 In the positions indicated by the asterisks, there may be unstable
@@ -303,15 +336,26 @@ mization in this case should be exceptionally simple.
 
 Case 1: Specified and equal, say=o,.
 SUMMARY Case 2: Specified and unequal.
+
+
+
 We have shown that it is fairly easy to alter the present state Case 3: One specified, the other unspecified.
 minimization methods to take account of two common restrictions Case 4: Both unspecified.
 for an asynchronous sequential function. In Case 1, the outputs in (pj, i4+i), (*i) must all equal 0, or else
+
 APPENDIX there would be more than one output change, a violation of R2. Thus,
 
 Theorem ~~~~~~~~~~~~~~~wehavecana compatibleeliminate theoutputsequencesequence.q+(pj, i4+,), 4(*j) in this case and still
 The state tables P and P' (formed from P using Rules 1 through In Case 2, in order to satisfy R2 there must not be more than one
 4) are equivalent. don't care among (pj ±ij), 4(*,). Furthermore, <sup>all</sup> outputs preceding the don't care (or if there is no don't care, then at some point in
 Proof the sequence) must be equal to 4(pj, i1) while all the outputs after the
+
+
+
+APPENDIX there would be more than one output change, a violation of R2. Thus,
+
+
+
 Let us consider what happens when we apply the input sequence don't care must equal ck(Pj+l ijsf). In this case, the elimination of
 
 
@@ -339,6 +383,9 @@ ing in pO, then the output sequenlce is compatible w-ith shortest path between t
 is referred to this paper [1] for a complete discussion of these algoNow if we apply the same input sequence, i1, s  - to <sup>P'</sup> rithms and the class of problems which they will solve.
 (the state table formed from P using Rules 1 to 4) startinig in po', we Here we shall examine only the simplest (and yet potentially the
 will pass through states most useful) of these algorithms-that used for finding the shortest
+
+
+
 ps', Pt', p2', path between two cells on a rectangular grid containing barriers. A
 measure of the elegance of Lee's method is the fact that one simple
 because N(pj', ij+,) = (S(pj, i1l±))' by Rule 3. example will suffice to disclose its essential features.
@@ -359,6 +406,9 @@ where the general termis are empty <sup>cell</sup> adjacent <sup>to</sup> <sup>a
 are entered in empty cells adjacent to "2's," etc., etc. Eventually one
 (pi', ij), (pi', i1+i), (pj+l" ij+l) of two things must happen. Either the stage will be reached where cell
 0(p31, i1), c(p1', i1i), t(P"i+', ij+l). B is still empty and yet no more empty cells can be filled-in which
+
+
+
 Now since case no path from A to B exists or, as is the case here (Fig. 4), a
 number will be entered into cell B.
 (pi', ii) <sup>=</sup> o(S(pi, <sup>i1),</sup> <sup>ij)</sup> by Rule 4 In this latter case the user not only knows that a path exists from
@@ -366,6 +416,7 @@ number will be entered into cell B.
 
 and all that remains is to trace out the path. This is done by starting at B
 and simply proceeding to successively lower numbers until A is
+
 k(P', ij+,) <sup>=</sup> O(S(p, ij+y), ij+,) by Rule 4 reached (Fig. 5). Often there may be a choice as to which "next
 = k(Pj+l, ij+0) by assumption lower" cell to select (see the 2-cell in the path of Fig. 5). In this case
 any such cell may be selected and the process continued. (XVith
@@ -397,11 +448,16 @@ O(Pl, il), O(P2, i2)
 
 
 
+. .
+
+
+
 
 [1] S. Ginsburg, "A technique for the reduction of a given machine to a minimal- TPe cell rgdlesstoftevueofrL.
 state machine,' IRE Tranis. onz Electronic Computers, vol. EC-8, pp. 441-449, bisprclreadssfthvluofL
 
 [2] SeptemberM. C. Paull 1959.and S. H. Unger, "Minimizing the number of states in incompletely First, it may be noted that in each of Figs. 1 through 5 any cell
+
 specified sequiential fulnctions," IRE Trans. on Electronic Computers, vol. EC-8, which contains a number, X, has adjacent to it only cells which are
 p--p. 356-367, September 1959.
 13] A. Grasselli and F. Luccio, "A method for minimizing the number of internal filled or empty or else contain either (X- 1) or (X +-1). It easily folstates in completely specified sequential netwsorks," IEEE Trans. on Electronlic lows from the rules of the procedure that this must always be the

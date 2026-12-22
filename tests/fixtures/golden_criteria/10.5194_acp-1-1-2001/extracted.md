@@ -8,7 +8,7 @@ source: "copernicus_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9237
+token_estimate: 9240
 ---
 
 # 298 K rate coefficients for the reaction of OH with i-C3H7I, n-C3H7I and C3H8
@@ -155,7 +155,7 @@ The loss of OH due to reaction with NO2 results in an intercept in the plot of _
 
 
 <!-- Start of picture text -->
-600 0<br>400 0<br>200 0<br>0<br>0 1 2 3 4 5<br>C3H8 [1015 cm-3]<br>-1k’ [s]<br><!-- End of picture text -->
+600 0<br>400 0<br>200 0<br>0<br>0 1 2 3 4 5<br>15 -3<br>C3H8 [10  cm ]<br>-1k’ [s]<br><!-- End of picture text -->
 
 **Fig. 2.** Plot of pseudo-first order decay constant of OH versus [propane]. Circles represent data obtained using 248 nm photolysis of HNO3 as OH source, triangles are data points obtained using the two-photon (439.44 nm) dissociation of NO2 in the presence of H2 as OH source. The error bars are 2 _σ_ statistical errors on _k_<sup>_′_</sup> . The bimolecular rate constants obtained are (1.17 _±_ 0.01) _×_ 10<sup>_−_12</sup> and (1.15 _±_ 0.03) _×_ 10<sup>_−_12</sup> cm<sup>3</sup> s<sup>_−_1</sup> , respectively (2 _σ_ precision). 
 
@@ -261,7 +261,7 @@ The overall rate constant for the reaction of OH with propane was measured using
 
 
 <!-- Start of picture text -->
-500 0<br>n - C3H7I<br>400 0<br>300 0<br>i - C3H7I<br>200 0<br>100 0<br>0<br>0 1 2 3<br>[RI] [1015 cm-3]<br>-1k’ [s]<br><!-- End of picture text -->
+500 0<br>n - C3H7I<br>400 0<br>300 0<br>i - C3H7I<br>200 0<br>100 0<br>0<br>0 1 2 3<br>15 -3<br>[RI] [10  cm ]<br>-1k’ [s]<br><!-- End of picture text -->
 
 **Fig. 3.** Plot of pseudo-first order decay constant of OH versus [propyl-iodide]. Solid circles, _n−_ C3H7I ( _k_ 1 = 1.47 _±_ 0.02 _×_ 10<sup>_−_13</sup> cm<sup>3</sup> s<sup>_−_1</sup> ); open squares, _i−_ C3H7I ( _k_ 2 = 1.22 _±_ 0.01 _×_ 10<sup>_−_13</sup> cm<sup>3</sup> s<sup>_−_1</sup> ), 2 _σ_ precision. The error bars are 2 _σ_ statistical errors on _k_<sup>_′_</sup> , overall errors in the bimolecular rate constants are estimated as _≈_ 5%, related mainly to errors in the absorption cross sections of _n−_ C3H7I and _i−_ C3H7I. 
 

@@ -8,7 +8,7 @@ source: "ams_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 2285
+token_estimate: 2386
 ---
 
 # Corrigendum
@@ -41,7 +41,7 @@ There are two key points of the discussion in S25 affected by this mistake.
 
 Denotes content that is immediately available upon publication as open access. 
 
-Corresponding author: Kristian Strommen, kristian.strommen@physics.ox.ac.uk 
+[Corresponding author: Kristian Strommen, kristian.strommen@physics.ox.ac.uk](mailto:kristian.strommen@physics.ox.ac.uk) 
 
 
 
@@ -79,15 +79,15 @@ Acknowledgments. This publication is part of the EERIE project (Grant Agreement 
 
 ## REFERENCES 
 
-- Athanasiadis, P. J., and Coauthors, 2022: Mitigating climate biases in the midlatitude North Atlantic by increasing model resolution: SST gradients and their relation to blocking and the jet. J. Climate, 35, 6985–7006, https://doi.org/10.1175/JCLI-D-21-0515.1. 
+- Athanasiadis, P. J., and Coauthors, 2022: Mitigating climate biases in the midlatitude North Atlantic by increasing model resolution: SST gradients and their relation to blocking and the jet. J. Climate, 35, 6985–7006, [https://doi.org/10.1175/JCLI-D-21-0515.1.](https://doi.org/10.1175/JCLI-D-21-0515.1) 
 
-- Barsugli, J. J., and D. S. Battisti, 1998: The basic effects of atmosphere–ocean thermal coupling on midlatitude variability. J. Atmos. Sci., 55, 477–493, https://doi.org/10.1175/1520-0469(1998)055,0477:TBEOAO.2.0. CO;2. 
+- Barsugli, J. J., and D. S. Battisti, 1998: The basic effects of atmosphere–ocean thermal coupling on midlatitude variability. J. Atmos. Sci., 55, 477–493, [https://doi.org/10.1175/1520-0469(1998)055,0477:TBEOAO.2.0.](https://doi.org/10.1175/1520-0469%281998%29055<0477:TBEOAO>2.0.CO;2) [CO;2.](https://doi.org/10.1175/1520-0469%281998%29055<0477:TBEOAO>2.0.CO;2) 
 
-- Mathews, J., and A. Czaja, 2024: Oceanic maintenance of atmospheric blocking in wintertime in the North Atlantic. Climate Dyn., 62, 6159–6172, https://doi.org/10.1007/s00382-024-07196-0. 
+- Mathews, J., and A. Czaja, 2024: Oceanic maintenance of atmospheric blocking in wintertime in the North [Atlantic. Climate Dyn., 62, 6159–6172, https://doi.org/10.1007/s00382-024-07196-0.](https://doi.org/10.1007/s00382-024-07196-0) 
 
-- Mathews, J. P., A. Czaja, F. Vitart, and C. Roberts, 2024: Gulf Stream moisture fluxes impact atmospheric blocks throughout the Northern Hemisphere. Geophys. Res. Lett., 51, e2024GL108826, https://doi.org/ 10.1029/2024GL108826. 
+- Mathews, J. P., A. Czaja, F. Vitart, and C. Roberts, 2024: Gulf Stream moisture fluxes impact atmospheric blocks throughout the Northern Hemisphere. Geophys. Res. Lett., 51, e2024GL108826, [https://doi.org/](https://doi.org/10.1029/2024GL108826) [10.1029/2024GL108826.](https://doi.org/10.1029/2024GL108826) 
 
-- Strommen, K., S. L. L. Michel, and H. M. Christensen, 2025: The link between Gulf Stream precipitation extremes and European blocking in general circulation models and the role of horizontal resolution. J. Climate, 38, 3763–3786, https://doi.org/10.1175/JCLI-D-24-0311.1. 
+- Strommen, K., S. L. L. Michel, and H. M. Christensen, 2025: The link between Gulf Stream precipitation extremes and European blocking in general circulation models and the role of horizontal resolution. [J. Climate, 38, 3763–3786, https://doi.org/10.1175/JCLI-D-24-0311.1.](https://doi.org/10.1175/JCLI-D-24-0311.1) 
 
 Brought to you by Peking University | Unauthenticated | Downloaded 11/29/26 07:05 AM UTC 
 

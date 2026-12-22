@@ -52,7 +52,7 @@ python -m pip install "paper-fetch-skill[browser]"
 python -m pip install "paper-fetch-skill[full]"
 ```
 
-`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.4、Patchright 1.64.4 和 Playwright 1.66.0。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==0.64.1` 和 `invisible-core==74.88.0`，供 AMS 的 Byparr 后端使用。Chromium 准备调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
+`full` 同时包含 PDF 能力。各平台离线包内置 Scrapling 0.5.4、Patchright 1.64.4 和 Playwright 1.66.1。Linux 和 Windows x86_64 离线包还内置 `invisible-playwright==77.65.0` 和 `invisible-core==77.91.0`，供 AMS 的 Byparr 后端使用。Chromium 准备调用 `patchright install --no-shell chromium`，使用 `PLAYWRIGHT_BROWSERS_PATH` 或平台默认缓存。`PAPER_FETCH_BROWSER_BINARY_PATH` 可指定兼容的 Chromium 可执行文件。
 
 在线 `--lite`、POSIX `--skip-browser-prepare` 或 Windows `/SKIPBROWSERPREPARE` 可跳过安装时的准备。进入受限网络前，在联网环境运行以下命令，也可用于准备失败后的重试。
 
@@ -92,7 +92,7 @@ paper-fetch-skill-windows-x86_64-setup.exe
 SBOM 与依赖快照从实际目标安装生成。quality job 在其它静态门禁之前通过独立的 `Check lockfile freshness` 步骤执行 `uv lock --check`，项目版本、依赖声明或 lock metadata 的陈旧状态会直接令 CI 失败；后续 `uv sync --frozen` 只消费已验证的锁文件，不会在常规运行中重新选择版本。Dependabot 每周为 pip、npm 和 GitHub Actions 更新创建可跟进的 PR；普通 PR 继续由 `verify.yml` 对锁定依赖执行全 extras 漏洞审计。离线 wheelhouse/hash manifest 继续负责跨平台离线资产，不替代开发锁文件。
 
 PDF 的 `pdf/full` extras 协调使用 `PyMuPDF>=2,<3` 与 `pymupdf4llm>=2,<3`，
-开发环境将这两个包及 `pymupdf-layout` 锁定为 2.2，继续维护 2.x。
+开发环境将这两个包及 `pymupdf-layout` 锁定为 2.3，继续维护 2.x。
 转换调用、上游输出透传及资产落盘语义保持不变。
 
 HTML 提取依赖 trafilatura `>=2.4,<3`，开发锁定 2.4.0。

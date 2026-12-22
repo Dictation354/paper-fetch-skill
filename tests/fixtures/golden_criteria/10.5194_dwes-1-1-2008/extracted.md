@@ -8,7 +8,7 @@ source: "copernicus_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7403
+token_estimate: 7402
 ---
 
 # Correlations between total cell concentration, total adenosine tri-phosphate concentration and heterotrophic plate counts during microbial monitoring of drinking water
@@ -114,7 +114,7 @@ E. Siebel et al.: Correlation between methods to assess microbial water quality
 
 
 <!-- Start of picture text -->
-2.0 10 0.030<br>Total cell counts (TCC/ml)<br>0.025<br>1.6 Colony forming units (CFU/ml) 8<br>ATP concentration (nM)<br>0.020<br>1.2 6<br>0.015<br>0.8 4<br>0.010<br>0.4 2<br>0.005<br>0.0 0 0.000<br>08h00  10h00  12h00  14h00  16h00  08h00<br>Time of day  Time of day<br>5)<br>Total cell counts (counts/ml x 10 Total ATP concentration (nM)<br>3Colony forming units (CFU/ml x 10)<br>Total ATP concentration (nM)<br>5Total cell counts (counts/mL x 10)<br>3Colony forming units (CFU/mL x 10)<br><!-- End of picture text -->
+2.0 10 0.030<br>Total cell counts (TCC/ml)<br>0.025<br>1.6 Colony forming units (CFU/ml) 8<br>ATP concentration (nM)<br>0.020<br>1.2 6<br>0.015<br>0.8 4<br>0.010<br>0.4 2<br>0.005<br>0.0 0 0.000<br>08h00  10h00  12h00  14h00  16h00  08h00<br>Time of day  Time of day<br>5)Total cell counts (counts/ml x 10 Total ATP concentration (nM)<br>3Colony forming units (CFU/ml x 10)<br>Total ATP concentration (nM)<br>5Total cell counts (counts/mL x 10)<br>3Colony forming units (CFU/mL x 10)<br><!-- End of picture text -->
 
 **Figure 2.** Daily changes of total cell counts (TCC), colony forming units (CFU) and total adenosine tri-phosphate (ATP) concentration for one representative drinking water tap, sampled on a normal working day. Error bars indicate the standard deviation on triplicate measurements. 
 

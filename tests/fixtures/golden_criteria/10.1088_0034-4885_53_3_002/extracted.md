@@ -8,7 +8,7 @@ source: "iop_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 74699
+token_estimate: 74711
 ---
 
 # The structure of micelles and microemulsions
@@ -21,7 +21,7 @@ token_estimate: 74699
 
 To cite this article: Y Chevalier and T Zemb 1990 Rep. Prog. Phys. 53 279 
 
-View the <u>article online</u> for updates and enhancements. 
+View the <u>[article online](https://doi.org/10.1088/0034-4885/53/3/002)</u> for updates and enhancements. 
 
 This content was downloaded from IP address 162.105.199.139 on 29/11/2026 at 06:56 
 
@@ -1433,11 +1433,15 @@ _The structure_ **_of_** _micelles and microemulsions_
 
 **357** 
 
-Bellocq **A** M, Bourbon D and Lemanceau B 1981 **_J._** _Colloid Interface Sci._ **79** 419 Bellocq **A** M and Fourche G 1980 _J. Colloid Interface Sci._ **78** 275 Bellocq **A** M and Roux D 1987 _Microemulsions_ ed S _E_ Friberg and P Bothorel (Boca Raton, FL: CRC) p 34 Belloni **L** 1985 _Chem. Phys._ **99** 43 - 1986a _Phys. Rev. Lett._ **57** 2026 - 1986b **_J._** _Chem. Phys._ **85** 519 Belloni L, Drifford M and Turq P 1984 **_Chem._** _Phys._ **83** 147 Bendedouch D and Chen S H 1983 _J. Phys. Chem._ **87** 1653 - 1984 **_J._** _Phys. Chem._ **88** 648 Bendedouch D, Chen **_S_** H and Koehler W C 1983a **_1._** _Phys. Chem._ **87** 153 - 1983b **_J._** _Phys. Chem._ **87** 2621 Benjamin L 1966 _J. Phys. Chem._ **70** 3790 Ben-Shaul **A** and Gelbart W M 1982 _J. Phys, Chem._ **86** 316 - 1985 **_Ann._** _Rev. Phys. Chem._ **36** 179 Ben-Shaul **A,** Rorman D H, Hartland G V and Gelbart **W M** 1986 _J. Phys. Chem._ 90 5277 Ben-Shaul **A,** Szleifer I and Gelbart W M 1984 _Proc. Nail. Acad. Sci._ **_USA_** 81 4601 - 1985 **_J._** _Chem. Phys._ **83** 3597 
+Bellocq **A** M, Bourbon D and Lemanceau B 1981 **_J._** _Colloid Interface Sci._ **79** 419 Bellocq **A** M and Fourche G 1980 _J. Colloid Interface Sci._ **78** 275 
+
+Bellocq **A** M and Roux D 1987 _Microemulsions_ ed S _E_ Friberg and P Bothorel (Boca Raton, FL: CRC) p 34 Belloni **L** 1985 _Chem. Phys._ **99** 43 - 1986a _Phys. Rev. Lett._ **57** 2026 - 1986b **_J._** _Chem. Phys._ **85** 519 Belloni L, Drifford M and Turq P 1984 **_Chem._** _Phys._ **83** 147 Bendedouch D and Chen S H 1983 _J. Phys. Chem._ **87** 1653 - 1984 **_J._** _Phys. Chem._ **88** 648 Bendedouch D, Chen **_S_** H and Koehler W C 1983a **_1._** _Phys. Chem._ **87** 153 - 1983b **_J._** _Phys. Chem._ **87** 2621 Benjamin L 1966 _J. Phys. Chem._ **70** 3790 Ben-Shaul **A** and Gelbart W M 1982 _J. Phys, Chem._ **86** 316 - 1985 **_Ann._** _Rev. Phys. Chem._ **36** 179 Ben-Shaul **A,** Rorman D H, Hartland G V and Gelbart **W M** 1986 _J. Phys. Chem._ 90 5277 Ben-Shaul **A,** Szleifer I and Gelbart W M 1984 _Proc. Nail. Acad. Sci._ **_USA_** 81 4601 - 1985 **_J._** _Chem. Phys._ **83** 3597 
 
 Benton **W** J and Miller C **A** 1983 **_J._** _Phys. Chem._ **87** 4981 Beresford-Smith B and Chan D **Y** C 1982 _Chem. Phys. Lett._ **92** 474 Berk N F 1987 _Phys. Rea Lett._ **_58_** 2718 
 
-Berr S S, Caponetti E, Johnson J **_S_** Jr, Jones R R M and Magid L J 1986a **_J._** _Phys. Chem._ **90** 5766 Berr S S, Coleman M J, Jones R R M and Johnson J **_S_** Jr 1986b _J. Phys. Chem._ **90** 6492 Biais J, Bodet J F, Clin B, Lalanne P and Roux D 1986 _J. Phys. Chem._ **90** 5835 Biais J, Bothorel P, Clin B and Lalanne P 1981 _J. Colloid Interface Sci._ **SO** 136 Biedermann **W** and Datyner **A** 1981 _J. Colloid Interface Sci._ **82** 276 Blankschtein **D,** Thurston G M and Benedek **_G_** B 1985 _Phys. Rev. Lett._ **_54_** 955 Blokhus **A** M, Hoiland H and Backlund S 1986 _J. Colloid Interface Sci._ **114** 9 Bloor D M, Gormally J and Wyn-Jones E 1984 _J. Chem. Soc. Faraday Trans._ **I80** 1915 Blum F D, Pickup S, Ninham **B** W, Chen S **J** and Evans D F 1985 _J. Phys. Chem._ **89** 71 **_1_** Boden N, Corne **_S_ A** and Jolley K W 1987a _J. Phys. Chem._ **91** 4092 Boden N, Jackson P H, McMullen K and Holmes M C 1979 _Chem. Phys. Letr._ **_65_** 476 Boden N, Jones S **A** and Six1 F 1987b _J. Phys. Chem._ **91** 137 Boned C, Clausse M, Lagourette B, Peyrelasse J, McClean V and Sheppard R J 1980 _J. Phys. Chem._ **_84_** 1520 Boned C, Peyrelasse J, Heil J, Zradba **A** and Clausse M 1982 **_J._** _Colloid Interface Sci._ **88** 603 Bothorel **P** 1968 _J. Colloid Interface Sci._ **27** 529 
+Berr S S, Caponetti E, Johnson J **_S_** Jr, Jones R R M and Magid L J 1986a **_J._** _Phys. Chem._ **90** 5766 Berr S S, Coleman M J, Jones R R M and Johnson J **_S_** Jr 1986b _J. Phys. Chem._ **90** 6492 Biais J, Bodet J F, Clin B, Lalanne P and Roux D 1986 _J. Phys. Chem._ **90** 5835 Biais J, Bothorel P, Clin B and Lalanne P 1981 _J. Colloid Interface Sci._ **SO** 136 Biedermann **W** and Datyner **A** 1981 _J. Colloid Interface Sci._ **82** 276 Blankschtein **D,** Thurston G M and Benedek **_G_** B 1985 _Phys. Rev. Lett._ **_54_** 955 Blokhus **A** M, Hoiland H and Backlund S 1986 _J. Colloid Interface Sci._ **114** 9 Bloor D M, Gormally J and Wyn-Jones E 1984 _J. Chem. Soc. Faraday Trans._ **I80** 1915 Blum F D, Pickup S, Ninham **B** W, Chen S **J** and Evans D F 1985 _J. Phys. Chem._ **89** 71 **_1_** Boden N, Corne **_S_ A** and Jolley K W 1987a _J. Phys. Chem._ **91** 4092 Boden N, Jackson P H, McMullen K and Holmes M C 1979 _Chem. Phys. Letr._ **_65_** 476 Boden N, Jones S **A** and Six1 F 1987b _J. Phys. Chem._ **91** 137 
+
+Boned C, Clausse M, Lagourette B, Peyrelasse J, McClean V and Sheppard R J 1980 _J. Phys. Chem._ **_84_** 1520 Boned C, Peyrelasse J, Heil J, Zradba **A** and Clausse M 1982 **_J._** _Colloid Interface Sci._ **88** 603 Bothorel **P** 1968 _J. Colloid Interface Sci._ **27** 529 
 
 - 1974 _J. Chim. Phys._ **71 1133** 
 

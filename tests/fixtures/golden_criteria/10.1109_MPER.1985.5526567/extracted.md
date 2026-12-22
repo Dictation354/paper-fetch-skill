@@ -119,6 +119,9 @@ The major points are summarized below:
 
 
 is not observable.
+
+
+
 When the network is not observable, one would like to
 know where additional measurements should be placed so
 that the network will become observable. In system operation

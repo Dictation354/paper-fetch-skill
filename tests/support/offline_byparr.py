@@ -10,14 +10,8 @@ def prepare_offline_byparr(monkeypatch: pytest.MonkeyPatch) -> None:
     if not engine_status()[0]:
         pytest.skip("requires a prepared Invisible executable")
 
-    def offline_exit(_proxy, _stun_servers):
-        return Exit(
-            seen=None,
-            v4=None,
-            v6=None,
-            udp=None,
-            seen_error=_geo.GeoTimezoneError("Offline browser test"),
-        )
+    def offline_exit(proxy, _stun_servers):
+        return Exit.unmeasured(proxied=bool(proxy))
 
     # These tests use a fixed timezone and locale and serve their own responses.
     monkeypatch.setattr(_geo, "measure_exit", offline_exit)

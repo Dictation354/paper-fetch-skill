@@ -8,7 +8,7 @@ source: "aip_pdf"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: false
-token_estimate: 7503
+token_estimate: 7428
 ---
 
 # High throughput x-ray astronomy
@@ -48,16 +48,14 @@ _AIP Conf. Proc._ (January 1998)
 
 
 
-[](https://pubs.aip.org/aip/acp/article/211/1/297/745585/High-throughput-x-ray-astronomy) [Online](https://pubs.aip.org/aip/acp/article/211/1/297/745585/High-throughput-x-ray-astronomy)
-
-
-
 [](https://pubs.aip.org/aip/acp/article/211/1/297/745585/High-throughput-x-ray-astronomy)
 
-View Export
-[Online](https://pubs.aip.org/aip/acp/article/211/1/297/745585/High-throughput-x-ray-astronomy) <sup>[](https://pubs.aip.org/aip/acp/article/211/1/297/745585/High-throughput-x-ray-astronomy?pdfCoverIconEvent=cite)</sup> Citation
+View
+Online
 
 
+
+[](https://pubs.aip.org/aip/acp/article/211/1/297/745585/High-throughput-x-ray-astronomy?pdfCoverIconEvent=cite)
 
 Export
 Citation
@@ -190,27 +188,6 @@ i000
 
 
 
-Angular
-Resolution*
-
-10")
-411
-
-2.5 ~
-
-
-2.5 ~
-
-30"
-
-2 ~
-
-0.5"
-
-20"
-
-
-
 ROSAT
 ASTRO-D
 
@@ -251,8 +228,30 @@ LAMAR
 
 
 
-30"
 *HPW
+
+
+
+Angular
+Resolution*
+
+10")
+411
+
+2.5 ~
+
+
+2.5 ~
+
+30"
+
+2 ~
+
+0.5"
+
+20"
+
+30"
 
 
 **Paul Gorenstein** **301**
@@ -441,6 +440,7 @@ I %,
 
 
 **(,v1**
+
 Fig. 4. Theoretical absorption line spectrum of a quasar (Kallman and Mushotsky, 1985).
 The lines between "L" and "S" denote the acceptance band of LAMAR in the rest frame of
 the quasar when it is at distances of z = 0, 1, and 2. The segment of the line between "X"

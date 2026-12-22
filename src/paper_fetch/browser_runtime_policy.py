@@ -14,11 +14,11 @@ CHROMIUM_EXECUTABLE_ENV = "SCRAPLING_EXECUTABLE_PATH"
 CHROMIUM_PACKAGE_PINS = {
     "scrapling": "0.5.4",
     "patchright": "1.64.4",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
 }
 BYPARR_PACKAGE_PINS = {
-    "invisible-core": "74.88.0",
-    "invisible-playwright": "0.64.1",
+    "invisible-core": "77.91.0",
+    "invisible-playwright": "77.65.0",
     "playwright": CHROMIUM_PACKAGE_PINS["playwright"],
 }
 

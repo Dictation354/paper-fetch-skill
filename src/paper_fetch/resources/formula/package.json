@@ -16,7 +16,7 @@
   },
   "overrides": {
     "brace-expansion": {
-      "balanced-match": "5.0.1"
+      "balanced-match": "5.0.2"
     },
     "speech-rule-engine": {
       "commander": "15.1.0"

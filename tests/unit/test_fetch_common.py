@@ -149,7 +149,7 @@ class FetchCommonTests(unittest.TestCase):
                 for package in uv_lock["package"]
                 if package["name"].casefold() == name
             ]
-            self.assertEqual(locked, ["2.2"])
+            self.assertEqual(locked, ["2.3"])
 
     def test_browser_engine_packages_use_exact_dependency_constraints(self) -> None:
         with (REPO_ROOT / "pyproject.toml").open("rb") as handle:
@@ -165,11 +165,11 @@ class FetchCommonTests(unittest.TestCase):
         )
 
         pinned_versions = {
-            "invisible-core": "74.88.0",
-            "invisible-playwright": "0.64.1",
+            "invisible-core": "77.91.0",
+            "invisible-playwright": "77.65.0",
             "scrapling": "0.5.4",
             "patchright": "1.64.4",
-            "playwright": "1.66.0",
+            "playwright": "1.66.1",
         }
         for dependency in dependencies:
             requirement = Requirement(dependency)
