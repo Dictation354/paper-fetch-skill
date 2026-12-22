@@ -8,6 +8,12 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.6 - 2026-12-22
+
+- 修复 AMS 的 Byparr 后端在任务取消或超时后仍在后台执行 HTTP 请求的问题。
+- 各平台的 Playwright 升级至 1.66.1。Linux 和 Windows x86_64 的 `invisible-playwright` 升级至 77.65.0，`invisible-core` 升级至 77.91.0。
+- 新增对 RapidFuzz 4 的支持，更新公式工具依赖。PyMuPDF、pymupdf4llm 和 pymupdf-layout 的锁定版本升级至 2.3，部分 PDF 转换后的文本和排版可能随之变化。
+
 ## 8.5.5 - 2026-12-17
 
 - 公式工具和离线包升级至 texmath 0.13.5。新版对格式错误的 MathML 和未声明的实体检查更严格。

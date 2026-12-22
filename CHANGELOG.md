@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.6 - 2026-12-22
+
+- Fix an issue where the AMS Byparr backend continued HTTP requests in the background after cancellation or timeout.
+- Update Playwright to 1.66.1 on all platforms. On Linux and Windows x86_64, update `invisible-playwright` to 77.65.0 and `invisible-core` to 77.91.0.
+- Add support for RapidFuzz 4 and refresh the formula tool dependencies. Update the locked versions of PyMuPDF, pymupdf4llm and pymupdf-layout to 2.3. Converted PDF text and layout may change with this update.
+
 ## 8.5.5 - 2026-12-17
 
 - Update texmath to 0.13.5 in the formula tools and offline packages. It applies stricter checks to malformed MathML and undeclared entities.
