@@ -18,7 +18,7 @@ CHROMIUM_PACKAGE_PINS = {
 }
 BYPARR_PACKAGE_PINS = {
     "invisible-core": "77.91.0",
-    "invisible-playwright": "77.65.0",
+    "invisible-playwright": "77.65.2",
     "playwright": CHROMIUM_PACKAGE_PINS["playwright"],
 }
 

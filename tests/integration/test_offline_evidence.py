@@ -37,7 +37,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     _install_fake_distribution(site_packages, "patchright", "1.64.4")
     _install_fake_distribution(site_packages, "playwright", "1.66.1")
     _install_fake_distribution(site_packages, "invisible-core", "77.91.0")
-    _install_fake_distribution(site_packages, "invisible-playwright", "77.65.0")
+    _install_fake_distribution(site_packages, "invisible-playwright", "77.65.2")
 
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
@@ -104,7 +104,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                             "patchright": "1.64.4",
                             "playwright": "1.66.1",
                             "invisible-core": "77.91.0",
-                            "invisible-playwright": "77.65.0",
+                            "invisible-playwright": "77.65.2",
                         },
                     },
                 },
@@ -160,7 +160,7 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         ("patchright", "1.64.4"),
         ("playwright", "1.66.1"),
         ("invisible-core", "77.91.0"),
-        ("invisible-playwright", "77.65.0"),
+        ("invisible-playwright", "77.65.2"),
         ("paper-fetch-skill", "5.6.0"),
     }
     assert {item["name"] for item in dependency["node_packages"]} == {
@@ -184,7 +184,7 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         },
         "invisible_playwright_python_package": {
             "name": "invisible-playwright",
-            "version": "77.65.0",
+            "version": "77.65.2",
         },
         "browser_binary": "not_bundled",
     }

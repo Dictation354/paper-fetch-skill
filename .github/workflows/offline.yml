@@ -74,7 +74,7 @@ jobs:
         run: uv run python scripts/validate_macos_adaptation.py
       - name: Set up pinned Haskell toolchain
         id: formula-haskell
-        uses: haskell-actions/setup@32491538473d282b03c60123adbd44def9677079 # v2.13.0
+        uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         with:
           ghcup-release-channel: https://raw.githubusercontent.com/haskell/ghcup-metadata/3693ffb928fa648f6c8acd35af612cfc52081524/ghcup-vanilla-0.0.9.yaml
           ghc-version: "9.14.2"
@@ -165,7 +165,7 @@ jobs:
         run: uv run python scripts/validate_macos_adaptation.py
       - name: Set up pinned Haskell toolchain
         id: formula-haskell
-        uses: haskell-actions/setup@32491538473d282b03c60123adbd44def9677079 # v2.13.0
+        uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
         with:
           ghcup-release-channel: https://raw.githubusercontent.com/haskell/ghcup-metadata/3693ffb928fa648f6c8acd35af612cfc52081524/ghcup-vanilla-0.0.9.yaml
           ghc-version: "9.14.2"
