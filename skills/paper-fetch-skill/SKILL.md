@@ -56,6 +56,8 @@ jq -c '[.doi, .acceptance.has_fulltext, .target_satisfied, .body_path]' receipt.
 
 `--reuse-existing` 整篇命中后用 `resumed_from` 标明来源。未命中时还可核验同目录的历史图片，查看图片索引中的 `reused_from` 与 `failures`。普通 `fetch` 先抓取，更高等级的历史全文通过校验后可回退交付，详见 `archive_fallback`。
 
+阅读 Science 的发表后讨论时，按回执的 `eletters_path` 打开独立的 `eletters.md`。正文抓取自动保存页面已加载的来信和作者回复。历史归档缺少该字段不能说明没有来信。
+
 v2 回执的 `body_path`、`section_index_path`、`image_index_path` 和 `manifest_path` 指向落盘产物。验收范围见 `acceptance` 和 `content_kind`，交付成功见 `target_satisfied`。正文交付成功（含降级全文与历史回退）退出 0，仅摘要、元数据或失败退出 1，参数错误退出 2。
 
 尊重用户指定的文件、来源、资产范围和覆盖授权。登录和验证码由用户在授权会话中完成，资料获取遵守访问权限。PDF 正文以原转换器输出为边界。

@@ -10,6 +10,48 @@ from tests.support.markdown_presentation import visible_markdown
 from tests.support.replay import build_article_from_fixture
 
 
+def test_published_eletter_is_separate_from_the_article(tmp_path):
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.schema import FetchEnvelope
+    from paper_fetch.providers.science import ScienceClient
+
+    fixture = golden_corpus_fixture_for_doi("10.1126/science.abp8622")
+    html = fixture.raw_path.read_text()
+    forum = BeautifulSoup(html, "lxml").select_one("#elettersSection")
+    title = forum.h6.get_text(strip=True)
+    paragraph = forum.select_one(".eletters-comment__description p").get_text(
+        strip=True
+    )
+    article = build_article_from_fixture(fixture)
+    _, extraction = ScienceClient(HttpTransport(), {}).extract_markdown(
+        html, fixture.source_url, metadata={"doi": fixture.doi}
+    )
+    envelope = FetchEnvelope(
+        doi=fixture.doi,
+        source=article.source,
+        article=article,
+        markdown=article.to_ai_markdown(),
+        diagnostics={"extraction": extraction},
+    )
+    restored = envelope_from_payload(envelope.to_dict())
+    artifacts = save_reading_artifacts(tmp_path, envelope=restored)
+    assert sum(a.kind == "eletters" for a in artifacts) == 1
+    letters = visible_markdown((tmp_path / "eletters.md").read_text())
+    paper = visible_markdown((tmp_path / "body.md").read_text())
+    for value in [
+        title,
+        forum.time.get_text(strip=True),
+        "Francis Putz",
+        "Claudia Romero",
+        paragraph,
+    ]:
+        assert letters.count(value) == 1 and value not in paper
+    assert "view more" not in letters and "Submit a Response" not in letters
+    assert title not in (tmp_path / "sections.json").read_text()
+
+
 def test_article_correction_link_and_notice_survive_separate_source_regions():
     fixture = golden_corpus_fixture_for_doi("10.1126/science.adp0212")
     soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")

@@ -15,6 +15,58 @@ from paper_fetch.workflow import resolution
 from tests.paths import REPO_ROOT
 
 
+@pytest.mark.parametrize("state", ["absent", "published", "write_error"])
+def test_science_eletters_are_optional_reading_files(
+    tmp_path, monkeypatch, capsys, state
+):
+    from paper_fetch import cli
+    from paper_fetch.artifacts import ArtifactStore
+    from paper_fetch.cli import fetch_runner
+    from paper_fetch.provider_catalog import acquisition_for_provider_route
+    from tests.support.fetch_fixtures import sample_envelope
+
+    doi = "10.1126/science.example"
+    letters = "# eLetters\n\n## A published comment\n"
+
+    def fetch(*args, **kwargs):
+        sample = sample_envelope(modes=set(kwargs["modes"]), doi=doi)
+        sample.source = "science"
+        sample.acquisition = acquisition_for_provider_route("science", "browser_html")
+        if sample.article:
+            sample.article.source = sample.source
+            sample.article.acquisition = sample.acquisition
+        if state != "absent":
+            sample.diagnostics["extraction"] = {"eletters_markdown": letters}
+        return sample
+
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    if state == "write_error":
+        write = ArtifactStore.write_text_file
+
+        def fail_letters(self, path, *args, **kwargs):
+            if path.name == "eletters.md":
+                raise OSError("Cannot write eLetters")
+            return write(self, path, *args, **kwargs)
+
+        monkeypatch.setattr(ArtifactStore, "write_text_file", fail_letters)
+
+    assert cli.main(["fetch", doi, "--output-dir", str(tmp_path)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result["target_satisfied"] and result["acceptance"]["has_fulltext"]
+    assert result["acceptance"]["overall"] != "failed"
+    path = Path(result["body_path"]).with_name("eletters.md")
+    if state == "published":
+        assert result["eletters_path"] == str(path) and path.read_text() == letters
+        assert cli.main(["lookup", "--doi", doi, "--output-dir", str(tmp_path)]) == 0
+        assert json.loads(capsys.readouterr().out)["eletters_path"] == str(path)
+    else:
+        assert "eletters_path" not in result and not path.exists()
+    if state == "write_error":
+        data = json.loads(path.with_name("diagnostics.json").read_text())
+        assert data["diagnostics"]["eletters_error"] == "Cannot write eLetters"
+
+
 @pytest.mark.parametrize("has_crossref_record", [False, True])
 def test_fetch_receipt_requires_bibliographic_evidence_for_metadata_fallback(
     tmp_path, monkeypatch, capsys, has_crossref_record

@@ -138,6 +138,7 @@ def public_diagnostics(value: Any, *, compact_body_metrics: bool = False) -> Any
                 "storage_state",
                 "headers",
                 "body",
+                "eletters_markdown",
             }
         }
     if isinstance(value, (list, tuple)):
@@ -286,6 +287,7 @@ def save_reading_artifacts(
     store = ArtifactStore.from_download_dir(directory)
     directory.mkdir(parents=True, exist_ok=True)
     artifacts: list[ManifestOutputArtifactSpec] = []
+    eletters_error = None
     body = directory / "body.md"
     markdown = None
     if envelope is not None and envelope.markdown is not None:
@@ -328,6 +330,19 @@ def save_reading_artifacts(
         artifacts.append(
             ManifestOutputArtifactSpec(path=str(index.resolve()), kind="image_index")
         )
+        if envelope.target == "paper" and envelope.source == "science":
+            extraction = envelope.diagnostics.get("extraction") or {}
+            if letters := extraction.get("eletters_markdown"):
+                try:
+                    path = store.write_text_file(directory / "eletters.md", letters)
+                except OSError as exc:
+                    eletters_error = str(exc)
+                else:
+                    artifacts.append(
+                        ManifestOutputArtifactSpec(
+                            path=str(path.resolve()), kind="eletters"
+                        )
+                    )
         if envelope.target == "paper" and envelope.supplementary is not None:
             from ..workflow.supplementary import render_supplementary_index
 
@@ -367,6 +382,7 @@ def save_reading_artifacts(
                 **({"error": error} if error is not None else {}),
                 "diagnostics": {
                     **envelope.diagnostics,
+                    **({"eletters_error": eletters_error} if eletters_error else {}),
                     **({"supplementary_files": files} if files else {}),
                     **(
                         {"supplementary_failures": material_failures}
@@ -578,6 +594,11 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         ),
         "diagnostic_paths": paths("diagnostic"),
         "image_index_path": next(iter(paths("image_index")), None),
+        **(
+            {"eletters_path": letter_paths[0]}
+            if (letter_paths := paths("eletters"))
+            else {}
+        ),
         **(
             {"supplementary_index_path": material_paths[0]}
             if (material_paths := list(paths("supplementary_index")))

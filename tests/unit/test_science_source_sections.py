@@ -115,6 +115,29 @@ def test_end_matter_cannot_satisfy_missing_primary_body():
     assert [s["kind"] for s in payload["body_sections"]] == ["supplementary"]
 
 
+def test_eletters_keep_same_title_replies_apart_and_cannot_supply_article_text():
+    replies = "".join(
+        f"""<div class="eletters-comment">
+        <h6 class="eletters-comment__title">Authors' response</h6>
+        <div class="eletters-comment__description"><p>We thank {name}.</p>
+        <p><a href="/evidence" data-xml-rid="R99">Evidence</a></p></div>
+        <button>view more</button></div>"""
+        for name in ("Peng and Zhou", "Han and colleagues")
+    )
+    forum = f'<div id="elettersSection"><h2>(0) eLetters</h2>{replies}</div>'
+    with pytest.raises(HtmlExtractionFailure) as caught:
+        _article("", forum)
+    assert caught.value.reason == "abstract_only"
+    markdown, payload = caught.value.partial_extraction
+    assert "We thank" not in markdown
+    assert not payload["body_sections"] and not payload.get("missing_reference_targets")
+    letters = payload["eletters_markdown"]
+    assert letters.count("## Authors' response") == 2
+    assert letters.index("Peng and Zhou") < letters.index("Han and colleagues")
+    assert letters.count("https://www.science.org/evidence") == 2
+    assert "view more" not in letters and "(0)" not in letters
+
+
 def test_pdf_failure_returns_only_the_public_article_regions(monkeypatch, tmp_path):
     from dataclasses import replace
     from unittest.mock import Mock

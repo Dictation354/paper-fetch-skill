@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | elsevier | elsevier | Elsevier XML、ScienceDirect HTML | 已验收 | 15 组 XML/HTML 来源。保留未编号图、重复附录标题、图形摘要、附件、书目链接和预览后置材料，更新 24 份基线 |
 | wiley | wiley | 嵌套 article、平铺正文、articleBody、摘要预览 | 已验收 | 13 篇原文和 13 项整篇摘要回归，含葡英双语及 PDF 失败回收。仅覆盖已存档模板。 |
-| science | science | Science 研究文章、无章节新闻与评论 | 已验收 | 14 份存档，含正式勘误、原位图注及其兄弟科研声明。清除通讯订阅、eLetters、viewer 控件及许可组件 |
+| science | science | Science 研究文章、无章节新闻与评论 | 已验收 | 14 份存档，含正式勘误、原位图注及其兄弟科研声明。清除通讯订阅、viewer 控件及许可组件。已发布的 eLetters 单独保存 |
 | pnas | pnas | core 研究正文、无标题评论、旧版评论与摘要预览 | 已验收 | 13 份存档。保留作者注记和原始标点，清除注册广告、书目检索与下载控件。旧评论 r22 在原件中只有编号，多语摘要用变体验证。 |
 | ieee | ieee | REST #article、浏览器 DOM、参考文献 API、RITA 附件 | 已验收 | 8 篇 HTML 的 9522 个原文片段、96 个图表、50 个公式查看器和 233 条书目；付费页仅核对公开内容及回退，另有 2 份 PDF 路径。 |
 | arxiv | arxiv | 13 篇官方 HTML / ar5iv LaTeXML、Atom、2 份 PDF 路径 | 已验收 | 354 项及 10227 子断言，另核对 4 份期刊、分类或日期。2605.06598v1 的 S4.F4.fig1 与 S4.F4.fig2 在图前保留来源普通段落中的 `0pt][c]0.47`。 |
@@ -40,7 +40,7 @@
 | --- | --- | --- |
 | Elsevier | ScienceDirect 在文章栏按 DOM 顺序处理正文、未编号图、作者研究要点和后置声明，书目只拆出条目。图像下载、推荐和书目检索控件按所属组件移除。XML 的研究要点和重复标题各自保留。 | 15 对同篇双来源中，13 份 HTML 的作者要点原先整个丢失。逐条核对恢复后的列表和顺序、正式摘要字段，去掉恢复区块后 13 份直接提取基线与上轮结果相同。另核对两篇的声明角色。15 份 XML 中，10 份的 86 条书目恢复 58 个 `et al.`、2 个省略号、两处再次出现的同名作者及 25 个来源链接。链接分别位于 16 处结构化书目与 9 处 `other-ref`。[XML 书目回放](../../tests/golden/test_elsevier_markdown.py) · [双路线回放](../../tests/golden/test_elsevier_html.py) |
 | Wiley | 文章栏中嵌套或平铺的正文、前后材料分别生成章节。解除正文标题黑名单与按文本去重，只清除已识别的被引面板、读者操作和图表 viewer。含缩写表的来源仍保留后续全部设备行。 | 13 份发布存档，按源序核对书目字段、图表和多个摘要。桌面与移动卡配对后，12 篇中的 53 个 ORCID 链接随对应作者交付。历史预览在 PDF 失败后仍返回公开资料。[Wiley 回放](../../tests/golden/test_wiley_provider.py) |
-| Science | 研究正文和无章节新闻分别从文章栏进入。旧的标题截断与许可段整块删除改为移除通讯订阅表单、eLetters、图像控制键及许可声明中的固定操作区，保留相邻科研声明。 | 14 份新闻、评论和研究文章，核对正式勘误、原位图注及嵌套说明。11 篇中贡献者面板的 99 个 ORCID 链接随各自署名交付。13 份带书目的原档共 724 条。`science.adp0212` 的同篇变体核对 61 个编号内的连续引文、空首段、混合条目布局、首条 DOI 与年份及独立旁注。渲染展示的 Main Text、Correction、Graphical summary 和可用性标题可查回各自的原始容器、图或标签。[Science 来源测试](../../tests/golden/test_science_source_sections.py) · [书目变体回放](../../tests/golden/test_publisher_source_fidelity.py) |
+| Science | 研究正文和无章节新闻分别从文章栏进入。旧的标题截断与许可段整块删除改为移除通讯订阅表单、eLetters 操作控件、图像控制键及许可声明中的固定操作区，保留相邻科研声明。 | 14 份新闻、评论和研究文章，核对正式勘误、原位图注及嵌套说明。11 篇中贡献者面板的 99 个 ORCID 链接随各自署名交付。13 份带书目的原档共 724 条。`science.adp0212` 的同篇变体核对 61 个编号内的连续引文、空首段、混合条目布局、首条 DOI 与年份及独立旁注。渲染展示的 Main Text、Correction、Graphical summary 和可用性标题可查回各自的原始容器、图或标签。[Science 来源测试](../../tests/golden/test_science_source_sections.py) · [书目变体回放](../../tests/golden/test_publisher_source_fidelity.py) |
 | PNAS | 研究文章和旧评论均按正文、作者标签页、信息标签页、参考条目的原有关系组装。移除注册广告、书目查询按钮和拒访页摘要槽中的 PDF 首页预览，保留同名声明、附件文件名和书目旁注。 | 13 篇发表存档含 11 组关键词。原件贡献者面板中的 49 个 ORCID 链接均在模型读回后按署名交付。旧评论有一条源书目只有编号，保留来源的空缺。[PNAS 来源测试](../../tests/golden/test_pnas_source_sections.py) |
 | IEEE | REST 和浏览器均读取已装载的文章，依据章节、对象 ID 和 viewer 控件的关系取图文；不再以购买词面否决段落或按重复 URL 合并来源对象。 | 8 篇 HTML 核验原句、公式与图表，同时核对 7 份书目 API 和公开落地页。多语摘要及共用附件地址另有构造变体。[IEEE 存档回放](../../tests/golden/test_ieee_provider_pdf_golden.py) |
 | Copernicus | JATS 按 front、body、back 的节点关系留存通讯作者、原位声明和书目旁注。主文证据排除附件、脚注、声明和每条书目。 | 8 份完整 XML 和 4 份只有摘要的旧 XML，核对原节点和 PDF 回退。60 个存档图件核对标签、图注和主图顺序，同篇变体核对第二语种、独立面板、公式、第二张网格及署名。错置正文另外用最小变体验证。[Copernicus 回放](../../tests/golden/test_copernicus_provider.py) |

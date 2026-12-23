@@ -12,6 +12,7 @@
 - 请求资产时，`acceptance.asset_summary` 中的 `full_size`、`accepted_preview`、`fallback_preview` 分别统计原图、符合验收要求的预览和降级预览。
 - `body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 和 `output_paths` 指向实际产物。章节索引以 `start_line`、`end_line` 和 `subtree_end_line` 标记正文行号。图片索引包括 `asset_id`、来源、落盘路径及可用的 `body_positions`。
 - `--asset-profile all` 的随文验收见 `acceptance.asset_summary.supplementary`。同篇发现完整且确认无附件、仅有同行评议材料或已归档全部附件时可通过。`--artifact-mode none` 仅验证索引。旧回执缺少验收字段时仍可阅读，不能作为新请求的完整证据。
+- Science 正文任务的可选字段 `eletters_path` 指向 `eletters.md`，按页面顺序保存已加载的来信与作者回复，独立于正文和附件验收。
 - 回执的 `supplementary_index_path` 指向随文清单。按 `diagnostic_paths` 找到 `diagnostics.json`，用 `diagnostics.supplementary_files` 核对来源哈希、路径与 SHA-256，用 `diagnostics.supplementary_failures` 检查失败。
 - `source`、`acquisition`、`truncated` 及原因码标记来源、获取路线及交付限制。完整验收、trace 与产物 SHA-256 见逐篇 manifest。
 - `fetch-assets --compact` 返回 `paper-fetch/asset-receipt` v1，包含 DOI、状态、逐项结果 `results` 和 `details_path`。成功项有实际文件 `path`。

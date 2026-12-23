@@ -8,6 +8,7 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from copy import deepcopy
 from typing import Any
+from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup, Tag
 
@@ -16,9 +17,11 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.html.tables import render_table_markdown
 from ..extraction.markdown_render.sections import (
     render_retained_text_from_html,
+    render_source_sections,
     source_selector,
 )
 from ..extraction.section_hints import normalize_section_hint_heading
+from ..models.render import render_section
 from ..quality.html_signals import (
     AAAS_DATALAYER_PATTERN,
     SCIENCE_SIGNAL_SET,
@@ -472,6 +475,47 @@ def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
     ), supplementary
 
 
+def _render_eletters(region: Tag, source_url: str) -> str:
+    letters = []
+    for comment in region.select(".eletters-comment"):
+        description = comment.select_one(".eletters-comment__description")
+        if description is None:
+            continue
+        body = "\n\n".join(
+            render_section(section)
+            for section in render_source_sections(description, source_url=source_url)
+        )
+        if not body:
+            continue
+        title = render_retained_text_from_html(
+            comment.select_one(".eletters-comment__title")
+        )
+        date = render_retained_text_from_html(
+            comment.select_one(".eletters-comment__date")
+        )
+        authors = []
+        for meta in comment.select(".eletters-comment__meta"):
+            fields = [
+                render_retained_text_from_html(field, source_url=source_url)
+                for field in meta.select(
+                    ".eletters-comment__user, .eletters-comment__user-data li"
+                )
+            ]
+            if fields:
+                authors.append("- " + " · ".join(fields))
+        parts = [
+            f"## {title}" if title else "## eLetter",
+            date,
+            "\n".join(authors),
+            body,
+        ]
+        letters.append("\n\n".join(part for part in parts if part))
+    if not letters:
+        return ""
+    link = urljoin(source_url, "#elettersSection")
+    return f"# [eLetters](<{link}>)\n\n" + "\n\n".join(letters) + "\n"
+
+
 def finalize_extraction(
     html_text: str,
     source_url: str,
@@ -483,6 +527,12 @@ def finalize_extraction(
     del metadata
     soup = BeautifulSoup(html_text, choose_parser())
     finalized = dict(extraction)
+    # The forum has its own citations and contributors, independent of the paper.
+    region = soup.select_one("#backmatter #elettersSection")
+    if region is not None:
+        letters = _render_eletters(region.extract(), source_url)
+        if letters:
+            finalized["eletters_markdown"] = letters
     available: set[str] = set()
     for index, entry in enumerate(_reference_entries(soup), start=1):
         parts = []
