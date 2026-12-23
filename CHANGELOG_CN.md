@@ -8,6 +8,11 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.7 - 2026-12-23
+
+- Science 论文页已加载的读者来信（eLetters）和作者回复按页面顺序单独保存到 `body.md` 同目录的 `eletters.md`。保存成功后，CLI 回执提供 `eletters_path`。来信和回复不计入论文正文或全文验收。提取修订号升至 44。
+- Linux 和 Windows x86_64 的 AMS 浏览器后端依赖 `invisible-playwright` 升级至 77.65.2。各平台离线包内置的 Node.js 升级至 26.15.1，公式工具依赖同步更新。
+
 ## 8.5.6 - 2026-12-22
 
 - 修复 AMS 的 Byparr 后端在任务取消或超时后仍在后台执行 HTTP 请求的问题。

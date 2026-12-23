@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.7 - 2026-12-23
+
+- Save eLetters and author replies already loaded on Science article pages in page order to `eletters.md` alongside `body.md`. The CLI receipt includes `eletters_path` when the file is saved. Letters and replies stay separate from the article text and do not affect full-text acceptance. Advance the extraction revision to 44.
+- Update `invisible-playwright` to 77.65.2 for the AMS browser backend on Linux and Windows x86_64. Bundle Node.js 26.15.1 in all offline installers and refresh formula tool dependencies.
+
 ## 8.5.6 - 2026-12-22
 
 - Fix an issue where the AMS Byparr backend continued HTTP requests in the background after cancellation or timeout.
