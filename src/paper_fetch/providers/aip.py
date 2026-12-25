@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
-from urllib.parse import parse_qsl, urlparse, urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
@@ -12,9 +12,7 @@ from ..extraction.html.provider_rules import (
     ProviderCleanupRules,
     ProviderHtmlRules,
 )
-from ..provider_catalog import (
-    host_matches_domain,
-)
+from ..provider_catalog import provider_domain_matches
 from ..publisher_identity import normalize_doi
 from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
 from ..utils import extend_unique, normalize_text
@@ -74,17 +72,10 @@ class AipClient(BrowserWorkflowClient):
         normalized_doi = normalize_doi(doi)
         candidates: list[str] = []
         landing = normalize_text(str(metadata.get("landing_page_url") or ""))
-        if _is_aip_url(landing):
+        if provider_domain_matches(self.name, urlsplit(landing).hostname):
             extend_unique(candidates, [landing])
         extend_unique(candidates, super().html_candidates(normalized_doi, metadata))
         return candidates
-
-
-def _is_aip_url(value: str | None) -> bool:
-    hostname = urlparse(normalize_text(value)).hostname
-    return any(
-        host_matches_domain(hostname, domain) for domain in _PROVIDER_SPEC.domains
-    )
 
 
 __all__ = ["AipClient"]
@@ -103,6 +94,9 @@ def _clicked_request_matches(url: str, target: str) -> bool:
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_aip_html.extract_source_markdown,
+        extract_asset_html_scopes=_aip_html.extract_asset_html_scopes,
+        scoped_asset_extractor=_aip_html.scoped_asset_extractor,
         body_selectors=(
             ".article-body .widget-ArticleFulltext",
             ".widget-ArticleFulltext",

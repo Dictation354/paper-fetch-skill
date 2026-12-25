@@ -181,11 +181,6 @@ def fetch_browser_html(
         disable_media=disable_media,
         options=options,
     )
-    empty_script_response_urls = frozenset(
-        str(item).strip()
-        for item in options.empty_script_response_urls
-        if str(item).strip()
-    )
     page_policy = browser_page_policy(publisher)
 
     last_failure: BrowserRuntimeFailure | None = None
@@ -212,7 +207,7 @@ def fetch_browser_html(
         "blocked_resource_types": sorted(active_blocked_resource_types),
         "blocked_request_count": 0,
         "blocked_request_types": [],
-        "empty_script_response_count": 0,
+        "empty_script_response_count": 0,  # Retain the existing trace field.
         "lightweight_seed_only": bool(options.lightweight_seed_only),
         "article_body_wait_enabled": bool(readiness.wait_for_article_body),
         "selector_wait_enabled": bool(normalized_wait_for_selector),
@@ -310,7 +305,6 @@ def fetch_browser_html(
         route_handler = _install_page_route_filter(
             page,
             active_blocked_resource_types=active_blocked_resource_types,
-            empty_script_response_urls=empty_script_response_urls,
             empty_request=page_policy.empty_request,
             trace=trace,
         )

@@ -63,6 +63,10 @@ PROVIDER_BUNDLE = ProviderBundle(
         download_filename=verified_supplement_filename,
     ),
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_science_html.extract_source_markdown,
+        prepare_browser_page=_science_html.prepare_browser_page,
+        extract_asset_html_scopes=_science_html.extract_asset_html_scopes,
+        scoped_asset_extractor=_science_html.scoped_asset_extractor,
         body_selectors=(
             "[data-extent='bodymatter']",
             "[property='articleBody']",

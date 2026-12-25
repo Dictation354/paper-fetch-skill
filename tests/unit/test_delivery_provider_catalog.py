@@ -10,9 +10,9 @@ from paper_fetch.catalog_payload import (
     PROVIDER_CATALOG_SCHEMA_VERSION,
     provider_catalog_payload,
 )
-from paper_fetch.config import DEFAULT_USER_AGENT
 from paper_fetch.provider_catalog import provider_supports_supplementary
 from paper_fetch.provider_contracts import ProviderSpec
+from paper_fetch.version import __version__
 
 
 def _expected_routes(
@@ -52,9 +52,7 @@ def test_provider_catalog_payload_exactly_reflects_runtime_catalog() -> None:
     assert "client_factory" not in json.dumps(payload)
 
     assert payload["schema_version"] == PROVIDER_CATALOG_SCHEMA_VERSION
-    assert payload["tool_version"] == DEFAULT_USER_AGENT.removeprefix(
-        "paper-fetch-skill/"
-    )
+    assert payload["tool_version"] == payload["runtime"]["tool_version"] == __version__
     assert payload["catalog_id"] == PROVIDER_CATALOG_ID
     assert payload["provider_count"] == len(specs)
     assert payload["source_count"] == len(runtime_catalog.SOURCE_PROVIDER_MAP)

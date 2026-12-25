@@ -79,16 +79,16 @@ def test_resolve_exhausted_incomplete_read_keeps_identity_diagnostics():
             from paper_fetch.cli import subcommands
             from paper_fetch.http import HttpTransport
             from paper_fetch.runtime import RuntimeContext
-            from tests.support.http_cache import FakeHTTPResponse
+            from tests.support.transport import fake_pool_result
 
             transport = HttpTransport()
             def incomplete(request, **kwargs):
-                response = FakeHTTPResponse(b"", request.full_url)
+                result = fake_pool_result(b"", request.full_url)
                 def read(*args, **kwargs):
                     raise IncompleteRead(b"broken", 20)
-                response.read = read
-                return response
-            transport._perform_request = incomplete
+                result.response.read = read
+                return result
+            transport._execute_pool_request = incomplete
             subcommands.RuntimeContext = lambda **kw: RuntimeContext(env={}, transport=transport, **kw)
             raise SystemExit(cli.main(sys.argv[1:]))
         """,

@@ -247,7 +247,7 @@ def _prepare_article_page(
     else:
         html_page._prepare_provider_browser_page(
             candidate.page,
-            publisher=candidate.publisher,
+            policy=candidate.page_policy,
             timeout_ms=remaining_ms,
             candidate_trace=candidate.diagnostics,
             runtime_context=candidate.runtime_context,

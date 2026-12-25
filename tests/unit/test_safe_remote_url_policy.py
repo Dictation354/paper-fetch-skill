@@ -162,7 +162,7 @@ def test_transport_validates_every_redirect_and_drops_cross_origin_secrets() -> 
     )
     transport._pool = pool
 
-    response = transport._perform_request(
+    result = transport._execute_pool_request(
         _PreparedRequest(
             method="GET",
             full_url="https://publisher.example/start",
@@ -171,10 +171,10 @@ def test_transport_validates_every_redirect_and_drops_cross_origin_secrets() -> 
         timeout=1,
     )
 
-    assert response.status == 200
-    assert not hasattr(response, "_paper_fetch_final_url")
-    assert not hasattr(response, "_paper_fetch_timing_seconds")
-    assert pool.requests[1][1] == "https://cdn.example/article.xml"
+    assert result.response.status == 200
+    assert not hasattr(result.response, "_paper_fetch_final_url")
+    assert not hasattr(result.response, "_paper_fetch_timing_seconds")
+    assert result.final_url == pool.requests[1][1] == "https://cdn.example/article.xml"
     assert "Authorization" not in pool.requests[1][2]
     assert pool.requests[1][2]["Accept"] == "application/xml"
     assert "Host" not in pool.requests[0][2]
@@ -199,7 +199,7 @@ def test_transport_rejects_public_to_private_redirect_before_second_request() ->
     transport._pool = pool
 
     with pytest.raises(RequestFailure) as raised:
-        transport._perform_request(
+        transport._execute_pool_request(
             _PreparedRequest(
                 method="GET",
                 full_url="https://publisher.example/start",
@@ -231,7 +231,7 @@ def test_transport_validates_dns_then_uses_the_shared_hostname_pool() -> None:
     pool = _Pool([_Response(200, {"content-type": "text/plain"})])
     transport._pool = pool
 
-    response = transport._perform_request(
+    result = transport._execute_pool_request(
         _PreparedRequest(
             method="GET",
             full_url="https://publisher.example/article",
@@ -240,7 +240,7 @@ def test_transport_validates_dns_then_uses_the_shared_hostname_pool() -> None:
         timeout=1,
     )
 
-    assert response.status == 200
+    assert result.response.status == 200
     assert resolver_calls == 1
     assert pool.connections == []
     assert pool.requests[0][1] == "https://publisher.example/article"
@@ -268,7 +268,7 @@ def test_standard_sensitive_headers_are_removed_on_cross_origin_redirect(
     transport._pool = pool
     pool.responses.append(_Response(200, {"content-type": "text/plain"}))
 
-    transport._perform_request(
+    transport._execute_pool_request(
         _PreparedRequest(
             method="GET",
             full_url="https://publisher.example/start",
@@ -304,7 +304,7 @@ def test_catalog_credentials_are_preserved_for_same_origin_redirect() -> None:
     transport._pool = pool
     request_policy = provider_request_policy("elsevier", "xml_api")
 
-    transport._perform_request(
+    transport._execute_pool_request(
         _PreparedRequest(
             method="GET",
             full_url="https://api.elsevier.com/content/article/start",
@@ -341,7 +341,7 @@ def test_provider_catalog_does_not_implicitly_restrict_public_redirect_hosts() -
     transport._pool = pool
     request_policy = provider_request_policy("elsevier", "xml_api")
 
-    response = transport._perform_request(
+    result = transport._execute_pool_request(
         _PreparedRequest(
             method="GET",
             full_url="https://api.elsevier.com/start",
@@ -352,7 +352,7 @@ def test_provider_catalog_does_not_implicitly_restrict_public_redirect_hosts() -
         timeout=1,
     )
 
-    assert response.status == 200
+    assert result.response.status == 200
     assert request_policy.allowed_hosts is None
     assert len(pool.requests) == 2
     assert "Authorization" not in pool.requests[1][2]

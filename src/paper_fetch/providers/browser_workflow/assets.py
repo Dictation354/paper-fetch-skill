@@ -22,8 +22,7 @@ from .._asset_retry import (
     merge_asset_failures,
     merge_asset_retry_results,
 )
-from .._atypon_browser_workflow_profiles import publisher_profile
-from .._registry import browser_asset_policy
+from .._registry import browser_asset_policy, browser_page_policy
 
 if TYPE_CHECKING:
     from .client import BrowserWorkflowClient
@@ -51,8 +50,7 @@ def _cached_browser_workflow_assets(
             html_text, source_url
         )
         scoped_asset_extractor = (
-            client.require_profile().scoped_asset_extractor
-            or publisher_profile(client.name).scoped_asset_extractor
+            browser_page_policy(client.name).scoped_asset_extractor
             or extract_scoped_html_assets
         )
         return scoped_asset_extractor(

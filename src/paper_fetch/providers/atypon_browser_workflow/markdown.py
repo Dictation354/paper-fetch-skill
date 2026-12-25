@@ -12,7 +12,7 @@ from ...formula.validation import formula_document
 from ...metadata.types import ProviderMetadata
 from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
-from .._atypon_browser_workflow_profiles import publisher_profile as _publisher_profile
+from .._registry import browser_page_policy
 from .profile import extract_page_title
 
 
@@ -53,7 +53,7 @@ def extract_browser_workflow_markdown(
     title = extract_page_title(soup)
     title = _preferred_title_from_metadata(title, metadata)
     title = " ".join((title or "").split())
-    profile = _publisher_profile(publisher)
+    profile = browser_page_policy(publisher)
     if profile.extract_source_markdown is None:
         raise ValueError(
             f"Unsupported Atypon browser-workflow Markdown publisher: {publisher!r}"

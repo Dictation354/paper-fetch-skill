@@ -83,6 +83,7 @@ from .base import (
 )
 from .browser_runtime.types import BrowserHtmlReadiness, BrowserRuntimeFailure
 from .browser_workflow import bootstrap as browser_bootstrap
+from .browser_workflow import mathjax
 from .browser_workflow import pdf_fallback as browser_pdf_fallback
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers import BrowserDocumentFetcherOptions
@@ -741,6 +742,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         asset_route="assets",
     ),
     browser_page_policy=BrowserPagePolicy(
+        prepare_browser_page=mathjax.prepare_browser_page,
         body_selectors=("#body",),
         snapshot="main",
         document_hosts=("sciencedirect.com", "www.sciencedirect.com"),

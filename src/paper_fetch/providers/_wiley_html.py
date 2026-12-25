@@ -40,7 +40,6 @@ from ._html_authors import (
     extract_selector_authors,
 )
 from ._reference_doi import reference_doi
-from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_page
 from .browser_workflow.mathjax import restore_runtime_mathml
 
 _DETAILS_PANE = '#pane-pcw-details[role="tabpanel"]'
@@ -898,6 +897,3 @@ def extract_scoped_html_assets(
             supplementary_scope_fallback="empty",
         ),
     )
-
-
-scoped_asset_extractor = extract_scoped_html_assets

@@ -16,13 +16,13 @@ from .browser_runtime_policy import (
     package_versions,
     selected_backend,
 )
-from .config import DEFAULT_USER_AGENT
 from .http.errors import TRANSIENT_RETRY_CATEGORIES
 from .http.provider_policy import (
     ROUTE_RATE_LIMIT_RETRIES,
     ROUTE_RATE_LIMIT_WAIT_SECONDS,
 )
 from .provider_contracts import ProviderRouteSpec, RouteExecutionPolicy
+from .version import __version__
 
 PROVIDER_CATALOG_ID = "paper-fetch/provider-catalog"
 PROVIDER_CATALOG_SCHEMA_VERSION = 1
@@ -46,12 +46,7 @@ def _compiled_route_payload(provider: str, route: ProviderRouteSpec) -> dict[str
 
 
 def runtime_tool_version() -> str:
-    prefix = "paper-fetch-skill/"
-    return (
-        DEFAULT_USER_AGENT.removeprefix(prefix)
-        if DEFAULT_USER_AGENT.startswith(prefix)
-        else DEFAULT_USER_AGENT
-    )
+    return __version__
 
 
 def provider_catalog_payload() -> dict[str, Any]:

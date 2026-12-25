@@ -281,17 +281,17 @@ def test_confirmed_http_error_prevents_retry_only_for_article_routes(
         HttpTransport,
         provider_request_policy,
     )
-    from tests.support.http_cache import FakeHTTPResponse
+    from tests.support.transport import fake_pool_result, mock_pool_request
 
     transport = HttpTransport(cache_ttl=0, cache_capacity=0)
-    perform = mock.Mock(
-        side_effect=[
-            FakeHTTPResponse(body, URL, status=503),
-            FakeHTTPResponse(b"ok", URL),
-        ]
-    )
     with (
-        mock.patch.object(transport, "_perform_request", perform),
+        mock_pool_request(
+            transport,
+            side_effect=[
+                fake_pool_result(body, URL, status=503),
+                fake_pool_result(b"ok", URL),
+            ],
+        ) as perform,
         mock.patch("paper_fetch.http.retry.time.sleep"),
     ):
 

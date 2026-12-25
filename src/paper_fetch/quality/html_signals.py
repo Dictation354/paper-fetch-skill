@@ -7,13 +7,17 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from re import Pattern
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from bs4 import BeautifulSoup
 
 from ..publisher_identity import extract_doi_from_url, normalize_doi
 from ..utils import normalize_text
 from ._access_dom import article_route_path, iter_access_nodes, observed_article_doi
+
+if TYPE_CHECKING:
+    from ..extraction.html.availability_policy import AvailabilityPolicy
+    from ._structure_scan import StructuredBodyAnalysis
 
 
 def _attr_markers(name: str, value: str) -> tuple[str, str]:
@@ -108,7 +112,6 @@ class TextMarkerSignalSet:
     blocking_rules: tuple[TextMarkerRule, ...] = ()
     strong_rules: tuple[TextMarkerRule, ...] = ()
     soft_rules: tuple[TextMarkerRule, ...] = ()
-    abstract_only_rules: tuple[TextMarkerRule, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -152,33 +155,6 @@ class AvailabilityOverrides:
     selector_blocking_rules: tuple[SelectorBlockingRule, ...] = ()
     text_blocking_rules: tuple[TextBlockingRule, ...] = ()
     empty_shell_rules: tuple[EmptyShellRule, ...] = ()
-
-
-class AvailabilityOverrideState:
-    def __init__(
-        self,
-        *,
-        soup: Any,
-        structure: Any,
-        final_url: str | None = None,
-        metadata: Mapping[str, Any] | None = None,
-        hard_negative_signals: list[str] | None = None,
-        abstract_only_hints: list[str] | None = None,
-        blocking_fallback_signals: list[str] | None = None,
-    ) -> None:
-        self.soup = soup
-        self.structure = structure
-        self.final_url = final_url
-        self.metadata = metadata
-        self.hard_negative_signals = (
-            [] if hard_negative_signals is None else hard_negative_signals
-        )
-        self.abstract_only_hints = (
-            [] if abstract_only_hints is None else abstract_only_hints
-        )
-        self.blocking_fallback_signals = (
-            [] if blocking_fallback_signals is None else blocking_fallback_signals
-        )
 
 
 @dataclass(frozen=True)
@@ -418,21 +394,6 @@ def dedupe_signals(values: list[str]) -> list[str]:
     return list(dict.fromkeys(value for value in values if value))
 
 
-def default_positive_signals(
-    html_text: str,
-) -> tuple[list[str], list[str], list[str]]:
-    strong: list[str] = []
-    soft: list[str] = []
-    lowered = html_text.lower()
-    if any(marker in lowered for marker in HTML_STRONG_FULLTEXT_MARKERS):
-        strong.append("article_body_marker")
-    if any(marker in lowered for marker in HTML_STRUCTURE_MARKERS):
-        soft.append("article_body_structure_marker")
-    if "<article" in lowered:
-        soft.append("article_tag_present")
-    return dedupe_signals(strong), dedupe_signals(soft), []
-
-
 def _datalayer_rule_value(value: str) -> str:
     return normalize_text(value).lower()
 
@@ -469,28 +430,6 @@ def evaluate_datalayer_blocking_signals(
     return _evaluate_datalayer_rules(datalayer, signal_set.blocking_rules)
 
 
-def evaluate_datalayer_positive_signals(
-    html: str | BeautifulSoup, signal_set: DatalayerSignalSet, *, doi: str = ""
-) -> tuple[list[str], list[str], list[str]]:
-    strong: list[str] = []
-    soft: list[str] = []
-    abstract_only: list[str] = []
-    datalayer = load_provider_datalayer(html, signal_set.schema, doi=doi)
-    if datalayer is None:
-        return strong, soft, abstract_only
-    strong.extend(_evaluate_datalayer_rules(datalayer, signal_set.strong_rules))
-    soft.extend(_evaluate_datalayer_rules(datalayer, signal_set.soft_rules))
-    abstract_only.extend(
-        _evaluate_datalayer_rules(datalayer, signal_set.abstract_only_rules)
-    )
-    soft.extend(
-        token
-        for field_name, token in signal_set.presence_rules
-        if datalayer.text(field_name)
-    )
-    return dedupe_signals(strong), dedupe_signals(soft), dedupe_signals(abstract_only)
-
-
 def _matches_text_marker_rule(
     lowered: str, rule: TextMarkerRule, access_text: str | None
 ) -> bool:
@@ -513,9 +452,8 @@ def _matches_text_marker_rule(
 
 
 def _evaluate_text_marker_rules(
-    html_text: str, rules: tuple[TextMarkerRule, ...], *, access_text: str | None = None
+    lowered: str, rules: tuple[TextMarkerRule, ...], *, access_text: str | None = None
 ) -> list[str]:
-    lowered = normalize_text(html_text).lower()
     return dedupe_signals(
         [
             rule.token
@@ -529,73 +467,114 @@ def evaluate_text_marker_blocking_signals(
     html_text: str, signal_set: TextMarkerSignalSet, *, access_text: str | None = None
 ) -> list[str]:
     return _evaluate_text_marker_rules(
-        html_text, signal_set.blocking_rules, access_text=access_text
+        normalize_text(html_text).lower(),
+        signal_set.blocking_rules,
+        access_text=access_text,
     )
 
 
-def evaluate_text_marker_positive_signals(
-    html_text: str, signal_set: TextMarkerSignalSet
-) -> tuple[list[str], list[str], list[str]]:
-    strong, soft, abstract_only = default_positive_signals(html_text)
-    strong.extend(_evaluate_text_marker_rules(html_text, signal_set.strong_rules))
-    soft.extend(_evaluate_text_marker_rules(html_text, signal_set.soft_rules))
-    abstract_only.extend(
-        _evaluate_text_marker_rules(html_text, signal_set.abstract_only_rules)
+def _empty_shell_signals(
+    soup: BeautifulSoup, rules: tuple[EmptyShellRule, ...]
+) -> list[str]:
+    signals = []
+    for rule in rules:
+        node = soup.select_one(rule.selector)
+        if node is None or normalize_text(node.get_text(" ", strip=True)):
+            continue
+        if not node.select_one(", ".join(rule.body_selectors)):
+            signals.append(rule.token)
+    return signals
+
+
+def evaluate_page_signals(
+    html_text: str,
+    soup: BeautifulSoup,
+    policy: AvailabilityPolicy,
+    *,
+    doi: str,
+    access_text: str,
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Evaluate the original page before the structure scan cleans its container."""
+    strong: list[str] = []
+    soft: list[str] = []
+    abstract_only: list[str] = []
+    blocking: list[str] = []
+    lowered = html_text.lower()
+    if any(marker in lowered for marker in HTML_STRONG_FULLTEXT_MARKERS):
+        strong.append("article_body_marker")
+    if any(marker in lowered for marker in HTML_STRUCTURE_MARKERS):
+        soft.append("article_body_structure_marker")
+    if "<article" in lowered:
+        soft.append("article_tag_present")
+
+    rules = policy.datalayer_signal_set
+    if rules is not None:
+        layer = load_provider_datalayer(soup, rules.schema, doi=doi)
+        if layer is not None:
+            strong.extend(_evaluate_datalayer_rules(layer, rules.strong_rules))
+            soft.extend(_evaluate_datalayer_rules(layer, rules.soft_rules))
+            soft.extend(
+                token for name, token in rules.presence_rules if layer.text(name)
+            )
+            abstract_only.extend(
+                _evaluate_datalayer_rules(layer, rules.abstract_only_rules)
+            )
+            blocking.extend(_evaluate_datalayer_rules(layer, rules.blocking_rules))
+
+    markers = policy.text_marker_signal_set
+    if markers is not None:
+        normalized = normalize_text(html_text).lower()
+        strong.extend(_evaluate_text_marker_rules(normalized, markers.strong_rules))
+        soft.extend(_evaluate_text_marker_rules(normalized, markers.soft_rules))
+        blocking.extend(
+            _evaluate_text_marker_rules(
+                normalized, markers.blocking_rules, access_text=access_text
+            )
+        )
+    if policy.overrides is not None:
+        blocking.extend(_empty_shell_signals(soup, policy.overrides.empty_shell_rules))
+    return (
+        dedupe_signals(strong),
+        dedupe_signals(soft),
+        abstract_only,
+        dedupe_signals(blocking),
     )
-    return dedupe_signals(strong), dedupe_signals(soft), dedupe_signals(abstract_only)
 
 
 def apply_availability_overrides(
-    state: AvailabilityOverrideState, overrides: AvailabilityOverrides
+    soup: BeautifulSoup,
+    structure: StructuredBodyAnalysis,
+    overrides: AvailabilityOverrides | None,
 ) -> None:
-    for selector_flag_rule in overrides.selector_flags:
-        if state.soup.select_one(selector_flag_rule.selector):
-            setattr(state.structure, selector_flag_rule.field, selector_flag_rule.value)
-    for canonical_url_rule in overrides.canonical_url_rules:
-        canonical_node = state.soup.select_one("link[rel='canonical']")
-        canonical_url = normalize_text(
-            str((getattr(canonical_node, "attrs", None) or {}).get("href") or "")
-        )
-        if (
-            article_route_path(canonical_url).startswith(canonical_url_rule.substring)
-            and state.abstract_only_hints is not None
-            and state.blocking_fallback_signals is not None
-        ):
-            state.abstract_only_hints.append(canonical_url_rule.token)
-            state.blocking_fallback_signals.append(canonical_url_rule.token)
-    for selector_blocking_rule in overrides.selector_blocking_rules:
-        if selector_blocking_rule.require_structure_field_false and getattr(
-            state.structure, selector_blocking_rule.require_structure_field_false, False
+    if overrides is None:
+        return
+    blocking = structure.provider_blocking_fallback_signals
+    for rule in overrides.selector_flags:
+        if soup.select_one(rule.selector):
+            setattr(structure, rule.field, rule.value)
+    for canonical in overrides.canonical_url_rules:
+        node = soup.select_one("link[rel='canonical']")
+        url = normalize_text(str(node.get("href") or "")) if node else ""
+        if article_route_path(url).startswith(canonical.substring):
+            structure.provider_abstract_only_hints.append(canonical.token)
+            blocking.append(canonical.token)
+    for selector_rule in overrides.selector_blocking_rules:
+        if selector_rule.require_structure_field_false and getattr(
+            structure, selector_rule.require_structure_field_false, False
         ):
             continue
-        if (
-            state.soup.select_one(selector_blocking_rule.selector)
-            and state.blocking_fallback_signals is not None
-        ):
-            state.blocking_fallback_signals.append(selector_blocking_rule.token)
+        if soup.select_one(selector_rule.selector):
+            blocking.append(selector_rule.token)
     if overrides.text_blocking_rules:
-        page_text = normalize_text(" ".join(state.soup.stripped_strings)).lower()
-        for text_blocking_rule in overrides.text_blocking_rules:
-            if text_blocking_rule.require_structure_field_false and getattr(
-                state.structure, text_blocking_rule.require_structure_field_false, False
+        page_text = normalize_text(" ".join(soup.stripped_strings)).lower()
+        for text_rule in overrides.text_blocking_rules:
+            if text_rule.require_structure_field_false and getattr(
+                structure, text_rule.require_structure_field_false, False
             ):
                 continue
-            if (
-                normalize_text(text_blocking_rule.substring).lower() in page_text
-                and state.blocking_fallback_signals is not None
-            ):
-                state.blocking_fallback_signals.append(text_blocking_rule.token)
-    for empty_shell_rule in overrides.empty_shell_rules:
-        node = state.soup.select_one(empty_shell_rule.selector)
-        if node is None:
-            continue
-        text = normalize_text(node.get_text(" ", strip=True))
-        if (
-            not text
-            and not bool(node.select(", ".join(empty_shell_rule.body_selectors)))
-            and state.blocking_fallback_signals is not None
-        ):
-            state.blocking_fallback_signals.append(empty_shell_rule.token)
+            if normalize_text(text_rule.substring).lower() in page_text:
+                blocking.append(text_rule.token)
+    blocking.extend(_empty_shell_signals(soup, overrides.empty_shell_rules))
 
 
 def looks_like_abstract_redirect(

@@ -41,7 +41,6 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 IOP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_iop_html.extract_authors,
-    scoped_asset_extractor=_iop_html.extract_scoped_html_assets,
     policy=BrowserWorkflowPolicy(
         blocked_resource_types=("image", "font", "media"),
     ),
@@ -474,6 +473,8 @@ def _activate_directory_attachment(page, link, remaining_ms):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_iop_html.extract_source_markdown,
+        scoped_asset_extractor=_iop_html.extract_scoped_html_assets,
         body_selectors=(
             "[itemprop='articleBody']",
             "[property='articleBody']",

@@ -31,9 +31,7 @@ from ...quality.html_availability import (
     HtmlContainerSelectionPolicy,
 )
 from ...utils import normalize_text
-from .._atypon_browser_workflow_profiles import (
-    publisher_profile as _publisher_profile,
-)
+from .._registry import browser_page_policy
 
 CONTENT_ABSTRACT_SELECTORS = (
     "#abstracts",
@@ -68,7 +66,7 @@ CONTENT_AVAILABILITY_SELECTORS = (
 
 
 def _container_selection_policy(publisher: str) -> HtmlContainerSelectionPolicy:
-    profile = _publisher_profile(publisher)
+    profile = browser_page_policy(publisher)
     return HtmlContainerSelectionPolicy(
         score_profile=HTML_CONTAINER_SCORE_BROWSER_WORKFLOW,
         fallback_tags=HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS,

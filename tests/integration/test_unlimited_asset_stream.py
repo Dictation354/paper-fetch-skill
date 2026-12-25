@@ -10,7 +10,7 @@ from paper_fetch.extraction.html.assets import (
     download_assets,
 )
 from paper_fetch.http import HttpTransport
-from tests.support.asset_budget import _FakeStreamResponse
+from tests.support.transport import fake_pool_result
 
 
 def test_streams_all_files_past_former_limits(tmp_path, monkeypatch):
@@ -26,11 +26,9 @@ def test_streams_all_files_past_former_limits(tmp_path, monkeypatch):
         headers = {"content-type": "application/octet-stream"}
         if index % 2 == 0:
             headers["content-length"] = str(len(files[index]))
-        response = _FakeStreamResponse(files[index], headers=headers)
-        response.url = urls[index]
-        return response
+        return fake_pool_result(files[index], request.full_url, headers=headers)
 
-    monkeypatch.setattr(transport, "_perform_request", respond)
+    monkeypatch.setattr(transport, "_execute_pool_request", respond)
     result = download_assets(
         SUPPLEMENTARY_KIND,
         transport,

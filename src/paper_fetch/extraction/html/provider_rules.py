@@ -316,10 +316,6 @@ def _availability_policy_with_defaults(
         availability,
         name=availability.name or provider_name,
         container_rules=container_rules,
-        site_rule_overrides=availability.site_rule_overrides,
-        datalayer_signal_set=availability.datalayer_signal_set,
-        text_marker_signal_set=availability.text_marker_signal_set,
-        overrides=availability.overrides,
         access_block_text_tokens=(
             availability.access_block_text_tokens or cleanup.access_block_text_tokens
         ),

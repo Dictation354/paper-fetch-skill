@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
-from paper_fetch.providers._atypon_browser_workflow_profiles import publisher_profile
+from paper_fetch.providers._registry import browser_page_policy
 from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
     extract_browser_workflow_asset_html_scopes,
 )
@@ -92,7 +92,7 @@ def test_all_captured_formula_pairs_keep_source_identity_order_and_position():
     body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
         str(soup), source_url, "tandf"
     )
-    assets = publisher_profile("tandf").scoped_asset_extractor(
+    assets = browser_page_policy("tandf").scoped_asset_extractor(
         body_html,
         source_url,
         asset_profile="body",

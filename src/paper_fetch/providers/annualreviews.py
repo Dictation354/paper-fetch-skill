@@ -5,15 +5,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import partial
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ProviderHtmlRules,
 )
-from ..provider_catalog import (
-    host_matches_domain,
-)
+from ..provider_catalog import provider_domain_matches
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..utils import extend_unique, normalize_text
@@ -41,13 +39,6 @@ ANNUALREVIEWS_BROWSER_PROFILE = ProviderBrowserProfile(
 )
 
 
-def _is_annualreviews_url(value: str | None) -> bool:
-    hostname = urlparse(normalize_text(value)).hostname
-    return any(
-        host_matches_domain(hostname, domain) for domain in _PROVIDER_SPEC.domains
-    )
-
-
 class AnnualreviewsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = ANNUALREVIEWS_BROWSER_PROFILE
@@ -56,7 +47,7 @@ class AnnualreviewsClient(BrowserWorkflowClient):
         normalized_doi = normalize_doi(doi)
         candidates: list[str] = []
         landing = normalize_text(str(metadata.get("landing_page_url") or ""))
-        if _is_annualreviews_url(landing):
+        if provider_domain_matches(self.name, urlsplit(landing).hostname):
             extend_unique(candidates, [landing])
         if normalized_doi:
             quoted = quote(normalized_doi, safe="/")

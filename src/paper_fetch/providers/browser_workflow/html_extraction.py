@@ -318,7 +318,6 @@ def _fetch_browser_html_payload(
         "runtime_context": context,
         "options": BrowserHtmlFetchOptions(
             blocked_resource_types=profile.policy.blocked_resource_types or None,
-            empty_script_response_urls=profile.policy.empty_script_response_urls,
             readiness_budget_seconds=BROWSER_BODY_READINESS_SECONDS,
             retain_article_page=(
                 context.asset_profile == "all"

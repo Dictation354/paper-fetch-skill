@@ -24,7 +24,6 @@ from ..extraction.html.provider_rules import (
 )
 from ..failure import FailureDiagnostics
 from ..http import (
-    DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_ACCEPT_HEADER,
     PDF_MIME_TYPE,
     HttpRequestPolicy,
@@ -83,6 +82,7 @@ from .base import (
 from .browser_runtime.profile import profile_path
 from .browser_runtime.types import BrowserRuntimeConfig
 from .browser_workflow import bootstrap as browser_bootstrap
+from .browser_workflow import mathjax
 from .browser_workflow import pdf_fallback as browser_pdf_fallback
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import page_link
@@ -133,10 +133,8 @@ def _fetch_wiley_tdm_pdf_result(
     asset_profile="none",
     asset_output_dir=None,
     expected_identity: Mapping[str, Any] | None = None,
-    timeout: int = DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     context: RuntimeContext | None = None,
 ) -> PdfFetchResult:
-    del timeout
     maximum_pdf_bytes = pdf_max_bytes()
     route_policy = provider_request_policy(
         "wiley",
@@ -710,6 +708,11 @@ class WileyClient(BrowserWorkflowClient):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_wiley_html.extract_source_markdown,
+        prepare_browser_page=mathjax.prepare_browser_page,
+        refine_selected_container=_wiley_html.refine_selected_container,
+        extract_asset_html_scopes=_wiley_html.extract_asset_html_scopes,
+        scoped_asset_extractor=_wiley_html.extract_scoped_html_assets,
         body_selectors=(
             ".article-section__content.en.main",
             "section.article-section__content",

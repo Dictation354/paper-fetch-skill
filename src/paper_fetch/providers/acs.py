@@ -63,6 +63,10 @@ class AcsClient(BrowserWorkflowClient):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_acs_html.extract_source_markdown,
+        refine_selected_container=_acs_html.refine_selected_container,
+        extract_asset_html_scopes=_acs_html.extract_asset_html_scopes,
+        scoped_asset_extractor=_acs_html.scoped_asset_extractor,
         body_selectors=(".article-body", ".widget-ArticleFulltext"),
     ),
     browser_asset_policy=BrowserAssetPolicy(click_supplements="during_body"),

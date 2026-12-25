@@ -33,7 +33,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 `ProviderRenderPolicy.rewrite_asset_links` 默认为 `None`，沿用通用资产链接匹配。需要精确对象身份的 provider 可提供 `(markdown_text, assets, doi) -> str` 函数，在现有 builder 内直接改写；PLOS 以论文 DOI 和对象 ID 绑定本地路径或官方远程 URL。该 callable 不进入公开序列化结果。
 
-使用 Atypon 浏览器流程的 provider 通过 `PublisherProfile.extract_source_markdown` 接入正文提取，或在 client 中实现 `extract_markdown`。在出版社的结构化提取入口调用其专属 DOM 处理，例如 IOP 的公式归一化和 Science 的表格渲染。补充材料由 provider 显式切出 scope，再复用共享资产解析器；Science/PNAS 使用已有 `asset_scopes.extract_body_and_supplementary_html`。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
+使用 Atypon 浏览器流程的 provider 在自己的 `PROVIDER_BUNDLE.browser_page_policy` 中声明 `extract_source_markdown`，也可在客户端实现 `extract_markdown`。容器修正、正文与附件区域选择、区域内资产提取分别用 `refine_selected_container`、`extract_asset_html_scopes` 和 `scoped_asset_extractor`。页面准备使用 `prepare_browser_page`。只注册本站需要的回调。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
 
 在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
 

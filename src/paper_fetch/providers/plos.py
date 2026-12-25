@@ -23,7 +23,6 @@ from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderHtmlRules
 from ..failure import FailureDiagnostics
 from ..http import (
-    PDF_MIME_TYPE,
     HttpRequestPolicy,
     HttpTransport,
     RequestFailure,
@@ -53,19 +52,10 @@ from ._definitions import PROVIDER_DEFINITIONS
 from ._jats_body import JatsExtraction, assess_jats_body_availability
 from ._payloads import (
     build_provider_payload,
+    fetch_jats_pdf_fallback,
     pdf_fallback_artifacts,
     xml_article_from_payload,
 )
-from ._pdf_common import (
-    PdfFetchFailure,
-    default_pdf_headers,
-    pdf_asset_output_dir,
-    pdf_asset_profile_from_context,
-    pdf_fetch_result_assets,
-    pdf_fetch_result_warnings,
-)
-from ._pdf_http import fetch_pdf_over_http
-from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle, ProviderRenderPolicy
 from .base import (
     ProviderClient,
@@ -682,61 +672,16 @@ class PlosClient(ProviderClient):
             templates=provider_pdf_path_templates("plos"),
             journal_path=journal_path,
         )
-        effective_asset_profile = pdf_asset_profile_from_context(context)
-        try:
-            pdf_result = fetch_pdf_over_http(
-                self.transport,
-                [candidate],
-                headers=default_pdf_headers(self.user_agent, referer=candidate),
-                asset_profile=effective_asset_profile,
-                asset_output_dir=pdf_asset_output_dir(
-                    context, asset_profile=effective_asset_profile, doi=doi
-                ),
-                allow_pdf_only=True,
-                request=PdfRequestContext.for_http(
-                    "plos",
-                    runtime=context,
-                    expected_identity={
-                        "doi": doi,
-                        "title": metadata.get("title"),
-                    },
-                ),
-            )
-        except PdfFetchFailure as exc:
-            propagate_paywall(exc)
-            raise ProviderFailure(NO_RESULT, exc.message) from exc
-
-        article_metadata = dict(metadata)
-        article_metadata.setdefault("doi", normalize_doi(doi) or doi)
-        return build_provider_payload(
-            provider=self.name,
-            route_kind=PDF_FALLBACK,
-            route_name="direct_pdf",
-            source_url=pdf_result.final_url or pdf_result.source_url or candidate,
-            content_type=PDF_MIME_TYPE,
-            body=pdf_result.pdf_bytes,
-            markdown_text=pdf_result.markdown_text,
-            merged_metadata=article_metadata,
-            diagnostics={
-                "route_discovery": {
-                    "reason": discovery_reason,
-                    "journal_path": journal_path,
-                },
-                PDF_FALLBACK: {"candidates": [candidate]},
-            },
-            reason="Downloaded full text from the PLOS printable PDF fallback after XML was not usable.",
-            suggested_filename=pdf_result.suggested_filename,
-            extracted_assets=pdf_fetch_result_assets(pdf_result),
-            html_failure_message=xml_failure_message,
-            warnings=[
-                *pdf_fetch_result_warnings(pdf_result),
-                f"PLOS XML route was not usable ({xml_failure_message}); used printable PDF fallback.",
-            ],
-            trace_events=[
-                fulltext_event(self.name, "fail", route="xml"),
-                fulltext_event(self.name, "ok", route=PDF_FALLBACK),
-            ],
-            needs_local_copy=True,
+        return fetch_jats_pdf_fallback(
+            self,
+            doi,
+            metadata,
+            candidate=candidate,
+            referer=candidate,
+            discovery={"reason": discovery_reason, "journal_path": journal_path},
+            xml_failure_message=xml_failure_message,
+            pdf_label="printable PDF fallback",
+            context=context,
         )
 
     def fetch_raw_fulltext(

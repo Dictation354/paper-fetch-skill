@@ -1,14 +1,22 @@
-"""Streaming transport double using the test's recorded response source."""
+"""HTTP pool results and streaming transport doubles for tests."""
 
 from pathlib import Path
+from unittest import mock
 
 from paper_fetch.http import HttpStreamOptions, RequestFailure
+from paper_fetch.http.transport import _PoolCallResult
+from tests.support.http_cache import FakeHTTPResponse
+
+
+def fake_pool_result(body: bytes, url: str, **kwargs) -> _PoolCallResult:
+    return _PoolCallResult(FakeHTTPResponse(body, url, **kwargs), final_url=url)
+
+
+def mock_pool_request(transport, **kwargs):
+    return mock.patch.object(transport, "_execute_pool_request", **kwargs)
 
 
 class RecordedStreamTransport:
-    def _cancellable_sleep(self, seconds):
-        pass
-
     def stream_to_file(self, method, url, destination, *, headers=None, options=None):
         options = options or HttpStreamOptions()
         response = self.request(

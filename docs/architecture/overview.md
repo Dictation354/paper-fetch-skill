@@ -62,6 +62,7 @@
 
 | 原调用或配置 | 迁移方式 |
 | --- | --- |
+| `PublisherProfile`、`ProviderBrowserProfile.scoped_asset_extractor` | 从 `providers._registry.browser_page_policy(name)` 读取页面准备、正文和资产提取回调。各站在自己的 `ProviderBundle` 中显式注册。 |
 | `SessionCacheKey`、`get_cached` | 向 `cached_call` 传入完整元组键。只读查询用 `context.get_session_cache(key)`。需要区分未命中和已缓存的 `None` 时传入独立的 `default` 哨兵。 |
 | `ordered_provider_candidates` | 使用 `ordered_provider_candidate_evidence`，读取每个候选的 `provider`、`signal` 和 `strength`。 |
 | `PdfFallbackStrategy.fetch` | 调用 `fetch_pdf_over_http(transport, urls, request=PdfRequestContext.for_http(...), allow_pdf_only=True, ...)`。仅浏览器导航使用 `seed_urls`。 |

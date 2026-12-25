@@ -240,7 +240,6 @@ def _fetch_browser_index(
             supplementary_index=True,
             retain_article_page=download,
             blocked_resource_types=policy.blocked_resource_types or None,
-            empty_script_response_urls=policy.empty_script_response_urls,
             readiness_budget_seconds=policy.supplementary_index_wait_seconds,
         )
     else:

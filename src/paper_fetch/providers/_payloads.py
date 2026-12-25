@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+from ..http import PDF_MIME_TYPE
 from ..models.schema import Section, SourceKind
 from ..publisher_identity import normalize_doi
-from ..reason_codes import PDF_FALLBACK
+from ..quality.access_boundary import propagate_paywall
+from ..reason_codes import NO_RESULT, PDF_FALLBACK
 from ..tracing import TraceEvent, download_event, fulltext_event
-from ..utils import normalize_text
+from ..utils import normalize_text, provider_display_name
 from .base import (
     ProviderArtifacts,
     ProviderClient,
@@ -17,6 +19,11 @@ from .base import (
     ProviderFailure,
     RawFulltextPayload,
 )
+
+if TYPE_CHECKING:
+    from ..runtime import RuntimeContext
+    from .frontiers import FrontiersClient
+    from .plos import PlosClient
 
 
 def provider_failure_diagnostics(
@@ -75,6 +82,82 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
         content=content,
         warnings=list(warnings or []),
         trace=list(trace_events or []),
+    )
+
+
+def fetch_jats_pdf_fallback(
+    client: FrontiersClient | PlosClient,
+    doi: str,
+    metadata: Mapping[str, Any],
+    *,
+    candidate: str,
+    referer: str,
+    discovery: Mapping[str, Any],
+    xml_failure_message: str,
+    pdf_label: str,
+    context: RuntimeContext | None,
+) -> RawFulltextPayload:
+    from ._pdf_common import (
+        PdfFetchFailure,
+        default_pdf_headers,
+        pdf_asset_output_dir,
+        pdf_asset_profile_from_context,
+        pdf_fetch_result_assets,
+        pdf_fetch_result_warnings,
+    )
+    from ._pdf_http import fetch_pdf_over_http
+    from ._pdf_request import PdfRequestContext
+
+    profile = pdf_asset_profile_from_context(context)
+    try:
+        result = fetch_pdf_over_http(
+            client.transport,
+            [candidate],
+            headers=default_pdf_headers(client.user_agent, referer=referer),
+            asset_profile=profile,
+            asset_output_dir=pdf_asset_output_dir(
+                context, asset_profile=profile, doi=doi
+            ),
+            allow_pdf_only=True,
+            request=PdfRequestContext.for_http(
+                client.name,
+                runtime=context,
+                expected_identity={"doi": doi, "title": metadata.get("title")},
+            ),
+        )
+    except PdfFetchFailure as exc:
+        propagate_paywall(exc)
+        raise ProviderFailure(NO_RESULT, exc.message) from exc
+
+    label = provider_display_name(client.name)
+    article_metadata = dict(metadata)
+    article_metadata.setdefault("doi", normalize_doi(doi) or doi)
+    return build_provider_payload(
+        provider=client.name,
+        route_kind=PDF_FALLBACK,
+        route_name="direct_pdf",
+        source_url=result.final_url or result.source_url or candidate,
+        content_type=PDF_MIME_TYPE,
+        body=result.pdf_bytes,
+        markdown_text=result.markdown_text,
+        merged_metadata=article_metadata,
+        diagnostics={
+            "route_discovery": discovery,
+            PDF_FALLBACK: {"candidates": [candidate]},
+        },
+        reason=f"Downloaded full text from the {label} {pdf_label} after XML was not usable.",
+        suggested_filename=result.suggested_filename,
+        extracted_assets=pdf_fetch_result_assets(result),
+        html_failure_message=xml_failure_message,
+        warnings=[
+            *pdf_fetch_result_warnings(result),
+            f"{label} XML route was not usable ({xml_failure_message}); used {pdf_label}.",
+        ],
+        trace_events=[
+            fulltext_event(client.name, "fail", route="xml"),
+            fulltext_event(client.name, "ok", route=PDF_FALLBACK),
+        ],
+        needs_local_copy=True,
     )
 
 
@@ -185,6 +268,7 @@ def xml_article_from_payload(
 
 __all__ = [
     "build_provider_payload",
+    "fetch_jats_pdf_fallback",
     "pdf_fallback_artifacts",
     "provider_failure_diagnostics",
     "xml_article_from_payload",

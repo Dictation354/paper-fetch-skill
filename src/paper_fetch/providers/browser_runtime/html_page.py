@@ -26,7 +26,7 @@ from ...reason_codes import (
     REDIRECTED_TO_ABSTRACT,
 )
 from ...utils import normalize_text
-from .._atypon_browser_workflow_profiles import publisher_profile
+from .._registry import BrowserPagePolicy
 from ..base import ProviderFailure
 from .context import open_browser_context
 from .navigation import call_browser_operation, navigate_page
@@ -214,12 +214,12 @@ def _main_context_html_snapshot(
 def _prepare_provider_browser_page(
     page: Any,
     *,
-    publisher: str,
+    policy: BrowserPagePolicy,
     timeout_ms: int,
     candidate_trace: dict[str, Any],
     runtime_context: RuntimeContext | None = None,
 ) -> None:
-    prepare_browser_page = publisher_profile(publisher).prepare_browser_page
+    prepare_browser_page = policy.prepare_browser_page
     if prepare_browser_page is None:
         return
     preparation_started = time.monotonic()
@@ -539,13 +539,10 @@ def _install_page_route_filter(
     page: Any,
     *,
     active_blocked_resource_types: set[str],
-    empty_script_response_urls: frozenset[str],
     empty_request: Callable[[str], bool] | None,
     trace: dict[str, Any],
 ) -> Callable[[Any], None] | None:
-    if not (
-        active_blocked_resource_types or empty_script_response_urls or empty_request
-    ):
+    if not (active_blocked_resource_types or empty_request):
         return None
     observed_blocked_resource_types: set[str] = set()
 
@@ -554,23 +551,9 @@ def _install_page_route_filter(
             resource_type = normalize_text(
                 str(route.request.resource_type or "")
             ).lower()
-            request_url = str(route.request.url or "")
-            if resource_type == "script" and request_url in empty_script_response_urls:
-                try:
-                    route.fulfill(
-                        status=200,
-                        content_type="application/javascript",
-                        body="",
-                    )
-                except Exception:
-                    with contextlib.suppress(Exception):
-                        route.continue_()
-                else:
-                    trace["empty_script_response_count"] = (
-                        int(trace.get("empty_script_response_count") or 0) + 1
-                    )
-                return
-            sidebar_metrics = bool(empty_request and empty_request(request_url))
+            sidebar_metrics = bool(
+                empty_request and empty_request(str(route.request.url or ""))
+            )
             if resource_type in active_blocked_resource_types or sidebar_metrics:
                 trace["blocked_request_count"] = (
                     int(trace.get("blocked_request_count") or 0) + 1

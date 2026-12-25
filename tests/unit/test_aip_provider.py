@@ -14,10 +14,7 @@ from paper_fetch.provider_catalog import (
     provider_pdf_path_templates,
 )
 from paper_fetch.providers import _aip_html
-from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    publisher_profile,
-)
-from paper_fetch.providers._registry import provider_bundle
+from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_runtime import types as browser_types
@@ -103,7 +100,6 @@ def test_aip_normal_html_load_retains_seed_with_native_profile(
 
     assert mocked_browser.call_count == 1
     for browser_call in mocked_browser.call_args_list:
-        assert not browser_call.kwargs["options"].empty_script_response_urls
         assert not browser_call.kwargs["options"].blocked_resource_types
         assert not browser_call.kwargs.get("disable_media", False)
     assert "browser_context_seed" not in mocked_browser.call_args_list[0].kwargs
@@ -187,7 +183,6 @@ def test_aip_browser_client_profile_and_author_fallback() -> None:
         "Ada Lovelace",
         "Grace Hopper",
     ]
-    assert not client.profile.policy.empty_script_response_urls
     assert not client.profile.policy.blocked_resource_types
 
 
@@ -233,7 +228,7 @@ def test_aip_asset_extraction_marks_preview_when_official_original_is_absent() -
 
 
 def test_aip_profile_uses_source_sections_and_scoped_assets():
-    profile = publisher_profile("aip")
+    profile = browser_page_policy("aip")
     assert profile.extract_source_markdown is _aip_html.extract_source_markdown
     assert profile.scoped_asset_extractor is _aip_html.scoped_asset_extractor
 

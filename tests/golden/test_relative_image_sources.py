@@ -5,7 +5,7 @@ from urllib.parse import urljoin
 import pytest
 from bs4 import BeautifulSoup
 
-from paper_fetch.providers._atypon_browser_workflow_profiles import publisher_profile
+from paper_fetch.providers._registry import browser_page_policy
 from paper_fetch.providers._springer_assets import extract_figure_assets
 from paper_fetch.providers._springer_markdown import extract_html_payload
 from tests.golden_corpus import build_article_from_fixture
@@ -60,7 +60,7 @@ def test_recorded_relative_images_render_with_the_same_article_origin(doi, path,
             assert len(candidates) == 1
             originals.append((f"Table {number}", candidates.pop()))
     assert len(originals) == count
-    profile = publisher_profile("wiley" if count == 1 else "ams")
+    profile = browser_page_policy("wiley" if count == 1 else "ams")
     assets_before = profile.scoped_asset_extractor(
         body.decode(), record["final_url"], asset_profile="body"
     )

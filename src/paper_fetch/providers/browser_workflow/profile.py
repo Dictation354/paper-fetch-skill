@@ -38,7 +38,6 @@ class BrowserWorkflowPolicy:
 
     supplementary_index_wait_seconds: float | None = None
     blocked_resource_types: frozenset[str] | tuple[str, ...] = frozenset()
-    empty_script_response_urls: frozenset[str] | tuple[str, ...] = frozenset()
     retry_incomplete_html_candidates: bool = False
     direct_figure_page_fallback: bool = False
     figure_page_discovery: bool = True
@@ -54,15 +53,6 @@ class BrowserWorkflowPolicy:
                 if str(item).strip()
             ),
         )
-        object.__setattr__(
-            self,
-            "empty_script_response_urls",
-            frozenset(
-                str(item).strip()
-                for item in self.empty_script_response_urls
-                if str(item).strip()
-            ),
-        )
 
 
 DEFAULT_BROWSER_WORKFLOW_POLICY = BrowserWorkflowPolicy()
@@ -74,7 +64,6 @@ class ProviderBrowserProfile:
     fallback_author_extractor: Callable[[str], list[str]] | None
     html_readiness: BrowserHtmlReadiness | None = None
     policy: BrowserWorkflowPolicy = DEFAULT_BROWSER_WORKFLOW_POLICY
-    scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
 
 
 def supplementary_browser_budget(

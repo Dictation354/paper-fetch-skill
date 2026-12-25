@@ -38,7 +38,6 @@ from ._container_cleanup import (
     select_container,
 )
 from .html_signals import (
-    AvailabilityOverrideState,
     apply_availability_overrides,
     dedupe_signals,
 )
@@ -105,7 +104,6 @@ class StructuredBodyAnalysis:
     body_run_char_count: int = 0
     body_paragraph_count: int = 0
     access_gate_markers: list[str] = field(default_factory=list)
-    provider_hard_negative_signals: list[str] = field(default_factory=list)
     provider_abstract_only_hints: list[str] = field(default_factory=list)
     provider_blocking_fallback_signals: list[str] = field(default_factory=list)
 
@@ -116,7 +114,6 @@ class DomStructureScanInput:
     provider: str | None = None
     title: str | None = None
     metadata: Mapping[str, Any] | None = None
-    final_url: str | None = None
     article_type: str | None = None
 
 
@@ -238,35 +235,6 @@ def _substantive_article_container(container: Tag) -> bool:
     )
 
 
-def _apply_availability_override_policy(
-    *,
-    provider: str | None,
-    soup: BeautifulSoup,
-    analysis: StructuredBodyAnalysis,
-    final_url: str | None,
-    metadata: Mapping[str, Any] | None,
-) -> None:
-    policy = availability_rules_for_provider(provider)
-    if policy.overrides is None:
-        return
-    state = AvailabilityOverrideState(
-        final_url=final_url,
-        metadata=metadata,
-        soup=soup,
-        structure=analysis,
-    )
-    apply_availability_overrides(state, policy.overrides)
-    analysis.provider_hard_negative_signals = dedupe_signals(
-        state.hard_negative_signals or []
-    )
-    analysis.provider_abstract_only_hints = dedupe_signals(
-        state.abstract_only_hints or []
-    )
-    analysis.provider_blocking_fallback_signals = dedupe_signals(
-        state.blocking_fallback_signals or []
-    )
-
-
 class _SectionStructureScanner:
     """Shared state-machine driver for HTML and Markdown block streams."""
 
@@ -327,15 +295,10 @@ def scan_dom_structure(
     analysis = StructuredBodyAnalysis(
         narrative_article_type=is_narrative_article_type(resolved_article_type)
     )
+    overrides = availability_rules_for_provider(provider).overrides
     container = select_container(soup, provider)
     if container is None:
-        _apply_availability_override_policy(
-            provider=provider,
-            soup=soup,
-            analysis=analysis,
-            final_url=scan_input.final_url,
-            metadata=scan_input.metadata,
-        )
+        apply_availability_overrides(soup, analysis, overrides)
         return DomStructureScanResult(analysis, None, None)
 
     clean_container(container, provider)
@@ -381,13 +344,7 @@ def scan_dom_structure(
             scanner.advance(text, category, is_heading=False)
 
     scanner.finalize()
-    _apply_availability_override_policy(
-        provider=provider,
-        soup=soup,
-        analysis=analysis,
-        final_url=scan_input.final_url,
-        metadata=scan_input.metadata,
-    )
+    apply_availability_overrides(soup, analysis, overrides)
     return DomStructureScanResult(
         analysis=analysis,
         container_evidence=container_evidence,

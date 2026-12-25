@@ -34,6 +34,7 @@ from paper_fetch.extraction.html.assets.state import (
 )
 from paper_fetch.http import HttpRequestPolicy, HttpStreamOptions, HttpTransport
 from paper_fetch.http.errors import RequestFailure
+from paper_fetch.http.transport import _PoolCallResult
 from paper_fetch.image_tools import SourceImagePathConversion
 from paper_fetch.providers import (
     _arxiv_source_archive,
@@ -60,8 +61,8 @@ def _transport_with_response(
     transport = HttpTransport(max_response_bytes=max_response_bytes)
     monkeypatch.setattr(
         transport,
-        "_perform_request",
-        lambda _request, *, timeout: response,
+        "_execute_pool_request",
+        lambda _request, *, timeout: _PoolCallResult(response, response.url),
     )
     return transport
 
@@ -477,20 +478,21 @@ def test_compressed_length_budget_failure_cancels_pending_asset_work(
     request_count = 0
     request_lock = threading.Lock()
 
-    def oversized_gzip(_request: object, *, timeout: int) -> _FakeStreamResponse:
+    def oversized_gzip(_request: object, *, timeout: float) -> _PoolCallResult:
         del timeout
         nonlocal request_count
         with request_lock:
             request_count += 1
-        return _FakeStreamResponse(
+        response = _FakeStreamResponse(
             b"123456789",
             headers={
                 "content-encoding": "gzip",
                 "content-length": "9",
             },
         )
+        return _PoolCallResult(response, response.url)
 
-    monkeypatch.setattr(transport, "_perform_request", oversized_gzip)
+    monkeypatch.setattr(transport, "_execute_pool_request", oversized_gzip)
     budget = AssetBudget(
         max_files=10,
         max_bytes_per_asset=8,
@@ -544,12 +546,12 @@ def test_stream_retry_count_is_not_multiplied_by_transport_layer(
     transport = HttpTransport(max_response_bytes=16)
     attempts = 0
 
-    def fail(_request: object, *, timeout: int) -> _FakeStreamResponse:
+    def fail(_request: object, *, timeout: float) -> _PoolCallResult:
         nonlocal attempts
         attempts += 1
         raise TimeoutError("timed out")
 
-    monkeypatch.setattr(transport, "_perform_request", fail)
+    monkeypatch.setattr(transport, "_execute_pool_request", fail)
     monkeypatch.setattr(
         "paper_fetch.extraction.html.assets.streaming._cancellable_retry_sleep",
         lambda _seconds, **_kwargs: 0.0,
@@ -592,11 +594,12 @@ def test_partial_body_retry_uses_fresh_staging_and_rolls_back_bytes(
     staging_paths: list[Path] = []
     original_stream_to_file = transport.stream_to_file
 
-    def perform(_request: object, *, timeout: int) -> _FakeStreamResponse:
+    def perform(_request: object, *, timeout: float) -> _PoolCallResult:
         del timeout
         nonlocal request_count
         request_count += 1
-        return responses.pop(0)
+        response = responses.pop(0)
+        return _PoolCallResult(response, response.url)
 
     def record_stream(
         method: str,
@@ -607,7 +610,7 @@ def test_partial_body_retry_uses_fresh_staging_and_rolls_back_bytes(
         staging_paths.append(destination)
         return original_stream_to_file(method, url, destination, **kwargs)
 
-    monkeypatch.setattr(transport, "_perform_request", perform)
+    monkeypatch.setattr(transport, "_execute_pool_request", perform)
     monkeypatch.setattr(transport, "stream_to_file", record_stream)
     monkeypatch.setattr(
         "paper_fetch.extraction.html.assets.streaming._cancellable_retry_sleep",
@@ -910,8 +913,10 @@ def test_stream_rejects_truncated_gzip_and_preserves_existing_destination(
     fresh_response = _FakeStreamResponse(b"new")
     monkeypatch.setattr(
         transport,
-        "_perform_request",
-        lambda _request, *, timeout: fresh_response,
+        "_execute_pool_request",
+        lambda _request, *, timeout: _PoolCallResult(
+            fresh_response, fresh_response.url
+        ),
     )
     with pytest.raises(FileExistsError):
         transport.stream_to_file(
@@ -947,14 +952,14 @@ def test_stream_retries_before_body_with_one_final_budget_accounting(
     successful = _FakeStreamResponse(b"payload", headers={"content-length": "7"})
     attempts: list[object] = [first_result, successful]
 
-    def perform(_request: object, *, timeout: int) -> _FakeStreamResponse:
+    def perform(_request: object, *, timeout: float) -> _PoolCallResult:
         result = attempts.pop(0)
         if isinstance(result, BaseException):
             raise result
-        return result
+        return _PoolCallResult(result, result.url)
 
-    monkeypatch.setattr(transport, "_perform_request", perform)
-    monkeypatch.setattr(transport, "_cancellable_sleep", lambda _seconds: None)
+    monkeypatch.setattr(transport, "_execute_pool_request", perform)
+    monkeypatch.setattr(transport._rate_gate, "_sleep", lambda _seconds: None)
     budget = AssetBudget(max_bytes_per_asset=8, max_bytes_total=8)
     destination = tmp_path / "retry.part"
 

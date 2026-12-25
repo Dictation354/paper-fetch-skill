@@ -2194,7 +2194,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
     def test_attachments_obey_shared_bytes_and_file_budgets(self):
         from paper_fetch.asset_budget import AssetBudget
         from paper_fetch.http import HttpTransport
-        from tests.support.asset_budget import _FakeStreamResponse
+        from tests.support.transport import fake_pool_result, mock_pool_request
 
         arxiv_id = "2605.06663v1"
         for budget, code in (
@@ -2216,10 +2216,9 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                 transport = _html_transport(arxiv_id, extra_responses=responses)
                 client = replay_client(transport, {})
                 streaming = HttpTransport()
-                response = _FakeStreamResponse(
-                    b"%PDF-1.4\n%%EOF", headers={"content-type": "application/pdf"}
+                pdf = fake_pool_result(
+                    b"%PDF-1.4\n%%EOF", url, headers={"content-type": "application/pdf"}
                 )
-                response.url = url
                 with (
                     RuntimeContext(
                         env={}, download_dir=Path(tmpdir), asset_budget=budget
@@ -2228,9 +2227,7 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                         "paper_fetch.providers.arxiv.download_arxiv_html_figure_assets",
                         return_value={"assets": [], "asset_failures": []},
                     ),
-                    mock.patch.object(
-                        streaming, "_perform_request", return_value=response
-                    ),
+                    mock_pool_request(streaming, return_value=pdf),
                     mock.patch.object(
                         transport,
                         "stream_to_file",

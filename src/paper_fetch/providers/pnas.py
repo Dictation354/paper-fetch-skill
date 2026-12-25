@@ -93,6 +93,9 @@ PROVIDER_BUNDLE = ProviderBundle(
         small_formula_images=True,
     ),
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_pnas_html.extract_source_markdown,
+        extract_asset_html_scopes=_pnas_html.extract_asset_html_scopes,
+        scoped_asset_extractor=_pnas_html.scoped_asset_extractor,
         body_selectors=(
             "#bodymatter [data-extent='bodymatter'][property='articleBody']",
             "#bodymatter [property='articleBody']",

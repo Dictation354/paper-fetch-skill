@@ -70,6 +70,11 @@ class BrowserPagePolicy:
     finish_http_review: Callable[..., tuple[Any, list[str]]] | None = None
     document_hosts: tuple[str, ...] = ()
     document_matches: Callable[[str, str, str, str], bool] | None = None
+    prepare_browser_page: Callable[..., Mapping[str, Any] | None] | None = None
+    refine_selected_container: Callable[..., Any] | None = None
+    extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
+    extract_asset_html_scopes: Callable[..., tuple[str, str]] | None = None
+    scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
 
 
 class PreviewAssetAnnotator(Protocol):

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import asdict
 from typing import Any
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlsplit
 
 from ..extraction.html.assets import filter_assets_for_profile
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -15,9 +15,7 @@ from ..extraction.html.provider_rules import (
     ProviderHtmlRules,
 )
 from ..models.schema import AssetProfile
-from ..provider_catalog import (
-    host_matches_domain,
-)
+from ..provider_catalog import provider_domain_matches
 from ..publisher_identity import normalize_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
@@ -47,13 +45,6 @@ ROYAL_SOCIETY_BROWSER_PROFILE = ProviderBrowserProfile(
 )
 
 
-def _is_royal_society_url(value: str | None) -> bool:
-    hostname = urlparse(normalize_text(value)).hostname
-    return any(
-        host_matches_domain(hostname, domain) for domain in _PROVIDER_SPEC.domains
-    )
-
-
 class RoyalsocietypublishingClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = ROYAL_SOCIETY_BROWSER_PROFILE
@@ -62,7 +53,7 @@ class RoyalsocietypublishingClient(BrowserWorkflowClient):
         normalized_doi = normalize_doi(doi)
         candidates: list[str] = []
         landing = normalize_text(str(metadata.get("landing_page_url") or ""))
-        if _is_royal_society_url(landing):
+        if provider_domain_matches(self.name, urlsplit(landing).hostname):
             extend_unique(candidates, [landing])
         if normalized_doi:
             quoted = quote(normalized_doi, safe="/")
@@ -82,7 +73,7 @@ class RoyalsocietypublishingClient(BrowserWorkflowClient):
         landing = normalize_text(str(metadata.get("landing_page_url") or ""))
         source_url = (
             landing
-            if _is_royal_society_url(landing)
+            if provider_domain_matches(self.name, urlsplit(landing).hostname)
             else royal_html.direct_article_url(normalized_doi)
         )
         return build_direct_pdf_candidates(

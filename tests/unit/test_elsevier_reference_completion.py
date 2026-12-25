@@ -17,7 +17,7 @@ from paper_fetch.providers.elsevier import ElsevierClient
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from paper_fetch.workflow.session_cache import CROSSREF_METADATA_KEY
-from tests.support.http_cache import FakeHTTPResponse
+from tests.support.transport import fake_pool_result, mock_pool_request
 from tests.support.workflow_acceptance import _envelope
 
 DOI = "10.1016/example"
@@ -176,17 +176,14 @@ def test_reference_retry_wait_stops_at_outer_deadline(monkeypatch):
         context.deadline_monotonic = now + 1.2
         transport = HttpTransport()
         try:
-            send = Mock(
-                return_value=FakeHTTPResponse(
-                    b"{}",
-                    url,
-                    status=429,
-                    headers={"Retry-After": "5"},
-                )
+            result = fake_pool_result(
+                b"{}", url, status=429, headers={"Retry-After": "5"}
             )
-            monkeypatch.setattr(transport, "_perform_request", send)
             bounded = completion._RequestTransport(transport, context)
-            with pytest.raises(completion._ReferenceDeadlineExceeded):
+            with (
+                mock_pool_request(transport, return_value=result) as send,
+                pytest.raises(completion._ReferenceDeadlineExceeded),
+            ):
                 bounded.request(
                     "GET",
                     url,

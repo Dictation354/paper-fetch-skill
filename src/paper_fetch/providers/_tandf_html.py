@@ -50,9 +50,7 @@ from ._tandf_dom import (
     tandf_asset_body_container,
     tandf_before_block_normalization,
 )
-from ._tandf_dom import refine_selected_container as refine_selected_container
 from ._tandf_page import _hydrate_tandf_figure_originals
-from ._tandf_page import prepare_browser_page as prepare_browser_page
 from ._tandf_tables import (
     _hydrate_tandf_embedded_tables,
 )

@@ -323,7 +323,6 @@ class _EffectiveRequestConfig:
 @dataclass(frozen=True)
 class _AttemptSuccessContext:
     pool_result: _PoolCallResult
-    response_url: str
     headers_map: dict[str, str]
     status_code: int
     attempt: int
@@ -366,7 +365,7 @@ class HttpTransport:
         self._rate_gate = RequestRateGate(
             per_host_concurrency=self.per_host_concurrency,
             clock=lambda: time.monotonic(),
-            sleep=lambda seconds: self._cancellable_sleep(seconds),
+            sleep=self.sleep_with_cancel,
             has_cancel_hooks=lambda: (
                 self._cancel_check is not None
                 or request_cancel_check.get() is not None
@@ -432,9 +431,6 @@ class HttpTransport:
             if remaining <= 0:
                 return
             time.sleep(min(remaining, self._remaining_request_time(), 0.1))
-
-    def _cancellable_sleep(self, seconds: float) -> None:
-        self.sleep_with_cancel(seconds)
 
     def _wait_for_rate_slot(
         self,
@@ -719,23 +715,6 @@ class HttpTransport:
             redirects_followed += 1
             current_url = target_url
 
-    def _perform_request(self, request: _PreparedRequest, *, timeout: float) -> Any:
-        return self._execute_pool_request(request, timeout=timeout).response
-
-    def _dispatch_pool_request(
-        self, request: _PreparedRequest, *, timeout: float
-    ) -> _PoolCallResult:
-        if (
-            "_perform_request" not in self.__dict__
-            and type(self)._perform_request is HttpTransport._perform_request
-        ):
-            return self._execute_pool_request(request, timeout=timeout)
-        raw_result = self._perform_request(request, timeout=timeout)
-        if isinstance(raw_result, _PoolCallResult):
-            return raw_result
-        resolved_url = str(getattr(raw_result, "url", None) or request.full_url)
-        return _PoolCallResult(response=raw_result, final_url=resolved_url)
-
     @staticmethod
     def _url_origin(url: str) -> tuple[str, str, int]:
         parsed = urllib.parse.urlsplit(url)
@@ -920,7 +899,7 @@ class HttpTransport:
                 response_reusable = False
                 try:
                     try:
-                        pool_result = self._dispatch_pool_request(
+                        pool_result = self._execute_pool_request(
                             config.prepared, timeout=config.timeout
                         )
                     except _NETWORK_RETRY_EXCEPTIONS as exc:
@@ -943,7 +922,7 @@ class HttpTransport:
                         ) from exc
 
                     response = pool_result.response
-                    response_url = pool_result.final_url or config.url
+                    response_url = pool_result.final_url
                     headers_map = {
                         str(key).lower(): str(value)
                         for key, value in response.headers.items()
@@ -1003,7 +982,6 @@ class HttpTransport:
                         result = on_success(
                             _AttemptSuccessContext(
                                 pool_result=pool_result,
-                                response_url=response_url,
                                 headers_map=headers_map,
                                 status_code=status_code,
                                 attempt=attempt,
@@ -1098,7 +1076,7 @@ class HttpTransport:
             payload = read_bounded_response_body(
                 response,
                 status_code=ctx.status_code,
-                url=ctx.response_url,
+                url=ctx.pool_result.final_url,
                 content_encoding=ctx.headers_map.get("content-encoding"),
                 max_response_bytes=config.response_limit,
                 max_compressed_response_bytes=config.compressed_response_limit,
@@ -1114,7 +1092,7 @@ class HttpTransport:
                 "status_code": ctx.status_code,
                 "headers": ctx.headers_map,
                 "body": payload,
-                "url": redact_url_for_cache(ctx.response_url),
+                "url": redact_url_for_cache(ctx.pool_result.final_url),
             }
             emit_structured_log(
                 logger,
@@ -1175,7 +1153,7 @@ class HttpTransport:
             stats = stream_bounded_response_to_file(
                 destination,
                 request_url=config.url,
-                response_url=ctx.response_url,
+                response_url=ctx.pool_result.final_url,
                 status_code=ctx.status_code,
                 headers_map=ctx.headers_map,
                 response_limit=None
@@ -1193,7 +1171,7 @@ class HttpTransport:
             return {
                 "status_code": ctx.status_code,
                 "headers": ctx.headers_map,
-                "url": redact_url_for_cache(ctx.response_url),
+                "url": redact_url_for_cache(ctx.pool_result.final_url),
                 "staging_path": str(destination),
                 "downloaded_bytes": stats.downloaded_bytes,
                 "body_preview": stats.body_preview,

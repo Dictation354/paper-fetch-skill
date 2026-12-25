@@ -16,6 +16,7 @@ from paper_fetch.config import (
     BROWSER_USER_AGENT_ENV_VAR,
     XDG_DATA_HOME_ENV_VAR,
 )
+from paper_fetch.providers._registry import BrowserPagePolicy
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_runtime import (
     chromium_launcher,
@@ -305,6 +306,7 @@ def test_browser_candidate_uses_native_navigation_without_context_guard(
         publisher="annualreviews",
         config=config,
         wait_seconds=0,
+        readiness=BrowserHtmlReadiness(wait_for_article_body=False),
     )
 
     assert result.final_url == "http://127.0.0.1:8080/internal"
@@ -1172,75 +1174,6 @@ def test_provider_resource_policy_blocks_only_configured_heavy_types(
     assert trace["navigation_count"] == 1
 
 
-def test_exact_script_response_policy_fulfills_only_matching_script(
-    monkeypatch, tmp_path
-) -> None:
-    context = _Context()
-    config = BrowserRuntimeConfig(
-        provider="aip",
-        doi="10.1063/example",
-        artifact_dir=tmp_path,
-        headless=True,
-        user_agent=None,
-    )
-    monkeypatch.setattr(
-        html_page,
-        "open_browser_context",
-        lambda *_args, **_kwargs: (None, context),
-    )
-
-    result = html_fetcher.fetch_browser_html(
-        ["https://pubs.aip.org/article"],
-        publisher="aip",
-        config=config,
-        wait_seconds=0,
-        readiness=BrowserHtmlReadiness(wait_for_article_body=False),
-        options=browser_types.BrowserHtmlFetchOptions(
-            empty_script_response_urls=frozenset({"https://static.adzerk.net/ados.js"})
-        ),
-    )
-
-    target_script = mock.Mock()
-    target_script.request.resource_type = "script"
-    target_script.request.url = "https://static.adzerk.net/ados.js"
-    context.page.route_handler(target_script)
-
-    failed_target_script = mock.Mock()
-    failed_target_script.request.resource_type = "script"
-    failed_target_script.request.url = "https://static.adzerk.net/ados.js"
-    failed_target_script.fulfill.side_effect = RuntimeError("fulfill failed")
-    context.page.route_handler(failed_target_script)
-
-    passthrough_routes = []
-    for resource_type, url in (
-        ("script", "https://static.adzerk.net/other.js"),
-        ("xhr", "https://static.adzerk.net/ados.js"),
-        ("document", "https://static.adzerk.net/ados.js"),
-    ):
-        route = mock.Mock()
-        route.request.resource_type = resource_type
-        route.request.url = url
-        context.page.route_handler(route)
-        passthrough_routes.append(route)
-
-    target_script.fulfill.assert_called_once_with(
-        status=200,
-        content_type="application/javascript",
-        body="",
-    )
-    target_script.continue_.assert_not_called()
-    target_script.abort.assert_not_called()
-    failed_target_script.continue_.assert_called_once()
-    for route in passthrough_routes:
-        route.continue_.assert_called_once()
-        route.fulfill.assert_not_called()
-        route.abort.assert_not_called()
-
-    trace = result.diagnostics["browser_runtime_trace"]
-    assert trace["empty_script_response_count"] == 1
-    assert trace["blocked_request_count"] == 0
-
-
 @pytest.mark.parametrize(("publisher", "budget"), [("pnas", 60.0), ("aip", 60.0)])
 def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     monkeypatch, tmp_path, publisher, budget
@@ -1400,9 +1333,9 @@ def test_chromium_provider_page_preparation_runs_before_html_capture(
         lambda *_args, **_kwargs: (None, context),
     )
     monkeypatch.setattr(
-        html_page,
-        "publisher_profile",
-        lambda _publisher: SimpleNamespace(prepare_browser_page=prepare_browser_page),
+        html_fetcher,
+        "browser_page_policy",
+        lambda _publisher: BrowserPagePolicy(prepare_browser_page=prepare_browser_page),
     )
 
     result = html_fetcher.fetch_browser_html(
@@ -1912,8 +1845,7 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
     monkeypatch.setattr(
         html_page, "open_browser_context", lambda *a, **k: (None, context)
     )
-    profile = AIP_BROWSER_PROFILE
-    html_fetcher.fetch_browser_html(
+    result = html_fetcher.fetch_browser_html(
         ["https://pubs.aip.org/doi/10.1063/example"],
         publisher="aip",
         config=BrowserRuntimeConfig(
@@ -1926,12 +1858,15 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
         wait_seconds=0,
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
         options=browser_types.BrowserHtmlFetchOptions(
-            blocked_resource_types=profile.policy.blocked_resource_types or None,
-            empty_script_response_urls=profile.policy.empty_script_response_urls,
+            blocked_resource_types=AIP_BROWSER_PROFILE.policy.blocked_resource_types
+            or None,
         ),
     )
     assert context.page.route_handler is None
     assert context.route_handler is None
+    assert (
+        result.diagnostics["browser_runtime_trace"]["empty_script_response_count"] == 0
+    )
 
 
 @pytest.mark.parametrize("provider", ["pnas", "science"])

@@ -18,10 +18,7 @@ from paper_fetch.provider_catalog import (
     provider_pdf_path_templates,
 )
 from paper_fetch.providers import _tandf_html, _tandf_page, _tandf_tables
-from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    publisher_profile,
-)
-from paper_fetch.providers._registry import provider_bundle
+from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
     extract_browser_workflow_asset_html_scopes,
 )
@@ -133,7 +130,7 @@ def test_tandf_provider_identity_is_narrow_and_deterministic() -> None:
 
 def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
     client = TandfClient(None, {})
-    profile = publisher_profile("tandf")
+    profile = browser_page_policy("tandf")
     html = """
     <html><head>
       <meta name="citation_author" content="Ada Lovelace" />

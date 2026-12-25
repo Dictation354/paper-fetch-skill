@@ -46,7 +46,6 @@ from ._elsevier_xml_rules import (
 )
 from ._html_references import _reference_doi, _reference_year
 from ._reference_doi import reference_doi
-from .browser_workflow.mathjax import prepare_browser_page as prepare_browser_page
 from .browser_workflow.mathjax import restore_runtime_mathml
 
 BODY_SELECTOR = "#body"

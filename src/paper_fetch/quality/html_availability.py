@@ -89,15 +89,8 @@ from ._structure_scan import (
 )
 from .access_boundary import CONFIRMED_PAYWALL, html_paywall_diagnostics
 from .html_signals import (
-    AvailabilityOverrides,
-    AvailabilityOverrideState,
-    apply_availability_overrides,
     dedupe_signals,
-    default_positive_signals,
-    evaluate_datalayer_blocking_signals,
-    evaluate_datalayer_positive_signals,
-    evaluate_text_marker_blocking_signals,
-    evaluate_text_marker_positive_signals,
+    evaluate_page_signals,
     looks_like_abstract_redirect,
 )
 
@@ -209,67 +202,6 @@ def require_source_html_fulltext(
     raise failure
 
 
-def _evaluate_provider_positive_policy_signals(
-    provider: str | None, html_text: str, soup: BeautifulSoup, doi: str
-) -> tuple[list[str], list[str], list[str]]:
-    policy = availability_rules_for_provider(provider)
-    strong, soft, abstract_only = default_positive_signals(html_text)
-    if policy.datalayer_signal_set is not None:
-        d_strong, d_soft, d_abstract = evaluate_datalayer_positive_signals(
-            soup, policy.datalayer_signal_set, doi=doi
-        )
-        strong.extend(d_strong)
-        soft.extend(d_soft)
-        abstract_only.extend(d_abstract)
-    if policy.text_marker_signal_set is not None:
-        t_strong, t_soft, t_abstract = evaluate_text_marker_positive_signals(
-            html_text, policy.text_marker_signal_set
-        )
-        strong.extend(t_strong)
-        soft.extend(t_soft)
-        abstract_only.extend(t_abstract)
-    return (
-        dedupe_signals(strong),
-        dedupe_signals(soft),
-        dedupe_signals(abstract_only),
-    )
-
-
-def _evaluate_provider_blocking_policy_signals(
-    provider: str | None,
-    html_text: str,
-    *,
-    soup: BeautifulSoup,
-    doi: str,
-    access_text: str,
-) -> list[str]:
-    policy = availability_rules_for_provider(provider)
-    signals: list[str] = []
-    if policy.datalayer_signal_set is not None:
-        signals.extend(
-            evaluate_datalayer_blocking_signals(
-                soup, policy.datalayer_signal_set, doi=doi
-            )
-        )
-    if policy.text_marker_signal_set is not None:
-        signals.extend(
-            evaluate_text_marker_blocking_signals(
-                html_text, policy.text_marker_signal_set, access_text=access_text
-            )
-        )
-    if policy.overrides is not None and policy.overrides.empty_shell_rules:
-        state = AvailabilityOverrideState(
-            soup=soup,
-            structure=StructuredBodyAnalysis(),
-        )
-        apply_availability_overrides(
-            state,
-            AvailabilityOverrides(empty_shell_rules=policy.overrides.empty_shell_rules),
-        )
-        signals.extend(state.blocking_fallback_signals or [])
-    return dedupe_signals(signals)
-
-
 def _dom_access_hints(
     soup: BeautifulSoup,
     *,
@@ -357,17 +289,10 @@ def _collect_page_html_signals(
             for marker in (matched_access_gate_patterns(hit.basis) or [hit.basis])
         ]
     )
-    provider_strong, provider_soft, provider_abstract = (
-        _evaluate_provider_positive_policy_signals(
-            assessment.provider, html_text, page_soup, doi
+    provider_strong, provider_soft, provider_abstract, provider_blocking = (
+        evaluate_page_signals(
+            html_text, page_soup, rules, doi=doi, access_text=" ".join(access_labels)
         )
-    )
-    provider_blocking = _evaluate_provider_blocking_policy_signals(
-        assessment.provider,
-        html_text,
-        soup=page_soup,
-        doi=doi,
-        access_text=" ".join(access_labels),
     )
     dom_hard, dom_abstract, dom_blocking = _dom_access_hints(
         page_soup,
@@ -550,7 +475,6 @@ def _assess_html_input(
                 provider=assessment.provider,
                 title=normalized_title,
                 metadata=assessment.metadata,
-                final_url=assessment.final_url,
                 article_type=page_signals.article_type if reusing_page_soup else None,
             ),
         )
@@ -674,7 +598,6 @@ def _assess_html_input(
         soft_positive_signals.extend(page_signals.provider_soft_signals)
         blocking_fallback_signals.extend(page_signals.provider_blocking_signals)
         hard_negative_signals.extend(page_signals.dom_hard_negative_signals)
-        hard_negative_signals.extend(structure.provider_hard_negative_signals)
         abstract_only_hints.extend(page_signals.dom_abstract_only_hints)
         abstract_only_hints.extend(page_signals.provider_abstract_hints)
         abstract_only_hints.extend(structure.provider_abstract_only_hints)

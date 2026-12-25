@@ -22,6 +22,7 @@ from paper_fetch.http.transport import request_cancel_check
 from paper_fetch.providers import base as provider_base
 from tests.support._logging_support import RecordCaptureHandler
 from tests.support.http_cache import FakeHTTPResponse
+from tests.support.transport import fake_pool_result, mock_pool_request
 
 
 def lower_header_map(headers: dict[str, str]) -> dict[str, str]:
@@ -35,15 +36,14 @@ class HttpTransportCacheTests(unittest.TestCase):
         url = "https://example.test/incomplete"
 
         def incomplete():
-            response = FakeHTTPResponse(b"", url)
-            response.read = mock.Mock(side_effect=IncompleteRead(b"partial", 20))
-            return response
+            result = fake_pool_result(b"", url)
+            result.response.read = mock.Mock(side_effect=IncompleteRead(b"partial", 20))
+            return result
 
         broken = incomplete()
-        with mock.patch.object(
+        with mock_pool_request(
             transport,
-            "_perform_request",
-            side_effect=[broken, FakeHTTPResponse(b"complete", url)],
+            side_effect=[broken, fake_pool_result(b"complete", url)],
         ) as dispatch:
             response = transport.request(
                 "GET",
@@ -54,13 +54,12 @@ class HttpTransportCacheTests(unittest.TestCase):
                 ),
             )
         self.assertEqual(response["body"], b"complete")
-        self.assertTrue(broken.closed and broken.released)
+        self.assertTrue(broken.response.closed and broken.response.released)
         self.assertEqual(dispatch.call_count, 2)
 
         with (
-            mock.patch.object(
+            mock_pool_request(
                 transport,
-                "_perform_request",
                 side_effect=lambda *a, **kw: incomplete(),
             ) as dispatch,
             self.assertRaises(http_module.RequestFailure) as caught,
@@ -129,9 +128,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                     http_module.is_retryable_network_error(error), retryable
                 )
                 with (
-                    mock.patch.object(
-                        transport, "_perform_request", side_effect=error
-                    ) as send,
+                    mock_pool_request(transport, side_effect=error) as send,
                     self.assertRaises(http_module.RequestFailure) as caught,
                 ):
                     transport.request(
@@ -163,20 +160,18 @@ class HttpTransportCacheTests(unittest.TestCase):
             with self.subTest(method=method, status=status):
 
                 def incomplete(*args, status=status, **kwargs):
-                    response = FakeHTTPResponse(
+                    result = fake_pool_result(
                         b"", url, status=status, headers={"Retry-After": "0"}
                     )
-                    response.read = mock.Mock(
+                    result.response.read = mock.Mock(
                         side_effect=urllib3.exceptions.ProtocolError(
                             "Connection broken", IncompleteRead(b"partial")
                         )
                     )
-                    return response
+                    return result
 
                 with (
-                    mock.patch.object(
-                        transport, "_perform_request", side_effect=incomplete
-                    ) as send,
+                    mock_pool_request(transport, side_effect=incomplete) as send,
                     self.assertRaises(http_module.RequestFailure) as caught,
                 ):
                     transport.request(
@@ -227,9 +222,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             first = transport.request(
                 "GET", "https://example.test/article", headers={"Accept": "text/plain"}
             )
@@ -251,15 +246,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(f"ok-{call_count}".encode(), request.full_url)
+            return fake_pool_result(f"ok-{call_count}".encode(), request.full_url)
 
         with mock.patch.object(
             http_cache.time, "monotonic", side_effect=fake_monotonic
         ):
             transport = http_module.HttpTransport(cache_ttl=1, cache_capacity=128)
-            with mock.patch.object(
-                transport, "_perform_request", side_effect=fake_urlopen
-            ):
+            with mock_pool_request(transport, side_effect=fake_urlopen):
                 first = transport.request(
                     "GET",
                     "https://example.test/article",
@@ -292,9 +285,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(request.full_url.encode("utf-8"), request.full_url)
+            return fake_pool_result(request.full_url.encode("utf-8"), request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             transport.request(
                 "GET", "https://example.test/one", headers={"Accept": "text/plain"}
             )
@@ -320,13 +313,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 f'{{"call":{call_count}}}'.encode(),
                 request.full_url,
                 headers={"content-type": "application/json"},
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             first = transport.request(
                 "GET",
                 "https://example.test/article",
@@ -394,13 +387,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 f"body-{call_count}".encode(),
                 request.full_url,
                 headers={"content-type": "text/plain"},
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             first = transport.request(
                 "GET",
                 "https://example.test/article",
@@ -441,10 +434,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         http_logger.setLevel(logging.DEBUG)
 
         try:
-            with mock.patch.object(
+            with mock_pool_request(
                 transport,
-                "_perform_request",
-                return_value=FakeHTTPResponse(
+                return_value=fake_pool_result(
                     b"ok",
                     "https://example.test/article",
                     headers={"content-type": "text/plain"},
@@ -517,10 +509,9 @@ class HttpTransportCacheTests(unittest.TestCase):
             "&X-Goog-Signature=test-signature"
         )
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
-        with mock.patch.object(
+        with mock_pool_request(
             transport,
-            "_perform_request",
-            return_value=FakeHTTPResponse(
+            return_value=fake_pool_result(
                 b"",
                 "https://journals.plos.org/plosone/article/file?id=test",
                 status=302,
@@ -542,13 +533,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
 
         def fake_urlopen(request, timeout=20):
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 b'{"ok":true}',
                 request.full_url,
                 headers={"content-type": "application/json"},
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             transport.request(
                 "GET",
                 "https://example.test/article",
@@ -567,10 +558,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         self,
     ) -> None:
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
-        with mock.patch.object(
+        with mock_pool_request(
             transport,
-            "_perform_request",
-            return_value=FakeHTTPResponse(
+            return_value=fake_pool_result(
                 b"scoped",
                 "https://example.test/article?token=alice",
                 headers={"content-type": "text/plain"},
@@ -597,14 +587,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         ):
             transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=128)
             headers = {"content-type": "text/plain", **response_header}
-            with mock.patch.object(
+            with mock_pool_request(
                 transport,
-                "_perform_request",
                 side_effect=[
-                    FakeHTTPResponse(
+                    fake_pool_result(
                         b"first", "https://example.test/article", headers=headers
                     ),
-                    FakeHTTPResponse(
+                    fake_pool_result(
                         b"second", "https://example.test/article", headers=headers
                     ),
                 ],
@@ -624,15 +613,14 @@ class HttpTransportCacheTests(unittest.TestCase):
             headers.add("set-cookie", "one=secret-one; Path=/")
             headers.add("set-cookie", "two=secret-two; Path=/article")
             responses.append(
-                FakeHTTPResponse(
+                fake_pool_result(
                     body,
                     "https://example.test/article",
-                    headers=headers,  # type: ignore[arg-type]
+                    headers=headers,
                 )
             )
-        with mock.patch.object(
+        with mock_pool_request(
             transport,
-            "_perform_request",
             side_effect=responses,
         ) as request:
             first = transport.request("GET", "https://example.test/article")
@@ -658,13 +646,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 b'{"ok":true}',
                 request.full_url,
                 headers={"content-type": "application/json"},
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             transport.request(
                 "GET",
                 "https://example.test/article",
@@ -694,9 +682,9 @@ class HttpTransportCacheTests(unittest.TestCase):
 
         def fake_urlopen(request, timeout=20):
             captured_headers.append(dict(request.headers))
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             transport.request(
                 "GET", "https://example.test/article", headers={"Accept": "text/plain"}
             )
@@ -716,12 +704,10 @@ class HttpTransportCacheTests(unittest.TestCase):
         http_logger.setLevel(logging.DEBUG)
 
         def fake_urlopen(request, timeout=20):
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
         try:
-            with mock.patch.object(
-                transport, "_perform_request", side_effect=fake_urlopen
-            ):
+            with mock_pool_request(transport, side_effect=fake_urlopen):
                 transport.request(
                     "GET",
                     "https://example.test/article",
@@ -778,9 +764,9 @@ class HttpTransportCacheTests(unittest.TestCase):
 
         def fake_urlopen(request, timeout=20):
             captured_headers.append(dict(request.headers))
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             transport.request(
                 "GET",
                 "https://example.test/article",
@@ -796,13 +782,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         compressed = gzip.compress(b"decompressed body")
 
         def fake_urlopen(request, timeout=20):
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 compressed,
                 request.full_url,
                 headers={"content-type": "text/plain", "content-encoding": "gzip"},
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             response = transport.request(
                 "GET", "https://example.test/article", headers={"Accept": "text/plain"}
             )
@@ -820,13 +806,13 @@ class HttpTransportCacheTests(unittest.TestCase):
         compressed = gzip.compress(b"abcde")
 
         def fake_urlopen(request, timeout=20):
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 compressed,
                 request.full_url,
                 headers={"content-type": "text/plain", "content-encoding": "gzip"},
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with self.assertRaises(http_module.RequestFailure) as context:
                 transport.request(
                     "GET",
@@ -848,7 +834,7 @@ class HttpTransportCacheTests(unittest.TestCase):
         )
 
         def fake_urlopen(request, timeout=20):
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 compressed,
                 request.full_url,
                 headers={
@@ -857,7 +843,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                 },
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with self.assertRaises(http_module.RequestFailure) as context:
                 transport.request(
                     "GET", "https://example.test/article", headers={"Accept": "*/*"}
@@ -875,11 +861,11 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 pdf_body, request.full_url, headers={"content-type": "application/pdf"}
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             transport.request(
                 "GET", "https://example.test/article.pdf", headers={"Accept": "*/*"}
             )
@@ -892,16 +878,16 @@ class HttpTransportCacheTests(unittest.TestCase):
 
     def test_successful_pooled_response_releases_connection(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
-        response = FakeHTTPResponse(b"ok", "https://example.test/article")
+        result = fake_pool_result(b"ok", "https://example.test/article")
 
-        with mock.patch.object(transport, "_perform_request", return_value=response):
+        with mock_pool_request(transport, return_value=result):
             payload = transport.request(
                 "GET", "https://example.test/article", headers={"Accept": "text/plain"}
             )
 
         self.assertEqual(payload["body"], b"ok")
-        self.assertTrue(response.released)
-        self.assertFalse(response.closed)
+        self.assertTrue(result.response.released)
+        self.assertFalse(result.response.closed)
 
     def test_oversized_pooled_response_is_closed_before_returning_pool_slot(
         self,
@@ -909,9 +895,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         transport = http_module.HttpTransport(
             cache_ttl=0, cache_capacity=0, max_response_bytes=4
         )
-        response = FakeHTTPResponse(b"abcde", "https://example.test/article")
+        result = fake_pool_result(b"abcde", "https://example.test/article")
 
-        with mock.patch.object(transport, "_perform_request", return_value=response):
+        with mock_pool_request(transport, return_value=result):
             with self.assertRaises(http_module.RequestFailure):
                 transport.request(
                     "GET",
@@ -919,21 +905,21 @@ class HttpTransportCacheTests(unittest.TestCase):
                     headers={"Accept": "text/plain"},
                 )
 
-        self.assertTrue(response.closed)
-        self.assertTrue(response.released)
+        self.assertTrue(result.response.closed)
+        self.assertTrue(result.response.released)
 
     def test_http_error_response_releases_connection_after_request_failure(
         self,
     ) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
-        response = FakeHTTPResponse(
+        result = fake_pool_result(
             b"server error",
             "https://example.test/article",
             status=503,
             headers={"content-type": "text/plain"},
         )
 
-        with mock.patch.object(transport, "_perform_request", return_value=response):
+        with mock_pool_request(transport, return_value=result):
             with self.assertRaises(http_module.RequestFailure):
                 transport.request(
                     "GET",
@@ -941,8 +927,8 @@ class HttpTransportCacheTests(unittest.TestCase):
                     headers={"Accept": "text/plain"},
                 )
 
-        self.assertTrue(response.released)
-        self.assertFalse(response.closed)
+        self.assertTrue(result.response.released)
+        self.assertFalse(result.response.closed)
 
     def test_total_cache_byte_cap_evicts_oldest_entries(self) -> None:
         transport = http_module.HttpTransport(
@@ -957,11 +943,11 @@ class HttpTransportCacheTests(unittest.TestCase):
             nonlocal call_count
             call_count += 1
             payload = b"abc" if request.full_url.endswith("/one") else b"de"
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 payload, request.full_url, headers={"content-type": "text/plain"}
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             first = transport.request(
                 "GET", "https://example.test/one", headers={"Accept": "text/plain"}
             )
@@ -992,9 +978,9 @@ class HttpTransportCacheTests(unittest.TestCase):
         def fake_urlopen(request, timeout=20):
             nonlocal call_count
             call_count += 1
-            return FakeHTTPResponse(b"abcde", request.full_url)
+            return fake_pool_result(b"abcde", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             for _ in range(2):
                 with self.assertRaises(http_module.RequestFailure) as context:
                     transport.request(
@@ -1010,7 +996,7 @@ class HttpTransportCacheTests(unittest.TestCase):
     def test_retry_after_is_respected_once_for_rate_limited_requests(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
         call_count = 0
-        rate_limited_response = FakeHTTPResponse(
+        rate_limited = fake_pool_result(
             b"rate limited",
             "https://example.test/article",
             status=429,
@@ -1021,10 +1007,10 @@ class HttpTransportCacheTests(unittest.TestCase):
             nonlocal call_count
             call_count += 1
             if call_count == 1:
-                return rate_limited_response
-            return FakeHTTPResponse(b"ok", request.full_url)
+                return rate_limited
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1037,14 +1023,14 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(response["body"], b"ok")
         mocked_sleep.assert_called_once()
         self.assertAlmostEqual(mocked_sleep.call_args.args[0], 1.0, places=3)
-        self.assertTrue(rate_limited_response.released)
+        self.assertTrue(rate_limited.response.released)
 
     def test_rate_limited_request_without_retry_after_uses_short_fallback_backoff(
         self,
     ) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
         call_count = 0
-        rate_limited_response = FakeHTTPResponse(
+        rate_limited = fake_pool_result(
             b"rate limited",
             "https://example.test/article",
             status=429,
@@ -1055,10 +1041,10 @@ class HttpTransportCacheTests(unittest.TestCase):
             nonlocal call_count
             call_count += 1
             if call_count == 1:
-                return rate_limited_response
-            return FakeHTTPResponse(b"ok", request.full_url)
+                return rate_limited
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1075,22 +1061,20 @@ class HttpTransportCacheTests(unittest.TestCase):
             http_module.DEFAULT_TRANSIENT_BACKOFF_BASE_SECONDS,
             places=3,
         )
-        self.assertTrue(rate_limited_response.released)
+        self.assertTrue(rate_limited.response.released)
 
     def test_rate_limit_is_independent_of_shared_http_and_network_retries(self):
         transport = http_module.HttpTransport()
         self.addCleanup(transport.close)
         url = "https://example.test/article"
         responses = [
-            FakeHTTPResponse(b"", url, status=503),
-            FakeHTTPResponse(b"", url, status=429, headers={"Retry-After": "2"}),
+            fake_pool_result(b"", url, status=503),
+            fake_pool_result(b"", url, status=429, headers={"Retry-After": "2"}),
             urllib3.exceptions.ReadTimeoutError(None, url, "timed out"),
-            FakeHTTPResponse(b"", url, status=502),
+            fake_pool_result(b"", url, status=502),
         ]
         with (
-            mock.patch.object(
-                transport, "_perform_request", side_effect=responses
-            ) as send,
+            mock_pool_request(transport, side_effect=responses) as send,
             mock.patch.object(http_transport.time, "sleep") as sleep,
             self.assertRaises(http_module.RequestFailure) as caught,
         ):
@@ -1115,14 +1099,14 @@ class HttpTransportCacheTests(unittest.TestCase):
             nonlocal call_count
             call_count += 1
             if call_count <= 2:
-                return FakeHTTPResponse(
+                return fake_pool_result(
                     b"transient",
                     "https://example.test/article",
                     status=503,
                 )
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1146,9 +1130,9 @@ class HttpTransportCacheTests(unittest.TestCase):
                 raise urllib3.exceptions.ReadTimeoutError(
                     None, request.full_url, "timed out"
                 )
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1164,17 +1148,16 @@ class HttpTransportCacheTests(unittest.TestCase):
     def test_timeout_reading_http_error_body_is_retried(self) -> None:
         transport = http_module.HttpTransport()
         url = "https://example.test/article"
-        unavailable = FakeHTTPResponse(b"", url, status=503)
+        unavailable = fake_pool_result(b"", url, status=503)
         with (
             mock.patch.object(
-                unavailable,
+                unavailable.response,
                 "read",
                 side_effect=urllib3.exceptions.ReadTimeoutError(None, url, "timed out"),
             ),
-            mock.patch.object(
+            mock_pool_request(
                 transport,
-                "_perform_request",
-                side_effect=[unavailable, FakeHTTPResponse(b"ok", url)],
+                side_effect=[unavailable, fake_pool_result(b"ok", url)],
             ) as send,
             mock.patch.object(http_transport.time, "sleep") as sleep,
         ):
@@ -1184,8 +1167,8 @@ class HttpTransportCacheTests(unittest.TestCase):
 
         self.assertEqual(response["body"], b"ok")
         self.assertEqual(send.call_count, 2)
-        self.assertTrue(unavailable.closed)
-        self.assertTrue(unavailable.released)
+        self.assertTrue(unavailable.response.closed)
+        self.assertTrue(unavailable.response.released)
         sleep.assert_called_once_with(0.5)
 
     def test_urllib3_protocol_timeout_is_retried_with_exponential_backoff(self) -> None:
@@ -1199,9 +1182,9 @@ class HttpTransportCacheTests(unittest.TestCase):
                 raise urllib3.exceptions.ProtocolError(
                     "conn broken", TimeoutError("timed out")
                 )
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1223,9 +1206,9 @@ class HttpTransportCacheTests(unittest.TestCase):
             call_count += 1
             if call_count <= 2:
                 raise urllib.error.URLError(TimeoutError("timed out"))
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1247,9 +1230,9 @@ class HttpTransportCacheTests(unittest.TestCase):
             call_count += 1
             if call_count <= 2:
                 raise TimeoutError("timed out")
-            return FakeHTTPResponse(b"ok", request.full_url)
+            return fake_pool_result(b"ok", request.full_url)
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 response = transport.request(
                     "GET",
@@ -1271,7 +1254,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             call_count += 1
             raise urllib.error.URLError(OSError("connection reset"))
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 with self.assertRaises(http_module.RequestFailure):
                     transport.request(
@@ -1295,7 +1278,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                 "conn broken", OSError("connection reset")
             )
 
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
                 with self.assertRaises(http_module.RequestFailure):
                     transport.request(
@@ -1325,9 +1308,8 @@ class HttpTransportCacheTests(unittest.TestCase):
                 )
             )
 
-        with mock.patch.object(
+        with mock_pool_request(
             retrying_transport,
-            "_perform_request",
             side_effect=temporary_dns_failure,
         ):
             with mock.patch.object(http_transport.time, "sleep") as mocked_sleep:
@@ -1357,9 +1339,8 @@ class HttpTransportCacheTests(unittest.TestCase):
             tls_calls += 1
             raise urllib.error.URLError(ssl.SSLError("certificate verify failed"))
 
-        with mock.patch.object(
+        with mock_pool_request(
             tls_transport,
-            "_perform_request",
             side_effect=tls_failure,
         ):
             with mock.patch.object(http_transport.time, "sleep") as tls_sleep:
@@ -1392,15 +1373,15 @@ class HttpTransportCacheTests(unittest.TestCase):
             nonlocal first_calls
             if request.full_url.endswith("/second"):
                 second_completed.set()
-                return FakeHTTPResponse(b"second", request.full_url)
+                return fake_pool_result(b"second", request.full_url)
             first_calls += 1
             if first_calls == 1:
-                return FakeHTTPResponse(
+                return fake_pool_result(
                     b"retry",
                     request.full_url,
                     status=503,
                 )
-            return FakeHTTPResponse(b"first", request.full_url)
+            return fake_pool_result(b"first", request.full_url)
 
         def observe_backoff(_seconds: float) -> None:
             backoff_started.set()
@@ -1410,9 +1391,9 @@ class HttpTransportCacheTests(unittest.TestCase):
             )
 
         with (
-            mock.patch.object(transport, "_perform_request", side_effect=fake_request),
+            mock_pool_request(transport, side_effect=fake_request),
             mock.patch.object(
-                transport, "_cancellable_sleep", side_effect=observe_backoff
+                transport._rate_gate, "_sleep", side_effect=observe_backoff
             ),
             concurrent.futures.ThreadPoolExecutor(max_workers=2) as executor,
         ):
@@ -1437,16 +1418,14 @@ class HttpTransportCacheTests(unittest.TestCase):
         self,
     ) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
-        server_error = FakeHTTPResponse(
+        server_error = fake_pool_result(
             b"server error",
             "https://example.test/article",
             status=500,
             headers={},
         )
 
-        with mock.patch.object(
-            transport, "_perform_request", return_value=server_error
-        ):
+        with mock_pool_request(transport, return_value=server_error):
             with self.assertRaises(http_module.RequestFailure):
                 transport.request(
                     "GET",
@@ -1454,7 +1433,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                     headers={"Accept": "text/plain"},
                 )
 
-        self.assertTrue(server_error.released)
+        self.assertTrue(server_error.response.released)
 
     def test_concurrent_get_requests_keep_cache_consistent(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=30, cache_capacity=4)
@@ -1465,14 +1444,14 @@ class HttpTransportCacheTests(unittest.TestCase):
             nonlocal call_count
             with call_lock:
                 call_count += 1
-            return FakeHTTPResponse(
+            return fake_pool_result(
                 request.full_url.encode("utf-8"),
                 request.full_url,
                 headers={"content-type": "text/plain"},
             )
 
         urls = [f"https://example.test/article/{index % 6}" for index in range(48)]
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with concurrent.futures.ThreadPoolExecutor(max_workers=8) as executor:
                 responses = list(
                     executor.map(
@@ -1511,7 +1490,7 @@ class HttpTransportCacheTests(unittest.TestCase):
                 max_global_active = max(max_global_active, global_active)
             try:
                 threading.Event().wait(0.05)
-                return FakeHTTPResponse(
+                return fake_pool_result(
                     request.full_url.encode("utf-8"),
                     request.full_url,
                     headers={"content-type": "text/plain"},
@@ -1527,7 +1506,7 @@ class HttpTransportCacheTests(unittest.TestCase):
             "https://same.test/three",
             "https://other.test/four",
         ]
-        with mock.patch.object(transport, "_perform_request", side_effect=fake_urlopen):
+        with mock_pool_request(transport, side_effect=fake_urlopen):
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
                 list(
                     executor.map(

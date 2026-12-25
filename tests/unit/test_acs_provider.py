@@ -15,9 +15,6 @@ from paper_fetch.provider_catalog import (
     provider_pdf_path_templates,
 )
 from paper_fetch.providers import _acs_html
-from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    publisher_profile,
-)
 from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.atypon_browser_workflow import (
@@ -129,7 +126,7 @@ def test_acs_browser_client_profile_and_author_fallback() -> None:
 def test_acs_profile_exposes_provider_owned_hooks_for_article_html_pdf_fallback_and_abstract_only() -> (
     None
 ):
-    profile = publisher_profile("acs")
+    profile = browser_page_policy("acs")
 
     assert profile.extract_source_markdown is _acs_html.extract_source_markdown
     assert profile.scoped_asset_extractor is not None

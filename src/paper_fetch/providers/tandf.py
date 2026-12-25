@@ -4,19 +4,17 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ProviderAssetRules,
     ProviderHtmlRules,
 )
-from ..provider_catalog import (
-    host_matches_domain,
-)
+from ..provider_catalog import provider_domain_matches
 from ..publisher_identity import normalize_doi
 from ..utils import extend_unique, normalize_text
-from . import _tandf_html
+from . import _tandf_dom, _tandf_html, _tandf_page
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
@@ -43,17 +41,10 @@ class TandfClient(BrowserWorkflowClient):
         normalized_doi = normalize_doi(doi)
         candidates: list[str] = []
         landing = normalize_text(str(metadata.get("landing_page_url") or ""))
-        if _is_tandf_url(landing):
+        if provider_domain_matches(self.name, urlsplit(landing).hostname):
             extend_unique(candidates, [landing])
         extend_unique(candidates, super().html_candidates(normalized_doi, metadata))
         return candidates
-
-
-def _is_tandf_url(value: str | None) -> bool:
-    hostname = urlparse(normalize_text(value)).hostname
-    return any(
-        host_matches_domain(hostname, domain) for domain in _PROVIDER_SPEC.domains
-    )
 
 
 __all__ = ["TandfClient"]
@@ -61,6 +52,11 @@ __all__ = ["TandfClient"]
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        extract_source_markdown=_tandf_html.extract_source_markdown,
+        prepare_browser_page=_tandf_page.prepare_browser_page,
+        refine_selected_container=_tandf_dom.refine_selected_container,
+        extract_asset_html_scopes=_tandf_html.extract_asset_html_scopes,
+        scoped_asset_extractor=_tandf_html.scoped_asset_extractor,
         body_selectors=(
             "#itemFullTextId",
             "#html_fulltext",

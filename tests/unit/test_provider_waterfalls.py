@@ -58,6 +58,21 @@ WILEY_SAMPLE = provider_benchmark_sample("wiley")
 WILEY_PDF_SAMPLE = WILEY_PDF_FALLBACK_SAMPLE
 
 
+def _wiley_pdf_metadata():
+    return {
+        "doi": WILEY_PDF_SAMPLE.doi,
+        "title": WILEY_PDF_SAMPLE.title,
+        "landing_page_url": WILEY_PDF_SAMPLE.landing_url,
+    }
+
+
+def _wiley_tdm_client():
+    return wiley_provider.WileyClient(
+        transport=mock.Mock(),
+        env={wiley_provider.WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
+    )
+
+
 def _payload_availability_diagnostics(
     raw_payload: RawFulltextPayload,
 ) -> dict[str, object]:
@@ -1194,48 +1209,23 @@ class PublisherWaterfallTests(unittest.TestCase):
             trace_facts(article.trace),
         )
 
+    def _mock_wiley_browser_pdf(self):
+        return self.enterContext(
+            mock.patch(
+                "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload"
+            )
+        )
+
     def test_wiley_prefers_tdm_api_over_browser_pdf_when_token_is_configured(
         self,
     ) -> None:
         doi = WILEY_PDF_SAMPLE.doi
-        metadata = {
-            "doi": doi,
-            "title": WILEY_PDF_SAMPLE.title,
-            "landing_page_url": WILEY_PDF_SAMPLE.landing_url,
-        }
-        client = wiley_provider.WileyClient(
-            transport=mock.Mock(),
-            env={wiley_provider.WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
-        )
+        metadata = _wiley_pdf_metadata()
+        client = _wiley_tdm_client()
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = browser_runtime_config(tmpdir, "wiley", doi)
-            mocked_browser_pdf = mock.Mock(
-                return_value=RawFulltextPayload(
-                    provider="wiley",
-                    content=replace(
-                        ProviderContent(
-                            route_kind="pdf_fallback",
-                            source_url=f"https://onlinelibrary.wiley.com/doi/epdf/{doi}",
-                            content_type="application/pdf",
-                            body=fulltext_pdf_bytes(),
-                            markdown_text=f"# {WILEY_PDF_SAMPLE.title}\n\n## Results\n\n"
-                            + "Body text " * 120,
-                            suggested_filename="article.pdf",
-                        ),
-                        source_url=f"https://onlinelibrary.wiley.com/doi/epdf/{doi}",
-                        content_type="application/pdf",
-                        body=fulltext_pdf_bytes(),
-                        needs_local_copy=True,
-                    ),
-                )
-            )
-            self.enterContext(
-                mock.patch(
-                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
-                    mocked_browser_pdf,
-                )
-            )
+            mocked_browser_pdf = self._mock_wiley_browser_pdf()
             install_browser_workflow_deps(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
@@ -1296,11 +1286,7 @@ class PublisherWaterfallTests(unittest.TestCase):
 
     def test_wiley_missing_tdm_token_can_use_browser_pdf_fallback(self) -> None:
         doi = WILEY_PDF_SAMPLE.doi
-        metadata = {
-            "doi": doi,
-            "title": WILEY_PDF_SAMPLE.title,
-            "landing_page_url": WILEY_PDF_SAMPLE.landing_url,
-        }
+        metadata = _wiley_pdf_metadata()
         client = wiley_provider.WileyClient(transport=mock.Mock(), env={})
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -1403,43 +1389,24 @@ class PublisherWaterfallTests(unittest.TestCase):
 
     def test_wiley_falls_back_to_browser_pdf_after_tdm_api_failure(self) -> None:
         doi = WILEY_PDF_SAMPLE.doi
-        metadata = {
-            "doi": doi,
-            "title": WILEY_PDF_SAMPLE.title,
-            "landing_page_url": WILEY_PDF_SAMPLE.landing_url,
-        }
-        client = wiley_provider.WileyClient(
-            transport=mock.Mock(),
-            env={wiley_provider.WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
-        )
+        metadata = _wiley_pdf_metadata()
+        client = _wiley_tdm_client()
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = browser_runtime_config(tmpdir, "wiley", doi)
-            mocked_browser_pdf = mock.Mock(
-                return_value=RawFulltextPayload(
-                    provider="wiley",
-                    content=replace(
-                        ProviderContent(
-                            route_kind="pdf_fallback",
-                            source_url=f"https://onlinelibrary.wiley.com/doi/epdf/{doi}",
-                            content_type="application/pdf",
-                            body=fulltext_pdf_bytes(),
-                            markdown_text=f"# {WILEY_PDF_SAMPLE.title}\n\n## Results\n\n"
-                            + "Body text " * 120,
-                            suggested_filename="article.pdf",
-                        ),
-                        source_url=f"https://onlinelibrary.wiley.com/doi/epdf/{doi}",
-                        content_type="application/pdf",
-                        body=fulltext_pdf_bytes(),
-                        needs_local_copy=True,
-                    ),
-                )
-            )
-            self.enterContext(
-                mock.patch(
-                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
-                    mocked_browser_pdf,
-                )
+            mocked_browser_pdf = self._mock_wiley_browser_pdf()
+            mocked_browser_pdf.return_value = RawFulltextPayload(
+                provider="wiley",
+                content=ProviderContent(
+                    route_kind="pdf_fallback",
+                    source_url=f"https://onlinelibrary.wiley.com/doi/epdf/{doi}",
+                    content_type="application/pdf",
+                    body=fulltext_pdf_bytes(),
+                    markdown_text=f"# {WILEY_PDF_SAMPLE.title}\n\n## Results\n\n"
+                    + "Body text " * 120,
+                    suggested_filename="article.pdf",
+                    needs_local_copy=True,
+                ),
             )
             install_browser_workflow_deps(
                 client,
@@ -1502,29 +1469,15 @@ class PublisherWaterfallTests(unittest.TestCase):
         self,
     ) -> None:
         doi = WILEY_PDF_SAMPLE.doi
-        metadata = {
-            "doi": doi,
-            "title": WILEY_PDF_SAMPLE.title,
-            "landing_page_url": WILEY_PDF_SAMPLE.landing_url,
-        }
-        client = wiley_provider.WileyClient(
-            transport=mock.Mock(),
-            env={wiley_provider.WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
-        )
+        metadata = _wiley_pdf_metadata()
+        client = _wiley_tdm_client()
 
         with tempfile.TemporaryDirectory() as tmpdir:
             runtime = browser_runtime_config(tmpdir, "wiley", doi)
-            mocked_browser_pdf = mock.Mock(
-                side_effect=PdfFetchFailure(
-                    "download_not_triggered",
-                    "Browser PDF download was not triggered.",
-                )
-            )
-            self.enterContext(
-                mock.patch(
-                    "paper_fetch.providers.browser_workflow.pdf_fallback.fetch_seeded_browser_pdf_payload",
-                    mocked_browser_pdf,
-                )
+            mocked_browser_pdf = self._mock_wiley_browser_pdf()
+            mocked_browser_pdf.side_effect = PdfFetchFailure(
+                "download_not_triggered",
+                "Browser PDF download was not triggered.",
             )
             install_browser_workflow_deps(
                 client,
@@ -1572,15 +1525,8 @@ class PublisherWaterfallTests(unittest.TestCase):
         self,
     ) -> None:
         doi = WILEY_PDF_SAMPLE.doi
-        metadata = {
-            "doi": doi,
-            "title": WILEY_PDF_SAMPLE.title,
-            "landing_page_url": WILEY_PDF_SAMPLE.landing_url,
-        }
-        client = wiley_provider.WileyClient(
-            transport=mock.Mock(),
-            env={wiley_provider.WILEY_TDM_CLIENT_TOKEN_ENV_VAR: "secret"},
-        )
+        metadata = _wiley_pdf_metadata()
+        client = _wiley_tdm_client()
 
         install_browser_workflow_deps(
             client,

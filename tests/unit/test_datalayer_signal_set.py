@@ -1,13 +1,18 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import patch
 
+from bs4 import BeautifulSoup
+
+from paper_fetch.extraction.html.availability_policy import AvailabilityPolicy
+from paper_fetch.quality import html_signals
 from paper_fetch.quality.html_signals import (
     PNAS_SIGNAL_SET,
     SCIENCE_SIGNAL_SET,
     WILEY_SIGNAL_SET,
     evaluate_datalayer_blocking_signals,
-    evaluate_datalayer_positive_signals,
+    evaluate_page_signals,
 )
 
 
@@ -111,9 +116,24 @@ class DatalayerSignalSetTests(unittest.TestCase):
             user_access="no",
         )
 
-        strong, soft, abstract_only = evaluate_datalayer_positive_signals(
-            fulltext_html, SCIENCE_SIGNAL_SET
-        )
+        def signals(html: str):
+            with patch.object(
+                html_signals,
+                "load_provider_datalayer",
+                wraps=html_signals.load_provider_datalayer,
+            ) as load:
+                result = evaluate_page_signals(
+                    html,
+                    BeautifulSoup(html, "html.parser"),
+                    AvailabilityPolicy(datalayer_signal_set=SCIENCE_SIGNAL_SET),
+                    doi="",
+                    access_text="",
+                )
+            load.assert_called_once()
+            return result
+
+        strong, soft, abstract_only, blocking = signals(fulltext_html)
+        self.assertEqual(blocking, [])
 
         self.assertEqual(strong, ["aaas_user_entitled", "aaas_user_access_yes"])
         self.assertEqual(
@@ -126,8 +146,13 @@ class DatalayerSignalSetTests(unittest.TestCase):
         )
         self.assertEqual(abstract_only, [])
         self.assertEqual(
-            evaluate_datalayer_positive_signals(abstract_html, SCIENCE_SIGNAL_SET),
-            ([], [], ["aaas_page_type_abstract", "aaas_view_abstract"]),
+            signals(abstract_html),
+            (
+                [],
+                [],
+                ["aaas_page_type_abstract", "aaas_view_abstract"],
+                ["aaas_page_type_abstract", "aaas_entitlement_denied"],
+            ),
         )
 
     def test_pnas_blocking_combo_rule_triggers_from_signal_set(self) -> None:

@@ -14,10 +14,8 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 from paper_fetch.models.codec import article_from_payload
 from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.providers import _tandf_dom, _tandf_html
-from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    publisher_profile,
-)
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
+from paper_fetch.providers._registry import browser_page_policy
 from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
     extract_browser_workflow_asset_html_scopes,
 )
@@ -107,7 +105,7 @@ def test_tandf_article_assets_keep_body_figures_and_scope_supplement() -> None:
         source_url,
         "tandf",
     )
-    extractor = publisher_profile("tandf").scoped_asset_extractor
+    extractor = browser_page_policy("tandf").scoped_asset_extractor
     assert extractor is not None
 
     body_assets = extractor(

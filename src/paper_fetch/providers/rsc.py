@@ -53,7 +53,6 @@ _PROFILE = ProviderBrowserProfile(
             r':text-matches("\\S")'
         ),
     ),
-    scoped_asset_extractor=_rsc_html.extract_scoped_assets,
 )
 
 
@@ -222,6 +221,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     client_factory=RscClient,
     catalog=_DEFINITION.catalog,
     browser_page_policy=BrowserPagePolicy(
+        scoped_asset_extractor=_rsc_html.extract_scoped_assets,
         document_hosts=_DEFINITION.catalog.domains,
         finish_http_review=_rsc_html.finish_html_review,
     ),

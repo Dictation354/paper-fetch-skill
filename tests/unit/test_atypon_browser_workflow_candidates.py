@@ -12,15 +12,11 @@ from paper_fetch.providers import (
     _pnas_html,
     _science_html,
 )
-from paper_fetch.providers._atypon_browser_workflow_profiles import (
-    ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
-    publisher_profile,
-)
 from paper_fetch.providers._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
     extract_pdf_url_from_crossref,
 )
-from paper_fetch.providers._registry import provider_bundle
+from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.ams import AmsClient
@@ -39,6 +35,18 @@ from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.quality.html_profiles import site_rule_for_publisher
 from paper_fetch.tracing import trace_event
 from tests.provider_benchmark_samples import provider_benchmark_sample
+
+ATYPON_PROVIDERS = (
+    "science",
+    "pnas",
+    "elsevier",
+    "wiley",
+    "ams",
+    "acs",
+    "iop",
+    "aip",
+    "tandf",
+)
 
 SCIENCE_SAMPLE = provider_benchmark_sample("science")
 WILEY_SAMPLE = provider_benchmark_sample("wiley")
@@ -72,28 +80,9 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                     self.assertIn("%23", parsed.path)
                     self.assertIn("%25", parsed.path)
 
-    def test_atypon_profile_scope_is_catalog_aligned(self) -> None:
-        self.assertEqual(
-            ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
-            (
-                "science",
-                "pnas",
-                "elsevier",
-                "wiley",
-                "ams",
-                "acs",
-                "iop",
-                "aip",
-                "tandf",
-            ),
-        )
-        self.assertTrue(
-            set(ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES) <= set(PROVIDER_CATALOG)
-        )
-
     def test_all_browser_profiles_use_the_catalog_spec(self) -> None:
         for name in (
-            *ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES,
+            *ATYPON_PROVIDERS,
             "mdpi",
             "annualreviews",
             "royalsocietypublishing",
@@ -105,9 +94,9 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 self.assertIs(client.require_profile().catalog, PROVIDER_CATALOG[name])
 
     def test_atypon_profiles_register_provider_owned_callbacks(self) -> None:
-        for name in ATYPON_BROWSER_WORKFLOW_PROVIDER_NAMES:
+        for name in ATYPON_PROVIDERS:
             with self.subTest(provider=name):
-                profile = publisher_profile(name)
+                profile = browser_page_policy(name)
                 if name == "elsevier":
                     from paper_fetch.providers.browser_workflow import mathjax
 
@@ -118,18 +107,18 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                     continue
                 self.assertIsNotNone(profile.extract_source_markdown)
                 if name == "iop":
-                    from paper_fetch.providers import _iop_html, iop
+                    from paper_fetch.providers import _iop_html
 
                     self.assertIs(
-                        iop.IOP_BROWSER_PROFILE.scoped_asset_extractor,
+                        profile.scoped_asset_extractor,
                         _iop_html.extract_scoped_html_assets,
                     )
                 else:
                     self.assertIsNotNone(profile.scoped_asset_extractor)
 
-        self.assertIsNotNone(publisher_profile("science").extract_source_markdown)
-        self.assertIsNone(publisher_profile("springer").scoped_asset_extractor)
-        ams_profile = publisher_profile("ams")
+        self.assertIsNotNone(browser_page_policy("science").extract_source_markdown)
+        self.assertIsNone(browser_page_policy("springer").scoped_asset_extractor)
+        ams_profile = browser_page_policy("ams")
         self.assertIs(
             ams_profile.refine_selected_container,
             _ams_dom.refine_selected_container,
@@ -144,8 +133,8 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         )
 
     def test_pnas_and_science_profiles_keep_module_owned_asset_callbacks(self) -> None:
-        pnas_profile = publisher_profile("pnas")
-        science_profile = publisher_profile("science")
+        pnas_profile = browser_page_policy("pnas")
+        science_profile = browser_page_policy("science")
 
         self.assertIs(
             pnas_profile.extract_asset_html_scopes,

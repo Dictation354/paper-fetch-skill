@@ -149,7 +149,7 @@ def test_arxiv_route_scopes_keep_independent_one_second_schedules() -> None:
     assert len({policy.cooldown_scope for policy in policies}) == 2
     with (
         mock.patch("paper_fetch.http.transport.time.monotonic", clock.monotonic),
-        mock.patch.object(transport, "_cancellable_sleep", clock.sleep),
+        mock.patch.object(transport._rate_gate, "_sleep", clock.sleep),
     ):
         for expected in (0.0, 1.0):
             for policy in policies:
@@ -179,7 +179,7 @@ def test_shared_rate_slots_space_concurrent_workers_without_real_sleep(route) ->
 
     with (
         mock.patch("paper_fetch.http.transport.time.monotonic", clock.monotonic),
-        mock.patch.object(transport, "_cancellable_sleep", clock.sleep),
+        mock.patch.object(transport._rate_gate, "_sleep", clock.sleep),
         ThreadPoolExecutor(max_workers=3) as executor,
     ):
         futures = [executor.submit(worker) for _ in range(3)]
@@ -198,7 +198,7 @@ def test_retry_after_extends_existing_pacing_deadline(route) -> None:
 
     with (
         mock.patch("paper_fetch.http.transport.time.monotonic", clock.monotonic),
-        mock.patch.object(transport, "_cancellable_sleep", clock.sleep),
+        mock.patch.object(transport._rate_gate, "_sleep", clock.sleep),
     ):
         transport._wait_for_rate_slot(
             policy.cooldown_scope, policy.minimum_interval_seconds, None
@@ -223,7 +223,7 @@ def test_late_retry_after_keeps_queued_starts_serialized(route) -> None:
 
     with (
         mock.patch("paper_fetch.http.transport.time.monotonic", clock.monotonic),
-        mock.patch.object(transport, "_cancellable_sleep", clock.sleep),
+        mock.patch.object(transport._rate_gate, "_sleep", clock.sleep),
     ):
         transport._wait_for_rate_slot(
             policy.cooldown_scope, policy.minimum_interval_seconds, None
