@@ -18,7 +18,7 @@ from ..publisher_identity import normalize_doi
 from ..utils import extend_unique, normalize_text
 from . import _tandf_html
 from ._definitions import PROVIDER_DEFINITIONS
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
@@ -60,8 +60,17 @@ __all__ = ["TandfClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            "#itemFullTextId",
+            "#html_fulltext",
+            ".hlFld-Fulltext",
+            ".articleSection",
+            ".article-body",
+        ),
+    ),
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True, commit_image_navigation=True
+        click_supplements="serial", image_navigation="commit"
     ),
     client_factory=TandfClient,
     catalog=_PROVIDER_SPEC,

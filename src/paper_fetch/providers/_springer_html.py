@@ -197,15 +197,7 @@ def _fetch_html_response(
                     retry_on_transient=True,
                 )
             else:
-                opener = build_cookie_seeded_opener(
-                    [],
-                    headers=self._headers(),
-                    timeout=timeout,
-                    cancel_check=context.cancel_check,
-                    force=True,
-                )
-                if opener is None:  # pragma: no cover - force=True is invariant.
-                    raise RuntimeError("Springer cookie-aware opener was not created.")
+                opener = build_cookie_seeded_opener(cancel_check=context.cancel_check)
                 with (
                     self.transport.host_slot(landing_url)
                     if table_page

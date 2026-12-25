@@ -10,7 +10,7 @@ from ..extraction.html.provider_rules import (
 )
 from . import _acs_html
 from ._definitions import PROVIDER_DEFINITIONS
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
@@ -62,7 +62,10 @@ class AcsClient(BrowserWorkflowClient):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
-    browser_asset_policy=BrowserAssetPolicy(click_supplements=True),
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(".article-body", ".widget-ArticleFulltext"),
+    ),
+    browser_asset_policy=BrowserAssetPolicy(click_supplements="during_body"),
     client_factory=AcsClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(

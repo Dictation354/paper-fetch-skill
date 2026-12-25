@@ -10,10 +10,6 @@ from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
 from ...browser_runtime_policy import engine_name
-from ...extraction.html.signals import (
-    summarize_html,
-    summarize_visible_html,
-)
 from ...http import RequestCancelledError, diagnostic_url_payload
 from ...page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ...provider_catalog import compile_route_execution_policy_for_kind
@@ -57,8 +53,6 @@ logger = logging.getLogger("paper_fetch.providers.browser_runtime")
 
 DEFAULT_BROWSER_HTML_READINESS = BrowserHtmlReadiness()
 DEFAULT_BROWSER_HTML_FETCH_OPTIONS = BrowserHtmlFetchOptions()
-_HTTP_ACCESS_STATUS_REVIEW_KEY = "http_access_status_review"
-_MAIN_CONTEXT_SNAPSHOT_PROVIDERS = frozenset({"pnas", "science", "wiley", "elsevier"})
 _MAIN_CONTEXT_HTML_SNAPSHOT_SCRIPT = """
 () => ({
   html: (document.doctype ? new XMLSerializer().serializeToString(document.doctype) + '\\n' : '')
@@ -253,12 +247,6 @@ def _prepare_provider_browser_page(
         time.monotonic() - preparation_started,
         3,
     )
-
-
-def _browser_html_summary(publisher: str, html_text: str) -> str:
-    if normalize_text(publisher).lower() == "ieee":
-        return summarize_visible_html(html_text)
-    return summarize_html(html_text)
 
 
 def _browser_page_failure_details(

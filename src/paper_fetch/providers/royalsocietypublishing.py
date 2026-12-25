@@ -28,7 +28,7 @@ from ..utils import empty_asset_results, extend_unique, normalize_text
 from . import _royalsocietypublishing_html as royal_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import build_direct_pdf_candidates
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import RawFulltextPayload
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
@@ -212,8 +212,16 @@ __all__ = ["RoyalsocietypublishingClient"]
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            ".widget-ArticleFulltext .article-body",
+            ".widget-ArticleFulltext",
+            ".article-body",
+            ".article-content",
+        ),
+    ),
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True,
+        click_supplements="serial",
         figure_page_ready_selector="img.content-image[src], img.content-image[data-src]",
         figure_page_requires_caller_thread=True,
     ),

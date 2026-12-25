@@ -160,7 +160,6 @@ def browser_workflow_article_from_payload(
 ):
     context = client._runtime_context(context)
     content = raw_payload.content
-    markdown_text = str(content.markdown_text or "")
     warnings = list(raw_payload.warnings)
     trace = list(raw_payload.trace)
     doi = normalize_doi(metadata.get("doi"))
@@ -174,7 +173,7 @@ def browser_workflow_article_from_payload(
     )
     content_type = content.content_type.lower()
 
-    if not markdown_text and "html" in content_type:
+    if not content.markdown_text and "html" in content_type:
         html_text = content.body.decode("utf-8", errors="replace").strip()
         if html_text:
             try:
@@ -203,15 +202,7 @@ def browser_workflow_article_from_payload(
                 )
                 content = raw_payload.content
 
-    # Older Elsevier HTML payloads stored the body separately to keep nested
-    # abstract headings out of Markdown body parsing.
-    if client.name == "elsevier" and "html" in content_type:
-        structured_extraction = content.diagnostics.get("extraction")
-        if isinstance(structured_extraction, Mapping) and structured_extraction.get(
-            "body_markdown"
-        ):
-            markdown_text = str(structured_extraction["body_markdown"])
-
+    markdown_text = client.article_markdown(content)
     structured = content.diagnostics.get("extraction")
     body_sections = content.body_sections if "html" in content_type else None
     if (
@@ -232,20 +223,16 @@ def browser_workflow_article_from_payload(
             if any(map(html_asset_is_supplementary, downloaded_assets))
             else "body"
         )
+    rescan = client.asset_rescan
     if asset_profile in {"body", "all"} and (
-        body_sections is not None
-        or ("html" in content_type and client.name in {"wiley", "science", "pnas"})
+        body_sections is not None or ("html" in content_type and rescan == "html")
     ):
         extracted_assets = content.extracted_assets or (
             structured.get("extracted_assets", [])
             if isinstance(structured, Mapping)
             else []
         )
-        if (
-            not extracted_assets
-            and client.name in {"wiley", "science", "pnas", "ams"}
-            and content.body
-        ):
+        if not extracted_assets and rescan != "never" and content.body:
             try:
                 extracted_assets = _cached_browser_workflow_assets(
                     client,
@@ -398,10 +385,6 @@ def browser_workflow_article_from_payload(
             client.name, content.route_name
         )
     article.quality.asset_failures = coerce_asset_failure_diagnostics(asset_failures)
-    if client.name == "ams" and route == "html" and asset_failures:
-        from .._ams_markdown import mark_unavailable_formulas
-
-        mark_unavailable_formulas(article, asset_failures)
     return article
 
 

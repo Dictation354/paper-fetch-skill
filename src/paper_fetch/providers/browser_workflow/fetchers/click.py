@@ -13,7 +13,6 @@ from typing import Any
 from urllib.parse import (
     SplitResult,
     parse_qs,
-    parse_qsl,
     unquote,
     urldefrag,
     urljoin,
@@ -40,7 +39,7 @@ from ....extraction.html.signals import (
 from ....http import RequestCancelledError
 from ....http.cache import redact_url_for_cache
 from ....publisher_identity import DOI_PATTERN
-from ..._registry import BrowserAssetPolicy, browser_asset_policy
+from ..._registry import browser_asset_policy
 from ...browser_runtime.navigation import (
     call_browser_operation,
     managed_action,
@@ -66,7 +65,7 @@ def _http_origin(url: SplitResult) -> tuple[str, str | None, int]:
     )
 
 
-def _verified_supplement_filename(target: str, download_url: str) -> str:
+def verified_supplement_filename(target: str, download_url: str) -> str:
     try:
         source = urlsplit(target)
         final = urlsplit(download_url)
@@ -145,18 +144,40 @@ def _direct_page_is_intermediate(
     )
 
 
-def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
+def page_link(
+    capture,
+    urls,
+    *,
+    scope=None,
+    exact_href=False,
+    prefer_visible=False,
+    missing_link=None,
+    select=None,
+):
+    page, asset, remaining_ms = capture.page, capture.asset, capture.remaining_ms
+    if urldefrag(capture.file_url).url == urldefrag(
+        capture.click_page_url
+    ).url and asset.get("filename_hint"):
+        capture.control_filename = str(capture.asset["filename_hint"])
+        scope = capture.page.locator(scope) if scope else capture.page
+        link = scope.get_by_role(
+            "button", name=capture.control_filename, exact=True
+        ).or_(scope.get_by_role("link", name=capture.control_filename, exact=True))
+        return link, True
+    if select is not None:
+        return select(capture, urls)
+    capture.set_phase("link_missing")
     # Compare resolved hrefs, retaining the original DOM node. Never create an
     # anchor or assign a generated download URL to a publisher control.
     if asset.get("source_href") and (
-        policy.supplement_exact_href or asset.get("source_control_selector")
+        exact_href or asset.get("source_control_selector")
     ):
         value = json.dumps(asset["source_href"])
         selector = f"a[href={value}]"
         if asset.get("anchor_key") and asset.get("source_control_selector"):
             selector += f":is({asset['source_control_selector']})"
-        if policy.supplement_control_scope:
-            selector = f"{policy.supplement_control_scope} {selector}:visible"
+        if scope:
+            selector = f"{scope} {selector}:visible"
         # Attribute reads/activation auto-wait on the same exact selector.
         return page.locator(selector).first, False
 
@@ -183,17 +204,13 @@ def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
         return {tag: node.tagName.toLowerCase(), attribute,
                 value: node.getAttribute(attribute)};
     }"""
-    parent = (
-        page.locator(policy.supplement_control_scope)
-        if policy.supplement_control_scope
-        else page
-    )
+    parent = page.locator(scope) if scope else page
     nodes = parent.locator(selector)
 
     def find_link():
         try:
             return nodes.evaluate_all(
-                match, {"urls": urls, "preferVisible": policy.supplement_prefer_visible}
+                match, {"urls": urls, "preferVisible": prefer_visible}
             )
         except Exception as exc:
             # MDPI can replace its document while its article scripts start.
@@ -208,8 +225,8 @@ def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
     # Article links can be populated after DOMContentLoaded (notably MDPI).
     # Wait for the original URL within this request's existing deadline.
     while found is None:
-        if policy.supplement_missing_link is not None:
-            control, tab_opened = policy.supplement_missing_link(
+        if missing_link is not None:
+            control, tab_opened = missing_link(
                 page, urls, asset, remaining_ms, tab_opened
             )
             if control is not None:
@@ -220,6 +237,20 @@ def _page_link(page, urls, asset, policy: BrowserAssetPolicy, remaining_ms):
     selector = f"{found['tag']}[{found['attribute']}={json.dumps(found['value'])}]"
     visible = parent.locator(selector + ":visible")
     return (visible if visible.count() else parent.locator(selector)).first, False
+
+
+def visible_control(capture, link, raw_href):
+    value = json.dumps(raw_href)
+    return capture.page.locator(
+        f"a[href={value}]:visible, a[data-url={value}]:visible, "
+        f"button[data-url={value}]:visible"
+    ).first
+
+
+def reveal_control(capture, link, raw_href, *, reveal):
+    visible = visible_control(capture, link, raw_href)
+    reveal(capture.page, link, visible, capture.remaining_ms)
+    return visible
 
 
 def _request_root(request):
@@ -305,7 +336,6 @@ class _AttachmentCapture:
         self.popups: list[Any] = []
         self.listeners = []
         self.armed = False
-        self.targets: set[str] = set()
         self.redirect_targets: dict[str, set[Any]] = {}
         self.matched_requests = set()
         self.request_urls = set()
@@ -346,20 +376,6 @@ class _AttachmentCapture:
                         remaining_browser * 1000
                     )
 
-    def matches_target(self, url):
-        if url in self.targets:
-            return True
-        if not self.policy.supplement_ignore_tracking_query:
-            return False
-        # IEEE's existing media controls append tracking query parameters.
-        # Match the full origin and file path, never a basename or MIME alone.
-        parsed = urlsplit(url)
-        return any(
-            (parsed.scheme, parsed.netloc, parsed.path)
-            == (expected.scheme, expected.netloc, expected.path)
-            for expected in map(urlsplit, self.targets)
-        )
-
     def remaining_ms(self):
         runtime = self.fetcher._runtime_context
         if runtime is not None:
@@ -389,21 +405,8 @@ class _AttachmentCapture:
             return (
                 unquote(urlsplit(url).path.rsplit("/", 1)[-1]) == self.control_filename
             )
-        if url in self.targets:
-            return True
-        parameter = self.policy.supplement_added_query_parameter
-        if not parameter:
-            return False
-        actual = urlsplit(url)
-        query = parse_qsl(actual.query, keep_blank_values=True)
-        remaining = [(key, value) for key, value in query if key != parameter]
-        if len(query) != len(remaining) + 1:
-            return False
-        return any(
-            actual._replace(query="") == expected._replace(query="")
-            and remaining == parse_qsl(expected.query, keep_blank_values=True)
-            for expected in map(urlsplit, self.targets)
-        )
+        matches = self.policy.request_matches
+        return url == self.target or (matches is not None and matches(url, self.target))
 
     def capture_request(self, request):
         if not self.armed:
@@ -489,8 +492,8 @@ class _AttachmentCapture:
         )
         # Chromium's HTML download handoff can expose only the final URL.
         filename = (
-            _verified_supplement_filename(self.target, url)
-            if self.policy.supplement_download_query_fallback
+            self.policy.download_filename(self.target, url)
+            if self.policy.download_filename
             else ""
         )
         if (
@@ -580,33 +583,17 @@ class _AttachmentCapture:
         if not raw_href:
             raise ValueError("Supplementary control has no target URL.")
         self.target = urljoin(self.click_page_url, raw_href)
-        self.targets.update(
-            urls
-            if self.policy.supplement_ignore_tracking_query and filename_control
-            else [self.target]
-        )
+        matches = self.policy.control_matches
         if self.target not in urls and not (
-            self.policy.supplement_ignore_tracking_query
-            and filename_control
-            and self.matches_target(self.target)
+            filename_control and matches is not None and matches(self.target, urls)
         ):
             raise ValueError("Supplementary control target changed.")
-        visible_link = link
-        if (
-            self.policy.supplement_link is None
-            and not filename_control
-            and not self.policy.supplement_exact_href
-        ):
-            value = json.dumps(raw_href)
-            visible_link = self.page.locator(
-                f"a[href={value}]:visible, a[data-url={value}]:visible, "
-                f"button[data-url={value}]:visible"
-            ).first
-        if self.policy.supplement_reveal is not None:
-            self.policy.supplement_reveal(
-                self.page, link, visible_link, self.remaining_ms
-            )
-        link = visible_link
+        if not filename_control:
+            prepare = self.policy.prepare_control
+            if prepare is not None:
+                link = prepare(self, link, raw_href)
+            elif self.policy.supplement_link is None:
+                link = visible_control(self, link, raw_href)
         if self.article_session is not None and not self.article_session.accepted_at(
             self.click_page_url
         ):
@@ -614,7 +601,6 @@ class _AttachmentCapture:
         self.record_elapsed("control_readiness", self.phase_started)
         # Aliases are only used to verify the existing control's identity.
         # Capture exclusively its actual clicked URL and ensuing redirects.
-        self.targets.clear()
         self.route.update(
             original_href=redact_url_for_cache(raw_href),
             click_target_url=redact_url_for_cache(self.target),
@@ -635,38 +621,8 @@ class _AttachmentCapture:
                 if value
             )
         )
-        if urldefrag(self.file_url).url == urldefrag(
-            self.click_page_url
-        ).url and self.asset.get("filename_hint"):
-            self.control_filename = str(self.asset["filename_hint"])
-            scope = (
-                self.page.locator(self.policy.supplement_control_scope)
-                if self.policy.supplement_control_scope
-                else self.page
-            )
-            link = scope.get_by_role(
-                "button", name=self.control_filename, exact=True
-            ).or_(scope.get_by_role("link", name=self.control_filename, exact=True))
-            filename_control = True
-        elif self.policy.supplement_link is not None:
-            link = self.policy.supplement_link(
-                self.page,
-                urls,
-                self.remaining_ms,
-                self.set_phase,
-                **(
-                    {"control_selector": self.asset["source_control_selector"]}
-                    if self.asset.get("source_control_selector")
-                    else {}
-                ),
-                **({"article_ready": True} if self.article_session is not None else {}),
-            )
-            filename_control = False
-        else:
-            self.phase = "link_missing"
-            link, filename_control = _page_link(
-                self.page, urls, self.asset, self.policy, self.remaining_ms
-            )
+        locate = self.policy.supplement_link or page_link
+        link, filename_control = locate(self, urls)
         return link, filename_control, urls
 
     async def interrupt_control_wait(self):
@@ -677,7 +633,6 @@ class _AttachmentCapture:
         await self.page._impl_obj.close(False, "Request cancelled")
 
     def _activate(self, link):
-        self.targets.add(self.target)
         # Context listeners capture the popup's first response as well as
         # same-page navigation; install them before activating the link.
         self.listen(self.context, "response", self.capture_response)

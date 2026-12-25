@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ...http import PDF_MIME_TYPE
-from ...reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY, PDF_FALLBACK
+from ...reason_codes import PDF_FALLBACK
 from ...runtime import RuntimeContext
 from ...tracing import TraceEvent, trace_event
 from .._pdf_common import (
@@ -15,7 +15,7 @@ from .._pdf_common import (
     pdf_fetch_result_assets,
 )
 from .._pdf_request import PdfRequestContext
-from .._registry import provider_bundle
+from .._registry import optional_provider_bundle
 from ..base import ProviderContent, RawFulltextPayload
 from .fetchers import _choose_browser_seed_url
 from .shared import BrowserWorkflowDeps, default_browser_workflow_deps
@@ -40,19 +40,14 @@ def fetch_seeded_browser_pdf_payload(
     artifact_subdir: str = PDF_FALLBACK,
     context: RuntimeContext | None = None,
     deps: BrowserWorkflowDeps | None = None,
+    http_only: bool = False,
 ) -> RawFulltextPayload:
     if context is not None:
         context.raise_if_cancelled()
     active_deps = deps or default_browser_workflow_deps()
-    try:
-        browser_only = provider_bundle(provider).browser_pdf_only
-    except KeyError:
-        browser_only = False
-    http_only = (
-        provider == "science"
-        and html_failure_reason == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
-    )
-    if browser_only or http_only or provider == "elsevier":
+    bundle = optional_provider_bundle(provider)
+    mode = bundle.browser_pdf_mode if bundle else "auto"
+    if mode != "auto" or http_only:
         # Reuse the HTML session and let the PDF fetcher install its listener
         # before navigating to a URL that may start a download.
         pdf_context_seed = dict(browser_context_seed or {})
@@ -77,7 +72,7 @@ def fetch_seeded_browser_pdf_payload(
     seeded_browser_cookies = list(pdf_context_seed.get("browser_cookies") or [])
     seed_urls = (
         [seed_url]
-        if seed_url and not (browser_only or seeded_browser_cookies)
+        if seed_url and mode != "browser" and not seeded_browser_cookies
         else None
     )
     pdf_result = active_deps.fetch_pdf_with_browser(
@@ -100,7 +95,7 @@ def fetch_seeded_browser_pdf_payload(
             if doi or expected_title
             else None,
             runtime=context,
-            browser_only=browser_only,
+            browser_only=mode != "auto",
             http_only=http_only,
         ),
     )

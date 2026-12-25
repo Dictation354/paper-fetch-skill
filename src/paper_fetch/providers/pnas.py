@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from urllib.parse import urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -16,6 +17,10 @@ from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_runtime.types import BrowserHtmlReadiness
 from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.fetchers.click import (
+    page_link,
+    verified_supplement_filename,
+)
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["pnas"]
@@ -46,6 +51,7 @@ PNAS_BROWSER_PROFILE = ProviderBrowserProfile(
 class PnasClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = PNAS_BROWSER_PROFILE
+    asset_rescan = "html"
 
     def html_candidates(self, doi: str, metadata) -> list[str]:
         del metadata
@@ -57,6 +63,10 @@ class PnasClient(BrowserWorkflowClient):
             f"https://www.pnas.org/doi/{normalized_doi}",
             f"https://doi.org/{normalized_doi}",
         ]
+
+
+def _load_image(request, article, fetch):
+    return request() or article() or fetch()
 
 
 def _activate_attachment(page, link, remaining_ms):
@@ -73,15 +83,24 @@ def _activate_attachment(page, link, remaining_ms):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True,
-        supplement_download_query_fallback=True,
-        supplement_exact_href=True,
+        supplement_budget_ms=180_000,
+        click_supplements="during_body",
+        download_filename=verified_supplement_filename,
+        supplement_link=partial(page_link, exact_href=True),
         supplement_activate=_activate_attachment,
         target_match_kinds=("*",),
-        context_request_first=True,
+        load_image=_load_image,
         small_formula_images=True,
     ),
     browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            "#bodymatter [data-extent='bodymatter'][property='articleBody']",
+            "#bodymatter [property='articleBody']",
+            "#bodymatter [data-extent='bodymatter']",
+            "#bodymatter",
+        ),
+        snapshot="main",
+        body_probe="""readText = node => node.textContent; paragraphs = "p, [role='paragraph']";""",
         empty_request=_is_sidebar_metrics_url,
         readiness_per_candidate=True,
         document_hosts=("pnas.org", "www.pnas.org"),

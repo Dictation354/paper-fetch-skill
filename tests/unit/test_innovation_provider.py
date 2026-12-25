@@ -7,7 +7,7 @@ from paper_fetch.http import RequestFailure
 from paper_fetch.provider_catalog import acquisition_for_provider_route
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.innovation import InnovationClient
-from paper_fetch.publisher_identity import ordered_provider_candidates
+from paper_fetch.publisher_identity import ordered_provider_candidate_evidence
 
 DOI = "10.59717/j.xinn-geo.2024.100058"
 URL = "https://www.the-innovation.org/article/doi/" + DOI
@@ -34,16 +34,23 @@ def test_local_requirements():
 
 
 def test_official_routes_and_elsevier_journal():
-    assert ordered_provider_candidates(doi=DOI, landing_urls=[URL]) == [
-        ("innovation", "domain")
-    ]
+    assert [
+        (item.provider, item.signal)
+        for item in ordered_provider_candidate_evidence(doi=DOI, landing_urls=[URL])
+    ] == [("innovation", "domain")]
     legacy = "10.1016/j.xinn.2020.100001"
-    assert ordered_provider_candidates(doi=legacy, publishers=["The Innovation"]) == [
-        ("elsevier", "doi")
-    ]
-    assert ordered_provider_candidates(
-        doi=legacy, landing_urls=[URL.replace(DOI, legacy)]
-    ) == [("elsevier", "domain")]
+    assert [
+        (item.provider, item.signal)
+        for item in ordered_provider_candidate_evidence(
+            doi=legacy, publishers=["The Innovation"]
+        )
+    ] == [("elsevier", "doi")]
+    assert [
+        (item.provider, item.signal)
+        for item in ordered_provider_candidate_evidence(
+            doi=legacy, landing_urls=[URL.replace(DOI, legacy)]
+        )
+    ] == [("elsevier", "domain")]
     route = acquisition_for_provider_route("innovation", "official_html")
     assert (route.transport, route.representation) == ("http", "html")
 

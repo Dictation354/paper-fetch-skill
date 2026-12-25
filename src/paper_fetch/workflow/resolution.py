@@ -52,8 +52,10 @@ def resolve_query_with_session_cache(
     context: RuntimeContext,
 ) -> ResolvedQuery:
     return cached_call(
-        RESOLVED_QUERY_KEY,
-        (normalize_text(query) or str(query),),
+        (
+            RESOLVED_QUERY_KEY,
+            normalize_text(query) or str(query),
+        ),
         context,
         lambda: resolve_paper(query, context=context),
     )

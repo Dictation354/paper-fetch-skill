@@ -114,8 +114,7 @@ def assemble_provider_result(
             and asset_profile != "none"
             and artifact_policy.allow_related_assets
             and client.should_download_related_assets_for_result(
-                raw_payload,
-                provisional_article=prepared.provisional_article,
+                prepared.provisional_article
             )
         ):
             reuse = context.get_session_cache(("image-reuse",), copy_value=False)
@@ -160,7 +159,6 @@ def assemble_provider_result(
         article = client.finalize_fetch_result_article(
             article,
             raw_payload=raw_payload,
-            provisional_article=prepared.provisional_article,
             finalize_warnings=prepared.finalize_warnings,
         )
         if materials is not None:

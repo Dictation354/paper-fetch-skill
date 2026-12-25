@@ -314,7 +314,6 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 asset_profile="body",
                 body_assets=[asset],
                 supplementary_assets=[],
-                fetch_policy="direct_then_browser",
                 candidate_builder=lambda *_args, **_kwargs: [
                     large_url,
                     preview_url,
@@ -338,9 +337,9 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             [large_url, preview_url],
         )
         self.assertEqual(calls, [large_url, preview_url])
-        self.assertEqual(result.failures, [])
-        self.assertEqual(len(result.body_results), 1)
-        downloaded = result.body_results[0]
+        self.assertEqual(result["asset_failures"], [])
+        self.assertEqual(len(result["assets"]), 1)
+        downloaded = result["assets"][0]
         self.assertEqual(downloaded["download_tier"], "preview")
         self.assertEqual(downloaded["browser_backend"], "scrapling")
         self.assertEqual(downloaded["final_fetcher"], "scrapling")

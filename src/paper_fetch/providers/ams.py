@@ -28,10 +28,10 @@ from ..reason_codes import (
     PUBLISHER_PAYWALL,
 )
 from ..utils import extend_unique, normalize_text
-from . import _ams_authors
+from . import _ams_authors, _ams_markdown
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import extract_pdf_url_from_crossref
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import ProviderFailure
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
@@ -98,6 +98,25 @@ def _ams_pdf_candidate_urls_from_landing_url(
 class AmsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = AMS_BROWSER_PROFILE
+    asset_rescan = "sections"
+
+    def to_article_model(self, metadata, raw_payload, *, asset_failures=None, **kwargs):
+        article = super().to_article_model(
+            metadata, raw_payload, asset_failures=asset_failures, **kwargs
+        )
+        if (
+            asset_failures
+            and normalize_text(raw_payload.content.route_kind).lower() == "html"
+            and article.quality.asset_failures
+        ):
+            _ams_markdown.mark_unavailable_formulas(article, asset_failures)
+        return article
+
+    def _direct_http_asset_mode(self, seed):
+        return (
+            normalize_text(str(seed.get("paper_fetch_html_fetcher") or ""))
+            == "direct_http"
+        )
 
     def fetch_raw_fulltext(self, doi, metadata, *, context=None):
         try:
@@ -192,8 +211,18 @@ def _propagate_failure(exc: ProviderFailure, env: Mapping[str, str]) -> bool:
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            "#articleBody",
+            "#bodymatter",
+            ".articleFullText",
+            ".NLM_body",
+            ".component-content-html",
+            ".article__fulltext",
+        ),
+    ),
     propagate_failure=_propagate_failure,
-    browser_asset_policy=BrowserAssetPolicy(click_supplements=True),
+    browser_asset_policy=BrowserAssetPolicy(click_supplements="during_body"),
     client_factory=AmsClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(

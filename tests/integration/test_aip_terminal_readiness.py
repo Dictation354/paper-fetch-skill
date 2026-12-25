@@ -3,13 +3,14 @@ from unittest import mock
 
 import pytest
 
+from paper_fetch.providers._registry import browser_page_policy
 from paper_fetch.providers.browser_runtime import html_fetcher, html_page
 from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
 )
 from paper_fetch.providers.browser_workflow.fetchers.readiness import (
-    _BODY_READY_SCRIPT,
+    body_ready_script,
     wait_for_atypon_body_dom_ready,
 )
 from paper_fetch.runtime import RuntimeContext
@@ -93,7 +94,7 @@ def test_aip_terminal_validation_requires_url_and_page_evidence(monkeypatch, hea
                 page.goto(url)
                 assert page.url == url
                 payload = page.evaluate(
-                    _BODY_READY_SCRIPT,
+                    body_ready_script(browser_page_policy(provider).body_probe),
                     {"provider": provider, "selectors": [], "minChars": 1200},
                 )
                 assert bool(payload.get("blockingReason")) is blocked, (

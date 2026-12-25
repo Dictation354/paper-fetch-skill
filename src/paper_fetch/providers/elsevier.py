@@ -74,6 +74,7 @@ from ._waterfall import (
     run_provider_waterfall,
 )
 from .base import (
+    ProviderContent,
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
@@ -196,6 +197,13 @@ class ElsevierClient(BrowserWorkflowClient):
         if normalize_doi(doi):
             candidates.append(f"https://doi.org/{normalize_doi(doi)}")
         return list(dict.fromkeys(candidates))
+
+    def pdf_candidates_from_html(
+        self, html_text: str, source_url: str, *, doi: str
+    ) -> list[str]:
+        from ._elsevier_html import browser_pdf_candidates
+
+        return browser_pdf_candidates(html_text, source_url, expected_doi=doi)
 
     def pdf_candidates(self, doi, metadata):
         return [
@@ -476,6 +484,13 @@ class ElsevierClient(BrowserWorkflowClient):
             doi, metadata, prepared, **kwargs
         )
 
+    def article_markdown(self, content: ProviderContent) -> str:
+        # Older archives kept the body separate from nested abstract headings.
+        extraction = content.diagnostics.get("extraction")
+        if isinstance(extraction, Mapping) and extraction.get("body_markdown"):
+            return str(extraction["body_markdown"])
+        return super().article_markdown(content)
+
     def to_article_model(
         self,
         metadata: Mapping[str, Any],
@@ -703,11 +718,31 @@ class ElsevierClient(BrowserWorkflowClient):
         )
 
 
+def _cdn_assets(body_assets):
+    # ScienceDirect supplies the chosen CDN URL as the primary image,
+    # including in saved selections that predate an explicit full-size URL.
+    return [
+        {
+            **asset,
+            "download_url": asset.get("download_url")
+            or asset.get("full_size_url")
+            or asset.get("url"),
+        }
+        for asset in body_assets
+    ]
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_pdf_mode="seeded_browser",
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True, target_match_kinds=("*",)
+        click_supplements="serial",
+        target_match_kinds=("*",),
+        prepare_body_assets=_cdn_assets,
+        asset_route="assets",
     ),
     browser_page_policy=BrowserPagePolicy(
+        body_selectors=("#body",),
+        snapshot="main",
         document_hosts=("sciencedirect.com", "www.sciencedirect.com"),
         document_matches=_elsevier_html.main_document_matches,
     ),

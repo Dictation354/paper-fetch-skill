@@ -307,12 +307,6 @@ def build_manifest_request_fingerprint(
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _trace_from_envelope(envelope: FetchEnvelope | None) -> list[TraceEvent]:
-    if envelope is None:
-        return []
-    return list(envelope.trace)
-
-
 def _error_extra_sequence(error: ManifestError, field: str) -> Sequence[Any]:
     value = (error.model_extra or {}).get(field)
     if isinstance(value, Sequence) and not isinstance(value, (str, bytes, bytearray)):
@@ -328,10 +322,9 @@ def _trace_for_record(
     if explicit_trace is not None:
         raw_trace: Sequence[TraceEvent | ManifestTraceEvent] = explicit_trace
     elif envelope is not None:
-        raw_trace = _trace_from_envelope(envelope)
+        raw_trace = envelope.trace
     elif error is not None:
-        trace_payload = _error_extra_sequence(error, "trace")
-        raw_trace = [ManifestTraceEvent.model_validate(item) for item in trace_payload]
+        raw_trace = _error_extra_sequence(error, "trace")
     else:
         raw_trace = ()
 

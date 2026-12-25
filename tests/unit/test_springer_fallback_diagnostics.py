@@ -14,7 +14,6 @@ from paper_fetch.providers.base import (
     RawFulltextPayload,
 )
 from paper_fetch.providers.springer import (
-    PdfFallbackStrategy,
     PdfFetchFailure,
     SpringerClient,
 )
@@ -122,11 +121,14 @@ def test_conflicting_springer_page_only_falls_back_from_requested_identity(monke
         "fulltext_links": [{"url": original_pdf, "content_type": "application/pdf"}],
     }
 
-    def recover_pdf(strategy, urls):
+    def recover_pdf(transport, urls, **kwargs):
         assert original_pdf in urls and all(wrong_url not in url for url in urls)
-        assert strategy.expected_identity == {"doi": doi, "title": "Requested study"}
-        assert strategy.seed_urls == [requested]
-        assert strategy.headers["Referer"] == requested
+        assert kwargs["request"].expected_identity == {
+            "doi": doi,
+            "title": "Requested study",
+        }
+        assert "seed_urls" not in kwargs
+        assert kwargs["headers"]["Referer"] == requested
         return SimpleNamespace(
             final_url=original_pdf,
             pdf_bytes=b"%PDF",
@@ -137,7 +139,9 @@ def test_conflicting_springer_page_only_falls_back_from_requested_identity(monke
     def unexpected(*args, **kwargs):
         pytest.fail("The rejected HTML triggered table or supplementary processing.")
 
-    monkeypatch.setattr(PdfFallbackStrategy, "fetch", recover_pdf)
+    monkeypatch.setattr(
+        "paper_fetch.providers.springer.fetch_pdf_over_http", recover_pdf
+    )
     monkeypatch.setattr(client, "_prepare_html_with_inline_tables", unexpected)
     monkeypatch.setattr(client, "download_related_assets", unexpected)
     with RuntimeContext(env={}, transport=transport) as context:
@@ -238,7 +242,7 @@ def test_springerlink_bilingual_preview_receipt(route, heading, monkeypatch, tmp
 
     pdf_attempts = []
 
-    def fetch_pdf(strategy, urls):
+    def fetch_pdf(transport, urls, **kwargs):
         pdf_attempts.append(urls)
         assert pdf_url in urls
         if route == "abstract_only":
@@ -250,7 +254,7 @@ def test_springerlink_bilingual_preview_receipt(route, heading, monkeypatch, tmp
             markdown_text=body,
         )
 
-    monkeypatch.setattr(PdfFallbackStrategy, "fetch", fetch_pdf)
+    monkeypatch.setattr("paper_fetch.providers.springer.fetch_pdf_over_http", fetch_pdf)
     with RuntimeContext(env={}, transport=transport) as context:
         result = client.fetch_result(
             doi,

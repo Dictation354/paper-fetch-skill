@@ -12,6 +12,7 @@ from ..provider_catalog import sources_by_provider
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import CONFIRMED_PAYWALL
 from ..reason_codes import (
+    FULLTEXT,
     IDENTITY_MISMATCH,
     NOT_SUPPORTED,
 )
@@ -96,6 +97,10 @@ def restricted_provider_result(
         trace=trace,
         artifacts=ProviderArtifacts(allow_related_assets=False),
     )
+
+
+def fulltext_assets_allowed(article: ArticleModel) -> bool:
+    return article.quality.content_kind == FULLTEXT
 
 
 class ProviderClient:
@@ -310,12 +315,8 @@ class ProviderClient:
         del context
         return prepared
 
-    def should_download_related_assets_for_result(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        provisional_article: ArticleModel | None = None,
-    ) -> bool:
+    @staticmethod
+    def should_download_related_assets_for_result(article: ArticleModel) -> bool:
         return True
 
     def finalize_fetch_result_article(
@@ -323,7 +324,6 @@ class ProviderClient:
         article: ArticleModel,
         *,
         raw_payload: RawFulltextPayload,
-        provisional_article: ArticleModel | None = None,
         finalize_warnings: list[str] | None = None,
     ) -> ArticleModel:
         return article

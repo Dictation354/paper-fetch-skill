@@ -15,10 +15,10 @@ from paper_fetch.providers import (
     _pdf_candidates,
     _pdf_common,
     _pdf_diagnostics,
-    _pdf_fallback,
     _pdf_http,
     _pdf_request,
     _pdf_response,
+    _springer_pdf,
 )
 from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
@@ -147,58 +147,6 @@ class PdfFallbackHelperTests(unittest.TestCase):
             mocked_fetch_pdf.call_args.kwargs["browser_cookies"],
             warmed_seed["browser_cookies"],
         )
-
-    def test_pdf_fallback_strategy_delegates_http_fetch_options(self) -> None:
-        calls: list[dict[str, object]] = []
-
-        def fake_fetcher(transport, candidate_urls, **kwargs):
-            calls.append(
-                {
-                    "transport": transport,
-                    "candidate_urls": list(candidate_urls),
-                    **kwargs,
-                }
-            )
-            return _pdf_common.PdfFetchResult(
-                source_url="https://example.org/article.pdf",
-                final_url="https://example.org/article.pdf",
-                pdf_bytes=b"%PDF-1.7 strategy",
-                markdown_text="# Example\n\n## Results\n\nBody text",
-                suggested_filename="article.pdf",
-            )
-
-        transport = RecordingTransport({})
-        strategy = _pdf_fallback.PdfFallbackStrategy(
-            transport=transport,
-            headers={"User-Agent": "UnitTest/1.0"},
-            timeout=42,
-            artifact_dir=Path("artifacts/pdf"),
-            seed_urls=["https://example.org/article"],
-            browser_cookies=[
-                {"name": "token", "value": "abc", "domain": ".example.org"}
-            ],
-            fetcher=fake_fetcher,
-        )
-
-        result = strategy.fetch(["https://example.org/article.pdf"])
-
-        self.assertEqual(result.final_url, "https://example.org/article.pdf")
-        self.assertEqual(calls[0]["transport"], transport)
-        self.assertEqual(
-            calls[0]["candidate_urls"], ["https://example.org/article.pdf"]
-        )
-        self.assertEqual(calls[0]["headers"], {"User-Agent": "UnitTest/1.0"})
-        request = calls[0]["request"]
-        assert isinstance(request, _pdf_request.PdfRequestContext)
-        self.assertEqual(request.timeout_seconds, 42)
-        self.assertEqual(calls[0]["artifact_dir"], Path("artifacts/pdf"))
-        self.assertNotIn("seed_urls", calls[0])
-        self.assertNotIn("timeout", calls[0])
-        self.assertEqual(
-            calls[0]["browser_cookies"],
-            [{"name": "token", "value": "abc", "domain": ".example.org"}],
-        )
-        self.assertTrue(calls[0]["allow_pdf_only"])
 
     @mock.patch(
         "paper_fetch.providers._pdf_common._render_default_pdf_markdown",
@@ -513,7 +461,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         self.assertIn("/fullpdf", _pdf_candidates.BROWSER_WORKFLOW_PDF_URL_TOKENS)
 
     def test_rule_based_pdf_candidates_cover_springer(self) -> None:
-        springer_candidates = _pdf_candidates.build_springer_pdf_candidates(
+        springer_candidates = _springer_pdf.build_springer_pdf_candidates(
             "10.1038/example",
             {
                 "landing_page_url": "https://www.nature.com/articles/example",
@@ -532,7 +480,7 @@ class PdfFallbackHelperTests(unittest.TestCase):
         )
 
     def test_springer_pdf_candidates_preserve_snapshot_order(self) -> None:
-        candidates = _pdf_candidates.build_springer_pdf_candidates(
+        candidates = _springer_pdf.build_springer_pdf_candidates(
             "10.1038/example",
             {
                 "landing_page_url": "https://www.nature.com/articles/example",
@@ -1459,10 +1407,14 @@ class PdfFallbackHelperTests(unittest.TestCase):
         )
         with mock.patch.object(
             _pdf_response, "pdf_fetch_result_from_bytes", return_value=expected
-        ):
+        ) as convert:
             result = _pdf_http.fetch_pdf_over_http(
                 transport,
                 [pdf_url],
+                headers={"User-Agent": "UnitTest/1.0"},
+                request=_pdf_request.PdfRequestContext(timeout_seconds=42),
+                allow_pdf_only=True,
+                artifact_dir=Path("artifacts/pdf"),
                 browser_cookies=[
                     {
                         "name": "cf_clearance",
@@ -1482,6 +1434,12 @@ class PdfFallbackHelperTests(unittest.TestCase):
             )
         self.assertEqual(result.source_url, pdf_url)
         self.assertEqual(transport.calls[0]["headers"]["Cookie"], "cf_clearance=token")
+        self.assertEqual(transport.calls[0]["headers"]["User-Agent"], "UnitTest/1.0")
+        self.assertEqual(transport.calls[0]["timeout"], 42)
+        self.assertTrue(convert.call_args.kwargs["allow_pdf_only"])
+        self.assertEqual(
+            convert.call_args.kwargs["artifact_dir"], Path("artifacts/pdf")
+        )
 
     def test_pdf_navigation_helpers_cover_empty_and_protocol_edges(self) -> None:
         self.assertFalse(_pdf_response._same_origin(None, "https://example.org/a"))

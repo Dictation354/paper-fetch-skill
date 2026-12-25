@@ -80,12 +80,12 @@ class ProviderBrowserProfile:
 def supplementary_browser_budget(
     config, env, *, download: bool, context: RuntimeContext | None = None
 ):
-    if (
-        download
-        and getattr(config, "provider", None) in {"pnas", "annualreviews"}
-        and BROWSER_TIMEOUT_MS_ENV_VAR not in env
-    ):
-        budget_ms = 180_000
+    from .._registry import browser_asset_policy
+
+    budget_ms = browser_asset_policy(
+        getattr(config, "provider", "")
+    ).supplement_budget_ms
+    if download and budget_ms is not None and BROWSER_TIMEOUT_MS_ENV_VAR not in env:
         if (
             context is not None
             and context.browser_deadline_monotonic is not None

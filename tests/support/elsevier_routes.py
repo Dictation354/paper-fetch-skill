@@ -82,7 +82,7 @@ def replay_route(
     context.initialize_deadline(120)
     if parent_crossref is not None:
         context.set_session_cache(
-            CROSSREF_METADATA_KEY.materialize(metadata["doi"]), parent_crossref
+            (CROSSREF_METADATA_KEY, metadata["doi"]), parent_crossref
         )
     url = metadata["landing_page_url"]
     browser = Mock(

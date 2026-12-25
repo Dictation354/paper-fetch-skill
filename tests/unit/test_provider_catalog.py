@@ -48,7 +48,7 @@ from paper_fetch.provider_contracts import (
     ProviderRouteSpec,
     ProviderSpec,
 )
-from paper_fetch.providers import _pdf_candidates, html_springer_nature
+from paper_fetch.providers import _springer_pdf, html_springer_nature
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.registry import build_clients
 from paper_fetch.quality.html_profiles import site_rule_for_publisher
@@ -307,7 +307,7 @@ class ProviderCatalogTests(unittest.TestCase):
         )
         self.assertFalse(provider_domain_matches("springer", "springer.com.evil.test"))
 
-        candidates = _pdf_candidates.build_springer_pdf_candidates(
+        candidates = _springer_pdf.build_springer_pdf_candidates(
             "10.1038/example",
             {},
             source_url="https://www.nature.com/articles/example",
@@ -355,7 +355,7 @@ class ProviderCatalogTests(unittest.TestCase):
         self.assertEqual(source_templates[0].path_prefix, "/articles/")
         self.assertEqual(source_templates[0].path_template, "{source_path}.pdf")
 
-        candidates = _pdf_candidates.build_springer_pdf_candidates(
+        candidates = _springer_pdf.build_springer_pdf_candidates(
             "10.1038/example",
             {},
             source_url="https://www.nature.com/articles/example",
@@ -566,13 +566,16 @@ class ProviderCatalogTests(unittest.TestCase):
             "acs",
         )
         self.assertEqual(
-            publisher_identity.ordered_provider_candidates(
-                landing_urls=[
-                    "https://linkinghub.elsevier.com/retrieve/pii/S0021863496900852"
-                ],
-                publishers=["Springer Nature"],
-                doi="10.1111/example",
-            ),
+            [
+                (item.provider, item.signal)
+                for item in publisher_identity.ordered_provider_candidate_evidence(
+                    landing_urls=[
+                        "https://linkinghub.elsevier.com/retrieve/pii/S0021863496900852"
+                    ],
+                    publishers=["Springer Nature"],
+                    doi="10.1111/example",
+                )
+            ],
             [("elsevier", "domain"), ("springer", "publisher"), ("wiley", "doi")],
         )
 

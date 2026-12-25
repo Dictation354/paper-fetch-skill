@@ -7,7 +7,7 @@ import time
 import urllib.parse
 import uuid
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +26,6 @@ from ..quality.access_boundary import (
 )
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
-from ._ieee_pdf import navigate_stamp_pdf, stamp_article_number
 from ._pdf_candidates import extract_pdf_candidate_urls_from_html
 from ._pdf_common import (
     PdfAssetProfile,
@@ -48,10 +47,10 @@ from ._pdf_response import (
     _finalize_pdf_bytes_result,
     _response_to_pdf_result,
 )
+from ._registry import optional_provider_bundle
 from .browser_runtime.context import open_browser_context
 from .browser_runtime.navigation import (
     navigate_page,
-    refetch_browser_response,
 )
 from .browser_runtime.seed import filter_browser_cookies_for_url
 from .browser_runtime.types import (
@@ -61,55 +60,25 @@ from .browser_runtime.types import (
 )
 
 
-@dataclass(frozen=True)
-class _PdfBrowserRouteRequest:
-    provider_name: str
-    timeout_seconds: float
-    allowed_hosts: tuple[str, ...]
-    request: PdfRequestContext
-    started_monotonic: float
-    deadline_monotonic: float
-
-
 def _prepare_pdf_browser_route_request(
     request: PdfRequestContext,
-    *,
-    browser_config: BrowserRuntimeConfig | None,
-    provider_name: str | None,
-) -> _PdfBrowserRouteRequest:
-    active_provider = normalize_text(
-        browser_config.provider
-        if browser_config is not None
-        else provider_name or request.provider_name or ""
-    ).lower()
-    timeout_seconds = (
-        max(0.001, float(browser_config.timeout_ms) / 1000.0)
-        if browser_config is not None
-        else float(DEFAULT_FULLTEXT_TIMEOUT_SECONDS)
-    )
-    if active_provider:
-        with contextlib.suppress(ValueError):
-            compiled = compile_route_execution_policy_for_kind(
-                active_provider, "pdf", prefer_transport="browser"
-            )
-            timeout_seconds = min(timeout_seconds, float(compiled.timeout_seconds))
-    started = time.monotonic()
-    deadline = (
-        (
-            request.runtime.browser_deadline_monotonic
-            if request.runtime is not None
-            else None
+    browser_config: BrowserRuntimeConfig,
+) -> PdfRequestContext:
+    provider = normalize_text(browser_config.provider).lower()
+    timeout = max(0.001, float(browser_config.timeout_ms) / 1000.0)
+    with contextlib.suppress(ValueError):
+        route = compile_route_execution_policy_for_kind(
+            provider, "pdf", prefer_transport="browser"
         )
-        or request.deadline_monotonic
-        or (started + timeout_seconds)
-    )
-    return _PdfBrowserRouteRequest(
-        provider_name=active_provider,
-        timeout_seconds=timeout_seconds,
-        allowed_hosts=tuple(request.allowed_hosts or ()),
-        request=request.with_provider(active_provider).with_deadline(deadline),
-        started_monotonic=started,
-        deadline_monotonic=deadline,
+        timeout = min(timeout, float(route.timeout_seconds))
+    bundle = optional_provider_bundle(provider)
+    return replace(
+        request,
+        provider_name=provider or None,
+        timeout_seconds=timeout,
+        browser_only=request.browser_only
+        or bool(bundle and bundle.browser_pdf_mode != "auto"),
+        deadline_monotonic=time.monotonic() + timeout,
     )
 
 
@@ -256,7 +225,6 @@ class _BrowserPdfRun:
     request: PdfRequestContext
     started_monotonic: float
     budget_seconds: float
-    expected_identity: Mapping[str, Any] | None
 
     @property
     def runtime(self) -> RuntimeContext | None:
@@ -284,24 +252,13 @@ class _BrowserPdfSession:
     seed_failure: PdfFetchFailure | None
 
 
-@dataclass(frozen=True)
-class _IeeeStampOutcome:
-    handled: bool = False
-    initial_response: Any = None
-    result: PdfFetchResult | None = None
-    download: Any = None
-    diagnostics: dict[str, Any] = field(default_factory=dict)
-
-
 def _try_seeded_http_pdf_preflight(
     run: _BrowserPdfRun,
 ) -> tuple[PdfFetchResult | None, PdfFetchFailure | None]:
     """Stage 1: Attempt direct browser-like HTTP PDF fetch before launching browser."""
 
-    if (
-        run.request.browser_only
-        or not (run.request.http_only or run.browser_cookies or run.seed_urls)
-        or run.browser_config.provider == "elsevier"
+    if run.request.browser_only or not (
+        run.request.http_only or run.browser_cookies or run.seed_urls
     ):
         return None, None
     seeded_referer = run.referer or (run.seed_urls[0] if run.seed_urls else "")
@@ -389,97 +346,6 @@ def _pdf_browser_session(run: _BrowserPdfRun) -> Iterator[_BrowserPdfSession]:
         if manager is not None:
             with contextlib.suppress(Exception):
                 manager.close()
-
-
-def _try_ieee_stamp_pdf_hook(
-    run: _BrowserPdfRun,
-    page: Any,
-    url: str,
-    *,
-    goto_kwargs: Mapping[str, Any],
-    download_timeout_ms: int,
-    playwright_timeout_error: Any,
-) -> _IeeeStampOutcome:
-    """Stage 3: Resolve IEEE ``stamp.jsp`` wrapper iframe when applicable."""
-
-    if run.browser_config.provider != "ieee" or not stamp_article_number(url):
-        return _IeeeStampOutcome()
-
-    diagnostics: dict[str, Any] = {}
-    initial_response, iframe_response, download = navigate_stamp_pdf(
-        page,
-        url,
-        goto_kwargs=dict(goto_kwargs),
-        timeout_ms=download_timeout_ms,
-        expected_identity=run.request.expected_identity,
-        check_cancelled=(
-            run.runtime.raise_if_cancelled if run.runtime is not None else None
-        ),
-        diagnostics=diagnostics,
-    )
-    if iframe_response is not None:
-
-        def read_result(candidate: Any) -> PdfFetchResult | None:
-            _remaining_pdf_timeout_seconds(
-                run.runtime, run.deadline, maximum=run.budget_seconds
-            )
-            return _response_to_pdf_result(
-                candidate,
-                artifact_dir=run.artifact_dir,
-                asset_profile=run.asset_profile,
-                asset_output_dir=run.asset_output_dir,
-                allow_pdf_only=run.allow_pdf_only,
-                source_url=iframe_response.url,
-                final_url=iframe_response.url,
-                request=run.request,
-            )
-
-        try:
-            result = read_result(iframe_response)
-        except PdfFetchFailure as failure:
-            if "Network.getResponseBody" not in str(failure.__cause__):
-                raise
-            timeout_ms = (
-                _remaining_pdf_timeout_seconds(
-                    run.runtime, run.deadline, maximum=run.budget_seconds
-                )
-                * 1000
-            )
-            with refetch_browser_response(
-                page.context, iframe_response, timeout_ms=timeout_ms
-            ) as refreshed:
-                result = read_result(refreshed)
-            diagnostics["browser_pdf_refetched"] = True
-        if result is not None:
-            enriched = replace(
-                result,
-                diagnostics={
-                    **dict(result.diagnostics),
-                    "browser_pdf_response": (
-                        "ieee_stamp_direct"
-                        if iframe_response is initial_response
-                        else "ieee_stamp_iframe"
-                    ),
-                    "wrapper_url": redact_url_for_diagnostics(url),
-                    "iframe_url": redact_url_for_diagnostics(iframe_response.url),
-                    "response_status": iframe_response.status,
-                    **diagnostics,
-                },
-            )
-            return _IeeeStampOutcome(
-                handled=True,
-                initial_response=initial_response,
-                result=enriched,
-                diagnostics=diagnostics,
-            )
-    if download is None:
-        raise playwright_timeout_error("IEEE stamp iframe did not return a PDF.")
-    return _IeeeStampOutcome(
-        handled=True,
-        initial_response=initial_response,
-        download=download,
-        diagnostics=diagnostics,
-    )
 
 
 def _await_browser_pdf_download(
@@ -587,7 +453,7 @@ def _recover_pdf_after_download_timeout(
         and normalize_text(parsed_current.netloc)
         else url
     )
-    if not run.request.browser_only and run.browser_config.provider != "elsevier":
+    if not run.request.browser_only:
         http_retry_candidates = list(
             dict.fromkeys(
                 normalized
@@ -681,19 +547,20 @@ def fetch_pdf_with_browser(
     if request.runtime is not None:
         request.runtime.raise_if_cancelled()
     browser_config = fulltext_browser_config(browser_config)
-    route_request = _prepare_pdf_browser_route_request(
-        request,
-        browser_config=browser_config,
-        provider_name=request.provider_name,
-    )
+    started = time.monotonic()
+    request = _prepare_pdf_browser_route_request(request, browser_config)
+    bundle = optional_provider_bundle(request.provider_name)
+    navigate = bundle.navigate_pdf if bundle else None
     if not candidate_urls:
         raise PdfFetchFailure(
             "empty_pdf_attempts", "No PDF fallback candidates were attempted."
         )
 
-    budget_seconds = route_request.timeout_seconds
-    initial_deadline = time.monotonic() + budget_seconds
-    _remaining_pdf_timeout_seconds(None, initial_deadline, maximum=budget_seconds)
+    budget_seconds = float(request.timeout_seconds)
+    assert request.deadline_monotonic is not None
+    _remaining_pdf_timeout_seconds(
+        None, request.deadline_monotonic, maximum=budget_seconds
+    )
     artifact_dir.mkdir(parents=True, exist_ok=True)
 
     run = _BrowserPdfRun(
@@ -709,10 +576,9 @@ def fetch_pdf_with_browser(
             normalize_text(url) for url in seed_urls or [] if normalize_text(url)
         ],
         allow_pdf_only=allow_pdf_only,
-        request=route_request.request.with_deadline(initial_deadline),
-        started_monotonic=route_request.started_monotonic,
+        request=request,
+        started_monotonic=started,
         budget_seconds=budget_seconds,
-        expected_identity=request.expected_identity,
     )
 
     preflight_result, last_failure = _try_seeded_http_pdf_preflight(run)
@@ -758,20 +624,22 @@ def fetch_pdf_with_browser(
             }
             initial_response = None
             try:
-                stamp_outcome = _try_ieee_stamp_pdf_hook(
-                    active_run,
-                    page,
-                    url,
-                    goto_kwargs=goto_kwargs,
-                    download_timeout_ms=download_timeout_ms,
-                    playwright_timeout_error=playwright_timeout_error,
+                outcome = (
+                    navigate(
+                        active_run,
+                        page,
+                        url,
+                        goto_kwargs=goto_kwargs,
+                        download_timeout_ms=download_timeout_ms,
+                        playwright_timeout_error=playwright_timeout_error,
+                    )
+                    if navigate
+                    else None
                 )
-                if stamp_outcome.result is not None:
-                    return stamp_outcome.result
-                initial_response = stamp_outcome.initial_response
-                if stamp_outcome.handled:
-                    download = stamp_outcome.download
-                    extra_diagnostics = stamp_outcome.diagnostics
+                if isinstance(outcome, PdfFetchResult):
+                    return outcome
+                if outcome is not None:
+                    download, extra_diagnostics = outcome
                 else:
                     initial_response, download = _await_browser_pdf_download(
                         page,
@@ -834,7 +702,7 @@ def fetch_pdf_with_browser(
                     allow_pdf_only=active_run.allow_pdf_only,
                     source_url=download.url if extra_diagnostics else url,
                     final_url=download.url if extra_diagnostics else page.url,
-                    expected_identity=active_run.expected_identity,
+                    expected_identity=active_run.request.expected_identity,
                 )
                 return _with_timing_diagnostics(
                     result,

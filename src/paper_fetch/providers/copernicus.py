@@ -86,7 +86,11 @@ from ._article_markdown_copernicus import (
     parse_copernicus_xml,
 )
 from ._definitions import PROVIDER_DEFINITIONS
-from ._payloads import build_provider_payload, pdf_fallback_artifacts
+from ._payloads import (
+    build_provider_payload,
+    pdf_fallback_artifacts,
+    xml_article_from_payload,
+)
 from ._pdf_common import (
     PdfFetchFailure,
     default_pdf_headers,
@@ -96,8 +100,8 @@ from ._pdf_common import (
     pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
+from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
@@ -611,25 +615,27 @@ class CopernicusClient(ProviderClient):
             )
         effective_asset_profile = pdf_asset_profile_from_context(context)
         try:
-            pdf_result = PdfFallbackStrategy(
-                transport=self.transport,
-                provider_name="copernicus",
+            pdf_result = fetch_pdf_over_http(
+                self.transport,
+                attempt.pdf_candidates,
                 headers=self._pdf_headers(referer=attempt.response_url),
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 asset_profile=effective_asset_profile,
                 asset_output_dir=pdf_asset_output_dir(
                     context,
                     asset_profile=effective_asset_profile,
                     doi=attempt.normalized_doi,
                 ),
-                expected_identity={
-                    "doi": attempt.normalized_doi,
-                    "title": strip_html_tags(attempt.merged_metadata.get("title")),
-                },
-                context=context,
-                fetcher=fetch_pdf_over_http,
-                deadline_monotonic=deadline,
-            ).fetch(attempt.pdf_candidates)
+                allow_pdf_only=True,
+                request=PdfRequestContext.for_http(
+                    "copernicus",
+                    runtime=context,
+                    expected_identity={
+                        "doi": attempt.normalized_doi,
+                        "title": strip_html_tags(attempt.merged_metadata.get("title")),
+                    },
+                    deadline_monotonic=deadline,
+                ),
+            )
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
             facts = FailureDiagnostics(
@@ -960,55 +966,17 @@ class CopernicusClient(ProviderClient):
             source = "copernicus_pdf"
 
         if route == "xml":
-            markdown_text = str(content.markdown_text or "")
-            if not markdown_text and content.body_sections is None:
-                warnings.append(
-                    "Copernicus XML retrieval did not produce usable Markdown."
-                )
-                return metadata_only_article(
-                    source="copernicus_xml",
-                    metadata=article_metadata,
-                    doi=doi or None,
-                    warnings=warnings,
-                    trace=trace,
-                )
-            extraction_diagnostics = (
-                dict(content.diagnostics.get("extraction") or {})
-                if isinstance(content.diagnostics.get("extraction"), Mapping)
-                else {}
-            )
-            references = extraction_diagnostics.get("references")
-            if isinstance(references, list) and references:
-                article_metadata["references"] = [
-                    dict(item) if isinstance(item, Mapping) else item
-                    for item in references
-                ]
-            abstract_sections = extraction_diagnostics.get("abstract_sections")
-            semantic_losses = extraction_diagnostics.get("semantic_losses")
-            assets = merge_extracted_and_downloaded_assets(
-                list(content.extracted_assets),
-                list(downloaded_assets or []),
-            )
-            article = article_from_markdown(
-                source="copernicus_xml",
-                metadata=article_metadata,
-                doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
-                markdown_text=markdown_text,
-                body_sections=content.body_sections,
-                quality_flags=extraction_diagnostics.get("quality_flags"),
-                abstract_sections=abstract_sections
-                if isinstance(abstract_sections, list)
-                else None,
-                assets=assets,
-                warnings=warnings,
+            return xml_article_from_payload(
+                content,
+                article_metadata,
+                doi=doi,
+                source=source,
                 trace=trace,
-                semantic_losses=semantic_losses
-                if isinstance(semantic_losses, Mapping)
-                else None,
+                warnings=warnings,
+                empty_warning="Copernicus XML retrieval did not produce usable Markdown.",
+                downloaded_assets=downloaded_assets,
+                asset_failures=asset_failures,
             )
-            if asset_failures:
-                article.quality.asset_failures = [dict(item) for item in asset_failures]
-            return article
 
         markdown_text = str(content.markdown_text or "")
         if not markdown_text:
@@ -1050,7 +1018,28 @@ class CopernicusClient(ProviderClient):
 __all__ = ["CopernicusClient", "ProviderContent", "RawFulltextPayload"]
 
 
+def _pdf_failure_details(failure: RequestFailure | PdfFetchFailure) -> dict[str, Any]:
+    if isinstance(failure, RequestFailure):
+        return {
+            key: value
+            for key, value in (
+                ("retryable", failure.retryable),
+                ("retry_after_seconds", failure.retry_after_seconds),
+            )
+            if value is not None
+        }
+    return {
+        "code": failure.kind,
+        **{
+            key: failure.details[key]
+            for key in ("status", "error_category", "retryable", "retry_after_seconds")
+            if key in failure.details
+        },
+    }
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    pdf_failure_details=_pdf_failure_details,
     client_factory=CopernicusClient,
     catalog=_PROVIDER_DEFINITION.catalog,
 )

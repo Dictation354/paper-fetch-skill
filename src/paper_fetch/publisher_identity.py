@@ -377,20 +377,6 @@ def _ordered_provider_signals(
     return signals
 
 
-def ordered_provider_candidates(
-    *,
-    landing_urls: list[str | None] | None = None,
-    publishers: list[str | None] | None = None,
-    doi: str | None = None,
-) -> list[tuple[str, str]]:
-    return [
-        (item.provider, item.signal)
-        for item in ordered_provider_candidate_evidence(
-            landing_urls=landing_urls, publishers=publishers, doi=doi
-        )
-    ]
-
-
 @dataclass(frozen=True)
 class ProviderIdentityCandidate:
     """Provider routing evidence with explicit access-boundary strength."""

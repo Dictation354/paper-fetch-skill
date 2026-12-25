@@ -53,7 +53,6 @@ from .session_cache import (
     LANDING_PDF_PROBE_KEY,
     PROVIDER_PROBE_KEY,
     cached_call,
-    get_cached,
 )
 from .types import (
     FetchStrategy,
@@ -196,7 +195,12 @@ def fetch_crossref_metadata_with_session_cache(
         )
 
     return cached_call(
-        CROSSREF_METADATA_KEY, (normalized_doi,), context, fetch_metadata
+        (
+            CROSSREF_METADATA_KEY,
+            normalized_doi,
+        ),
+        context,
+        fetch_metadata,
     )
 
 
@@ -221,8 +225,7 @@ def fetch_provider_metadata_probe_with_session_cache(
         )
 
     return cached_call(
-        PROVIDER_PROBE_KEY,
-        (normalize_text(provider_name).lower(), normalized_doi),
+        (PROVIDER_PROBE_KEY, normalize_text(provider_name).lower(), normalized_doi),
         context,
         fetch_metadata,
     )
@@ -264,8 +267,10 @@ def landing_page_citation_pdf_probe_with_session_cache(
         )
 
     return cached_call(
-        LANDING_PDF_PROBE_KEY,
-        (normalize_text(landing_url) or landing_url,),
+        (
+            LANDING_PDF_PROBE_KEY,
+            normalize_text(landing_url) or landing_url,
+        ),
         context,
         fetch_probe,
     )
@@ -280,10 +285,8 @@ def get_cached_landing_page_citation_pdf_probe(
         return None
     return cast(
         LandingPageCitationPdfProbeResult | None,
-        get_cached(
-            LANDING_PDF_PROBE_KEY,
-            (normalize_text(landing_url) or landing_url,),
-            context,
+        context.get_session_cache(
+            (LANDING_PDF_PROBE_KEY, normalize_text(landing_url) or landing_url)
         ),
     )
 

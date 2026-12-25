@@ -79,24 +79,6 @@ def _decode_base64_bytes(payload: str | None) -> bytes | None:
         return None
 
 
-def _looks_like_image_response_payload(
-    content_type: str | None,
-    body: bytes | bytearray | None,
-    source_url: str | None,
-) -> bool:
-    normalized_content_type = normalize_text(content_type).split(";", 1)[0].lower()
-    magic_type = _image_magic_type(body)
-    if normalized_content_type.startswith("image/"):
-        return bool(magic_type)
-    if magic_type:
-        return True
-    return False
-
-
-def _looks_like_placeholder_image_url(source_url: str | None) -> bool:
-    return is_placeholder_image_url(source_url)
-
-
 def _payload_from_browser_image_payload(
     payload: Mapping[str, Any] | None,
     *,
@@ -107,11 +89,9 @@ def _payload_from_browser_image_payload(
     body = _decode_base64_bytes(str(payload.get("bodyB64") or ""))
     content_type = normalize_text(str(payload.get("contentType") or "")) or "image/png"
     final_url = normalize_text(str(payload.get("url") or "")) or fallback_url
-    if _looks_like_placeholder_image_url(final_url):
+    if is_placeholder_image_url(final_url):
         return None
-    if body is None or not _looks_like_image_response_payload(
-        content_type, body, final_url
-    ):
+    if body is None or not _image_magic_type(body):
         return None
     try:
         width = int(payload.get("width") or 0)
@@ -289,10 +269,10 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             self._browser_config.provider if self._browser_config is not None else ""
         )
         wait_for_image_before_body = allow_small_formula or (
-            require_target_match and policy.wait_for_target_image
+            require_target_match and policy.image_navigation == "wait_target"
         )
         commit_image_navigation = (
-            wait_for_image_before_body or policy.commit_image_navigation
+            wait_for_image_before_body or policy.image_navigation == "commit"
         )
         budget = self._active_budget()
         previous_budget: _ImageFetchBudget | None = self._active_image_fetch_budget
@@ -301,30 +281,29 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         try:
             if page is None:
                 return None
-            context_request_first = policy.context_request_first
-            if context_request_first:
-                request_payload = self._payload_from_context_request(image_url)
-                if request_payload is not None:
-                    return request_payload
 
-            warmed_article_payload = self._payload_from_warmed_article_image(
-                page,
-                image_url,
-                budget=budget,
-                allow_small_formula=allow_small_formula,
-                require_target_match=require_target_match,
+            def article():
+                return self._payload_from_warmed_article_image(
+                    page,
+                    image_url,
+                    budget=budget,
+                    allow_small_formula=allow_small_formula,
+                    require_target_match=require_target_match,
+                )
+
+            def fetch():
+                return self._payload_from_page_fetch_url(page, image_url)
+
+            def request():
+                return self._payload_from_context_request(image_url)
+
+            payload = (
+                policy.load_image(request, article, fetch)
+                if policy.load_image
+                else article() or fetch() or request()
             )
-            if warmed_article_payload is not None:
-                return warmed_article_payload
-
-            fetched_payload = self._payload_from_page_fetch_url(page, image_url)
-            if fetched_payload is not None:
-                return fetched_payload
-
-            if not context_request_first:
-                request_payload = self._payload_from_context_request(image_url)
-                if request_payload is not None:
-                    return request_payload
+            if payload is not None:
+                return payload
 
             shared_session = self._shared_page_session
             if shared_session is not None and shared_session.preserve_seed_page:
@@ -505,7 +484,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 reason="empty_response_body",
             )
             return None
-        if _looks_like_placeholder_image_url(final_url):
+        if is_placeholder_image_url(final_url):
             self._record_failure(
                 attempted_url,
                 status=status,
@@ -514,7 +493,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 reason="placeholder_image_response",
             )
             return None
-        if not _looks_like_image_response_payload(content_type, body, final_url):
+        if not _image_magic_type(body):
             self._record_response_failure(
                 attempted_url,
                 status=status,
@@ -736,7 +715,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         body = _decode_base64_bytes(str(fetched.get("bodyB64") or ""))
         final_url = normalize_text(str(fetched.get("url") or "")) or image_src
         content_type = normalize_text(str(fetched.get("contentType") or ""))
-        if _looks_like_placeholder_image_url(final_url):
+        if is_placeholder_image_url(final_url):
             self._record_failure(
                 image_src,
                 status=int(fetched.get("status") or 0) or None,
@@ -745,9 +724,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 reason="placeholder_image_response",
             )
             return None
-        if body is None or not _looks_like_image_response_payload(
-            content_type, body, final_url
-        ):
+        if body is None or not _image_magic_type(body):
             fallback_body = body
             if fallback_body is None:
                 fallback_body = str(fetched.get("bodySnippet") or "").encode(
@@ -839,7 +816,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         content_type = (
             normalize_text(str(rendered.get("contentType") or "")) or "image/png"
         )
-        if _looks_like_placeholder_image_url(final_url):
+        if is_placeholder_image_url(final_url):
             self._record_failure(
                 image_src,
                 final_url=final_url,
@@ -849,11 +826,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 canvas_error=normalize_text(str(rendered.get("error") or "")),
             )
             return None
-        if (
-            not rendered.get("ok")
-            or body is None
-            or not _looks_like_image_response_payload(content_type, body, final_url)
-        ):
+        if not rendered.get("ok") or body is None or not _image_magic_type(body):
             previous = self.failure_for(image_src) or {}
             failure_values = {
                 **previous,

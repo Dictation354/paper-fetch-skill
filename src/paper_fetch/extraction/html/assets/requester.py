@@ -261,68 +261,16 @@ def browser_cookie_jar(
 
 
 def build_cookie_seeded_opener(
-    seed_urls: list[str] | None,
     *,
-    headers: Mapping[str, str],
-    timeout: float,
-    timeout_provider: Callable[[], int] | None = None,
     browser_cookies: list[dict[str, Any]] | None = None,
     cancel_check: Callable[[], bool] | None = None,
-    force: bool = False,
-    remote_url_policy: SafeRemoteUrlPolicy | None = None,
-) -> urllib.request.OpenerDirector | None:
-    normalized_seed_urls = [
-        normalize_text(url) for url in seed_urls or [] if normalize_text(url)
-    ]
-    if (
-        not force
-        and not normalized_seed_urls
-        and not any(isinstance(cookie, dict) for cookie in browser_cookies or [])
-    ):
-        return None
-
-    policy = remote_url_policy or DEFAULT_SAFE_REMOTE_URL_POLICY
-    cookie_jar = browser_cookie_jar(browser_cookies)
-    opener = urllib.request.build_opener(
-        urllib.request.HTTPCookieProcessor(cookie_jar),
-        _SafeRedirectHandler(policy),
+) -> urllib.request.OpenerDirector:
+    if cancel_check is not None and cancel_check():
+        raise RequestCancelledError("Request cancelled.")
+    return urllib.request.build_opener(
+        urllib.request.HTTPCookieProcessor(browser_cookie_jar(browser_cookies)),
+        _SafeRedirectHandler(DEFAULT_SAFE_REMOTE_URL_POLICY),
     )
-    seed_headers = {
-        key: value
-        for key, value in dict(headers).items()
-        if str(key).lower() != "accept"
-    }
-    seed_headers.setdefault(
-        "Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-    )
-
-    for seed_url in normalized_seed_urls:
-        if cancel_check is not None and cancel_check():
-            raise RequestCancelledError("Request cancelled.")
-        _validated_http_url(
-            seed_url,
-            label="cookie seed URL",
-            policy=policy,
-            resolve_dns=True,
-        )
-        request_headers = dict(seed_headers)
-        request = urllib.request.Request(seed_url, headers=request_headers)
-        try:
-            active_timeout = (
-                max(1, int(timeout_provider()))
-                if timeout_provider is not None
-                else timeout
-            )
-            with opener.open(request, timeout=active_timeout) as response:
-                response.read(1024)
-                if cancel_check is not None and cancel_check():
-                    raise RequestCancelledError("Request cancelled.")
-        except RequestCancelledError:
-            raise
-        except Exception:
-            continue
-
-    return opener
 
 
 def request_with_opener(

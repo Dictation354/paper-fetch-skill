@@ -400,7 +400,6 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
             asset_profile="body",
             body_assets=[asset],
             supplementary_assets=[],
-            fetch_policy="direct_then_browser",
             figure_page_discovery=False,
         ),
         BrowserAssetRecoveryContext(

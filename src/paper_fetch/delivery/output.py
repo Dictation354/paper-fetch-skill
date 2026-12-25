@@ -93,6 +93,9 @@ def deliver_output(
     emit: Callable[[str], object],
 ) -> SingleFetchResult:
     plan = options.output_plan
+    primary_name = _formatted_output_filename(
+        envelope, output_format=plan.output_format, fallback_query=query
+    )
     archive_source = None
     output_hashes: dict[Path, str] = {}
     output_copy_dir = output_dir
@@ -121,9 +124,6 @@ def deliver_output(
                 deps=deps,
             )
         limited = not acceptance.content.has_fulltext
-        primary_name = _formatted_output_filename(
-            envelope, output_format=plan.output_format, fallback_query=query
-        )
         if archive_source is not None:
             output_copy_dir = delivery_dir / "attempt-output"
 
@@ -189,9 +189,7 @@ def deliver_output(
 
         context.raise_if_cancelled()
         if plan.primary_output_to_output_dir or plan.save_output_copy:
-            target = output_copy_dir / _formatted_output_filename(
-                envelope, output_format=plan.output_format, fallback_query=query
-            )
+            target = output_copy_dir / primary_name
             if plan.output_format == "markdown" and _same_output_path(
                 saved_markdown_path, target
             ):
@@ -199,10 +197,9 @@ def deliver_output(
             else:
                 output_path = save_formatted_output_copy(
                     envelope,
-                    output_dir=output_copy_dir,
+                    target=target,
                     output_format=plan.output_format,
                     overwrite=plan.overwrite,
-                    fallback_query=query,
                     commit_guard=context.commit_guard,
                     write_text=write_text,
                 )

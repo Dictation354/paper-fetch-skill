@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import partial
 from typing import Any
 from urllib.parse import quote
 
@@ -38,6 +39,7 @@ from .browser_runtime.api import (
 )
 from .browser_runtime.types import BrowserHtmlReadiness, BrowserRuntimeFailure
 from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.fetchers.click import page_link
 from .browser_workflow.profile import ProviderBrowserProfile
 
 _DEFINITION = PROVIDER_DEFINITIONS["rsc"]
@@ -221,15 +223,16 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_DEFINITION.catalog,
     browser_page_policy=BrowserPagePolicy(
         document_hosts=_DEFINITION.catalog.domains,
-        remaining_review_candidates=_rsc_html.remaining_html_candidates,
+        finish_http_review=_rsc_html.finish_html_review,
     ),
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True,
-        supplement_exact_href=True,
-        supplement_control_scope=".widget-ArticleDataSupplements",
+        click_supplements="serial",
+        supplement_link=partial(
+            page_link, exact_href=True, scope=".widget-ArticleDataSupplements"
+        ),
         supplement_activate=_activate_supplement,
     ),
-    browser_pdf_only=True,
+    browser_pdf_mode="browser",
     html_rules=ProviderHtmlRules(
         name=_DEFINITION.rules_name,
         availability=AvailabilityPolicy(

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urldefrag, urlsplit
 
@@ -9,7 +10,7 @@ from ..publisher_identity import normalize_doi
 from ..quality.html_signals import WILEY_DATALAYER_SCHEMA, load_provider_datalayer
 
 WILEY_ABSTRACT_PROBE = """
-  if (wileyDoi && !document.querySelector(
+  if (doi && !document.querySelector(
       ".article-section__full, [itemprop~='articleBody'], [property~='articleBody']"
   )) {
     const abstract = document.querySelector(
@@ -38,8 +39,11 @@ WILEY_ABSTRACT_PROBE = """
 
 
 def wiley_abstract_fingerprint(
-    evidence: dict[str, Any], *, doi: str, response_url: str | None
+    payload: Mapping[str, Any], *, doi: str, response_url: str | None
 ) -> tuple[str, str] | None:
+    evidence = payload.get("wileyAbstract")
+    if not isinstance(evidence, dict):
+        return None
     url = urldefrag(evidence["url"]).url
     if (
         response_url is None

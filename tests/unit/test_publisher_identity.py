@@ -322,23 +322,6 @@ class PublisherIdentityTests(unittest.TestCase):
     def test_infer_provider_from_signals_prefers_domain_then_publisher_then_doi(
         self,
     ) -> None:
-        candidates = publisher_identity.ordered_provider_candidates(
-            landing_urls=[
-                "https://linkinghub.elsevier.com/retrieve/pii/S0021863496900852",
-                "https://www.sciencedirect.com/science/article/pii/S0021863496900852",
-            ],
-            publishers=["Elsevier BV", "Springer Nature"],
-            doi="10.1111/example",
-        )
-
-        self.assertEqual(
-            candidates,
-            [
-                ("elsevier", "domain"),
-                ("springer", "publisher"),
-                ("wiley", "doi"),
-            ],
-        )
         self.assertEqual(
             publisher_identity.infer_provider_from_signals(
                 landing_urls=[

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import parse_qsl, urlparse, urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
@@ -20,7 +20,7 @@ from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
 from ..utils import extend_unique, normalize_text
 from . import _aip_html
 from ._definitions import PROVIDER_DEFINITIONS
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
@@ -90,9 +90,37 @@ def _is_aip_url(value: str | None) -> bool:
 __all__ = ["AipClient"]
 
 
+def _clicked_request_matches(url: str, target: str) -> bool:
+    actual, expected = urlsplit(url), urlsplit(target)
+    query = parse_qsl(actual.query, keep_blank_values=True)
+    remaining = [(key, value) for key, value in query if key != "_gl"]
+    return (
+        len(query) == len(remaining) + 1
+        and actual._replace(query="") == expected._replace(query="")
+        and remaining == parse_qsl(expected.query, keep_blank_values=True)
+    )
+
+
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            ".article-body .widget-ArticleFulltext",
+            ".widget-ArticleFulltext",
+            ".article-body",
+        ),
+        body_probe="""
+  if (location.hostname === "pubs.aip.org"
+      && location.pathname.replace(/\\/$/, "") === "/crawlprevention/governor") {
+    const evidence = normalize(document.title + " " + (document.body?.innerText || "")).toLowerCase();
+    if (evidence.includes("validate user") || evidence.includes("not a robot")
+        || evidence.includes("不是机器人")) {
+      return { ready: false, blockingReason: "cloudflare_challenge" };
+    }
+  }
+""",
+    ),
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True, supplement_added_query_parameter="_gl"
+        click_supplements="during_body", request_matches=_clicked_request_matches
     ),
     client_factory=AipClient,
     catalog=_PROVIDER_SPEC,

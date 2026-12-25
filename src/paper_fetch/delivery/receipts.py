@@ -409,7 +409,7 @@ def save_reading_artifacts(
                         else {}
                     ),
                 },
-                "trace": envelope.to_dict().get("trace"),
+                "trace": [asdict(event) for event in envelope.trace],
                 "warnings": envelope.quality.warnings,
             }
             if envelope is not None

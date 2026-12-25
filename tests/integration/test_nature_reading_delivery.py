@@ -170,7 +170,6 @@ def test_nature_cli_after_insufficient_html(
     tmp_path, capsys, monkeypatch, route, abstract
 ):
     from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
-    from paper_fetch.providers.springer import PdfFallbackStrategy
 
     abstract_html = (
         (
@@ -200,7 +199,7 @@ def test_nature_cli_after_insufficient_html(
         }
     )
 
-    def fetch_pdf(strategy, urls):
+    def fetch_pdf(transport, urls, **kwargs):
         assert route != "confirmed_paywall"
         if route == "pdf_success":
             return PdfFetchResult(
@@ -212,7 +211,7 @@ def test_nature_cli_after_insufficient_html(
             )
         raise PdfFetchFailure("pdf_download_failed", "PDF unavailable.")
 
-    monkeypatch.setattr(PdfFallbackStrategy, "fetch", fetch_pdf)
+    monkeypatch.setattr("paper_fetch.providers.springer.fetch_pdf_over_http", fetch_pdf)
     monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
     monkeypatch.setattr(
         runtime, "build_http_transport_for_context", lambda *a, **k: transport

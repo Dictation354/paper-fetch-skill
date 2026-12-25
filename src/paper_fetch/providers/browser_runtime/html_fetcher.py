@@ -12,7 +12,7 @@ from ...browser_runtime_policy import engine_name
 from ...http import RequestCancelledError, diagnostic_url_payload
 from ...quality.access_boundary import propagate_paywall
 from ...utils import normalize_text
-from .._registry import BrowserPagePolicy, provider_bundle
+from .._registry import BrowserPagePolicy, browser_page_policy
 from ..browser_workflow.fetchers.context import (
     _runtime_figure_page_session,
     runtime_article_page_session,
@@ -87,7 +87,7 @@ def _shared_html_session(
 
 def _record_candidate_failure(
     exc: Exception,
-    publisher: str,
+    page_policy: BrowserPagePolicy,
     backend_name: str,
     candidate_trace: dict[str, Any],
     trace: dict[str, Any],
@@ -103,7 +103,7 @@ def _record_candidate_failure(
     if isinstance(exc, BrowserRuntimeFailure):
         candidate_failure = exc
         candidate_failure.details.setdefault("browser_runtime_trace", trace)
-        if publisher == "wiley":
+        if page_policy.review_http_status is not None:
             candidate_failure.details.setdefault("trace", trace)
         candidate_failure.details.setdefault(
             "stage",
@@ -186,10 +186,7 @@ def fetch_browser_html(
         for item in options.empty_script_response_urls
         if str(item).strip()
     )
-    try:
-        page_policy = provider_bundle(publisher).browser_page_policy
-    except KeyError:
-        page_policy = BrowserPagePolicy()
+    page_policy = browser_page_policy(publisher)
 
     last_failure: BrowserRuntimeFailure | None = None
     latest_browser_context_seed: Mapping[str, Any] | None = None
@@ -402,7 +399,7 @@ def fetch_browser_html(
         except Exception as exc:
             last_failure = _record_candidate_failure(
                 exc,
-                publisher,
+                page_policy,
                 backend_name,
                 candidate_trace,
                 trace,

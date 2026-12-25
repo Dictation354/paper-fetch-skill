@@ -147,30 +147,29 @@ def test_iop_completes_four_way_http_before_serial_browser_recovery(tmp_path, mo
             assert sorted(calls) == sorted(urls)
             assert browser_calls == ([] if mode == "http" else urls[:2])
             if mode == "browser_failure":
-                assert len(result.failures) == 2
+                assert len(result["asset_failures"]) == 2
                 assert all(
                     [attempt["stage"] for attempt in failure["recovery_attempts"]]
                     == ["direct", "browser"]
-                    for failure in result.failures
+                    for failure in result["asset_failures"]
                 )
-                assert len(result.body_results) == 3
+                assert len(result["assets"]) == 3
                 assert set(calls) == set(urls)
             else:
-                assert not result.failures
-                assert [a["source_ref"] for a in result.body_results] == [
+                assert not result["asset_failures"]
+                assert [a["source_ref"] for a in result["assets"]] == [
                     f"f{n}" for n in range(5)
                 ]
-                for asset in result.body_results:
+                for asset in result["assets"]:
                     assert Path(asset["path"]).read_bytes() == image
                     assert asset["width"] == 640 and asset["height"] == 480
                 if mode == "http":
                     assert set(calls) == set(urls) and not browser_calls
                 else:
                     assert (
-                        result.body_results[0]["recovery_attempts"][0]["stage"]
-                        == "direct"
+                        result["assets"][0]["recovery_attempts"][0]["stage"] == "direct"
                     )
-                    assert result.body_results[3]["asset_timing"]["queue_ms"] > 0
+                    assert result["assets"][3]["asset_timing"]["queue_ms"] > 0
     fetch_image.close.assert_called_once()
 
 
@@ -237,18 +236,18 @@ def test_iop_scheduler_respects_budget_and_route_caps(tmp_path, max_files):
             deps=browser_workflow_deps(),
         )
     assert peak == 1
-    assert len(result.body_results) == (1 if max_files == 1 else 4)
-    assert len(calls) == len(result.body_results)
+    assert len(result["assets"]) == (1 if max_files == 1 else 4)
+    assert len(calls) == len(result["assets"])
     if max_files == 1:
-        assert result.body_results[0]["source_ref"] == "f0"
-        assert [failure["source_ref"] for failure in result.failures] == [
+        assert result["assets"][0]["source_ref"] == "f0"
+        assert [failure["source_ref"] for failure in result["asset_failures"]] == [
             "f1",
             "f2",
             "f3",
         ]
         assert all(
             failure["reason"] == "asset_file_limit_exceeded"
-            for failure in result.failures
+            for failure in result["asset_failures"]
         )
     assert budget.snapshot()["reserved_files"] == 0
 

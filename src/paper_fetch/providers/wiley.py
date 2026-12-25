@@ -8,6 +8,7 @@ import time
 import urllib.parse
 from collections.abc import Mapping
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import Any, cast
 
@@ -52,8 +53,8 @@ from ._pdf_common import (
     pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
+from ._pdf_request import PdfRequestContext
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from ._waterfall import (
     ProviderWaterfallState,
@@ -61,14 +62,16 @@ from ._waterfall import (
     run_provider_waterfall,
 )
 from ._wiley_asset_policy import (
-    _wiley_link,
+    _wiley_control,
     activate_wiley_supplement,
+    annotate_downloads,
     annotate_wiley_preview,
 )
 from ._wiley_http_review import (
-    _remaining_wiley_review_candidates,
-    _wiley_http_access_status_review,
+    finish_http_review,
+    review_http_status,
 )
+from ._wiley_readiness import WILEY_ABSTRACT_PROBE, wiley_abstract_fingerprint
 from .base import (
     ProviderContent,
     ProviderFailure,
@@ -82,6 +85,7 @@ from .browser_runtime.types import BrowserRuntimeConfig
 from .browser_workflow import bootstrap as browser_bootstrap
 from .browser_workflow import pdf_fallback as browser_pdf_fallback
 from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.fetchers.click import page_link
 from .browser_workflow.profile import (
     BrowserWorkflowBootstrapResult,
     BrowserWorkflowPolicy,
@@ -180,18 +184,18 @@ def _fetch_wiley_tdm_pdf_result(
     location = normalize_text(response_headers.get("location"))
     if int(response.get("status_code") or 0) in REDIRECT_STATUS_CODES and location:
         redirected_url = urllib.parse.urljoin(api_url, location)
-        result = PdfFallbackStrategy(
-            transport=transport,
-            provider_name="wiley",
+        result = fetch_pdf_over_http(
+            transport,
+            [redirected_url],
             headers=request_headers,
-            timeout=int(route_policy.timeout_seconds or 1),
             artifact_dir=artifact_dir,
             asset_profile=asset_profile,
             asset_output_dir=asset_output_dir,
-            expected_identity=expected_identity,
-            context=context,
-            fetcher=fetch_pdf_over_http,
-        ).fetch([redirected_url])
+            allow_pdf_only=True,
+            request=PdfRequestContext.for_http(
+                "wiley", runtime=context, expected_identity=expected_identity
+            ),
+        )
         download_ms += result.diagnostics["download_ms"]
     else:
         result = pdf_fetch_result_from_response(
@@ -214,6 +218,7 @@ def _fetch_wiley_tdm_pdf_result(
 class WileyClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = WILEY_BROWSER_PROFILE
+    asset_rescan = "html"
 
     def __init__(
         self,
@@ -705,20 +710,30 @@ class WileyClient(BrowserWorkflowClient):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            ".article-section__content.en.main",
+            "section.article-section__content",
+            ".article-section__content",
+        ),
+        snapshot="main",
+        body_probe=WILEY_ABSTRACT_PROBE,
+        abstract_fingerprint=wiley_abstract_fingerprint,
+        restore_document=_wiley_html.recover_document_mathml,
         complete_article=_wiley_html.complete_article,
-        review_http_status=_wiley_http_access_status_review,
-        remaining_review_candidates=_remaining_wiley_review_candidates,
+        review_http_status=review_http_status,
+        finish_http_review=finish_http_review,
     ),
     browser_asset_policy=BrowserAssetPolicy(
         supplement_failure_prefix="wiley_supplement",
-        supplement_link=_wiley_link,
+        supplement_link=partial(page_link, select=_wiley_control),
         supplement_activate=activate_wiley_supplement,
-        click_supplements=True,
+        click_supplements="serial",
         retry_supplementary=False,
         annotate_preview=annotate_wiley_preview,
         small_formula_images=True,
         target_match_kinds=("figure",),
-        wait_for_target_image=True,
+        image_navigation="wait_target",
+        annotate_downloads=annotate_downloads,
     ),
     client_factory=WileyClient,
     catalog=_PROVIDER_SPEC,

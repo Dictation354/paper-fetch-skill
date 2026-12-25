@@ -6,7 +6,7 @@ import importlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from threading import RLock
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 from ..normalize_journal_name import normalize_journal_name
 from ..provider_contracts import (
@@ -16,6 +16,7 @@ from ..provider_contracts import (
 
 if TYPE_CHECKING:
     from ..extraction.html.provider_rules import ProviderHtmlRules
+    from ..extraction.html.signals import HtmlExtractionFailure
     from ..http import HttpTransport
     from ._asset_retry import AssetRetryPolicy
     from .base import ProviderClient, ProviderFailure
@@ -56,11 +57,17 @@ class ProviderRenderPolicy:
 
 @dataclass(frozen=True)
 class BrowserPagePolicy:
+    body_selectors: tuple[str, ...] = ()
+    body_probe: str = ""
+    abstract_fingerprint: Callable[..., tuple[str, str] | None] | None = None
+    snapshot: Literal["main", "default"] = "default"
+    summarize_page: Callable[[str], str] | None = None
+    restore_document: Callable[..., str] | None = None
     empty_request: Callable[[str], bool] | None = None
     readiness_per_candidate: bool = False
     complete_article: Callable[..., str] | None = None
-    review_http_status: Callable[..., dict[str, Any] | None] | None = None
-    remaining_review_candidates: Callable[..., list[str]] | None = None
+    review_http_status: Callable[..., HtmlExtractionFailure | None] | None = None
+    finish_http_review: Callable[..., tuple[Any, list[str]]] | None = None
     document_hosts: tuple[str, ...] = ()
     document_matches: Callable[[str, str, str, str], bool] | None = None
 
@@ -79,18 +86,15 @@ class PreviewAssetAnnotator(Protocol):
 class BrowserAssetPolicy:
     """Provider-declared capabilities consumed by shared browser execution."""
 
-    click_supplements: bool = False
+    click_supplements: Literal["serial", "during_body"] | None = None
     supplement_failure_prefix: str = "supplement_click"
-    supplement_link: Callable[..., Any] | None = None
-    supplement_missing_link: Callable[..., tuple[Any | None, bool]] | None = None
-    supplement_reveal: Callable[..., None] | None = None
+    supplement_link: Callable[..., tuple[Any, bool]] | None = None
+    prepare_control: Callable[..., Any] | None = None
     supplement_activate: Callable[..., None] | None = None
-    supplement_ignore_tracking_query: bool = False
-    supplement_added_query_parameter: str | None = None
-    supplement_download_query_fallback: bool = False
-    supplement_exact_href: bool = False
-    supplement_control_scope: str | None = None
-    supplement_prefer_visible: bool = False
+    control_matches: Callable[[str, list[str]], bool] | None = None
+    request_matches: Callable[[str, str], bool] | None = None
+    download_filename: Callable[[str, str], str] | None = None
+    supplement_budget_ms: int | None = None
     figure_page_ready_selector: str | None = None
     figure_page_requires_caller_thread: bool = False
     retry_supplementary: bool = True
@@ -98,16 +102,23 @@ class BrowserAssetPolicy:
     retry_policy: AssetRetryPolicy | None = None
     small_formula_images: bool = False
     target_match_kinds: tuple[str, ...] = ()
-    wait_for_target_image: bool = False
-    commit_image_navigation: bool = False
-    context_request_first: bool = False
+    image_navigation: Literal["commit", "wait_target", "domcontentloaded"] = (
+        "domcontentloaded"
+    )
+    load_image: Callable[..., Any] | None = None
+    prepare_body_assets: Callable[..., list[dict[str, Any]]] | None = None
+    asset_route: str | None = None
+    annotate_downloads: Callable[..., None] | None = None
+
+
+def browser_page_policy(provider: str) -> BrowserPagePolicy:
+    bundle = optional_provider_bundle(provider)
+    return bundle.browser_page_policy if bundle else BrowserPagePolicy()
 
 
 def browser_asset_policy(provider: str) -> BrowserAssetPolicy:
-    try:
-        return provider_bundle(provider).browser_asset_policy
-    except KeyError:
-        return BrowserAssetPolicy()
+    bundle = optional_provider_bundle(provider)
+    return bundle.browser_asset_policy if bundle else BrowserAssetPolicy()
 
 
 @dataclass(frozen=True)
@@ -120,7 +131,10 @@ class ProviderBundle:
     render_policy: ProviderRenderPolicy | None = None
     browser_page_policy: BrowserPagePolicy = BrowserPagePolicy()
     browser_asset_policy: BrowserAssetPolicy = BrowserAssetPolicy()
-    browser_pdf_only: bool = False
+    browser_pdf_mode: Literal["auto", "browser", "seeded_browser"] = "auto"
+    navigate_pdf: Callable[..., Any] | None = None
+    download_pdf: Callable[..., Mapping[str, Any]] | None = None
+    pdf_failure_details: Callable[..., dict[str, Any]] | None = None
     propagate_failure: Callable[[ProviderFailure, Mapping[str, str]], bool] | None = (
         None
     )
@@ -262,6 +276,15 @@ _BUNDLE_CACHE: dict[str, ProviderBundle] = {}
 
 # Serializes concurrent first imports, including the validation/cache publication.
 _BUNDLE_LOCK = RLock()
+
+
+def optional_provider_bundle(name: str | None) -> ProviderBundle | None:
+    if not name:
+        return None
+    try:
+        return provider_bundle(name)
+    except KeyError:
+        return None
 
 
 def provider_bundle(name: str) -> ProviderBundle:

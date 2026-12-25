@@ -3,6 +3,7 @@
 - 优先复用项目已有实现和依赖；不要仅因存在网络上的成熟包而新增依赖。
 - 仅当改动影响公开行为、使用方式或项目契约时，同步对应文档。
 - 提交时除非明确说明，不要触发 GitHub CI。
+- 触发 Release 发布流程后，除非用户明确要求，无需跟踪 GitHub Actions 或等待其完成。
 
 ## Local Environment
 - 本地开发环境位于仓库根目录 `.venv/`，由 conda 管理；使用 Python 3.14，当前为 3.14.11。`.venv/conda-meta/pinned` 中保持 `python 3.14.*` 约束。

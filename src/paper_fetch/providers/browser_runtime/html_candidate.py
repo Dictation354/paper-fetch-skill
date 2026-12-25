@@ -13,6 +13,7 @@ from ...extraction.html.signals import (
     HtmlExtractionFailure,
     detect_html_block,
     html_failure_message,
+    summarize_html,
 )
 from ...page_diagnostics import PageDiagnosticRequest
 from ...quality.access_boundary import raise_for_paywall
@@ -30,12 +31,8 @@ from ..browser_workflow.fetchers.context import (
 from . import html_page
 from .html_documents import (
     _OwnedDocumentTracker,
-    _record_http_access_status_review,
-    _reject_http_access_status_review,
 )
 from .html_page import (
-    _MAIN_CONTEXT_SNAPSHOT_PROVIDERS,
-    _browser_html_summary,
     _browser_page_failure_details,
     _build_session_context_seed,
     _candidate_failure_outcome,
@@ -119,7 +116,7 @@ def _complete_lightweight_seed_candidate(
         title = normalize_text(str(candidate.page.title() or ""))
     except Exception:
         title = ""
-    summary = _browser_html_summary(candidate.publisher, html)
+    summary = (candidate.page_policy.summarize_page or summarize_html)(html)
     detected = detect_html_block(
         title,
         summary,
@@ -181,13 +178,11 @@ def _wait_for_body(
     request_started: float,
     readiness_deadline: float | None,
 ) -> bool:
-    wiley_readiness = {}
-    if candidate.publisher == "wiley" and not candidate.supplementary_index:
-        wiley_readiness["wiley_doi"] = candidate.config.doi
+    evidence = {}
+    if candidate.page_policy.abstract_fingerprint and not candidate.supplementary_index:
+        evidence["requested_doi"] = candidate.config.doi
         if _browser_response_status(candidate.response, zero_as_none=False) == 200:
-            wiley_readiness["wiley_response_url"] = _diagnostic_event_attr(
-                candidate.response, "url"
-            )
+            evidence["response_url"] = _diagnostic_event_attr(candidate.response, "url")
     body_readiness = wait_for_browser_html_readiness(
         candidate.page,
         publisher=candidate.publisher,
@@ -202,7 +197,7 @@ def _wait_for_body(
             if readiness_deadline is not None
             else None
         ),
-        **wiley_readiness,
+        **evidence,
     )
     return body_readiness is not None and body_readiness.ready
 
@@ -211,8 +206,7 @@ def _prepare_article_page(
     candidate: _HtmlCandidate, body_ready: bool
 ) -> tuple[str, str, str, float]:
     use_main_context_snapshot = bool(
-        normalize_text(candidate.publisher).lower() in _MAIN_CONTEXT_SNAPSHOT_PROVIDERS
-        and body_ready
+        candidate.page_policy.snapshot == "main" and body_ready
     )
     settle_page_navigation(
         candidate.page, timeout_ms=max(1, candidate.remaining_timeout_ms())
@@ -281,7 +275,7 @@ def _prepare_article_page(
             if article_completion != "timed_out" or access_document is None:
                 raise
             html, title, final_url = access_document
-    if not title and normalize_text(candidate.publisher).lower() != "ieee":
+    if not title and candidate.page_policy.summarize_page is None:
         title = extract_page_title(BeautifulSoup(html, choose_parser())) or ""
     return html, title, final_url, deadline
 
@@ -294,7 +288,7 @@ def _review_html_access(
     summary: str,
     status: int | None,
     headers: Mapping[str, str],
-) -> tuple[HtmlExtractionFailure | None, dict[str, Any] | None]:
+) -> HtmlExtractionFailure | None:
     required_selector_ready = bool(
         candidate.readiness.require_selector
         and candidate.diagnostics.get("selector_readiness_ready")
@@ -303,42 +297,37 @@ def _review_html_access(
         candidate.readiness.wait_for_article_body
         and candidate.diagnostics.get("dom_readiness_ready")
     )
-    stable_body_ready = bool(
-        substantive_body_ready
-        and candidate.diagnostics.get("dom_readiness_fingerprint_present")
-    )
-    http_access_status_review = (
-        candidate.page_policy.review_http_status(
-            status=status,
-            requested_doi=candidate.config.doi,
-            requested_url=candidate.normalized_url,
-            final_url=final_url,
-            html_text=html,
-            title=title or "",
-            body_ready=stable_body_ready,
-            runtime_context=candidate.runtime_context,
+
+    def detect(response_status):
+        detected = detect_html_block(
+            title or "",
+            summary,
+            response_status,
+            substantive_body_ready=substantive_body_ready,
+            include_paywall_text=False,
+            html_text="" if required_selector_ready else html,
+            response_headers={} if required_selector_ready else headers,
         )
-        if candidate.page_policy.review_http_status is not None
-        else None
-    )
-    candidate_confirmed = _record_http_access_status_review(
+        if reason := candidate.diagnostics.get("dom_readiness_blocking_reason"):
+            return HtmlExtractionFailure(reason, html_failure_message(reason))
+        return detected
+
+    review = candidate.page_policy.review_http_status
+    if review is None:
+        return detect(status)
+    return review(
+        detect,
         candidate.diagnostics,
-        http_access_status_review,
+        status=status,
+        requested_doi=candidate.config.doi,
+        requested_url=candidate.normalized_url,
+        final_url=final_url,
+        html_text=html,
+        title=title or "",
+        body_ready=substantive_body_ready
+        and bool(candidate.diagnostics.get("dom_readiness_fingerprint_present")),
+        runtime_context=candidate.runtime_context,
     )
-    status_for_block_detection = None if candidate_confirmed else status
-    detected = detect_html_block(
-        title or "",
-        summary,
-        status_for_block_detection,
-        substantive_body_ready=substantive_body_ready,
-        include_paywall_text=False,
-        html_text="" if required_selector_ready else html,
-        response_headers={} if required_selector_ready else headers,
-    )
-    if candidate.diagnostics.get("dom_readiness_blocking_reason"):
-        reason = candidate.diagnostics["dom_readiness_blocking_reason"]
-        detected = HtmlExtractionFailure(reason, html_failure_message(reason))
-    return detected, http_access_status_review
 
 
 def _complete_full_html_candidate(
@@ -391,7 +380,7 @@ def _complete_full_html_candidate(
         html=html,
         deadline=deadline,
     )
-    summary = _browser_html_summary(candidate.publisher, html)
+    summary = (candidate.page_policy.summarize_page or summarize_html)(html)
     context_seed = _build_session_context_seed(
         candidate.browser_context,
         page=candidate.page,
@@ -457,14 +446,10 @@ def _complete_full_html_candidate(
             context=candidate.runtime_context,
         )
 
-    detected, http_access_status_review = _review_html_access(
+    detected = _review_html_access(
         candidate, html, title, final_url, summary, status, headers
     )
     if detected is not None:
-        _reject_http_access_status_review(
-            http_access_status_review,
-            blocking_reason=detected.reason,
-        )
         _record_browser_challenge_signal(
             candidate.trace,
             reason=detected.reason,
@@ -473,11 +458,6 @@ def _complete_full_html_candidate(
         )
         return reject(detected.reason, detected.message, "block_detection")
 
-    _record_http_access_status_review(
-        candidate.diagnostics,
-        http_access_status_review,
-        apply_override=True,
-    )
     if candidate.readiness.require_selector and not bool(
         candidate.diagnostics.get("selector_readiness_ready")
     ):
@@ -493,14 +473,9 @@ def _complete_full_html_candidate(
             f"{candidate.backend_name} returned empty publisher HTML.",
         )
 
-    if (
-        candidate.publisher == "wiley"
-        and status == 200
-        and not candidate.supplementary_index
-    ):
-        from .._wiley_html import recover_document_mathml
-
-        html = recover_document_mathml(
+    restore = candidate.page_policy.restore_document
+    if restore is not None and status == 200 and not candidate.supplementary_index:
+        html = restore(
             html,
             response=response,
             page=candidate.page,

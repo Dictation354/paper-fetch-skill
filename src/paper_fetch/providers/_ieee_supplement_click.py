@@ -71,3 +71,9 @@ def find_ieee_missing_link(page, urls, asset, remaining_ms, tab_opened):
                 tab_opened = True
                 break
     return None, tab_opened
+
+
+def media_control_matches(url: str, targets: list[str]) -> bool:
+    # Tracking parameters may change on a multimedia control, never its origin or path.
+    actual = urlsplit(url)
+    return any(actual[:3] == expected[:3] for expected in map(urlsplit, targets))

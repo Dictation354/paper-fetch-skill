@@ -17,7 +17,6 @@ from ..extraction.html.assets import (
     AssetDownloadOptions,
     download_assets,
     filter_assets_for_profile,
-    merge_extracted_and_downloaded_assets,
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -34,7 +33,6 @@ from ..http.body import looks_like_html, response_body_bytes
 from ..http.headers import header_value
 from ..http.provider_policy import provider_request_policy
 from ..journal_routes import provider_journal_mapping
-from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.schema import AssetProfile, SourceKind
 from ..provider_catalog import (
@@ -53,7 +51,11 @@ from ._article_markdown_common import XLINK_HREF, iter_descendants, xml_local_na
 from ._article_markdown_jats import parse_jats_xml
 from ._definitions import PROVIDER_DEFINITIONS
 from ._jats_body import JatsExtraction, assess_jats_body_availability
-from ._payloads import build_provider_payload, pdf_fallback_artifacts
+from ._payloads import (
+    build_provider_payload,
+    pdf_fallback_artifacts,
+    xml_article_from_payload,
+)
 from ._pdf_common import (
     PdfFetchFailure,
     default_pdf_headers,
@@ -62,8 +64,8 @@ from ._pdf_common import (
     pdf_fetch_result_assets,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
+from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle, ProviderRenderPolicy
 from .base import (
     ProviderClient,
@@ -430,6 +432,21 @@ def _normalize_plos_supplementary_assets(
     return normalized_assets
 
 
+def _prepare_sections(content, assets, doi):
+    if normalize_text(content.route_kind).lower() != PDF_FALLBACK:
+        _normalize_plos_asset_links(assets, doi)
+    for asset in assets:
+        if (
+            asset.get("kind") == "table"
+            and asset.get("table_render_kind") == "structured"
+            and asset.get("path")
+        ):
+            # The text table is already inline; expose its separately
+            # downloaded publisher bitmap through the existing appendix.
+            asset["render_state"] = "appendix"
+    return content.body_sections
+
+
 class PlosClient(ProviderClient):
     name = "plos"
 
@@ -667,21 +684,24 @@ class PlosClient(ProviderClient):
         )
         effective_asset_profile = pdf_asset_profile_from_context(context)
         try:
-            pdf_result = PdfFallbackStrategy(
-                transport=self.transport,
-                provider_name="plos",
+            pdf_result = fetch_pdf_over_http(
+                self.transport,
+                [candidate],
                 headers=default_pdf_headers(self.user_agent, referer=candidate),
                 asset_profile=effective_asset_profile,
                 asset_output_dir=pdf_asset_output_dir(
                     context, asset_profile=effective_asset_profile, doi=doi
                 ),
-                expected_identity={
-                    "doi": doi,
-                    "title": metadata.get("title"),
-                },
-                context=context,
-                fetcher=fetch_pdf_over_http,
-            ).fetch([candidate])
+                allow_pdf_only=True,
+                request=PdfRequestContext.for_http(
+                    "plos",
+                    runtime=context,
+                    expected_identity={
+                        "doi": doi,
+                        "title": metadata.get("title"),
+                    },
+                ),
+            )
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
             raise ProviderFailure(NO_RESULT, exc.message) from exc
@@ -948,60 +968,18 @@ class PlosClient(ProviderClient):
             )
 
         source: SourceKind = "plos_pdf" if route == PDF_FALLBACK else "plos_xml"
-        markdown_text = str(content.markdown_text or "")
-        if not markdown_text and content.body_sections is None:
-            warnings.append("PLOS retrieval did not produce usable Markdown.")
-            return metadata_only_article(
-                source=source,
-                metadata=article_metadata,
-                doi=doi or None,
-                warnings=warnings,
-                trace=trace,
-            )
-
-        diagnostics = dict(content.diagnostics.get("extraction") or {})
-        references = diagnostics.get("references")
-        if isinstance(references, list) and references:
-            article_metadata["references"] = [
-                dict(item) if isinstance(item, Mapping) else item for item in references
-            ]
-        abstract_sections = diagnostics.get("abstract_sections")
-        semantic_losses = diagnostics.get("semantic_losses")
-        assets = merge_extracted_and_downloaded_assets(
-            list(content.extracted_assets),
-            list(downloaded_assets or []),
-        )
-        if route != PDF_FALLBACK:
-            _normalize_plos_asset_links(assets, doi)
-        for asset in assets:
-            if (
-                asset.get("kind") == "table"
-                and asset.get("table_render_kind") == "structured"
-                and asset.get("path")
-            ):
-                # The text table is already inline; expose its separately
-                # downloaded publisher bitmap through the existing appendix.
-                asset["render_state"] = "appendix"
-        article = article_from_markdown(
+        return xml_article_from_payload(
+            content,
+            article_metadata,
+            doi=doi,
             source=source,
-            metadata=article_metadata,
-            doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
-            markdown_text=markdown_text,
-            body_sections=content.body_sections,
-            quality_flags=diagnostics.get("quality_flags"),
-            abstract_sections=abstract_sections
-            if isinstance(abstract_sections, list)
-            else None,
-            assets=assets,
-            warnings=warnings,
             trace=trace,
-            semantic_losses=semantic_losses
-            if isinstance(semantic_losses, Mapping)
-            else None,
+            warnings=warnings,
+            empty_warning="PLOS retrieval did not produce usable Markdown.",
+            downloaded_assets=downloaded_assets,
+            asset_failures=asset_failures,
+            prepare_sections=_prepare_sections,
         )
-        if asset_failures:
-            article.quality.asset_failures = [dict(item) for item in asset_failures]
-        return article
 
     describe_artifacts = pdf_fallback_artifacts
 

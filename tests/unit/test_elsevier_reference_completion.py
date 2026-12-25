@@ -51,7 +51,7 @@ def setup(*, parent=None):
     client.deps = replace(client.deps, fetch_html_with_browser=browser)
     if parent is not None:
         context.set_session_cache(
-            CROSSREF_METADATA_KEY.materialize(DOI),
+            (CROSSREF_METADATA_KEY, DOI),
             {"doi": DOI, "_reference_records": parent},
         )
     return client, context, crossref, browser
@@ -404,7 +404,7 @@ def test_parent_identity_and_duplicate_key_candidates_are_not_trusted():
     )
     assert complete(client, context)[1].references[0].doi is None
     context.set_session_cache(
-        CROSSREF_METADATA_KEY.materialize(DOI),
+        (CROSSREF_METADATA_KEY, DOI),
         {"doi": "10.1016/wrong", "_reference_records": [parent_record()]},
     )
     assert complete(client, context)[1].references[0].doi is None

@@ -62,6 +62,11 @@
 
 | 原调用或配置 | 迁移方式 |
 | --- | --- |
+| `SessionCacheKey`、`get_cached` | 向 `cached_call` 传入完整元组键。只读查询用 `context.get_session_cache(key)`。需要区分未命中和已缓存的 `None` 时传入独立的 `default` 哨兵。 |
+| `ordered_provider_candidates` | 使用 `ordered_provider_candidate_evidence`，读取每个候选的 `provider`、`signal` 和 `strength`。 |
+| `PdfFallbackStrategy.fetch` | 调用 `fetch_pdf_over_http(transport, urls, request=PdfRequestContext.for_http(...), allow_pdf_only=True, ...)`。仅浏览器导航使用 `seed_urls`。 |
+| `BrowserAssetDownloadPlan.fetch_policy`、`BrowserAssetDownloadResult` | 下载步骤按资源种类决定传输顺序。首次下载与重试都返回含 `assets` 和 `asset_failures` 的字典。 |
+| `should_download_related_assets_for_result`、`finalize_fetch_result_article` | 下载判定只接收已组装的临时文章。最终处理接收文章、`raw_payload` 和 `finalize_warnings`。 |
 | workflow 同时接收 `clients` 和 `context` | 用 `RuntimeContext(clients=clients)` 注入客户端，向工作流传 `context`。调用方负责关闭传入的上下文。 |
 | `workflow.metadata.merge_primary_secondary_metadata` | 从 `metadata.types` 导入同名函数。`MetadataMergeRule` 删除 `fill_empty` 和 `take_first_non_empty`，默认取首个非空值。覆盖、列表去重和显式空白仍按规则处理。 |
 | `HtmlMarkdownRenderer(**options).render(html, url)` | 调用 `extraction.html.render_html_markdown(html, url, **options)`。纯 Markdown 的 token、转义与间距函数从 `markdown.inline_tokens` 导入。 |
@@ -272,6 +277,12 @@ merge。事实源是 `paper_fetch.metadata.types.PRIMARY_SECONDARY_METADATA_MERG
 顺序，共享 `_waterfall` 负责步骤、warnings、失败聚合与 trace，`ProviderClient.fetch_result`
 负责 raw payload、资产、文章和 artifact 组装。共享浏览器实现位于
 `providers.browser_workflow`，publisher 差异由 profile callback 与 provider adapter 承载。
+
+浏览器就绪轮询将 provider 的正文选择器和探测脚本合并到每轮一次的页面求值中。共享层检查稳定性、截止时间和取消信号。附件控件的 URL 校验、点击后请求匹配、最终下载身份校验分开执行。正文与附件共用下载预算，重试合并后按来源顺序返回。
+
+`providers._payloads.xml_article_from_payload` 供 PLOS、Frontiers、Copernicus 组装章节、引用和资产。章节列表为空时保留来源的空结构，只有缺失章节时才从 Markdown 解析。浏览器文章的资产重扫受 `asset_rescan` 和当前资产范围共同约束，定向图片索引仍可在 `profile=none` 时独立建立。
+
+PDF 获取层负责遍历候选、检查访问与身份、限制大小并管理超时。Springer 的候选和 Range 传输位于 `_springer_pdf`，IEEE 的包装页与 iframe 导航位于 `_ieee_pdf`。两者均沿用统一的 PDF 字节验收和转换入口。
 
 路由顺序、配置和公开来源统一见 [Provider 能力矩阵](../providers.md#provider-能力矩阵)
 与 [全文主路径](../providers.md#3-provider-全文主路径)。只有强 provider 身份证据支持的同篇正文付费墙才停止后续候选、重试、PDF 和资产请求；只有已取得的摘要/元数据可用于降级。Elsevier API `NOT_ENTITLED` 仅终止该 API 路线，网页确认无权限才终止全文 waterfall。

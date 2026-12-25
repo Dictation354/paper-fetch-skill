@@ -10,6 +10,7 @@ from ..extraction.html.provider_rules import (
     ProviderFrontMatterRules,
     ProviderHtmlRules,
 )
+from ..failure import FailureDiagnostics
 from ..quality.html_signals import (
     SCIENCE_AVAILABILITY_OVERRIDES,
     SCIENCE_SIGNAL_SET,
@@ -19,6 +20,7 @@ from . import _science_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.fetchers.click import verified_supplement_filename
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["science"]
@@ -38,16 +40,38 @@ SCIENCE_BROWSER_PROFILE = ProviderBrowserProfile(
 class ScienceClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     profile = SCIENCE_BROWSER_PROFILE
+    asset_rescan = "html"
+
+    def pdf_http_only_failure(self, bootstrap) -> FailureDiagnostics | None:
+        if (
+            bootstrap.runtime is None
+            or bootstrap.html_failure_reason != BROWSER_PROFILE_EXTERNAL_OCCUPANCY
+        ):
+            return None
+        return FailureDiagnostics(
+            stage="browser_context_create",
+            route="browser_html",
+            error_category=BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
+            details=dict(bootstrap.html_failure_diagnostics or {}),
+        )
 
 
 PROVIDER_BUNDLE = ProviderBundle(
     terminal_error_category=BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True,
-        supplement_download_query_fallback=True,
+        click_supplements="during_body",
+        download_filename=verified_supplement_filename,
     ),
     browser_page_policy=BrowserPagePolicy(
-        document_hosts=("science.org", "www.science.org")
+        body_selectors=(
+            "[data-extent='bodymatter']",
+            "[property='articleBody']",
+            "#bodymatter",
+            ".article__fulltext",
+            ".article-view",
+        ),
+        snapshot="main",
+        document_hosts=("science.org", "www.science.org"),
     ),
     client_factory=ScienceClient,
     catalog=_PROVIDER_SPEC,

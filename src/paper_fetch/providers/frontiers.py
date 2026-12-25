@@ -6,17 +6,12 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..config import build_publisher_user_agent
-from ..extraction.html.assets import (
-    merge_extracted_and_downloaded_assets,
-)
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderHtmlRules
 from ..http import (
-    DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_MIME_TYPE,
     HttpTransport,
 )
-from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.schema import SourceKind
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
@@ -43,7 +38,11 @@ from ._frontiers_routes import (
 from ._frontiers_xml import (
     _fetch_xml_payload,
 )
-from ._payloads import build_provider_payload, pdf_fallback_artifacts
+from ._payloads import (
+    build_provider_payload,
+    pdf_fallback_artifacts,
+    xml_article_from_payload,
+)
 from ._pdf_common import (
     PdfFetchFailure,
     default_pdf_headers,
@@ -52,8 +51,8 @@ from ._pdf_common import (
     pdf_fetch_result_assets,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
+from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle
 from .base import (
     ProviderClient,
@@ -66,6 +65,12 @@ from .base import (
 )
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["frontiers"]
+
+
+def _prepare_sections(content, assets, doi):
+    return _rewrite_section_links(
+        content.body_sections, _attachment_targets(assets, content.source_url)
+    )
 
 
 class FrontiersClient(ProviderClient):
@@ -118,22 +123,24 @@ class FrontiersClient(ProviderClient):
     ) -> RawFulltextPayload:
         effective_asset_profile = pdf_asset_profile_from_context(context)
         try:
-            pdf_result = PdfFallbackStrategy(
-                transport=self.transport,
-                provider_name="frontiers",
+            pdf_result = fetch_pdf_over_http(
+                self.transport,
+                [route.pdf_url],
                 headers=default_pdf_headers(self.user_agent, referer=route.landing_url),
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 asset_profile=effective_asset_profile,
                 asset_output_dir=pdf_asset_output_dir(
                     context, asset_profile=effective_asset_profile, doi=doi
                 ),
-                expected_identity={
-                    "doi": doi,
-                    "title": metadata.get("title"),
-                },
-                context=context,
-                fetcher=fetch_pdf_over_http,
-            ).fetch([route.pdf_url])
+                allow_pdf_only=True,
+                request=PdfRequestContext.for_http(
+                    "frontiers",
+                    runtime=context,
+                    expected_identity={
+                        "doi": doi,
+                        "title": metadata.get("title"),
+                    },
+                ),
+            )
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
             raise ProviderFailure(NO_RESULT, exc.message) from exc
@@ -319,50 +326,18 @@ class FrontiersClient(ProviderClient):
         source: SourceKind = (
             "frontiers_pdf" if route == PDF_FALLBACK else "frontiers_xml"
         )
-        markdown_text = str(content.markdown_text or "")
-        if not markdown_text and content.body_sections is None:
-            warnings.append("Frontiers retrieval did not produce usable Markdown.")
-            return metadata_only_article(
-                source=source,
-                metadata=article_metadata,
-                doi=doi or None,
-                warnings=warnings,
-                trace=trace,
-            )
-
-        diagnostics = dict(content.diagnostics.get("extraction") or {})
-        references = diagnostics.get("references")
-        if isinstance(references, list) and references:
-            article_metadata["references"] = [
-                dict(item) if isinstance(item, Mapping) else item for item in references
-            ]
-        abstract_sections = diagnostics.get("abstract_sections")
-        semantic_losses = diagnostics.get("semantic_losses")
-        assets = merge_extracted_and_downloaded_assets(
-            list(content.extracted_assets),
-            list(downloaded_assets or []),
-        )
-        article = article_from_markdown(
+        article = xml_article_from_payload(
+            content,
+            article_metadata,
+            doi=doi,
             source=source,
-            metadata=article_metadata,
-            doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
-            markdown_text=markdown_text,
-            abstract_sections=abstract_sections
-            if isinstance(abstract_sections, list)
-            else None,
-            body_sections=_rewrite_section_links(
-                content.body_sections, _attachment_targets(assets, content.source_url)
-            ),
-            quality_flags=diagnostics.get("quality_flags"),
-            assets=assets,
-            warnings=warnings,
             trace=trace,
-            semantic_losses=semantic_losses
-            if isinstance(semantic_losses, Mapping)
-            else None,
+            warnings=warnings,
+            empty_warning="Frontiers retrieval did not produce usable Markdown.",
+            downloaded_assets=downloaded_assets,
+            asset_failures=asset_failures,
+            prepare_sections=_prepare_sections,
         )
-        if asset_failures:
-            article.quality.asset_failures = [dict(item) for item in asset_failures]
         for asset in article.assets:
             if asset.kind == "supplementary" and not asset.path:
                 asset.url = asset.original_url or asset.source_url

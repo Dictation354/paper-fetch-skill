@@ -35,7 +35,12 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 使用 Atypon 浏览器流程的 provider 通过 `PublisherProfile.extract_source_markdown` 接入正文提取，或在 client 中实现 `extract_markdown`。在出版社的结构化提取入口调用其专属 DOM 处理，例如 IOP 的公式归一化和 Science 的表格渲染。补充材料由 provider 显式切出 scope，再复用共享资产解析器；Science/PNAS 使用已有 `asset_scopes.extract_body_and_supplementary_html`。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
 
-浏览器资产差异在 bundle 的 typed `BrowserAssetPolicy` 中声明，包括附件点击、figure page readiness/线程约束、provider 调度、retry identity 和 preview 标注；页面状态复核由 `BrowserPagePolicy` 回调承担。共享流程只消费能力与回调，不增加出版社名称分支。页面准备回调统一接受 `page`、`timeout_ms` 与可选 `cancel_check`。IOP 调度、Wiley 状态复核和 preview 标注、IEEE 多媒体控制查找均由各自 provider owner 实现。
+在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
+
+- `BrowserPagePolicy.body_selectors` 声明正文容器。可选的 `body_probe` 在同一轮 DOM 求值中运行。页面准备回调接收 `page`、`timeout_ms` 与可选的 `cancel_check`。HTTP 状态复核与正文验收后的处理分别使用 `review_http_status` 和 `finish_http_review`。
+- `BrowserAssetPolicy` 声明图片加载、预览标记和附件调度。附件回调按阶段匹配。IEEE 的 `control_matches` 只校验现有控件，AIP 的 `request_matches` 只校验点击后的请求。Science 和 PNAS 用 `download_filename` 同时验证 DOI 与文件名。浏览器操作留在页面所属线程。
+- 需要整页提取下载清单时，客户端提供 `page_asset_extractor`。显式传入的清单优先，包括空清单。文章组装的 `asset_rescan` 默认是 `never`。`sections` 仅在有来源章节结构时允许重扫，`html` 也覆盖缺少章节的 HTML。
+- 直接 HTTP 获取 PDF 时用 `PdfRequestContext.for_http` 传递身份和运行时预算。浏览器路线的 `browser_pdf_mode` 默认是 `auto`。`browser` 跳过预热和引导页，`seeded_browser` 在没有 Cookie 时保留引导页。两种模式均禁用 HTTP 回退。站点特有的候选解析、导航、下载和失败字段由客户端或 bundle 回调实现。
 
 `ProviderClient.fetch_result()` 委托唯一组装函数，扩展现有 hooks 即可。在 `fetch_raw_fulltext()` 中组织具体路线。多路线通过 `run_provider_waterfall()` 按顺序执行 `WaterfallStep.run(state)`。需要逐路线校验身份时传入 client、DOI 与 metadata。HTML 正文可用性直接调用 `assess_html_fulltext_availability()`。下载中间状态使用 `AssetFetchResponse` / `AssetBinaryPayload`，只有公开资产和诊断扩展保持字典。
 

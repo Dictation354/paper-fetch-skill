@@ -792,9 +792,9 @@ def test_article_page_handoff_and_direct_worker_overlap(
                 download()
         else:
             result = download()
-            assert not result.failures, result
-            assert Path(result.body_results[0]["path"]).read_bytes() == png
-            supplement = result.supplementary_results[0]
+            assert not result["asset_failures"], result
+            assert Path(result["assets"][0]["path"]).read_bytes() == png
+            supplement = result["assets"][1]
             assert Path(supplement["path"]).read_bytes() == pdf
             assert supplement["asset_route"]["article_page_reused"] is True
             assert (

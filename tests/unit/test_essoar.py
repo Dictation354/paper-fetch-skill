@@ -13,7 +13,7 @@ from paper_fetch.providers.base import (
 from paper_fetch.providers.browser_runtime.types import BrowserRuntimeFailure
 from paper_fetch.providers.browser_workflow.shared import default_browser_workflow_deps
 from paper_fetch.providers.essoar import EssoarClient
-from paper_fetch.publisher_identity import ordered_provider_candidates
+from paper_fetch.publisher_identity import ordered_provider_candidate_evidence
 from paper_fetch.runtime import RuntimeContext
 
 DOI = "10.22541/essoar.15006320/v1"
@@ -24,10 +24,13 @@ PDF = LANDING.replace("/full/", "/pdf/")
 @pytest.mark.parametrize("doi", [DOI, "10.1002/essoar.10501234.1"])
 def test_essoar_precedes_publisher_metadata(doi):
     assert {
-        name for name, _ in ordered_provider_candidates(doi=doi, publishers=["Wiley"])
+        item.provider
+        for item in ordered_provider_candidate_evidence(doi=doi, publishers=["Wiley"])
     } == {"essoar"}
     assert (
-        ordered_provider_candidates(doi="10.1002/example", publishers=["Wiley"])[0][0]
+        ordered_provider_candidate_evidence(
+            doi="10.1002/example", publishers=["Wiley"]
+        )[0].provider
         == "wiley"
     )
 
@@ -78,7 +81,7 @@ def test_essoar_fetches_only_versioned_browser_pdf(monkeypatch, case):
                 download.call_args.kwargs["browser_context_seed"]
                 == landing.browser_context_seed
             )
-            assert provider_bundle("essoar").browser_pdf_only
+            assert provider_bundle("essoar").browser_pdf_mode == "browser"
         else:
             with pytest.raises(ProviderFailure) as failure:
                 client.fetch_raw_fulltext(DOI, {}, context=context)

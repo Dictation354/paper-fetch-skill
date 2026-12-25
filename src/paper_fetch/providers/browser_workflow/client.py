@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 
 from ...config import (
     build_publisher_user_agent,
@@ -24,9 +24,7 @@ from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import (
     ABSTRACT_ONLY,
     AWS_WAF_CHALLENGE,
-    BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
     CLOUDFLARE_CHALLENGE,
-    FULLTEXT,
     NO_ACCESS,
     NO_RESULT,
     NOT_SUPPORTED,
@@ -48,8 +46,10 @@ from .._waterfall import WaterfallStep, run_provider_waterfall
 from ..base import (
     PreparedFetchResultPayload,
     ProviderClient,
+    ProviderContent,
     ProviderFailure,
     RawFulltextPayload,
+    fulltext_assets_allowed,
 )
 from ..browser_runtime.seed import merge_browser_context_seeds
 from ..browser_runtime.types import fulltext_browser_config
@@ -174,12 +174,11 @@ class BrowserWorkflowClient(ProviderClient):
             return self.profile.catalog.display_name
         return provider_display_name(self.name)
 
+    asset_rescan: Literal["never", "sections", "html"] = "never"
+    page_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
+
     def _direct_http_asset_mode(self, seed: Mapping[str, Any]) -> bool:
-        return (
-            self.name == "ams"
-            and normalize_text(str(seed.get("paper_fetch_html_fetcher") or ""))
-            == "direct_http"
-        )
+        return False
 
     def _recover_pdf_payload_from_abstract_only_html(
         self,
@@ -233,6 +232,9 @@ class BrowserWorkflowClient(ProviderClient):
             context=context,
             deps=self.deps,
         )
+
+    def pdf_http_only_failure(self, bootstrap) -> FailureDiagnostics | None:
+        return None
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
         return build_browser_workflow_html_candidates(
@@ -297,9 +299,11 @@ class BrowserWorkflowClient(ProviderClient):
         )
 
         def run_pdf_fallback(_state) -> RawFulltextPayload:
+            diagnostics = self.pdf_http_only_failure(bootstrap)
             try:
                 return browser_pdf_fallback.fetch_seeded_browser_pdf_payload(
                     provider=self.name,
+                    http_only=diagnostics is not None,
                     doi=normalize_doi(str(metadata.get("doi") or "")) or doi,
                     expected_title=metadata.get("title"),
                     runtime=bootstrap.runtime,
@@ -320,26 +324,13 @@ class BrowserWorkflowClient(ProviderClient):
                 reason = (
                     bootstrap.html_failure_message or f"{self.name} HTML route failed."
                 )
-                occupied = (
-                    self.name == "science"
-                    and bootstrap.runtime is not None
-                    and bootstrap.html_failure_reason
-                    == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
-                )
                 raise ProviderFailure(
                     self._html_failure_code(bootstrap.html_failure_reason),
                     (
                         f"{self.name} full text could not be retrieved via HTML or PDF fallback. "
                         f"HTML failure: {reason} PDF failure: {exc.message}"
                     ),
-                    diagnostics=FailureDiagnostics(
-                        stage="browser_context_create",
-                        route="browser_html",
-                        error_category=BROWSER_PROFILE_EXTERNAL_OCCUPANCY,
-                        details=dict(bootstrap.html_failure_diagnostics or {}),
-                    )
-                    if occupied
-                    else None,
+                    diagnostics=diagnostics,
                     trace=(
                         [
                             trace_event(
@@ -456,23 +447,13 @@ class BrowserWorkflowClient(ProviderClient):
 
         return PreparedFetchResultPayload(raw_payload=recovered_payload)
 
-    def should_download_related_assets_for_result(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        provisional_article=None,
-    ) -> bool:
-        return (
-            provisional_article is None
-            or provisional_article.quality.content_kind == FULLTEXT
-        )
+    should_download_related_assets_for_result = staticmethod(fulltext_assets_allowed)
 
     def finalize_fetch_result_article(
         self,
         article,
         *,
         raw_payload: RawFulltextPayload,
-        provisional_article=None,
         finalize_warnings: list[str] | None = None,
     ):
         if article.quality.content_kind != ABSTRACT_ONLY:
@@ -523,6 +504,14 @@ class BrowserWorkflowClient(ProviderClient):
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
+        if assets is None and self.page_asset_extractor is not None:
+            assets = self.page_asset_extractor(
+                content.body.decode("utf-8", errors="replace"),
+                content.source_url,
+                asset_profile=asset_profile,
+            )
+            if not assets:
+                return empty_asset_results()
         html_text = (
             decode_html(content.body, content_type=content.content_type)
             if assets is None
@@ -556,7 +545,6 @@ class BrowserWorkflowClient(ProviderClient):
         browser_context_seed = merge_browser_context_seeds(raw_browser_context_seed)
         if direct_http_asset_mode:
             browser_context_seed["paper_fetch_html_fetcher"] = "direct_http"
-        if direct_http_asset_mode:
             runtime = None
         else:
             runtime = self.deps.load_runtime_config(
@@ -648,6 +636,9 @@ class BrowserWorkflowClient(ProviderClient):
                 file_fetch_mode="direct_then_click",
             ),
         )
+
+    def article_markdown(self, content: ProviderContent) -> str:
+        return str(content.markdown_text or "")
 
     def to_article_model(
         self,

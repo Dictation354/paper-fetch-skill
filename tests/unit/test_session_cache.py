@@ -6,7 +6,6 @@ from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow.session_cache import (
     RESOLVED_QUERY_KEY,
     cached_call,
-    get_cached,
 )
 
 
@@ -19,23 +18,21 @@ class SessionCacheTests(unittest.TestCase):
             calls["count"] += 1
             return {"calls": [calls["count"]]}
 
-        first = cached_call(RESOLVED_QUERY_KEY, ("10.1000/example",), context, factory)
+        key = (RESOLVED_QUERY_KEY, "10.1000/example")
+        first = cached_call(key, context, factory)
         first["calls"].append(99)
-        second = cached_call(RESOLVED_QUERY_KEY, ("10.1000/example",), context, factory)
+        second = cached_call(key, context, factory)
 
         self.assertEqual(calls["count"], 1)
         self.assertEqual(second, {"calls": [1]})
 
-    def test_get_cached_returns_none_for_missing_and_cached_value_for_hit(self) -> None:
+    def test_cached_none_is_a_hit(self) -> None:
         context = RuntimeContext(env={})
-
-        self.assertIsNone(get_cached(RESOLVED_QUERY_KEY, ("missing",), context))
-        cached_call(
-            RESOLVED_QUERY_KEY, ("present",), context, lambda: {"query": "present"}
-        )
-
-        self.assertEqual(
-            get_cached(RESOLVED_QUERY_KEY, ("present",), context), {"query": "present"}
+        key = (RESOLVED_QUERY_KEY, "missing")
+        self.assertIsNone(context.get_session_cache(key))
+        self.assertIsNone(cached_call(key, context, lambda: None))
+        self.assertIsNone(
+            cached_call(key, context, lambda: self.fail("cached None was ignored"))
         )
 
 

@@ -142,13 +142,9 @@ def test_requester_checks_cancellation_between_chunks() -> None:
         )
 
 
-def test_cookie_opener_can_be_forced_without_seed_state() -> None:
-    opener = requester.build_cookie_seeded_opener(
-        [],
-        headers={},
-        timeout=1,
-        force=True,
-    )
+def test_cookie_opener_is_isolated_without_seed_state() -> None:
+    opener = requester.build_cookie_seeded_opener()
+    assert opener is not requester.build_cookie_seeded_opener()
     assert opener is not None
     assert any(
         isinstance(handler, requester._SafeRedirectHandler)
@@ -159,9 +155,6 @@ def test_cookie_opener_can_be_forced_without_seed_state() -> None:
 def test_cookie_seed_checks_cancellation_before_network() -> None:
     with pytest.raises(RequestCancelledError):
         requester.build_cookie_seeded_opener(
-            ["https://publisher.example/article"],
-            headers={},
-            timeout=1,
             cancel_check=lambda: True,
         )
 
@@ -263,9 +256,6 @@ def test_cookie_jar_preserves_host_only_scope_and_rfc_path_boundary() -> None:
 
 def test_cookie_seeded_opener_imports_browser_cookie_into_cookie_jar() -> None:
     opener = requester.build_cookie_seeded_opener(
-        [],
-        headers={},
-        timeout=1,
         browser_cookies=[
             {
                 "name": "session",

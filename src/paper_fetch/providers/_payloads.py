@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
-from ..models.schema import Section
+from ..models.schema import Section, SourceKind
+from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
 from ..tracing import TraceEvent, download_event
 from ..utils import normalize_text
@@ -105,8 +106,75 @@ def pdf_fallback_artifacts(
     )
 
 
+def xml_article_from_payload(
+    content: ProviderContent,
+    article_metadata: dict[str, Any],
+    *,
+    doi: str,
+    source: SourceKind,
+    trace: list[TraceEvent],
+    warnings: list[str],
+    empty_warning: str,
+    downloaded_assets: list[Mapping[str, Any]] | None,
+    asset_failures: list[Mapping[str, Any]] | None,
+    prepare_sections: Callable[..., list[Section] | None] | None = None,
+):
+    """Assemble retained XML sections and extraction evidence without reparsing."""
+    from ..extraction.html.assets import merge_extracted_and_downloaded_assets
+    from ..models.builders import article_from_markdown, metadata_only_article
+
+    markdown_text = str(content.markdown_text or "")
+    if not markdown_text and content.body_sections is None:
+        warnings.append(empty_warning)
+        return metadata_only_article(
+            source=source,
+            metadata=article_metadata,
+            doi=doi or None,
+            warnings=warnings,
+            trace=trace,
+        )
+
+    extraction = content.diagnostics.get("extraction")
+    diagnostics = extraction if isinstance(extraction, Mapping) else {}
+    references = diagnostics.get("references")
+    if isinstance(references, list) and references:
+        article_metadata["references"] = [
+            dict(item) if isinstance(item, Mapping) else item for item in references
+        ]
+    abstract_sections = diagnostics.get("abstract_sections")
+    semantic_losses = diagnostics.get("semantic_losses")
+    assets = merge_extracted_and_downloaded_assets(
+        list(content.extracted_assets),
+        list(downloaded_assets or []),
+    )
+    sections = content.body_sections
+    if prepare_sections:
+        sections = prepare_sections(content, assets, doi)
+    article = article_from_markdown(
+        source=source,
+        metadata=article_metadata,
+        doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
+        markdown_text=markdown_text,
+        body_sections=sections,
+        quality_flags=diagnostics.get("quality_flags"),
+        abstract_sections=abstract_sections
+        if isinstance(abstract_sections, list)
+        else None,
+        assets=assets,
+        warnings=warnings,
+        trace=trace,
+        semantic_losses=semantic_losses
+        if isinstance(semantic_losses, Mapping)
+        else None,
+    )
+    if asset_failures:
+        article.quality.asset_failures = [dict(item) for item in asset_failures]
+    return article
+
+
 __all__ = [
     "build_provider_payload",
     "pdf_fallback_artifacts",
     "provider_failure_diagnostics",
+    "xml_article_from_payload",
 ]

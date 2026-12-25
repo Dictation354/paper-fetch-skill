@@ -11,7 +11,7 @@ from urllib.parse import urldefrag
 
 from ....runtime import RuntimeContext
 from ....utils import dedupe_normalized, normalize_text
-from ..._pdf_candidates import BROWSER_WORKFLOW_PDF_URL_TOKENS
+from ..._pdf_candidates import looks_like_browser_workflow_pdf_url
 from ...browser_runtime.context import open_browser_context
 from ...browser_runtime.navigation import navigate_page
 from ...browser_runtime.seed import parse_optional_int
@@ -237,13 +237,6 @@ def _restore_runtime_shared_page_session(
     )
 
 
-def _looks_like_pdf_navigation_url(url: str | None) -> bool:
-    normalized = normalize_text(url).lower()
-    if not normalized:
-        return False
-    return any(token in normalized for token in BROWSER_WORKFLOW_PDF_URL_TOKENS)
-
-
 def _choose_browser_seed_url(*candidates: str | None) -> str | None:
     normalized_candidates = [
         normalize_text(candidate)
@@ -251,7 +244,7 @@ def _choose_browser_seed_url(*candidates: str | None) -> str | None:
         if normalize_text(candidate)
     ]
     for candidate in normalized_candidates:
-        if not _looks_like_pdf_navigation_url(candidate):
+        if not looks_like_browser_workflow_pdf_url(candidate):
             return candidate
     return normalized_candidates[0] if normalized_candidates else None
 

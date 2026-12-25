@@ -95,15 +95,17 @@ def pdf_candidates_from_html(html_text: str, source_url: str, *, doi: str) -> li
     )
 
 
-def remaining_html_candidates(
-    candidates: list[str], page: BrowserFetchedHtml
-) -> list[str]:
+def finish_html_review(
+    candidates: list[str], page: BrowserFetchedHtml, *, accepted: bool, reason: str
+) -> tuple[BrowserFetchedHtml, list[str]]:
+    if accepted:
+        return page, []
     doi = extract_doi_from_url(candidates[-1]) if candidates else None
     if doi and pdf_candidates_from_html(page.html, page.final_url, doi=doi):
-        return []
+        return page, []
     if page.source_url in candidates:
-        return candidates[candidates.index(page.source_url) + 1 :]
-    return []
+        return page, candidates[candidates.index(page.source_url) + 1 :]
+    return page, []
 
 
 def _prepare_objects(body: Tag, source_url: str) -> None:

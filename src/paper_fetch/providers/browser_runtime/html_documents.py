@@ -10,49 +10,10 @@ from typing import Any
 from ...publisher_identity import extract_doi_from_url, normalize_doi
 from ...utils import normalize_text
 from .._registry import BrowserPagePolicy
-from .html_page import _HTTP_ACCESS_STATUS_REVIEW_KEY
 from .telemetry import (
     _diagnostic_event_attr,
     _diagnostic_event_value,
 )
-
-
-def _reject_http_access_status_review(
-    review: dict[str, Any] | None,
-    *,
-    blocking_reason: str,
-) -> None:
-    if review is None or review.get("candidate_confirmed") is not True:
-        return
-    signals = list(review.get("blocking_signals") or [])
-    normalized_reason = normalize_text(blocking_reason).lower()
-    if normalized_reason and normalized_reason not in signals:
-        signals.append(normalized_reason)
-    review.update(
-        {
-            "blocking_signals": signals,
-            "candidate_confirmed": False,
-            "status_override_applied": False,
-            "fulltext_acceptance": "not_attempted",
-            "accepted": False,
-            "reason": "blocking_signal",
-        }
-    )
-
-
-def _record_http_access_status_review(
-    candidate_trace: dict[str, Any],
-    review: dict[str, Any] | None,
-    *,
-    apply_override: bool = False,
-) -> bool:
-    if review is None:
-        return False
-    confirmed = review.get("candidate_confirmed") is True
-    if apply_override:
-        review["status_override_applied"] = confirmed
-    candidate_trace[_HTTP_ACCESS_STATUS_REVIEW_KEY] = review
-    return confirmed
 
 
 @dataclass

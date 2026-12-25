@@ -202,18 +202,12 @@ def _same_output_path(left: Path | None, right: Path) -> bool:
 def save_formatted_output_copy(
     envelope: FetchEnvelope,
     *,
-    output_dir: Path,
+    target: Path,
     output_format: str,
     overwrite: bool = True,
-    fallback_query: str | None = None,
     commit_guard: Callable[[], None] | None = None,
     write_text: Callable[..., Path] | None = None,
 ) -> Path:
-    target = output_dir / _formatted_output_filename(
-        envelope,
-        output_format=output_format,
-        fallback_query=fallback_query,
-    )
     markdown_override = (
         rewrite_markdown_asset_links(
             envelope.markdown or "",
@@ -229,7 +223,7 @@ def save_formatted_output_copy(
     writer = (
         write_text
         or ArtifactStore.from_download_dir(
-            output_dir,
+            target.parent,
             commit_guard=commit_guard,
         ).write_text_file
     )
@@ -245,27 +239,18 @@ def save_formatted_output_copy(
 def _error_payload(error: Exception) -> dict[str, Any]:
     if isinstance(error, FetchOutputConflict):
         return {"status": OUTPUT_CONFLICT, "reason": str(error), "stage": "writing"}
-    if isinstance(error, PaperFetchFailure):
+    if isinstance(error, (PaperFetchFailure, ProviderFailure)):
+        if isinstance(error, PaperFetchFailure):
+            payload: dict[str, Any] = {
+                "status": error.status,
+                "reason": error.reason,
+                **({"doi": error.doi} if error.doi else {}),
+                "candidates": error.candidates or None,
+            }
+        else:
+            payload = {"status": error.code, "reason": error.message}
         return {
-            "status": error.status,
-            "reason": error.reason,
-            **({"doi": error.doi} if error.doi else {}),
-            "candidates": error.candidates or None,
-            "provider": error.diagnostics.provider,
-            "route": error.diagnostics.route,
-            "stage": error.diagnostics.stage,
-            "http_status": error.diagnostics.http_status,
-            "error_category": error.diagnostics.error_category,
-            "retryable": error.diagnostics.retryable,
-            "retry_after_seconds": error.retry_after_seconds,
-            "details": error.diagnostics.details,
-            "warnings": error.warnings,
-            "events": [asdict(event) for event in error.trace],
-        }
-    if isinstance(error, ProviderFailure):
-        return {
-            "status": error.code,
-            "reason": error.message,
+            **payload,
             "provider": error.diagnostics.provider,
             "route": error.diagnostics.route,
             "stage": error.diagnostics.stage,
@@ -434,18 +419,12 @@ def _build_cli_manifest_record(
                     code=code,
                 ),
             }
-        raw_warnings = (
-            error.warnings
-            if isinstance(error, (PaperFetchFailure, ProviderFailure))
-            else ()
-        )
-        warnings = tuple(str(item) for item in (raw_warnings or ()))
-        raw_trace = (
-            error.trace
-            if isinstance(error, (PaperFetchFailure, ProviderFailure))
-            else ()
-        )
-        trace = list(raw_trace or ()) or None
+        if isinstance(error, (PaperFetchFailure, ProviderFailure)):
+            warnings = tuple(str(item) for item in error.warnings)
+            trace = error.trace or None
+        else:
+            warnings = ()
+            trace = None
         candidate_count = (
             len(error.candidates) if isinstance(error, PaperFetchFailure) else 0
         )

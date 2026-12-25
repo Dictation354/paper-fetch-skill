@@ -417,7 +417,7 @@ def complete_reference_dois(doi, payload, context):
         source = "crossref_client"
         crossref = record_attempt(source, attempt(_crossref_client, context, budget))
         source = "crossref_parent"
-        parent_key = CROSSREF_METADATA_KEY.materialize(normalize_doi(doi))
+        parent_key = (CROSSREF_METADATA_KEY, normalize_doi(doi))
         parent = context.get_session_cache(parent_key)
         if parent is None and crossref is not None:
             parent = record_attempt(

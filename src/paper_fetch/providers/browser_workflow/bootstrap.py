@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from functools import partial
 from typing import TYPE_CHECKING, Any, cast
 
 from ...extraction.html.signals import HtmlExtractionFailure
@@ -13,7 +12,6 @@ from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import NOT_SUPPORTED
 from ...runtime import RuntimeContext
-from .._elsevier_html import browser_pdf_candidates as elsevier_pdf_extractor
 from ..base import ProviderFailure, RawFulltextPayload
 from ..browser_runtime.types import (
     BrowserRuntimeConfig,
@@ -150,15 +148,11 @@ def bootstrap_browser_workflow(
                 getattr(extraction_html_result, "browser_context_seed", None)
                 or result.browser_context_seed
             )
-            pdf_extractor = (
-                partial(elsevier_pdf_extractor, expected_doi=normalized_doi)
-                if client.name == "elsevier"
-                else partial(client.pdf_candidates_from_html, doi=normalized_doi)
-            )
             for pdf_candidate in reversed(
-                pdf_extractor(
+                client.pdf_candidates_from_html(
                     getattr(extraction_html_result, "html", "") or "",
                     getattr(extraction_html_result, "final_url", "") or "",
+                    doi=normalized_doi,
                 )
             ):
                 if pdf_candidate and pdf_candidate not in result.pdf_candidates:

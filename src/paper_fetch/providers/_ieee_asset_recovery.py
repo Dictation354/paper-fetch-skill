@@ -14,6 +14,7 @@ from typing import Any
 from ..extraction.html import decode_html
 from ..extraction.html.assets.figures import figure_download_candidates
 from ..extraction.html.assets.state import AssetFetchResponse
+from ..extraction.html.shared import image_magic_type
 from ..extraction.html.signals import detect_html_block, summarize_visible_html
 from ..http.headers import header_value
 from ..models.schema import AssetProfile
@@ -47,7 +48,6 @@ from .browser_workflow.fetchers.context import (
 )
 from .browser_workflow.fetchers.image import (
     _ImageFetchBudget,
-    _looks_like_image_response_payload,
 )
 from .browser_workflow.shared import default_browser_workflow_deps
 
@@ -241,7 +241,7 @@ class _IeeeArticleImageFetcher:
                 status is None
                 or not 200 <= status < 300
                 or not content_type.lower().startswith("image/")
-                or not _looks_like_image_response_payload(content_type, body, image_url)
+                or not image_magic_type(body)
             ):
                 self._article_failures[image_url] = {
                     "reason": "article_original_invalid_response",
@@ -497,7 +497,6 @@ def download_ieee_assets_with_browser(
         asset_profile=asset_profile,
         body_assets=body_assets,
         supplementary_assets=supplementary_assets if asset_profile == "all" else [],
-        fetch_policy="direct_then_browser",
         candidate_builder=figure_download_candidates,
     )
     recovery = BrowserAssetRecoveryContext(

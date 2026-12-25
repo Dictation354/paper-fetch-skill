@@ -17,6 +17,18 @@ from .browser_workflow.asset_download import (
 from .browser_workflow.fetchers.readiness import wait_for_atypon_body_dom_ready
 
 
+def _wiley_control(capture, urls):
+    link = _wiley_link(
+        capture.page,
+        urls,
+        capture.remaining_ms,
+        capture.set_phase,
+        control_selector=capture.asset.get("source_control_selector"),
+        article_ready=capture.article_session is not None,
+    )
+    return link, False
+
+
 def _wiley_link(
     page, urls, remaining_ms, set_phase, *, article_ready=False, control_selector=None
 ):
@@ -121,3 +133,12 @@ def annotate_wiley_preview(
         )
 
     return {"assets": assets, "asset_failures": failures}
+
+
+def annotate_downloads(assets):
+    for saved in assets:
+        if saved.get("kind") == "figure" and saved.get("download_tier") == "preview":
+            annotated = annotate_wiley_preview(
+                {"assets": [saved]}, direct_failures=[], browser_failures=[]
+            )
+            saved.update(annotated["assets"][0])

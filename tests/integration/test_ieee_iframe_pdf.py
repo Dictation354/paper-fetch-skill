@@ -89,7 +89,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
     ]
 
     if lost_body:
-        navigate_stamp_pdf = _pdf_browser.navigate_stamp_pdf
+        navigate_stamp_pdf = _ieee_pdf.navigate_stamp_pdf
 
         def navigate_with_lost_body(*args, **kwargs):
             initial, response, download = navigate_stamp_pdf(*args, **kwargs)
@@ -104,7 +104,7 @@ def test_ieee_stamp_captures_subframe_response_without_download(
             )
             return initial, response, download
 
-        monkeypatch.setattr(_pdf_browser, "navigate_stamp_pdf", navigate_with_lost_body)
+        monkeypatch.setattr(_ieee_pdf, "navigate_stamp_pdf", navigate_with_lost_body)
 
     with prepared_browser() as browser:
         context = browser.new_context()

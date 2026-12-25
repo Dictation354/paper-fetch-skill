@@ -387,3 +387,27 @@ def test_sciencedirect_appendices_and_references_do_not_make_empty_body_sufficie
     source = f'<div class="body-area"><div id="body"><div class="Appendices"><h2>Appendix</h2><p>{prose}</p></div></div><div id="references"><p>{prose}</p></div></div>'
     with pytest.raises(html.HtmlExtractionFailure):
         html.extract_markdown(source, URL)
+
+
+@pytest.mark.parametrize("has_markdown", [True, False])
+def test_legacy_body_markdown_is_selected_after_html_extraction(has_markdown):
+    observations = "Scientific observations explain the measurement process. " * 35
+    source = (
+        f'<article><div id="body"><h2>Results</h2><p>{observations}</p></div></article>'
+    )
+    raw = build_provider_payload(
+        provider="elsevier",
+        route_kind="html",
+        source_url=URL,
+        content_type="text/html",
+        body=source.encode(),
+        markdown_text="### Abstract subsection" if has_markdown else None,
+        diagnostics={
+            "extraction": {"body_markdown": "## Results\n\nArchived results."}
+        },
+    )
+    article = ElsevierClient(None, {}).to_article_model({"doi": DOI}, raw)
+    rendered = article.to_ai_markdown(max_tokens="full_text")
+    assert "Abstract subsection" not in rendered
+    assert ("Archived results." in rendered) == has_markdown
+    assert ("Scientific observations" in rendered) != has_markdown

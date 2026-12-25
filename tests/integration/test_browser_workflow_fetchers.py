@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 from unittest import mock
 
 import pytest
@@ -85,6 +86,12 @@ def test_wiley_picture_uses_loaded_target_at_both_viewports(monkeypatch):
             ):
                 result = page.evaluate(script, [target, 80, 80, False, True])
                 assert bool(result.get("ok")) == (width == 1920)
+                if warmed is not None:
+                    assert "dataURL" not in result
+                    assert (
+                        base64.b64decode(result["bodyB64"], validate=True)
+                        == warmed["body"]
+                    )
             ready = page.evaluate(readiness_script, [80, 80, target, False, True])
             assert ready["ready"] == (width == 1920)
             if width == 1920:

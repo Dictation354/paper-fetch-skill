@@ -6,6 +6,7 @@ import re
 import tempfile
 from collections.abc import Mapping
 from dataclasses import asdict, replace
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,7 @@ from ..extraction.html.provider_rules import (
     ProviderCleanupRules,
     ProviderHtmlRules,
 )
+from ..extraction.html.signals import summarize_visible_html
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_MIME_TYPE,
@@ -64,8 +66,9 @@ from ._definitions import PROVIDER_DEFINITIONS
 from ._ieee_asset_identity import IEEE_ASSET_RETRY_POLICY
 from ._ieee_asset_recovery import annotate_ieee_preview
 from ._ieee_metadata import _parse_landing_metadata
+from ._ieee_pdf import handle_stamp_pdf
 from ._ieee_routes import landing_route_name
-from ._ieee_supplement_click import find_ieee_missing_link
+from ._ieee_supplement_click import find_ieee_missing_link, media_control_matches
 from ._payloads import (
     build_provider_payload,
     pdf_fallback_artifacts,
@@ -81,10 +84,9 @@ from ._pdf_common import (
     pdf_fetch_result_assets,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
 from ._pdf_request import PdfRequestContext
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from ._waterfall import (
     DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
@@ -107,6 +109,7 @@ from .base import (
 from .browser_runtime import api as browser_api
 from .browser_runtime.seed import merge_browser_context_seeds
 from .browser_runtime.types import fulltext_browser_config
+from .browser_workflow.fetchers.click import page_link, visible_control
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ieee"]
 
@@ -430,19 +433,20 @@ class IeeeClient(ProviderClient):
         )
         direct_failure: PdfFetchFailure | None = None
         try:
-            pdf_result = PdfFallbackStrategy(
-                transport=self.transport,
-                provider_name="ieee",
+            pdf_result = fetch_pdf_over_http(
+                self.transport,
+                candidates,
                 headers=headers,
-                timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 artifact_dir=artifact_dir,
                 asset_profile=effective_asset_profile,
                 asset_output_dir=asset_output_dir,
-                seed_urls=[document_url],
-                expected_identity={"doi": landing_attempt.normalized_doi},
-                context=context,
-                fetcher=fetch_pdf_over_http,
-            ).fetch(candidates)
+                allow_pdf_only=True,
+                request=PdfRequestContext.for_http(
+                    "ieee",
+                    runtime=context,
+                    expected_identity={"doi": landing_attempt.normalized_doi},
+                ),
+            )
             fetcher = "direct_http"
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
@@ -862,10 +866,15 @@ def _landing_identity(html: str, url: str, number: str) -> LandingIdentity:
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    navigate_pdf=handle_stamp_pdf,
+    browser_page_policy=BrowserPagePolicy(
+        summarize_page=summarize_visible_html,
+    ),
     browser_asset_policy=BrowserAssetPolicy(
-        supplement_missing_link=find_ieee_missing_link,
-        supplement_ignore_tracking_query=True,
-        click_supplements=True,
+        supplement_link=partial(page_link, missing_link=find_ieee_missing_link),
+        prepare_control=visible_control,
+        control_matches=media_control_matches,
+        click_supplements="serial",
         annotate_preview=annotate_ieee_preview,
         retry_policy=IEEE_ASSET_RETRY_POLICY,
     ),

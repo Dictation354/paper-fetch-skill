@@ -24,7 +24,6 @@ from paper_fetch.providers.browser_runtime.types import (
 from paper_fetch.providers.browser_workflow import assets as browser_workflow_assets
 from paper_fetch.providers.browser_workflow.asset_download import (
     BrowserAssetDownloadPlan,
-    BrowserAssetDownloadResult,
     BrowserAssetRecoveryContext,
     plan_browser_asset_download,
     retry_failed_browser_assets,
@@ -667,7 +666,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     "section": "supplementary",
                 }
             ],
-            fetch_policy="browser_first",
         )
         recovery = BrowserAssetRecoveryContext(
             runtime=SimpleNamespace(
@@ -720,9 +718,10 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             deps=deps,
         )
 
-        self.assertEqual(result.body_results, body_result["assets"])
-        self.assertEqual(result.supplementary_results, supplementary_result["assets"])
-        self.assertEqual(result.failures, body_result["asset_failures"])
+        self.assertEqual(
+            result["assets"], body_result["assets"] + supplementary_result["assets"]
+        )
+        self.assertEqual(result["asset_failures"], body_result["asset_failures"])
         image_fetcher_factory.assert_called_once()
         file_fetcher_factory.assert_called_once()
         self.assertEqual(
@@ -743,7 +742,10 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         supplementary_options = supplementary_call.kwargs["options"]
         self.assertIs(figure_call.args[0], FIGURE_KIND)
         self.assertIs(figure_options.document_fetcher, image_fetcher)
-        self.assertEqual(figure_options.asset_download_concurrency, 3)
+        # Science reserves one of the three slots for the supplementary click.
+        self.assertEqual(figure_options.asset_download_concurrency, 2)
+        self.assertTrue(callable(figure_options.during_direct_workers))
+        self.assertEqual(figure_options.fetch_policy, "direct_then_browser")
         self.assertEqual(
             figure_options.browser_context_seed,
             {
@@ -880,12 +882,11 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         )
 
         self.assertEqual(
-            result.body_results,
-            [{"kind": "figure", "download_url": "figure.png"}],
-        )
-        self.assertEqual(
-            result.supplementary_results,
-            [{"kind": "supplementary", "download_url": "supplement.pdf"}],
+            result["assets"],
+            [
+                {"kind": "figure", "download_url": "figure.png"},
+                {"kind": "supplementary", "download_url": "supplement.pdf"},
+            ],
         )
 
     def test_run_browser_asset_download_attempt_serializes_browser_assets_when_requested(
@@ -950,12 +951,11 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         self.assertEqual(call_order, [FIGURE_KIND, SUPPLEMENTARY_KIND])
         self.assertEqual(
-            result.body_results,
-            [{"kind": "figure", "download_url": "figure.png"}],
-        )
-        self.assertEqual(
-            result.supplementary_results,
-            [{"kind": "supplementary", "download_url": "supplement.pdf"}],
+            result["assets"],
+            [
+                {"kind": "figure", "download_url": "figure.png"},
+                {"kind": "supplementary", "download_url": "supplement.pdf"},
+            ],
         )
 
     def test_run_browser_asset_download_attempt_serializes_caller_thread_fetchers(
@@ -1024,12 +1024,11 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         self.assertEqual(call_order, [FIGURE_KIND, SUPPLEMENTARY_KIND])
         self.assertEqual(
-            result.body_results,
-            [{"kind": "figure", "download_url": "figure.png"}],
-        )
-        self.assertEqual(
-            result.supplementary_results,
-            [{"kind": "supplementary", "download_url": "supplement.pdf"}],
+            result["assets"],
+            [
+                {"kind": "figure", "download_url": "figure.png"},
+                {"kind": "supplementary", "download_url": "supplement.pdf"},
+            ],
         )
 
     def test_each_ieee_image_attempts_http_before_caller_thread_recovery(
@@ -1117,7 +1116,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 asset_profile="body",
                 body_assets=[figure, second_figure, direct_figure],
                 supplementary_assets=[],
-                fetch_policy="direct_then_browser",
                 candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
                 figure_page_discovery=False,
             )
@@ -1138,17 +1136,17 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         self.assertEqual(browser_threads, [main_thread_id, main_thread_id])
         self.assertCountEqual(http_urls, [figure_url, second_url, direct_url])
         self.assertEqual(image_fetcher.calls, [figure_url, second_url])
-        self.assertEqual(result.failures, [])
+        self.assertEqual(result["asset_failures"], [])
         self.assertEqual(
-            [item["download_url"] for item in result.body_results],
+            [item["download_url"] for item in result["assets"]],
             [figure_url, second_url, direct_url],
         )
-        for recovered in result.body_results[:2]:
+        for recovered in result["assets"][:2]:
             self.assertEqual(
                 [a["stage"] for a in recovered["recovery_attempts"]],
                 ["direct", "browser"],
             )
-        self.assertEqual(result.body_results[2]["final_fetcher"], "direct_http")
+        self.assertEqual(result["assets"][2]["final_fetcher"], "direct_http")
         image_fetcher.close.assert_called_once()
 
     def test_annualreviews_figure_page_resolution_stays_on_chromium_owner_thread(
@@ -1378,24 +1376,22 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             body_assets=[failed_figure, saved_figure],
             supplementary_assets=[supplementary_asset],
         )
-        previous = BrowserAssetDownloadResult(
-            body_results=[
+        previous = {
+            "assets": [
                 {
                     "kind": "figure",
                     "heading": "Figure 2",
                     "download_url": "https://example.test/figure2.png",
                     "section": "body",
-                }
-            ],
-            supplementary_results=[
+                },
                 {
                     "kind": "supplementary",
                     "heading": "Supplement",
                     "download_url": "https://example.test/supplement.pdf",
                     "section": "supplementary",
-                }
+                },
             ],
-            failures=[
+            "asset_failures": [
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
@@ -1404,7 +1400,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     "reason": "cloudflare_challenge",
                 }
             ],
-        )
+        }
         recovery = BrowserAssetRecoveryContext(
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="pnas",
@@ -1457,17 +1453,25 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             mocked_download_assets.call_args.kwargs["assets"], [failed_figure]
         )
         self.assertEqual(
-            sorted(asset["download_url"] for asset in result.body_results),
+            sorted(
+                asset["download_url"]
+                for asset in result["assets"]
+                if asset["kind"] == "figure"
+            ),
             [
                 "https://example.test/figure1.png",
                 "https://example.test/figure2.png",
             ],
         )
         self.assertEqual(
-            [asset["download_url"] for asset in result.supplementary_results],
+            [
+                asset["download_url"]
+                for asset in result["assets"]
+                if asset["kind"] == "supplementary"
+            ],
             ["https://example.test/supplement.pdf"],
         )
-        self.assertEqual(result.failures, [])
+        self.assertEqual(result["asset_failures"], [])
 
     def test_retry_failed_browser_assets_skips_refresh_without_runtime(self) -> None:
         failed_figure = {
@@ -1483,10 +1487,9 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             body_assets=[failed_figure],
             supplementary_assets=[],
         )
-        previous = BrowserAssetDownloadResult(
-            body_results=[],
-            supplementary_results=[],
-            failures=[
+        previous = {
+            "assets": [],
+            "asset_failures": [
                 {
                     "kind": "figure",
                     "heading": "Figure 1",
@@ -1495,7 +1498,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                     "reason": "image_conversion_failed: missing ghostscript",
                 }
             ],
-        )
+        }
         recovery = BrowserAssetRecoveryContext(
             runtime=None,
             provider="ams",
@@ -1622,15 +1625,15 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
             )
             assert calls.index(full) < calls.index(preview)
             if not preview_ok:
-                assert result.body_results == []
-                assert len(result.failures) == 1
+                assert result["assets"] == []
+                assert len(result["asset_failures"]) == 1
                 assert (
-                    result.failures[0]["recovery_attempts"][-1]["stage"]
+                    result["asset_failures"][0]["recovery_attempts"][-1]["stage"]
                     == "preview_fallback"
                 )
                 continue
-            assert result.failures == []
-            downloaded = result.body_results[0]
+            assert result["asset_failures"] == []
+            downloaded = result["assets"][0]
             assert downloaded["download_tier"] == "preview"
             assert downloaded["preview_accepted"] is False
             assert downloaded["source_url"] == redirected
@@ -1908,11 +1911,11 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
         deps=browser_workflow_deps(download_assets=download),
     )
     assert [len(batch) for batch in calls] == [3]
-    assert [a["url"] for a in result.body_results] == [a["url"] for a in assets]
-    assert [a["path"] for a in result.body_results] == [
+    assert [a["url"] for a in result["assets"]] == [a["url"] for a in assets]
+    assert [a["path"] for a in result["assets"]] == [
         str(tmp_path / f"{i}.gif") for i in range(3)
     ]
-    assert result.failures == []
+    assert result["asset_failures"] == []
 
 
 def test_ieee_merge_resolves_only_matching_image_failure():
@@ -2031,9 +2034,9 @@ def test_browser_supplement_failure_has_no_direct_fallback(provider, tmp_path):
         download_settings={"transport": transport},
         deps=browser_workflow_deps(),
     )
-    assert not result.supplementary_results
-    assert len(result.failures) == 1
-    assert result.failures[0]["reason"] == "supplement_click_link_missing"
+    assert not result["assets"]
+    assert len(result["asset_failures"]) == 1
+    assert result["asset_failures"][0]["reason"] == "supplement_click_link_missing"
     assert len(fetcher.calls) == 1
     transport.request.assert_not_called()
     assert not list(tmp_path.rglob("*.zip"))

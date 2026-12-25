@@ -11,8 +11,8 @@ from typing import Any
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
 )
+from ..provider_catalog import compile_route_execution_policy_for_kind
 from ..runtime import RuntimeContext
-from ..utils import normalize_text
 from ._pdf_common import (
     PdfFetchFailure,
 )
@@ -34,9 +34,24 @@ class PdfRequestContext:
     def with_deadline(self, deadline: float) -> PdfRequestContext:
         return replace(self, deadline_monotonic=deadline)
 
-    def with_provider(self, provider_name: str | None) -> PdfRequestContext:
-        return replace(
-            self, provider_name=normalize_text(provider_name).lower() or None
+    @classmethod
+    def for_http(
+        cls,
+        provider: str,
+        *,
+        runtime: RuntimeContext | None,
+        expected_identity: Mapping[str, Any] | None,
+        deadline_monotonic: float | None = None,
+    ) -> PdfRequestContext:
+        route = compile_route_execution_policy_for_kind(
+            provider, "pdf", prefer_transport="http"
+        )
+        return cls(
+            provider_name=route.provider,
+            timeout_seconds=route.timeout_seconds,
+            expected_identity=expected_identity,
+            runtime=runtime,
+            deadline_monotonic=deadline_monotonic,
         )
 
 

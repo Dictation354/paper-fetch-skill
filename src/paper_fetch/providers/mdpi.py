@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import partial
 from typing import Any
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -11,18 +12,21 @@ from ..extraction.html.provider_rules import (
     ProviderHtmlRules,
 )
 from ..mdpi_url import is_mdpi_url, mdpi_landing_url_from_doi
-from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
-from ..runtime import RuntimeContext
-from ..utils import empty_asset_results, normalize_text
+from ..utils import normalize_text
 from . import _mdpi_assets, _mdpi_authors, _mdpi_dom, _mdpi_markdown
 from ._definitions import PROVIDER_DEFINITIONS
 from ._mdpi_supplement_click import reveal_supplement
 from ._pdf_candidates import extract_pdf_url_from_crossref
-from ._registry import BrowserAssetPolicy, ProviderBundle, ProviderRenderPolicy
-from .base import RawFulltextPayload
+from ._registry import (
+    BrowserAssetPolicy,
+    BrowserPagePolicy,
+    ProviderBundle,
+    ProviderRenderPolicy,
+)
 from .browser_runtime.types import BrowserHtmlReadiness
 from .browser_workflow.client import BrowserWorkflowClient
+from .browser_workflow.fetchers.click import page_link, reveal_control
 from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["mdpi"]
@@ -108,50 +112,17 @@ class MdpiClient(BrowserWorkflowClient):
             metadata=metadata,
         )
 
-    def download_related_assets(
-        self,
-        doi: str,
-        metadata: Mapping[str, Any],
-        raw_payload: RawFulltextPayload,
-        output_dir,
-        *,
-        asset_profile: AssetProfile = "all",
-        context: RuntimeContext | None = None,
-    ) -> dict[str, list[dict[str, Any]]]:
-        context = self._runtime_context(context, output_dir=output_dir)
-        if output_dir is None or asset_profile == "none":
-            return empty_asset_results()
-        content = raw_payload.content
-        if normalize_text(content.route_kind).lower() != "html":
-            return empty_asset_results()
-
-        normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
-        if not normalized_doi:
-            return empty_asset_results()
-        html_text = content.body.decode("utf-8", errors="replace")
-        assets = _mdpi_assets.extract_scoped_html_assets(
-            html_text,
-            content.source_url,
-            asset_profile=asset_profile,
-        )
-        if not assets:
-            return empty_asset_results()
-        return self._download_browser_backed_related_assets(
-            doi,
-            metadata,
-            raw_payload,
-            output_dir,
-            asset_profile=asset_profile,
-            context=context,
-            assets=assets,
-        )
+    page_asset_extractor = staticmethod(_mdpi_assets.extract_scoped_html_assets)
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(".html-article-content", "#article-contents", ".prose-article"),
+    ),
     browser_asset_policy=BrowserAssetPolicy(
-        supplement_prefer_visible=True,
-        supplement_reveal=reveal_supplement,
-        click_supplements=True,
+        supplement_link=partial(page_link, prefer_visible=True),
+        prepare_control=partial(reveal_control, reveal=reveal_supplement),
+        click_supplements="serial",
     ),
     client_factory=MdpiClient,
     catalog=_PROVIDER_SPEC,

@@ -14,95 +14,16 @@ from ....http import RequestCancelledError
 from ....provider_catalog import provider_body_text_thresholds
 from ....publisher_identity import normalize_doi
 from ....utils import normalize_text
-from ..._wiley_readiness import WILEY_ABSTRACT_PROBE, wiley_abstract_fingerprint
+from ..._registry import browser_page_policy
 from ...browser_runtime.navigation import call_browser_operation
 
-ATYPON_BODY_READY_SELECTORS: Mapping[str, tuple[str, ...]] = {
-    "elsevier": ("#body",),
-    "annualreviews": (
-        "#itemFullTextId",
-        "#html_fulltext",
-        ".articleSection",
-    ),
-    "wiley": (
-        ".article-section__content.en.main",
-        "section.article-section__content",
-        ".article-section__content",
-    ),
-    "science": (
-        "[data-extent='bodymatter']",
-        "[property='articleBody']",
-        "#bodymatter",
-        ".article__fulltext",
-        ".article-view",
-    ),
-    "pnas": (
-        "#bodymatter [data-extent='bodymatter'][property='articleBody']",
-        "#bodymatter [property='articleBody']",
-        "#bodymatter [data-extent='bodymatter']",
-        "#bodymatter",
-    ),
-    "ams": (
-        "#articleBody",
-        "#bodymatter",
-        ".articleFullText",
-        ".NLM_body",
-        ".component-content-html",
-        ".article__fulltext",
-    ),
-    "acs": (
-        ".article-body",
-        ".widget-ArticleFulltext",
-    ),
-    "royalsocietypublishing": (
-        ".widget-ArticleFulltext .article-body",
-        ".widget-ArticleFulltext",
-        ".article-body",
-        ".article-content",
-    ),
-    "iop": (
-        "[itemprop='articleBody']",
-        "[property='articleBody']",
-        ".article-content",
-        ".article-body",
-        ".article-full-text",
-        ".article-text",
-    ),
-    "aip": (
-        ".article-body .widget-ArticleFulltext",
-        ".widget-ArticleFulltext",
-        ".article-body",
-    ),
-    "tandf": (
-        "#itemFullTextId",
-        "#html_fulltext",
-        ".hlFld-Fulltext",
-        ".articleSection",
-        ".article-body",
-    ),
-    "mdpi": (
-        ".html-article-content",
-        "#article-contents",
-        ".prose-article",
-    ),
-}
-
 _BODY_READY_POLL_INTERVAL_MS = 750
-_BODY_READY_SCRIPT = (
-    """
-({ selectors, minChars, provider, wileyDoi }) => {
+_BODY_READY_SCRIPT = """
+({ selectors, minChars, provider, doi }) => {
   const normalize = (value) => (value || "").replace(/\\s+/g, " ").trim();
-  if (provider === "aip" && location.hostname === "pubs.aip.org"
-      && location.pathname.replace(/\\/$/, "") === "/crawlprevention/governor") {
-    const evidence = normalize(document.title + " " + (document.body?.innerText || "")).toLowerCase();
-    if (evidence.includes("validate user") || evidence.includes("not a robot")
-        || evidence.includes("不是机器人")) {
-      return { ready: false, blockingReason: "cloudflare_challenge" };
-    }
-  }
-"""
-    + WILEY_ABSTRACT_PROBE
-    + """
+  let readText = node => node.innerText || node.textContent || "";
+  let paragraphs = "p";
+  /* provider probe */
   let best = null;
   for (const selector of selectors || []) {
     let nodes = [];
@@ -112,12 +33,9 @@ _BODY_READY_SCRIPT = (
       continue;
     }
     for (const node of nodes) {
-      const text = normalize(provider === "pnas"
-        ? node.textContent : (node.innerText || node.textContent || ""));
+      const text = normalize(readText(node));
       const textLength = text.length;
-      const paragraphCount = node.querySelectorAll(
-        provider === "pnas" ? "p, [role='paragraph']" : "p"
-      ).length;
+      const paragraphCount = node.querySelectorAll(paragraphs).length;
       const headingCount = node.querySelectorAll("h1,h2,h3,h4,h5,h6,[role='heading']").length;
       const ready = textLength >= minChars && (paragraphCount >= 2 || headingCount >= 1);
       const fingerprint = [
@@ -154,7 +72,6 @@ _BODY_READY_SCRIPT = (
   };
 }
 """
-)
 
 
 @dataclass(frozen=True)
@@ -172,8 +89,12 @@ class BodyDomReadinessResult:
     abstract_only: bool = False
 
 
+def body_ready_script(probe: str) -> str:
+    return _BODY_READY_SCRIPT.replace("/* provider probe */", probe)
+
+
 def atypon_body_ready_selectors(provider: str | None) -> tuple[str, ...]:
-    return ATYPON_BODY_READY_SELECTORS.get(normalize_text(provider).lower(), ())
+    return browser_page_policy(normalize_text(provider).lower()).body_selectors
 
 
 def _coerce_readiness_payload(
@@ -208,8 +129,7 @@ def _coerce_readiness_payload(
         elapsed_ms=elapsed_ms,
         blocking_reason=(
             "cloudflare_challenge"
-            if provider == "aip"
-            and payload.get("blockingReason") == "cloudflare_challenge"
+            if payload.get("blockingReason") == "cloudflare_challenge"
             else None
         ),
     )
@@ -222,11 +142,13 @@ def wait_for_atypon_body_dom_ready(
     timeout_seconds: float,
     poll_interval_ms: int = _BODY_READY_POLL_INTERVAL_MS,
     cancel_check: Any = None,
-    wiley_doi: str | None = None,
-    wiley_response_url: str | None = None,
+    requested_doi: str | None = None,
+    response_url: str | None = None,
 ) -> BodyDomReadinessResult:
     normalized_provider = normalize_text(provider).lower()
-    selectors = atypon_body_ready_selectors(normalized_provider)
+    policy = browser_page_policy(normalized_provider)
+    selectors = policy.body_selectors
+    script = body_ready_script(policy.body_probe)
     evaluate = getattr(page, "evaluate", None)
     if not selectors or not callable(evaluate):
         return BodyDomReadinessResult(
@@ -255,9 +177,9 @@ def wait_for_atypon_body_dom_ready(
         "minChars": min_chars,
         "provider": normalized_provider,
     }
-    doi = normalize_doi(wiley_doi) if normalized_provider == "wiley" else ""
+    doi = normalize_doi(requested_doi) if policy.abstract_fingerprint else ""
     if doi:
-        probe_args["wileyDoi"] = doi
+        probe_args["doi"] = doi
     last_result = BodyDomReadinessResult(
         attempted=True,
         ready=False,
@@ -271,7 +193,7 @@ def wait_for_atypon_body_dom_ready(
             payload = call_browser_operation(
                 page,
                 "evaluate",
-                _BODY_READY_SCRIPT,
+                script,
                 probe_args,
                 deadline=operation_deadline,
                 cancel_check=cancel_check,
@@ -291,14 +213,9 @@ def wait_for_atypon_body_dom_ready(
             return replace(current, ready=False)
         if current.blocking_reason:
             return current
-        abstract_evidence = (
-            payload.get("wileyAbstract") if isinstance(payload, Mapping) else None
-        )
         abstract_fingerprint = (
-            wiley_abstract_fingerprint(
-                abstract_evidence, doi=doi, response_url=wiley_response_url
-            )
-            if doi and isinstance(abstract_evidence, dict)
+            policy.abstract_fingerprint(payload, doi=doi, response_url=response_url)
+            if doi and policy.abstract_fingerprint and isinstance(payload, Mapping)
             else None
         )
         if (
@@ -343,8 +260,8 @@ def wait_for_atypon_body_dom_ready(
 
 
 __all__ = [
-    "ATYPON_BODY_READY_SELECTORS",
     "BodyDomReadinessResult",
     "atypon_body_ready_selectors",
+    "body_ready_script",
     "wait_for_atypon_body_dom_ready",
 ]

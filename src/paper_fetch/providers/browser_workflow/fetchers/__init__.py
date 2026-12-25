@@ -29,14 +29,12 @@ from .image import (
 )
 from .memo import _MemoizedFigurePageFetcher, _MemoizedImageDocumentFetcher
 from .readiness import (
-    ATYPON_BODY_READY_SELECTORS,
     BodyDomReadinessResult,
     atypon_body_ready_selectors,
     wait_for_atypon_body_dom_ready,
 )
 
 __all__ = [
-    "ATYPON_BODY_READY_SELECTORS",
     "BROWSER_CONTEXT_ERROR",
     "_IMAGE_DOCUMENT_FETCH_TIMEOUT_MS",
     "BodyDomReadinessResult",

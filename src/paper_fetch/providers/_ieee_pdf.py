@@ -3,8 +3,18 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
-from typing import Any
+from collections.abc import Callable, Mapping
+from dataclasses import replace
+from typing import TYPE_CHECKING, Any
+
+from ..http import redact_url_for_diagnostics
+from ._pdf_common import PdfFetchFailure, PdfFetchResult
+from ._pdf_request import _remaining_pdf_timeout_seconds
+from ._pdf_response import _response_to_pdf_result
+from .browser_runtime.navigation import refetch_browser_response
+
+if TYPE_CHECKING:
+    from ._pdf_browser import _BrowserPdfRun
 from urllib.parse import parse_qs, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
@@ -254,3 +264,84 @@ def _is_pdf_response(response: Any) -> bool:
         and response.headers.get("content-type", "").split(";", 1)[0].strip().lower()
         == "application/pdf"
     )
+
+
+def handle_stamp_pdf(
+    run: _BrowserPdfRun,
+    page: Any,
+    url: str,
+    *,
+    goto_kwargs: Mapping[str, Any],
+    download_timeout_ms: int,
+    playwright_timeout_error: Any,
+) -> PdfFetchResult | tuple[Any, dict[str, Any]] | None:
+    """Resolve IEEE ``stamp.jsp`` wrapper iframe when applicable."""
+
+    if not stamp_article_number(url):
+        return None
+
+    diagnostics: dict[str, Any] = {}
+    initial_response, iframe_response, download = navigate_stamp_pdf(
+        page,
+        url,
+        goto_kwargs=dict(goto_kwargs),
+        timeout_ms=download_timeout_ms,
+        expected_identity=run.request.expected_identity,
+        check_cancelled=(
+            run.runtime.raise_if_cancelled if run.runtime is not None else None
+        ),
+        diagnostics=diagnostics,
+    )
+    if iframe_response is not None:
+
+        def read_result(candidate: Any) -> PdfFetchResult | None:
+            _remaining_pdf_timeout_seconds(
+                run.runtime, run.deadline, maximum=run.budget_seconds
+            )
+            return _response_to_pdf_result(
+                candidate,
+                artifact_dir=run.artifact_dir,
+                asset_profile=run.asset_profile,
+                asset_output_dir=run.asset_output_dir,
+                allow_pdf_only=run.allow_pdf_only,
+                source_url=iframe_response.url,
+                final_url=iframe_response.url,
+                request=run.request,
+            )
+
+        try:
+            result = read_result(iframe_response)
+        except PdfFetchFailure as failure:
+            if "Network.getResponseBody" not in str(failure.__cause__):
+                raise
+            timeout_ms = (
+                _remaining_pdf_timeout_seconds(
+                    run.runtime, run.deadline, maximum=run.budget_seconds
+                )
+                * 1000
+            )
+            with refetch_browser_response(
+                page.context, iframe_response, timeout_ms=timeout_ms
+            ) as refreshed:
+                result = read_result(refreshed)
+            diagnostics["browser_pdf_refetched"] = True
+        if result is not None:
+            enriched = replace(
+                result,
+                diagnostics={
+                    **dict(result.diagnostics),
+                    "browser_pdf_response": (
+                        "ieee_stamp_direct"
+                        if iframe_response is initial_response
+                        else "ieee_stamp_iframe"
+                    ),
+                    "wrapper_url": redact_url_for_diagnostics(url),
+                    "iframe_url": redact_url_for_diagnostics(iframe_response.url),
+                    "response_status": iframe_response.status,
+                    **diagnostics,
+                },
+            )
+            return enriched
+    if download is None:
+        raise playwright_timeout_error("IEEE stamp iframe did not return a PDF.")
+    return download, diagnostics

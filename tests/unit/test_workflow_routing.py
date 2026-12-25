@@ -171,7 +171,7 @@ class WorkflowRoutingTests(unittest.TestCase):
             citation_pdf_urls=["https://example.test/article.pdf"],
         )
         context.set_session_cache(
-            LANDING_PDF_PROBE_KEY.materialize("https://example.test/article"), probe
+            (LANDING_PDF_PROBE_KEY, "https://example.test/article"), probe
         )
 
         self.assertEqual(

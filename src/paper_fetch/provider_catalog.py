@@ -19,7 +19,6 @@ from .provider_contracts import (
     ProviderRouteTransport,
     ProviderSpec,
     RouteExecutionPolicy,
-    _default_route_timeout,
 )
 from .providers._definitions import BUILTIN_PROVIDER_DEFINITIONS, PROVIDER_DEFINITIONS
 from .providers._registry import provider_bundle
@@ -162,8 +161,8 @@ def compile_route_execution_policy(
         raise ValueError(
             f"Unknown provider route policy: {normalized_provider}:{route_name}"
         )
-    timeout_seconds = int(route.timeout_seconds or _default_route_timeout(route))
-    concurrency = int(route.concurrency or 1)
+    assert route.timeout_seconds is not None and route.concurrency is not None
+    assert route.transient_retries is not None and route.asset_scope is not None
     qps = float(route.qps) if route.qps is not None else None
     sensitive_headers = tuple(
         dict.fromkeys(
@@ -178,13 +177,13 @@ def compile_route_execution_policy(
         kind=route.kind,
         hosts=_compiled_provider_hosts(spec, route),
         sensitive_headers=sensitive_headers,
-        timeout_seconds=timeout_seconds,
-        concurrency=concurrency,
+        timeout_seconds=route.timeout_seconds,
+        concurrency=route.concurrency,
         qps=qps,
         minimum_interval_seconds=(1.0 / qps if qps is not None else 0.0),
-        transient_retries=route.transient_retries or 0,
+        transient_retries=route.transient_retries,
         acceptance_policy=route.acceptance_policy,
-        asset_scope=route.asset_scope or spec.asset_default,
+        asset_scope=route.asset_scope,
     )
 
 
@@ -197,18 +196,14 @@ def compile_route_execution_policy_for_kind(
     """Compile the first catalog route for a runtime representation kind."""
 
     candidates = [
-        route
-        for route in provider_routes(provider_name)
-        if route.kind == kind
-        and (prefer_transport is None or route.transport == prefer_transport)
+        route for route in provider_routes(provider_name) if route.kind == kind
     ]
-    if not candidates and prefer_transport is not None:
-        candidates = [
-            route for route in provider_routes(provider_name) if route.kind == kind
-        ]
     if not candidates:
         raise ValueError(f"No {kind!r} route declared for provider: {provider_name!r}")
-    selected = min(candidates, key=lambda route: int(route.order or 0))
+    selected = next(
+        (route for route in candidates if route.transport == prefer_transport),
+        candidates[0],
+    )
     return compile_route_execution_policy(provider_name, selected.name)
 
 

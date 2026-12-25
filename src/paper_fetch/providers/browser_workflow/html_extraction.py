@@ -36,7 +36,7 @@ from ...reason_codes import (
 from ...runtime import RuntimeContext
 from ...tracing import fulltext_event
 from ...utils import normalize_text
-from .._registry import browser_asset_policy, provider_bundle
+from .._registry import browser_asset_policy, browser_page_policy
 from ..atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
     extract_browser_workflow_asset_html_scopes,
@@ -65,73 +65,12 @@ _INCOMPLETE_HTML_CANDIDATE_FAILURES = {
     STRUCTURED_MISSING_BODY_SECTIONS,
     "article_container_not_found",
 }
-_HTTP_ACCESS_STATUS_REVIEW_KEY = "http_access_status_review"
 
 
 @dataclass(frozen=True)
 class BrowserHtmlPriorAttemptState:
     attempts: tuple[Mapping[str, Any], ...] = ()
     browser_trace: Mapping[str, Any] | None = None
-
-
-def _finalize_http_access_status_review(
-    html_result: BrowserFetchedHtml,
-    *,
-    accepted: bool,
-    reason: str,
-) -> BrowserFetchedHtml:
-    """Finalize a provisional browser status review after HTML extraction."""
-
-    if html_result.response_status not in {401, 403}:
-        return html_result
-    diagnostics = dict(html_result.diagnostics or {})
-    trace_value = diagnostics.get("browser_runtime_trace")
-    if not isinstance(trace_value, Mapping):
-        return html_result
-    trace = dict(trace_value)
-    candidates_value = trace.get("candidates")
-    if not isinstance(candidates_value, list):
-        return html_result
-
-    candidates = [
-        dict(candidate) if isinstance(candidate, Mapping) else candidate
-        for candidate in candidates_value
-    ]
-    updated = False
-    source_url = normalize_browser_url(html_result.source_url)
-    for candidate in reversed(candidates):
-        if not isinstance(candidate, dict):
-            continue
-        candidate_url = normalize_browser_url(
-            str(candidate.get("url") or candidate.get("final_url") or "")
-        )
-        if source_url and candidate_url and candidate_url != source_url:
-            continue
-        review_value = candidate.get(_HTTP_ACCESS_STATUS_REVIEW_KEY)
-        if not isinstance(review_value, Mapping):
-            continue
-        review = dict(review_value)
-        if review.get("candidate_confirmed") is not True:
-            continue
-        review.update(
-            {
-                "fulltext_acceptance": "accepted" if accepted else "rejected",
-                "accepted": bool(accepted),
-                "reason": normalize_text(reason).lower()
-                or ("fulltext_accepted" if accepted else "fulltext_rejected"),
-            }
-        )
-        candidate[_HTTP_ACCESS_STATUS_REVIEW_KEY] = review
-        if not accepted:
-            candidate["result"] = "extraction_failure"
-            candidate["block_reason"] = review["reason"]
-        updated = True
-        break
-    if not updated:
-        return html_result
-    trace["candidates"] = candidates
-    diagnostics["browser_runtime_trace"] = trace
-    return replace(html_result, diagnostics=diagnostics)
 
 
 def _browser_runtime_trace(
@@ -198,18 +137,6 @@ def _with_browser_runtime_trace_history(
         _browser_runtime_trace(diagnostics),
     )
     return replace(html_result, diagnostics=diagnostics)
-
-
-def _remaining_review_candidates(
-    provider: str, html_candidates: Sequence[str], html_result: BrowserFetchedHtml
-) -> list[str]:
-    try:
-        callback = provider_bundle(
-            provider
-        ).browser_page_policy.remaining_review_candidates
-    except KeyError:
-        return []
-    return callback(html_candidates, html_result) if callback is not None else []
 
 
 def _browser_page_state(
@@ -382,6 +309,7 @@ def _fetch_browser_html_payload(
         ) from exc
     operation_started_at = time.monotonic()
     profile = client.require_profile()
+    finish_review = browser_page_policy(client.name).finish_http_review
     fetch_kwargs: dict[str, Any] = {
         "publisher": client.name,
         "config": runtime,
@@ -396,7 +324,7 @@ def _fetch_browser_html_payload(
                 context.asset_profile == "all"
                 and getattr(context.artifact_store, "asset_download_dir", None)
                 is not None
-                and browser_asset_policy(client.name).click_supplements
+                and browser_asset_policy(client.name).click_supplements is not None
             ),
         ),
     }
@@ -490,16 +418,11 @@ def _fetch_browser_html_payload(
         ):
             exc.reason = EMPTY_ARTICLE_SHELL
             exc.message = html_failure_message(EMPTY_ARTICLE_SHELL)
-        html_result = _finalize_http_access_status_review(
-            html_result,
-            accepted=False,
-            reason=exc.reason,
-        )
-        remaining_candidates = _remaining_review_candidates(
-            client.name,
-            html_candidates,
-            html_result,
-        )
+        remaining_candidates: list[str] = []
+        if finish_review:
+            html_result, remaining_candidates = finish_review(
+                html_candidates, html_result, accepted=False, reason=exc.reason
+            )
         if (
             not remaining_candidates
             and profile.policy.retry_incomplete_html_candidates
@@ -582,11 +505,10 @@ def _fetch_browser_html_payload(
                 ),
             )
         raise
-    html_result = _finalize_http_access_status_review(
-        html_result,
-        accepted=True,
-        reason="fulltext_accepted",
-    )
+    if finish_review:
+        html_result, _ = finish_review(
+            html_candidates, html_result, accepted=True, reason="fulltext_accepted"
+        )
     result_diagnostics = dict(html_result.diagnostics or {})
     result_diagnostics["html_parse_seconds"] = round(
         time.monotonic() - parsing_started_at, 3

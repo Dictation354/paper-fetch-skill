@@ -22,13 +22,8 @@ def test_pnas_uses_completed_document_and_waits_for_each_candidate(
     monkeypatch, tmp_path, scenario
 ):
     # Keep all network interception in this offline context.
-    pnas_bundle = replace(
-        pnas.PROVIDER_BUNDLE,
-        browser_page_policy=replace(
-            pnas.PROVIDER_BUNDLE.browser_page_policy, empty_request=None
-        ),
-    )
-    monkeypatch.setattr(html_fetcher, "provider_bundle", lambda name: pnas_bundle)
+    page_policy = replace(pnas.PROVIDER_BUNDLE.browser_page_policy, empty_request=None)
+    monkeypatch.setattr(html_fetcher, "browser_page_policy", lambda name: page_policy)
     doi = "10.1073/example"
     url = f"https://www.pnas.org/doi/full/{doi}"
     alternate = f"https://www.pnas.org/doi/{doi}"

@@ -194,8 +194,8 @@ def test_wiley_abstract_without_stable_owned_evidence_uses_budget(monkeypatch, m
         Page(),
         "wiley",
         timeout_seconds=2.0,
-        wiley_doi=doi,
-        wiley_response_url=None if missing == "response" else url,
+        requested_doi=doi,
+        response_url=None if missing == "response" else url,
     )
     assert not result.ready and not result.abstract_only
     assert clock[0] == 2.0

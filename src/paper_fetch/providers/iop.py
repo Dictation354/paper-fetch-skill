@@ -23,7 +23,7 @@ from ..runtime import RuntimeContext
 from ..utils import empty_asset_results, extend_unique, normalize_text
 from . import _iop_html
 from ._definitions import PROVIDER_DEFINITIONS
-from ._registry import BrowserAssetPolicy, ProviderBundle
+from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import (
     ProviderFailure,
     RawFulltextPayload,
@@ -473,8 +473,18 @@ def _activate_directory_attachment(page, link, remaining_ms):
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    browser_page_policy=BrowserPagePolicy(
+        body_selectors=(
+            "[itemprop='articleBody']",
+            "[property='articleBody']",
+            ".article-content",
+            ".article-body",
+            ".article-full-text",
+            ".article-text",
+        ),
+    ),
     browser_asset_policy=BrowserAssetPolicy(
-        click_supplements=True,
+        click_supplements="serial",
         supplement_activate=_activate_directory_attachment,
     ),
     client_factory=IopClient,

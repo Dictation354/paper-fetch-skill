@@ -24,7 +24,7 @@ _CLASSIFY_CANVAS_ERROR = """  const classifyCanvasError = (error) => {
   };
 """
 
-_LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = (
+_CANVAS_START = (
     """
 ([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false]) => {
   const normalizeUrl = (value) => {
@@ -37,6 +37,35 @@ _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = (
   };
 """
     + _CLASSIFY_CANVAS_ERROR
+)
+
+_CANVAS_EXPORT = """  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth || image.width || 0;
+  canvas.height = image.naturalHeight || image.height || 0;
+  const context = canvas.getContext('2d');
+  const failed = (reason, error) => ({
+    ok: false, found: true, reason, error, url: chosenUrl,
+    title: document.title || '', contentType: document.contentType || '',
+  });
+  if (!context || !canvas.width || !canvas.height) return failed('missing_canvas_context');
+  try {
+    context.drawImage(image, 0, 0);
+    const bodyB64 = canvas.toDataURL('image/png').split(',', 2)[1];
+    if (!bodyB64) return failed('canvas_serialization_failed');
+    return {
+      ok: true, found: true, status: 200, url: chosenUrl,
+      contentType: 'image/png', bodyB64,
+      width: canvas.width, height: canvas.height,
+    };
+  } catch (error) {
+    const classified = classifyCanvasError(error);
+    return failed(classified.reason, classified.error);
+  }
+}
+"""
+
+_LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = (
+    _CANVAS_START
     + """  const normalizedTarget = normalizeUrl(targetUrl);
   const loadedImages = Array.from(document.images || []).filter((image) =>
     image.complete
@@ -58,82 +87,13 @@ _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT = (
     };
   }
   const chosenUrl = normalizeUrl(image.currentSrc || image.src || normalizedTarget || document.location.href);
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth || image.width || 0;
-  canvas.height = image.naturalHeight || image.height || 0;
-  const context = canvas.getContext('2d');
-  if (!context || !canvas.width || !canvas.height) {
-    return {
-      ok: false,
-      reason: 'missing_canvas_context',
-      url: chosenUrl,
-      title: document.title || '',
-      contentType: document.contentType || '',
-    };
-  }
-  try {
-    context.drawImage(image, 0, 0);
-  } catch (error) {
-    const classified = classifyCanvasError(error);
-    return {
-      ok: false,
-      reason: classified.reason,
-      error: classified.error,
-      url: chosenUrl,
-      title: document.title || '',
-      contentType: document.contentType || '',
-    };
-  }
-  try {
-    const dataUrl = canvas.toDataURL('image/png');
-    const bodyB64 = String(dataUrl || '').split(',', 2)[1] || '';
-    if (!bodyB64) {
-      return {
-        ok: false,
-        reason: 'canvas_serialization_failed',
-        url: chosenUrl,
-        title: document.title || '',
-        contentType: document.contentType || '',
-      };
-    }
-    return {
-      ok: true,
-      status: 200,
-      url: chosenUrl,
-      contentType: 'image/png',
-      dataURL: dataUrl,
-      bodyB64,
-      width: image.naturalWidth || canvas.width,
-      height: image.naturalHeight || canvas.height,
-    };
-  } catch (error) {
-    const classified = classifyCanvasError(error);
-    return {
-      ok: false,
-      reason: classified.reason,
-      error: classified.error,
-      url: chosenUrl,
-      title: document.title || '',
-      contentType: document.contentType || '',
-    };
-  }
-}
 """
+    + _CANVAS_EXPORT
 )
 
-
 _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = (
-    """
-([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false]) => {
-  const normalizeUrl = (value) => {
-    if ((allowSmallFormula || requireTargetMatch) && !value) return '';
-    try {
-      return new URL(String(value || ''), document.baseURI).href;
-    } catch (error) {
-      return String(value || '');
-    }
-  };
-  const srcsetUrls = (value) => String(value || '')
+    _CANVAS_START
+    + """  const srcsetUrls = (value) => String(value || '')
     .split(',')
     .map((part) => part.trim().split(/\\s+/, 1)[0] || '')
     .filter(Boolean)
@@ -159,9 +119,7 @@ _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = (
     }
     return urls.filter(Boolean);
   };
-"""
-    + _CLASSIFY_CANVAS_ERROR
-    + """  const normalizedTarget = normalizeUrl(targetUrl);
+  const normalizedTarget = normalizeUrl(targetUrl);
   const images = Array.from(document.images || []);
   const image = images.find((candidate) =>
     normalizedTarget && ((allowSmallFormula || requireTargetMatch)
@@ -202,70 +160,6 @@ _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT = (
       contentType: document.contentType || '',
     };
   }
-  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth || image.width || 0;
-  canvas.height = image.naturalHeight || image.height || 0;
-  const context = canvas.getContext('2d');
-  if (!context || !canvas.width || !canvas.height) {
-    return {
-      ok: false,
-      found: true,
-      reason: 'missing_canvas_context',
-      url: chosenUrl,
-      title: document.title || '',
-      contentType: document.contentType || '',
-    };
-  }
-  try {
-    context.drawImage(image, 0, 0);
-  } catch (error) {
-    const classified = classifyCanvasError(error);
-    return {
-      ok: false,
-      found: true,
-      reason: classified.reason,
-      error: classified.error,
-      url: chosenUrl,
-      title: document.title || '',
-      contentType: document.contentType || '',
-    };
-  }
-  try {
-    const dataUrl = canvas.toDataURL('image/png');
-    const bodyB64 = String(dataUrl || '').split(',', 2)[1] || '';
-    if (!bodyB64) {
-      return {
-        ok: false,
-        found: true,
-        reason: 'canvas_serialization_failed',
-        url: chosenUrl,
-        title: document.title || '',
-        contentType: document.contentType || '',
-      };
-    }
-    return {
-      ok: true,
-      found: true,
-      status: 200,
-      url: chosenUrl,
-      contentType: 'image/png',
-      dataURL: dataUrl,
-      bodyB64,
-      width: image.naturalWidth || canvas.width,
-      height: image.naturalHeight || canvas.height,
-    };
-  } catch (error) {
-    const classified = classifyCanvasError(error);
-    return {
-      ok: false,
-      found: true,
-      reason: classified.reason,
-      error: classified.error,
-      url: chosenUrl,
-      title: document.title || '',
-      contentType: document.contentType || '',
-    };
-  }
-}
 """
+    + _CANVAS_EXPORT
 )

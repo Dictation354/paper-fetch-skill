@@ -57,7 +57,6 @@ def finalize_fetch_result_article(
     article,
     *,
     raw_payload,
-    provisional_article=None,
     finalize_warnings=None,
 ):
     for key in ("springer_supplementary", "pdf_timings"):

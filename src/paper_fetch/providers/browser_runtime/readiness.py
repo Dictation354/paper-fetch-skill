@@ -44,8 +44,8 @@ def _wait_for_article_body_readiness(
     runtime_context: RuntimeContext | None,
     candidate_trace: dict[str, Any],
     readiness_timeout_seconds: float | None,
-    wiley_doi: str | None,
-    wiley_response_url: str | None,
+    requested_doi: str | None,
+    response_url: str | None,
 ) -> BodyDomReadinessResult:
     if runtime_context is not None:
         runtime_context.raise_if_cancelled()
@@ -62,10 +62,8 @@ def _wait_for_article_body_readiness(
     readiness_kwargs: dict[str, Any] = {}
     if runtime_context is not None:
         readiness_kwargs["cancel_check"] = runtime_context.raise_if_cancelled
-    if wiley_doi is not None:
-        readiness_kwargs.update(
-            wiley_doi=wiley_doi, wiley_response_url=wiley_response_url
-        )
+    if requested_doi is not None:
+        readiness_kwargs.update(requested_doi=requested_doi, response_url=response_url)
     body_readiness = wait_for_atypon_body_dom_ready(
         page,
         publisher,
@@ -223,8 +221,8 @@ def wait_for_browser_html_readiness(
     runtime_context: RuntimeContext | None,
     candidate_trace: dict[str, Any],
     readiness_timeout_seconds: float | None = None,
-    wiley_doi: str | None = None,
-    wiley_response_url: str | None = None,
+    requested_doi: str | None = None,
+    response_url: str | None = None,
 ) -> BodyDomReadinessResult | None:
     readiness_operation_started = time.monotonic()
     normalized_selector = normalize_text(readiness.selector)
@@ -241,8 +239,8 @@ def wait_for_browser_html_readiness(
             runtime_context=runtime_context,
             candidate_trace=candidate_trace,
             readiness_timeout_seconds=readiness_timeout_seconds,
-            wiley_doi=wiley_doi,
-            wiley_response_url=wiley_response_url,
+            requested_doi=requested_doi,
+            response_url=response_url,
         )
     elif normalized_selector and wait_seconds > 0:
         selector_wait_attempted = True

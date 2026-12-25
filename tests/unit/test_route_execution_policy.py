@@ -32,7 +32,6 @@ from paper_fetch.providers import (
     _arxiv_source_assets,
     _pdf_browser,
     _pdf_common,
-    _pdf_fallback,
     _pdf_http,
     _pdf_request,
     _pdf_response,
@@ -369,30 +368,15 @@ def test_fulltext_profile_budget_is_shared_by_browser_calls(
     assert operations == [total_ms, total_ms - elapsed_ms]
 
 
-def test_pdf_strategy_uses_compiled_timeout_without_catalog_host_authorization() -> (
-    None
-):
-    transport = HttpTransport(cache_ttl=0, cache_capacity=0)
-    expected = object()
-    strategy = _pdf_fallback.PdfFallbackStrategy(
-        transport=transport,
-        timeout=999,
-        provider_name="iop",
+def test_pdf_context_uses_compiled_timeout_without_catalog_host_authorization() -> None:
+    request = _pdf_request.PdfRequestContext.for_http(
+        "iop", runtime=None, expected_identity={"doi": "10.1088/example"}
     )
-
-    with mock.patch.object(
-        _pdf_fallback, "fetch_pdf_over_http", return_value=expected
-    ) as fetch:
-        result = strategy.fetch(["https://iopscience.iop.org/article.pdf"])
-
-    assert result is expected
-    kwargs = fetch.call_args.kwargs
     compiled = compile_route_execution_policy("iop", "browser_pdf")
-    assert kwargs["request"].timeout_seconds == compiled.timeout_seconds
-    assert kwargs["request"].allowed_hosts is None
-    assert "allowed_hosts" not in kwargs
-    assert kwargs["request"].provider_name == "iop"
-    assert "provider_name" not in kwargs
+    assert request.timeout_seconds == compiled.timeout_seconds
+    assert request.allowed_hosts is None
+    assert request.provider_name == "iop"
+    assert request.expected_identity == {"doi": "10.1088/example"}
 
 
 def test_pdf_direct_provider_compiles_non_authorizing_route_policy() -> None:
@@ -448,14 +432,12 @@ def test_pdf_browser_route_context_binds_timeout_and_provider_without_catalog_ho
     prepared = _pdf_browser._prepare_pdf_browser_route_request(
         _pdf_request.PdfRequestContext(),
         browser_config=config,
-        provider_name=None,
     )
 
     assert prepared.provider_name == "iop"
     assert prepared.timeout_seconds == compiled.timeout_seconds
-    assert prepared.allowed_hosts == ()
-    assert prepared.request.provider_name == "iop"
-    assert prepared.request.deadline_monotonic == 12.0 + compiled.timeout_seconds
+    assert prepared.allowed_hosts is None
+    assert prepared.deadline_monotonic == 12.0 + compiled.timeout_seconds
 
 
 def test_oxford_pdf_request_consumes_exact_compiled_policy() -> None:

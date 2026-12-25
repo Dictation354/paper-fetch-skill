@@ -43,7 +43,6 @@ from ..reason_codes import (
     PDF_FALLBACK,
 )
 from ..runtime import RuntimeContext
-from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import (
     TraceContext,
     download_event,
@@ -59,7 +58,6 @@ from ..utils import (
 from . import _springer_downloads, _springer_html, _springer_result, _springer_tables
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
-from ._pdf_candidates import build_springer_pdf_candidates
 from ._pdf_common import (
     PdfFetchFailure,
     pdf_asset_output_dir,
@@ -68,8 +66,8 @@ from ._pdf_common import (
     pdf_fetch_result_timings,
     pdf_fetch_result_warnings,
 )
-from ._pdf_fallback import PdfFallbackStrategy
 from ._pdf_http import fetch_pdf_over_http
+from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle
 from ._springer_attempt import (
     MARKDOWN_TEXT_KEY,
@@ -88,6 +86,7 @@ from ._springer_attempt import (
 from ._springer_downloads import (
     _filter_springer_assets_for_profile,
 )
+from ._springer_pdf import build_springer_pdf_candidates, download_pdf
 from ._springer_result import (
     _finalize_springer_abstract_only_article,
 )
@@ -107,6 +106,7 @@ from .base import (
     RawFulltextPayload,
     build_provider_status_check,
     combine_provider_failures,
+    fulltext_assets_allowed,
     summarize_capability_status,
 )
 from .html_springer_nature import springer_article_roots
@@ -173,28 +173,29 @@ class SpringerClient(ProviderClient):
         effective_asset_profile = asset_profile or pdf_asset_profile_from_context(
             context
         )
-        pdf_result = PdfFallbackStrategy(
-            transport=self.transport,
-            provider_name="springer",
+        pdf_result = fetch_pdf_over_http(
+            self.transport,
+            pdf_candidates,
             headers={
                 "User-Agent": self.user_agent,
                 "Referer": attempt.response_url,
             },
-            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
-            seed_urls=[attempt.response_url] if attempt.response_url else None,
             asset_profile=effective_asset_profile,
             asset_output_dir=pdf_asset_output_dir(
                 context,
                 asset_profile=effective_asset_profile,
                 doi=attempt.normalized_doi,
             ),
-            expected_identity={
-                "doi": attempt.normalized_doi,
-                "title": attempt.merged_metadata.get("title"),
-            },
-            context=context,
-            fetcher=fetch_pdf_over_http,
-        ).fetch(pdf_candidates)
+            allow_pdf_only=True,
+            request=PdfRequestContext.for_http(
+                "springer",
+                runtime=context,
+                expected_identity={
+                    "doi": attempt.normalized_doi,
+                    "title": attempt.merged_metadata.get("title"),
+                },
+            ),
+        )
         supplementary = (
             self._supplementary_from_attempt(attempt, context)
             if effective_asset_profile == "all" and context is not None
@@ -797,16 +798,7 @@ class SpringerClient(ProviderClient):
         )
         return PreparedFetchResultPayload(raw_payload=recovered_payload)
 
-    def should_download_related_assets_for_result(
-        self,
-        raw_payload: RawFulltextPayload,
-        *,
-        provisional_article=None,
-    ) -> bool:
-        return (
-            provisional_article is None
-            or provisional_article.quality.content_kind == FULLTEXT
-        )
+    should_download_related_assets_for_result = staticmethod(fulltext_assets_allowed)
 
     def describe_artifacts(
         self,
@@ -842,6 +834,7 @@ def _empty_body_root(soup: Any) -> bool:
 
 
 PROVIDER_BUNDLE = ProviderBundle(
+    download_pdf=download_pdf,
     client_factory=SpringerClient,
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
