@@ -949,32 +949,13 @@ class PlosClient(ProviderClient):
         context: RuntimeContext | None = None,
     ):
         del context
-        content = raw_payload.content
-        merged_metadata = content.merged_metadata
-        article_metadata = dict(
-            merged_metadata if isinstance(merged_metadata, Mapping) else metadata
-        )
-        doi = normalize_doi(
-            str(article_metadata.get("doi") or metadata.get("doi") or "")
-        )
-        route = normalize_text(content.route_kind).lower()
-        trace = list(
-            raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
-        )
-        warnings = list(raw_payload.warnings)
-        if asset_failures:
-            warnings.append(
-                f"PLOS related assets were only partially downloaded ({len(asset_failures)} failed)."
-            )
-
+        route = normalize_text(raw_payload.content.route_kind).lower()
         source: SourceKind = "plos_pdf" if route == PDF_FALLBACK else "plos_xml"
         return xml_article_from_payload(
-            content,
-            article_metadata,
-            doi=doi,
+            metadata,
+            raw_payload,
             source=source,
-            trace=trace,
-            warnings=warnings,
+            provider_label="PLOS",
             empty_warning="PLOS retrieval did not produce usable Markdown.",
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,

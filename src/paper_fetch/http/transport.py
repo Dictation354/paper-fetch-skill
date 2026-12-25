@@ -56,8 +56,6 @@ from .retry import (
     RETRYABLE_METHODS,
     RetryDecision,
     RetryState,
-    build_rate_limit_retry_policy,
-    build_transient_retry_policy,
 )
 from .url_policy import DEFAULT_SAFE_REMOTE_URL_POLICY, SafeRemoteUrlPolicy
 
@@ -308,16 +306,14 @@ class _EffectiveRequestConfig:
 
     def build_retry_state(self) -> RetryState:
         return RetryState(
-            rate_limit_policy=build_rate_limit_retry_policy(
-                enabled=self.retry_on_rate_limit,
-                retries=self.rate_limit_retries,
-            ),
-            transient_policy=build_transient_retry_policy(
-                enabled=self.retry_on_transient,
-                retries=self.transient_retries,
-                backoff_base_seconds=max(
-                    0.0, float(self.policy.transient_backoff_base_seconds)
-                ),
+            rate_limit_remaining=max(0, self.rate_limit_retries)
+            if self.retry_on_rate_limit
+            else 0,
+            transient_remaining=max(0, self.transient_retries)
+            if self.retry_on_transient
+            else 0,
+            transient_backoff_base_seconds=max(
+                0.0, float(self.policy.transient_backoff_base_seconds)
             ),
             max_rate_limit_wait_seconds=self.max_rate_limit_wait_seconds,
             body_access_provider=self.policy.body_access_provider,

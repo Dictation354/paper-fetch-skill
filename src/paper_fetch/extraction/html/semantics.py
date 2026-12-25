@@ -621,7 +621,6 @@ def classify_html_paragraph(
     node: Any,
     text: str,
     *,
-    title: str | None = None,
     in_back_matter: bool = False,
     in_front_matter: bool = False,
     in_abstract: bool = False,

@@ -7,6 +7,8 @@ from pathlib import Path
 import pytest
 from scripts import resolve_offline_dependencies as module
 
+from paper_fetch.browser_runtime_policy import CHROMIUM_PACKAGE_PINS
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -254,7 +256,10 @@ def test_resolve_downloads_full_runtime_extra(
             (destination / "wheel-0.46.1-py3-none-any.whl").write_bytes(b"wheel")
         else:
             (destination / project_wheel).write_bytes(b"project")
-            (destination / "scrapling-0.5.4-py3-none-any.whl").write_bytes(b"scrapling")
+            (
+                destination
+                / f"scrapling-{CHROMIUM_PACKAGE_PINS['scrapling']}-py3-none-any.whl"
+            ).write_bytes(b"scrapling")
 
     monkeypatch.setattr(module, "_run", fake_run)
     target = f"{module._host_platform()}-{module._host_arch()}-{module._python_tag()}"

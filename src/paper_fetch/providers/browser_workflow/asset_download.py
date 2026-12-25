@@ -65,7 +65,6 @@ class BrowserAssetRecoveryContext:
     provider: str
     user_agent: str
     browser_context_seed: Mapping[str, Any]
-    browser_cookies: list[dict[str, Any]]
     active_seed_urls: list[str]
     runtime_context: Any | None = None
 
@@ -104,29 +103,6 @@ def plan_browser_asset_download(
         candidate_builder=candidate_builder,
         figure_page_discovery=bool(profile_policy.figure_page_discovery),
         preview_fallback=bool(profile_policy.preview_fallback),
-    )
-
-
-def run_browser_asset_download_attempt(
-    plan: BrowserAssetDownloadPlan,
-    recovery: BrowserAssetRecoveryContext,
-    *,
-    image_fetcher_factory,
-    file_fetcher_factory,
-    download_settings: Mapping[str, Any],
-    deps: BrowserWorkflowDeps,
-) -> dict[str, list[dict[str, Any]]]:
-    _raise_if_cancelled(recovery.runtime_context)
-    return _run_browser_asset_download_attempt(
-        plan,
-        recovery,
-        current_seed=recovery.browser_context_seed,
-        attempt_body_assets=plan.body_assets,
-        attempt_supplementary_assets=plan.supplementary_assets,
-        image_fetcher_factory=image_fetcher_factory,
-        file_fetcher_factory=file_fetcher_factory,
-        download_settings=download_settings,
-        deps=deps,
     )
 
 
@@ -173,12 +149,19 @@ def retry_failed_browser_assets(
     )
     if not refreshed_seed.accepted or not refreshed_seed.changed:
         return previous
-    retry_result = _run_browser_asset_download_attempt(
-        plan,
-        recovery,
-        current_seed=refreshed_seed.seed,
-        attempt_body_assets=failed_body_assets,
-        attempt_supplementary_assets=failed_supplementary_assets,
+    retry_result = run_browser_asset_download_attempt(
+        replace(
+            plan,
+            body_assets=failed_body_assets,
+            supplementary_assets=failed_supplementary_assets,
+        ),
+        replace(
+            recovery,
+            browser_context_seed=merge_browser_context_seeds(
+                recovery.browser_context_seed,
+                refreshed_seed.seed,
+            ),
+        ),
         image_fetcher_factory=image_fetcher_factory,
         file_fetcher_factory=file_fetcher_factory,
         download_settings=download_settings,
@@ -445,7 +428,6 @@ def _download_body_assets(
     recovery: BrowserAssetRecoveryContext,
     *,
     policy: BrowserAssetPolicy,
-    attempt_body_assets: list[dict[str, Any]],
     attempt_seed_snapshot: Callable[[], dict[str, Any]],
     figure_page_fetcher: Callable[[str], tuple[str, str] | None] | None,
     figure_page_browser_requires_caller_thread: bool,
@@ -454,13 +436,13 @@ def _download_body_assets(
     deps: BrowserWorkflowDeps,
 ) -> Mapping[str, Any]:
     _raise_if_cancelled(recovery.runtime_context)
-    if not attempt_body_assets:
+    if not plan.body_assets:
         return empty_asset_results()
 
     body_assets = (
-        policy.prepare_body_assets(attempt_body_assets)
+        policy.prepare_body_assets(plan.body_assets)
         if policy.prepare_body_assets
-        else attempt_body_assets
+        else plan.body_assets
     )
     active_figure_page_fetcher = figure_page_fetcher
     if (
@@ -470,7 +452,7 @@ def _download_body_assets(
         # Resolve missing originals on the owning thread before launching the
         # concurrent HTTP worker pool.
         body_assets = _discover_browser_workflow_figure_originals(
-            attempt_body_assets,
+            plan.body_assets,
             figure_page_fetcher=figure_page_fetcher,
         )
         active_figure_page_fetcher = None
@@ -583,14 +565,13 @@ def _download_supplementary_assets(
     recovery: BrowserAssetRecoveryContext,
     *,
     policy: BrowserAssetPolicy,
-    attempt_supplementary_assets: list[dict[str, Any]],
     attempt_seed_snapshot: Callable[[], dict[str, Any]],
     document_fetcher: Any,
     attempt_settings: Mapping[str, Any],
     deps: BrowserWorkflowDeps,
 ) -> Mapping[str, Any]:
     _raise_if_cancelled(recovery.runtime_context)
-    if not attempt_supplementary_assets:
+    if not plan.supplementary_assets:
         return empty_asset_results()
 
     seed_snapshot = attempt_seed_snapshot()
@@ -616,13 +597,13 @@ def _download_supplementary_assets(
                 "assets": [],
                 "asset_failures": [
                     {**asset, "reason": "supplement_page_unavailable"}
-                    for asset in attempt_supplementary_assets
+                    for asset in plan.supplementary_assets
                 ],
             }
         return deps.download_assets(
             SUPPLEMENTARY_KIND,
             attempt_settings.get("transport"),
-            assets=attempt_supplementary_assets,
+            assets=plan.supplementary_assets,
             options=replace(
                 common_options,
                 document_fetcher=document_fetcher,
@@ -635,7 +616,7 @@ def _download_supplementary_assets(
     return deps.download_assets(
         SUPPLEMENTARY_KIND,
         attempt_settings.get("transport"),
-        assets=attempt_supplementary_assets,
+        assets=plan.supplementary_assets,
         options=replace(
             common_options,
             document_fetcher=document_fetcher,
@@ -648,13 +629,10 @@ def _download_supplementary_assets(
     )
 
 
-def _run_browser_asset_download_attempt(
+def run_browser_asset_download_attempt(
     plan: BrowserAssetDownloadPlan,
     recovery: BrowserAssetRecoveryContext,
     *,
-    current_seed: Mapping[str, Any],
-    attempt_body_assets: list[dict[str, Any]],
-    attempt_supplementary_assets: list[dict[str, Any]],
     image_fetcher_factory,
     file_fetcher_factory,
     download_settings: Mapping[str, Any],
@@ -662,10 +640,7 @@ def _run_browser_asset_download_attempt(
 ) -> dict[str, list[dict[str, Any]]]:
     policy = browser_asset_policy(recovery.provider)
     _raise_if_cancelled(recovery.runtime_context)
-    attempt_seed = merge_browser_context_seeds(
-        {"browser_cookies": recovery.browser_cookies},
-        current_seed,
-    )
+    attempt_seed = merge_browser_context_seeds(recovery.browser_context_seed)
     attempt_seed_lock = threading.Lock()
     attempt_settings = dict(download_settings)
 
@@ -691,7 +666,7 @@ def _run_browser_asset_download_attempt(
     image_document_fetcher = _build_attempt_document_fetcher(
         recovery,
         attempt_seed=attempt_seed,
-        assets=attempt_body_assets,
+        assets=plan.body_assets,
         assets_kwarg="attempt_body_assets",
         seed_urls_getter=seed_urls_getter,
         fetcher_factory=image_fetcher_factory,
@@ -699,7 +674,7 @@ def _run_browser_asset_download_attempt(
     file_document_fetcher = _build_attempt_document_fetcher(
         recovery,
         attempt_seed=attempt_seed,
-        assets=attempt_supplementary_assets,
+        assets=plan.supplementary_assets,
         assets_kwarg="attempt_supplementary_assets",
         seed_urls_getter=seed_urls_getter,
         fetcher_factory=file_fetcher_factory,
@@ -714,7 +689,7 @@ def _run_browser_asset_download_attempt(
         or (
             recovery.runtime is not None
             and plan.figure_page_discovery
-            and any(asset.get("figure_page_url") for asset in attempt_body_assets)
+            and any(asset.get("figure_page_url") for asset in plan.body_assets)
         )
     )
     run_body = partial(
@@ -722,7 +697,6 @@ def _run_browser_asset_download_attempt(
         plan,
         recovery,
         policy=policy,
-        attempt_body_assets=attempt_body_assets,
         attempt_seed_snapshot=attempt_seed_snapshot,
         figure_page_fetcher=figure_page_fetcher,
         figure_page_browser_requires_caller_thread=figure_page_browser_requires_caller_thread,
@@ -735,7 +709,6 @@ def _run_browser_asset_download_attempt(
         plan,
         recovery,
         policy=policy,
-        attempt_supplementary_assets=attempt_supplementary_assets,
         attempt_seed_snapshot=attempt_seed_snapshot,
         document_fetcher=file_document_fetcher,
         attempt_settings=attempt_settings,
@@ -751,8 +724,8 @@ def _run_browser_asset_download_attempt(
     if (
         recovery.runtime is not None
         and policy.click_supplements == "during_body"
-        and attempt_body_assets
-        and attempt_supplementary_assets
+        and plan.body_assets
+        and plan.supplementary_assets
     ):
         route_cap = compile_route_execution_policy_for_kind(
             recovery.provider, "assets"
@@ -775,11 +748,7 @@ def _run_browser_asset_download_attempt(
             )
 
     try:
-        if (
-            attempt_body_assets
-            and attempt_supplementary_assets
-            and not serial_browser_assets
-        ):
+        if plan.body_assets and plan.supplementary_assets and not serial_browser_assets:
             with ThreadPoolExecutor(max_workers=2) as executor:
                 body_future = executor.submit(copy_context().run, run_body)
                 supplementary_future = executor.submit(

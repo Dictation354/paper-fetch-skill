@@ -1077,6 +1077,36 @@ class HttpTransportCacheTests(unittest.TestCase):
         )
         self.assertTrue(rate_limited_response.released)
 
+    def test_rate_limit_is_independent_of_shared_http_and_network_retries(self):
+        transport = http_module.HttpTransport()
+        self.addCleanup(transport.close)
+        url = "https://example.test/article"
+        responses = [
+            FakeHTTPResponse(b"", url, status=503),
+            FakeHTTPResponse(b"", url, status=429, headers={"Retry-After": "2"}),
+            urllib3.exceptions.ReadTimeoutError(None, url, "timed out"),
+            FakeHTTPResponse(b"", url, status=502),
+        ]
+        with (
+            mock.patch.object(
+                transport, "_perform_request", side_effect=responses
+            ) as send,
+            mock.patch.object(http_transport.time, "sleep") as sleep,
+            self.assertRaises(http_module.RequestFailure) as caught,
+        ):
+            transport.request(
+                "GET",
+                url,
+                retry_on_transient=True,
+                transient_retries=2,
+                retry_on_rate_limit=True,
+                rate_limit_retries=1,
+            )
+        self.assertEqual(caught.exception.status_code, 502)
+        self.assertEqual(send.call_count, 4)
+        self.assertEqual(sleep.call_args_list[::2], [mock.call(0.5), mock.call(1.0)])
+        self.assertAlmostEqual(sleep.call_args_list[1].args[0], 2.0, places=3)
+
     def test_transient_http_5xx_is_retried_with_exponential_backoff(self) -> None:
         transport = http_module.HttpTransport(cache_ttl=0, cache_capacity=0)
         call_count = 0

@@ -8,7 +8,7 @@
 
 ## Provider 实现
 
-在 `providers._definitions.BUILTIN_PROVIDER_DEFINITIONS` 添加不可变的 `ProviderDefinition`，声明 `catalog`、HTML 规则名与别名、noise profile 和 `module:PROVIDER_BUNDLE` 实现引用。将来源元组 `sources` 和有序路由 `routes` 写入 `ProviderSpec`。优先复用适用的路由元组，特殊来源、主机和执行策略在对应路由显式声明。静态定义只依赖配置和契约类型。
+在 `providers._definitions.BUILTIN_PROVIDER_DEFINITIONS` 添加不可变的 `ProviderDefinition`，声明 `catalog`、HTML 规则名与别名和 noise profile。`catalog.name` 必须是小写 Python 标识符，加载器按名称导入 `providers/<name>.py`。将来源元组 `sources` 和有序路由 `routes` 写入 `ProviderSpec`。优先复用适用的路由元组，特殊来源、主机和执行策略在对应路由显式声明。静态定义只依赖配置和契约类型。
 
 provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.catalog`。加载时会检查实例身份和 HTML 规则是否与定义一致。`client_factory` 直接引用原 client 类或 typed callable，具体 HTML hooks、render policy 与浏览器行为留在实现中。
 
@@ -16,7 +16,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 `RawFulltextPayload.content` 必须是 `ProviderContent`，构造器负责检查。组装后返回的 `ProviderFetchResult.content` 允许为空。最终结果由统一 acceptance 判定。route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
 
-静态目录统一校验名称、来源、顺序、身份、规则键和实现引用冲突。按需调用 `provider_bundle(name)` 加载并缓存实现，注册测试检查各工厂唯一性。直接引用 client 时从具体 provider 模块导入。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
+静态目录统一校验名称、来源、顺序、身份和规则键冲突。按需调用 `provider_bundle(name)` 加载并缓存实现，注册测试检查各工厂唯一性。直接引用 client 时从具体 provider 模块导入。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
 
 专属行为由提供方声明，共享流程负责应用策略。
 

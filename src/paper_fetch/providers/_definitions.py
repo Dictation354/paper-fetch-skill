@@ -26,7 +26,6 @@ def normalize_rule_key(value: str) -> str:
 @dataclass(frozen=True)
 class ProviderDefinition:
     catalog: ProviderSpec
-    implementation: str
     targets: tuple[str, ...] = ("paper",)
     rules_name: str = ""
     rules_aliases: tuple[str, ...] = ()
@@ -41,19 +40,9 @@ def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> 
     noise_keys: dict[str, str] = {"generic": "generic"}
     for definition in definitions:
         spec = definition.catalog
-        if not spec.name or spec.name != spec.name.strip().lower():
-            raise ValueError("Provider definition requires a normalized name.")
-        module, separator, attribute = definition.implementation.partition(":")
-        if (
-            not separator
-            or not module
-            or not attribute
-            or not all(
-                token.isidentifier() for token in (*module.split("."), attribute)
-            )
-        ):
+        if not spec.name.isidentifier() or spec.name != spec.name.lower():
             raise ValueError(
-                f"Invalid provider implementation reference: {definition.implementation!r}"
+                "Provider definition requires a normalized name that is a Python identifier."
             )
         if len(spec.sources) != len(set(spec.sources)):
             raise ValueError(f"Provider source declared more than once: {spec.name}")
@@ -64,8 +53,6 @@ def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> 
                 )
             if spec.status_order == existing.catalog.status_order:
                 raise ValueError(f"Provider status_order conflict: {spec.name}")
-            if definition.implementation == existing.implementation:
-                raise ValueError(f"Provider implementation conflict: {spec.name}")
             if set(spec.sources) & set(existing.catalog.sources):
                 raise ValueError(f"Provider source conflict: {spec.name}")
             validate_provider_identity_conflicts(spec, existing.catalog)
@@ -167,7 +154,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("crossref_meta",),
             routes=(_METADATA,),
         ),
-        implementation="paper_fetch.providers.crossref:PROVIDER_BUNDLE",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -236,7 +222,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
         ),
-        implementation="paper_fetch.providers.elsevier:PROVIDER_BUNDLE",
         article_api=("api.elsevier.com", "/content/article/"),
         targets=("paper", "supplementary"),
         rules_name="elsevier",
@@ -291,7 +276,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 _BODY_ASSETS,
             ),
         ),
-        implementation="paper_fetch.providers.springer:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="springer_nature",
         rules_aliases=("springer", "nature"),
@@ -360,7 +344,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 _BROWSER_ASSETS,
             ),
         ),
-        implementation="paper_fetch.providers.wiley:PROVIDER_BUNDLE",
         article_api=("api.wiley.com", "/onlinelibrary/tdm/v1/articles/"),
         targets=("paper", "supplementary"),
         rules_name="wiley",
@@ -391,7 +374,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("science",),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.science:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="science",
         rules_aliases=("aaas",),
@@ -422,7 +404,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("pnas",),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.pnas:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="pnas",
         rules_aliases=(),
@@ -447,7 +428,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("ieee_html", "ieee_pdf"),
             routes=IEEE_ROUTES,
         ),
-        implementation="paper_fetch.providers.ieee:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="ieee",
         rules_aliases=(),
@@ -506,7 +486,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
         ),
-        implementation="paper_fetch.providers.arxiv:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="arxiv",
         rules_aliases=(),
@@ -538,7 +517,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("copernicus_xml", "copernicus_pdf"),
             routes=_XML_ROUTES,
         ),
-        implementation="paper_fetch.providers.copernicus:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
     ),
     ProviderDefinition(
@@ -562,7 +540,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("ams_html", "ams_pdf"),
             routes=_BROWSER_ROUTES_WITH_DIRECT_ASSETS,
         ),
-        implementation="paper_fetch.providers.ams:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="ams",
         rules_aliases=(),
@@ -584,7 +561,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("mdpi_html", "mdpi_pdf"),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.mdpi:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="mdpi",
         rules_aliases=(),
@@ -609,7 +585,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("royalsocietypublishing_html", "royalsocietypublishing_pdf"),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.royalsocietypublishing:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="royalsocietypublishing",
         rules_aliases=(),
@@ -642,7 +617,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("annualreviews_html", "annualreviews_pdf"),
             routes=_BROWSER_ROUTES_WITH_DIRECT_ASSETS,
         ),
-        implementation="paper_fetch.providers.annualreviews:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="annualreviews",
         rules_aliases=(),
@@ -697,7 +671,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
         ),
-        implementation="paper_fetch.providers.plos:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="plos",
         rules_aliases=(),
@@ -746,7 +719,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
         ),
-        implementation="paper_fetch.providers.oxfordacademic:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="oxfordacademic",
         rules_aliases=(),
@@ -777,7 +749,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("acs",),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.acs:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="acs",
         rules_aliases=(),
@@ -807,7 +778,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("iop_html", "iop_pdf"),
             routes=_CROSSREF_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.iop:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="iop",
         rules_aliases=(),
@@ -838,7 +808,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("aip_html", "aip_pdf"),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.aip:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="aip",
         rules_aliases=(),
@@ -874,7 +843,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("frontiers_xml", "frontiers_pdf"),
             routes=_XML_ROUTES,
         ),
-        implementation="paper_fetch.providers.frontiers:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="frontiers",
         rules_aliases=(),
@@ -905,7 +873,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("tandf_html", "tandf_pdf"),
             routes=_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.tandf:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="tandf",
         rules_aliases=(),
@@ -930,7 +897,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("rsc_html", "rsc_pdf"),
             routes=_CROSSREF_BROWSER_ROUTES,
         ),
-        implementation="paper_fetch.providers.rsc:PROVIDER_BUNDLE",
         targets=("paper", "supplementary"),
         rules_name="rsc",
     ),
@@ -970,7 +936,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ),
             ),
         ),
-        implementation="paper_fetch.providers.essoar:PROVIDER_BUNDLE",
         dedicated_landing_probe=True,
         rules_name="essoar",
     ),
@@ -994,7 +959,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 ProviderRouteSpec(name="assets", kind="assets", concurrency=4),
             ),
         ),
-        implementation="paper_fetch.providers.innovation:PROVIDER_BUNDLE",
         rules_name="innovation",
     ),
 )

@@ -1012,7 +1012,7 @@ PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-
 - 代表性 replay：
   - [`../tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/original.html`](../tests/fixtures/golden_criteria/10.1021_acsomega.4c03987/original.html)：Silverchair 正文、图表、附件和参考文献来源。
   - [`../tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/original.html`](../tests/fixtures/golden_criteria/10.1021_acsomega.3c06992/original.html)：Silverchair 公式、图表和参考文献来源。
-  - [`../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf`](../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf)：由 selected Camoufox runtime 捕获的当前 `article-pdf` fallback。
+  - [`../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf`](../tests/fixtures/golden_criteria/10.1021_acsomega.2c02828/original.pdf)：历史存档由当时的 Camoufox 捕获，记录 `article-pdf` 回退。ACS 当前使用 [Scrapling Chromium](browser-backends.md)。
 - 边界说明：
   - figure normalization 把一个 `.fig.fig-section` 折叠成一条带 label/caption 的正文图，不输出 `Open figure viewer`、`View Large`、`Close modal` 或重复 modal 文本；`/view-large/figure/` 仅保留为来源关联，不触发额外查看器请求；正文真实 `DownloadImage.aspx` 包装必须继续解析为签名原图，CDN `m_*.png` 按 preview 质量规则处理。
   - references 必须从清洗前的 `.ref-list .ref` 提取可见 citation；优先读取 `.year`，并移除 Crossref/ADS/OpenURL 操作 chrome，再由 provider 渲染一份编号 references。

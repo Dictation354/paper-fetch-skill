@@ -11,6 +11,10 @@ from packaging.version import Version
 
 from paper_fetch import utils
 from paper_fetch.artifacts import ArtifactStore
+from paper_fetch.browser_runtime_policy import (
+    BYPARR_PACKAGE_PINS,
+    CHROMIUM_PACKAGE_PINS,
+)
 from tests.paths import REPO_ROOT
 
 
@@ -107,7 +111,9 @@ class FetchCommonTests(unittest.TestCase):
         (scrapling,) = [
             req for value in browser if (req := Requirement(value)).name == "scrapling"
         ]
-        self.assertEqual(str(scrapling.specifier), "==0.5.4")
+        self.assertEqual(
+            str(scrapling.specifier), f"=={CHROMIUM_PACKAGE_PINS['scrapling']}"
+        )
         self.assertEqual(scrapling.extras, {"fetchers"})
         self.assertIsNone(scrapling.marker)
 
@@ -120,7 +126,7 @@ class FetchCommonTests(unittest.TestCase):
         locked_version = Version(scrapling_packages[0]["version"])
         self.assertIn(
             locked_version,
-            Requirement("scrapling==0.5.4").specifier,
+            scrapling.specifier,
         )
 
         project_package = next(
@@ -164,13 +170,7 @@ class FetchCommonTests(unittest.TestCase):
             if Requirement(dependency).name != project["name"]
         )
 
-        pinned_versions = {
-            "invisible-core": "77.91.0",
-            "invisible-playwright": "77.65.2",
-            "scrapling": "0.5.4",
-            "patchright": "1.64.4",
-            "playwright": "1.66.1",
-        }
+        pinned_versions = CHROMIUM_PACKAGE_PINS | BYPARR_PACKAGE_PINS
         for dependency in dependencies:
             requirement = Requirement(dependency)
             operators = {specifier.operator for specifier in requirement.specifier}

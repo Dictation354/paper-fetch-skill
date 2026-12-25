@@ -65,6 +65,12 @@
 | `SessionCacheKey`、`get_cached` | 向 `cached_call` 传入完整元组键。只读查询用 `context.get_session_cache(key)`。需要区分未命中和已缓存的 `None` 时传入独立的 `default` 哨兵。 |
 | `ordered_provider_candidates` | 使用 `ordered_provider_candidate_evidence`，读取每个候选的 `provider`、`signal` 和 `strength`。 |
 | `PdfFallbackStrategy.fetch` | 调用 `fetch_pdf_over_http(transport, urls, request=PdfRequestContext.for_http(...), allow_pdf_only=True, ...)`。仅浏览器导航使用 `seed_urls`。 |
+| `ProviderDefinition.implementation` | 删除实现路径配置，在与 `catalog.name` 同名的 provider 模块导出 `PROVIDER_BUNDLE`。 |
+| `BrowserAssetRecoveryContext.browser_cookies`、`_run_browser_asset_download_attempt` | 将 Cookie 放入 `browser_context_seed["browser_cookies"]`，用 `run_browser_asset_download_attempt(plan, recovery, ...)` 执行当前计划。 |
+| `atypon_body_ready_selectors`、`evaluate_main_world`、`context_get(page=...)` | 用 `browser_page_policy(provider).body_selectors`、`page.evaluate()` 和 `context_get(context, url, ...)`。 |
+| `build_rate_limit_retry_policy`、`build_transient_retry_policy` | 通过 HTTP 请求策略配置重试。内部 `RetryState` 直接保存剩余次数和退避基数，`decide_network_error()` 删除 `emit_logs`。 |
+| `xml_article_from_payload` | 传入原始 metadata、`RawFulltextPayload`、来源和警告文案。Elsevier 单独组装，公式、图片、附件函数接收已建好的索引。 |
+| `_render_xml_tail(child, next_child)`、`classify_html_paragraph(title=...)` | 只向尾文本渲染器传入 `child`。段落分类的标题判断由 `looks_like_front_matter_paragraph` 回调负责。 |
 | `BrowserAssetDownloadPlan.fetch_policy`、`BrowserAssetDownloadResult` | 下载步骤按资源种类决定传输顺序。首次下载与重试都返回含 `assets` 和 `asset_failures` 的字典。 |
 | `should_download_related_assets_for_result`、`finalize_fetch_result_article` | 下载判定只接收已组装的临时文章。最终处理接收文章、`raw_payload` 和 `finalize_warnings`。 |
 | workflow 同时接收 `clients` 和 `context` | 用 `RuntimeContext(clients=clients)` 注入客户端，向工作流传 `context`。调用方负责关闭传入的上下文。 |
@@ -223,11 +229,11 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 `ProviderClient.fetch_result()` 统一委托 `providers._result.assemble_provider_result()`。组装过程核验身份和访问权限，下载前记录 warnings 和 trace，在同一资产预算内处理下载。资产异常写入警告和 trace。正文对象未变且没有新增资产或失败记录时复用临时文章。完成后恢复请求原有的资产配置和存储。多路线 provider 按声明顺序调用 `WaterfallStep.run(state)`，保留各路线的条件、身份核验和失败记录。
 
-`BUILTIN_PROVIDER_DEFINITIONS` 中的 `ProviderDefinition` 与运行时 `ProviderBundle` 共享同一个不可变的 `ProviderSpec`。它在初始化时按 `sources` 补齐路由来源，并一次性确定路由顺序和默认策略。HTML 规则身份与实现引用由静态定义持有。catalog 导入只构造静态映射并验证 name、status order、source、身份、规则键和实现引用冲突，不加载 client、浏览器或提取实现。provider entry 从定义读取配置并继续导出 `PROVIDER_BUNDLE`；`provider_bundle()` 在首次使用时加锁加载、核对并缓存选中 bundle，client 工厂仍返回原 client 类型，导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider。注册测试遍历 `PROVIDER_CATALOG` 并逐个调用 `provider_bundle(name)`，检查客户端工厂唯一性。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
+`BUILTIN_PROVIDER_DEFINITIONS` 中的 `ProviderDefinition` 与运行时 `ProviderBundle` 共享同一个不可变的 `ProviderSpec`。它在初始化时按 `sources` 补齐路由来源，并一次性确定路由顺序和默认策略。静态定义持有 HTML 规则身份。导入 catalog 时只构造静态映射，校验名称、状态顺序、来源、身份与规则键。首次使用时，`provider_bundle()` 在锁内按已注册名称相对导入同名模块，核对 `PROVIDER_BUNDLE` 的 catalog 实例和 HTML 规则后缓存。导入和构造失败均由 `FailedProviderClient` 局部隔离。普通 client 选择和 HTML 规则查询先经静态索引定位 provider。注册测试遍历 `PROVIDER_CATALOG` 并逐个调用 `provider_bundle(name)`，检查客户端工厂唯一性。Crossref adapter 与 resolve 共同依赖 `paper_fetch.metadata.crossref.CrossrefLookupClient`。
 
 `compile_route_execution_policy()` 编译每条路由的主机、超时、并发、QPS、瞬时重试次数、资产范围和验收策略。`provider_request_policy()` 将请求设置交给 HTTP 层。catalog 的主机和敏感头用于路由与诊断。调用方显式指定的主机许可范围仍逐跳校验。HTML/XML/PDF 正文请求在重试前检查同篇访问限制，资产和元数据请求保持原有行为。
 
-`http.errors.TRANSIENT_RETRY_CATEGORIES` 定义超时、连接重置、连接关闭和 DNS 错误。DNS 只重试临时故障，TLS 错误不重试。路由限流重试上限为 2 次，等待预算为 5 秒，由 `http.provider_policy` 统一声明。HTTP 状态码重试仍由 `http.retry` 判断。`doctor --catalog --json` 从同一组常量生成路由及其 `execution_policy` 的固定字段。
+`http.errors.TRANSIENT_RETRY_CATEGORIES` 定义超时、连接重置、连接关闭和 DNS 错误。DNS 只重试临时故障，TLS 错误不重试。路由限流重试上限为 2 次，等待预算为 5 秒，由 `http.provider_policy` 统一声明。`http.retry.RetryState` 为每次请求单独计数。GET 和 HEAD 的 5xx 与可重试网络错误共用瞬态次数和指数退避，429 使用独立次数并遵循 `Retry-After`。`doctor --catalog --json` 从同一组常量生成路由及其 `execution_policy` 的固定字段。
 
 ### 8. Runtime / Artifact / Cache 边界
 
@@ -280,7 +286,9 @@ merge。事实源是 `paper_fetch.metadata.types.PRIMARY_SECONDARY_METADATA_MERG
 
 浏览器就绪轮询将 provider 的正文选择器和探测脚本合并到每轮一次的页面求值中。共享层检查稳定性、截止时间和取消信号。附件控件的 URL 校验、点击后请求匹配、最终下载身份校验分开执行。正文与附件共用下载预算，重试合并后按来源顺序返回。
 
-`providers._payloads.xml_article_from_payload` 供 PLOS、Frontiers、Copernicus 组装章节、引用和资产。章节列表为空时保留来源的空结构，只有缺失章节时才从 Markdown 解析。浏览器文章的资产重扫受 `asset_rescan` 和当前资产范围共同约束，定向图片索引仍可在 `profile=none` 时独立建立。
+Springer 的原始获取和结果组装共用请求身份、落地页、HTML 资产和 PDF 回退处理。结果组装复用通过质量检查的 HTML 文章，在路线身份校验成功后同步完整 trace。最终身份校验仍在资产下载前执行。资产下载有结果、记录失败或内容被替换时重新组装文章。
+
+Elsevier 在单次 XML 组装中共享公式定位符、对象索引和图片索引，表格单独建索引。`providers._payloads.xml_article_from_payload` 供 PLOS、Frontiers、Copernicus 合并元数据、初始化 trace 和警告，并组装章节、引用和资产。章节列表为空时保留来源的空结构，只有缺失章节时才从 Markdown 解析。浏览器文章的资产重扫受 `asset_rescan` 和当前资产范围共同约束，定向图片索引仍可在 `profile=none` 时独立建立。
 
 PDF 获取层负责遍历候选、检查访问与身份、限制大小并管理超时。Springer 的候选和 Range 传输位于 `_springer_pdf`，IEEE 的包装页与 iframe 导航位于 `_ieee_pdf`。两者均沿用统一的 PDF 字节验收和转换入口。
 

@@ -8,6 +8,13 @@ from pathlib import Path
 
 from scripts.generate_offline_evidence import generate_evidence
 
+from paper_fetch.browser_runtime_policy import (
+    BYPARR_PACKAGE_PINS,
+    CHROMIUM_PACKAGE_PINS,
+)
+
+BROWSER_VERSIONS = CHROMIUM_PACKAGE_PINS | BYPARR_PACKAGE_PINS
+
 
 def _install_fake_distribution(site_packages: Path, name: str, version: str) -> None:
     package_name = name.replace("-", "_")
@@ -33,11 +40,8 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
     staging = tmp_path / "staging"
     site_packages = staging / "runtime" / "Lib" / "site-packages"
     _install_fake_distribution(site_packages, "paper-fetch-skill", "5.6.0")
-    _install_fake_distribution(site_packages, "scrapling", "0.5.4")
-    _install_fake_distribution(site_packages, "patchright", "1.64.4")
-    _install_fake_distribution(site_packages, "playwright", "1.66.1")
-    _install_fake_distribution(site_packages, "invisible-core", "77.91.0")
-    _install_fake_distribution(site_packages, "invisible-playwright", "77.65.2")
+    for name, version in BROWSER_VERSIONS.items():
+        _install_fake_distribution(site_packages, name, version)
 
     formula_package = staging / "formula-tools" / "node_modules" / "mathml-to-latex"
     formula_package.mkdir(parents=True)
@@ -99,13 +103,7 @@ def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:
                         "backend": "scrapling",
                         "engine": "chromium",
                         "provider_backends": {"ams": "byparr"},
-                        "package_versions": {
-                            "scrapling": "0.5.4",
-                            "patchright": "1.64.4",
-                            "playwright": "1.66.1",
-                            "invisible-core": "77.91.0",
-                            "invisible-playwright": "77.65.2",
-                        },
+                        "package_versions": BROWSER_VERSIONS,
                     },
                 },
                 "setup_components": {
@@ -156,11 +154,7 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
     assert {
         (item["name"], item["version"]) for item in dependency["python_packages"]
     } == {
-        ("scrapling", "0.5.4"),
-        ("patchright", "1.64.4"),
-        ("playwright", "1.66.1"),
-        ("invisible-core", "77.91.0"),
-        ("invisible-playwright", "77.65.2"),
+        *BROWSER_VERSIONS.items(),
         ("paper-fetch-skill", "5.6.0"),
     }
     assert {item["name"] for item in dependency["node_packages"]} == {
@@ -175,16 +169,12 @@ def test_evidence_is_derived_from_actual_staged_target(tmp_path: Path) -> None:
         "backend": "scrapling",
         "engine": "chromium",
         "provider_backends": {"ams": "byparr"},
-        "scrapling_python_package": {"name": "scrapling", "version": "0.5.4"},
-        "patchright_python_package": {"name": "patchright", "version": "1.64.4"},
-        "playwright_python_package": {"name": "playwright", "version": "1.66.1"},
-        "invisible_core_python_package": {
-            "name": "invisible-core",
-            "version": "77.91.0",
-        },
-        "invisible_playwright_python_package": {
-            "name": "invisible-playwright",
-            "version": "77.65.2",
+        **{
+            f"{name.replace('-', '_')}_python_package": {
+                "name": name,
+                "version": version,
+            }
+            for name, version in BROWSER_VERSIONS.items()
         },
         "browser_binary": "not_bundled",
     }

@@ -35,7 +35,12 @@ def test_wiley_picture_uses_loaded_target_at_both_viewports(monkeypatch):
     )
     fake = mock.Mock()
     fake.evaluate.return_value = {"ready": True}
-    fetcher._wait_for_primary_image(fake, target, require_target_match=True)
+    fetcher._wait_for_primary_image(
+        fake,
+        target,
+        budget=image_fetchers._ImageFetchBudget(),
+        require_target_match=True,
+    )
     readiness_script = fake.evaluate.call_args.args[0]
 
     def route_asset(route):
@@ -70,10 +75,18 @@ def test_wiley_picture_uses_loaded_target_at_both_viewports(monkeypatch):
                 side_effect=AssertionError("unexpected image wait"),
             ):
                 warmed = fetcher._payload_from_warmed_article_image(
-                    page, target, require_target_match=True
+                    page,
+                    target,
+                    budget=image_fetchers._ImageFetchBudget(),
+                    require_target_match=True,
                 )
                 assert (warmed is not None) == (width == 1920)
-                payload = fetcher._fetch_with_page(target, require_target_match=True)
+                payload = fetcher._fetch_with_page(
+                    page,
+                    target,
+                    budget=image_fetchers._ImageFetchBudget(),
+                    require_target_match=True,
+                )
             assert payload["url"] == target
             assert image_dimensions_from_bytes(payload["body"]) == (2068, 470)
             # A target declared only in picture sources is also rejected by
@@ -290,7 +303,9 @@ def test_tandf_image_navigation_preserves_response_bytes_without_dom_event_wait(
         with mock.patch.object(
             fetcher._page, "goto", wraps=fetcher._page.goto
         ) as navigation:
-            result = fetcher._fetch_with_page(target)
+            result = fetcher._fetch_with_page(
+                fetcher._page, target, budget=image_fetchers._ImageFetchBudget()
+            )
         assert result is not None
         assert result["body"] == body
         assert result["url"] == target
@@ -352,8 +367,12 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
         _build_shared_browser_image_fetcher=lambda **kw: fetcher,
     )
     # Isolate navigation after the browser request and in-page fetch fail.
-    monkeypatch.setattr(fetcher, "_payload_from_context_request", lambda url: None)
-    monkeypatch.setattr(fetcher, "_payload_from_page_fetch_url", lambda page, url: None)
+    monkeypatch.setattr(
+        fetcher, "_payload_from_context_request", lambda url, *, budget: None
+    )
+    monkeypatch.setattr(
+        fetcher, "_payload_from_page_fetch_url", lambda page, url, *, budget: None
+    )
     body = png_bytes(22, 16)
     with (
         prepared_browser() as browser,

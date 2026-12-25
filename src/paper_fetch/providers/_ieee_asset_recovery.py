@@ -504,7 +504,6 @@ def download_ieee_assets_with_browser(
         provider="ieee",
         user_agent=user_agent,
         browser_context_seed=seed,
-        browser_cookies=list(seed.get("browser_cookies") or []),
         active_seed_urls=seed_urls,
         runtime_context=runtime_context,
     )

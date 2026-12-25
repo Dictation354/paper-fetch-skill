@@ -303,7 +303,6 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             provider="ieee",
             user_agent="test-agent",
             browser_context_seed={},
-            browser_cookies=[],
             active_seed_urls=["https://ieeexplore.ieee.org/document/123/"],
         )
 

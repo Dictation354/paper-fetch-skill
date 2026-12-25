@@ -21,7 +21,9 @@ PublisherProfileManager → ScraplingManager → AsyncStealthySession (Chromium)
 
 `RuntimeContext.fetch_browser_preparation()` 只建立请求或批次的准备范围。启动浏览器时才检查组件，同一范围内的并发请求共享进行中的准备和仍有效的结果。失败后可重试，取消会传递给等待者。离线安装仍通过 `browser_runtime.api.prepare_runtime()` 显式准备。
 
-浏览器预检将选定的 profile 通过 `runtime_config` 传入 `bootstrap_browser_workflow()`。`BrowserWorkflowDeps` 只承载运行时与实际 I/O。HTML 引导、Markdown 提取、PDF 回退和资产拆分直接调用实现。资产计划显式接收 client、运行时上下文、资产范围和可选的已提取资产。每轮恢复最多刷新一次会话，只有刷新成功且种子发生变化时才重试符合条件的失败项。
+浏览器预检将选定的 profile 通过 `runtime_config` 传入 `bootstrap_browser_workflow()`。`BrowserWorkflowDeps` 只承载运行时与实际 I/O。HTML 引导、Markdown 提取、PDF 回退和资产拆分直接调用实现。资产计划显式接收 client、运行时上下文、资产范围和可选的已提取资产。每轮恢复最多刷新一次会话，只有刷新成功且种子发生变化时才重试符合条件的失败项。重试使用独立计划和会话快照，同键 Cookie 采用刷新值，其余保留。结果按原计划的来源顺序合并。
+
+共享图片获取器为每张图片创建一份时间预算，预热、两次尝试、页面读取与请求共用剩余时间。IEEE 保留独立的恢复预算。
 
 一个 `RuntimeContext` 在 owning thread 内复用同一出版社 context；正文 HTML、PDF、
 figure page discovery、图片、附件、auth 与 preflight 均通过同一 runtime 入口获取会话。

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable
+from collections.abc import Iterable, Set
 from pathlib import Path
 from typing import Any
 
@@ -84,10 +84,11 @@ def elsevier_formula_locators(root: ET.Element) -> frozenset[str]:
     return frozenset(locators)
 
 
-def extract_elsevier_object_references(root: ET.Element) -> list[dict[str, Any]]:
+def extract_elsevier_object_references(
+    root: ET.Element, formula_locators: Set[str]
+) -> list[dict[str, Any]]:
     """Select the best official resource for each semantic object group."""
 
-    formula_locators = elsevier_formula_locators(root)
     selected: dict[tuple[str, str], tuple[int, dict[str, Any]]] = {}
     for element in root.iter():
         if not isinstance(element.tag, str) or _local_name(element.tag) != "object":
@@ -124,19 +125,12 @@ def extract_elsevier_object_references(root: ET.Element) -> list[dict[str, Any]]
 
 
 def build_elsevier_object_index(
-    root: ET.Element,
-    *,
-    references: Iterable[dict[str, Any]] | None = None,
+    references: Iterable[dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
     """Index selected object resources by exact ref and semantic group key."""
 
     index: dict[str, dict[str, Any]] = {}
-    object_references = (
-        references
-        if references is not None
-        else extract_elsevier_object_references(root)
-    )
-    for reference in object_references:
+    for reference in references:
         source_ref = normalize_text(str(reference.get("source_ref") or ""))
         group_key = _normalized_locator(source_ref)
         if source_ref:

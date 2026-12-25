@@ -33,19 +33,16 @@ from ..tracing import (
     trace_event,
 )
 from ..utils import (
-    extend_unique,
     normalize_text,
 )
 from . import _springer_assets, _springer_dom, _springer_markdown
 from ._payloads import build_provider_payload
 from .base import (
-    PreparedFetchResultPayload,
     ProviderFailure,
     RawFulltextPayload,
 )
 
 MARKDOWN_TEXT_KEY = "markdown_text"
-SPRINGER_FETCH_RESULT_WARNINGS_KEY = "springer_fetch_result_warnings"
 SPRINGER_ACCESS_BOUNDARY_REASON_CODES = frozenset(
     {
         AWS_WAF_CHALLENGE,
@@ -282,16 +279,6 @@ def _springer_fulltext_failure_message(*, html_message: str, pdf_message: str) -
     )
 
 
-def _springer_fetch_result_recovery_warnings(
-    prepared: PreparedFetchResultPayload,
-    html_failure: ProviderFailure,
-) -> list[str]:
-    warnings = list(prepared.context.get(SPRINGER_FETCH_RESULT_WARNINGS_KEY) or [])
-    extend_unique(warnings, html_failure.warnings)
-    extend_unique(warnings, [_springer_html_unusable_warning(html_failure)])
-    return warnings
-
-
 def _springer_accepted_html_not_fulltext_message(content_kind: str) -> str:
     if content_kind == ABSTRACT_ONLY:
         return "Springer HTML route only exposed abstract-level content after markdown extraction."
@@ -302,20 +289,15 @@ def _springer_fallback_attempt(
     *,
     normalized_doi: str,
     landing_url: str,
-    response_url: str,
-    html_text: str,
-    merged_metadata: Mapping[str, Any],
-    attempt: SpringerHtmlAttempt | None = None,
+    metadata: Mapping[str, Any],
 ) -> SpringerHtmlAttempt:
-    if attempt is not None:
-        return attempt
     return SpringerHtmlAttempt(
         normalized_doi=normalized_doi,
         landing_url=landing_url,
-        response={"headers": {}, "body": html_text.encode("utf-8")},
-        response_url=response_url,
-        html_text=html_text,
-        merged_metadata=dict(merged_metadata),
+        response={"headers": {}, "body": b""},
+        response_url=landing_url,
+        html_text="",
+        merged_metadata=dict(metadata),
         warnings=[],
         markdown_text="",
         abstract_sections=[],
@@ -324,10 +306,7 @@ def _springer_fallback_attempt(
         extracted_references=[],
         inline_table_assets=[],
         diagnostics=None,
-        site_family=springer_site_family_profile(
-            response_url,
-            normalized_doi,
-        ).name,
+        site_family=springer_site_family_profile(landing_url, normalized_doi).name,
         asset_source_data_html="",
     )
 

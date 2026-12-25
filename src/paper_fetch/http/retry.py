@@ -1,4 +1,4 @@
-"""HTTP retry policy builders and attempt decision state."""
+"""Per-request HTTP retry budgets and decisions."""
 
 from __future__ import annotations
 
@@ -9,8 +9,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Literal, TypeAlias
-
-from urllib3.util import Retry
 
 from ..logging_utils import emit_structured_log
 from .cache import redact_url_for_cache
@@ -43,61 +41,27 @@ class RetryDecision:
     wait_seconds: float
 
 
-def build_rate_limit_retry_policy(*, enabled: bool, retries: int) -> Retry:
-    total = max(0, int(retries)) if enabled else 0
-    return Retry(
-        total=total,
-        status=total,
-        allowed_methods=RETRYABLE_METHODS,
-        status_forcelist={429},
-        respect_retry_after_header=True,
-        raise_on_status=False,
-    )
-
-
-def build_transient_retry_policy(
-    *,
-    enabled: bool,
-    retries: int,
-    backoff_base_seconds: float,
-) -> Retry:
-    total = max(0, int(retries)) if enabled else 0
-    return Retry(
-        total=total,
-        connect=total,
-        read=total,
-        status=total,
-        other=total,
-        allowed_methods=RETRYABLE_METHODS,
-        status_forcelist=TRANSIENT_HTTP_STATUS_CODES,
-        backoff_factor=max(0.0, float(backoff_base_seconds)),
-        respect_retry_after_header=False,
-        raise_on_status=False,
-    )
-
-
-def _retry_remaining(policy: Retry) -> int:
-    return max(0, int(policy.total or 0))
-
-
-def _consume_retry(policy: Retry) -> Retry:
-    return policy.new(total=max(0, _retry_remaining(policy) - 1))
-
-
-def _transient_backoff_seconds(policy: Retry, attempts_made: int) -> float:
-    return max(0.0, float(policy.backoff_factor)) * (2**attempts_made)
-
-
 @dataclass
 class RetryState:
     """Mutable per-request retry budget decoupled from transport locks."""
 
-    rate_limit_policy: Retry
-    transient_policy: Retry
+    rate_limit_remaining: int
+    transient_remaining: int
+    transient_backoff_base_seconds: float
     max_rate_limit_wait_seconds: int
     body_access_provider: str | None = None
     transient_attempts_made: int = 0
     claim_rate_retry: Callable[[], bool] | None = None
+
+    def _consume_transient(
+        self, kind: Literal["transient_http", "transient_network"]
+    ) -> RetryDecision:
+        wait_seconds = self.transient_backoff_base_seconds * (
+            2**self.transient_attempts_made
+        )
+        self.transient_remaining -= 1
+        self.transient_attempts_made += 1
+        return RetryDecision(kind=kind, wait_seconds=wait_seconds)
 
     def decide_network_error(
         self,
@@ -108,46 +72,28 @@ class RetryState:
         started_at: float,
         attempt: int,
         is_timeout: bool = False,
-        emit_logs: bool = True,
     ) -> RetryDecision:
         redacted_url = redact_url_for_cache(request_url)
         retryable = method.upper() in RETRYABLE_METHODS and (
             is_timeout or is_retryable_network_error(exc)
         )
-        if retryable and _retry_remaining(self.transient_policy) > 0:
-            if emit_logs:
-                emit_structured_log(
-                    logger,
-                    logging.DEBUG,
-                    "http_request_retry",
-                    method=method.upper(),
-                    url=redacted_url,
-                    status=None,
-                    elapsed_ms=round((time.monotonic() - started_at) * 1000, 3),
-                    retry_after_seconds=None,
-                    attempt=attempt,
-                    reason="timeout" if is_timeout else "pool_timeout",
-                )
-            self.transient_policy = _consume_retry(self.transient_policy)
-            wait_seconds = _transient_backoff_seconds(
-                self.transient_policy,
-                self.transient_attempts_made,
-            )
-            self.transient_attempts_made += 1
-            return RetryDecision(kind="transient_network", wait_seconds=wait_seconds)
-
-        if emit_logs:
-            emit_structured_log(
-                logger,
-                logging.DEBUG,
-                "http_request_failure",
-                method=method.upper(),
-                url=redacted_url,
-                status=None,
-                elapsed_ms=round((time.monotonic() - started_at) * 1000, 3),
-                retry_after_seconds=None,
-                attempt=attempt,
-            )
+        retry = retryable and self.transient_remaining > 0
+        emit_structured_log(
+            logger,
+            logging.DEBUG,
+            "http_request_retry" if retry else "http_request_failure",
+            method=method.upper(),
+            url=redacted_url,
+            status=None,
+            elapsed_ms=round((time.monotonic() - started_at) * 1000, 3),
+            retry_after_seconds=None,
+            attempt=attempt,
+            **(
+                {"reason": "timeout" if is_timeout else "pool_timeout"} if retry else {}
+            ),
+        )
+        if retry:
+            return self._consume_transient("transient_network")
         detail = str(exc) if is_timeout else build_network_error_detail(exc)
         raise RequestFailure(
             None,
@@ -190,79 +136,47 @@ class RetryState:
             )
 
         retry_after_seconds = parse_retry_after_seconds(headers_map.get("retry-after"))
-        rate_limit_wait_seconds: float | None = retry_after_seconds
-        if rate_limit_wait_seconds is None:
-            fallback_wait_seconds = max(
-                0.0, float(self.transient_policy.backoff_factor)
-            )
-            if fallback_wait_seconds <= self.max_rate_limit_wait_seconds:
-                rate_limit_wait_seconds = fallback_wait_seconds
-
+        rate_limit_wait_seconds = (
+            retry_after_seconds
+            if retry_after_seconds is not None
+            else self.transient_backoff_base_seconds
+        )
         redacted_error_url = redact_url_for_cache(error_url)
+        retryable_method = method.upper() in RETRYABLE_METHODS
         if (
             status_code == 429
-            and _retry_remaining(self.rate_limit_policy) > 0
-            and self.rate_limit_policy.is_retry(
-                method.upper(), status_code, retry_after_seconds is not None
-            )
-            and rate_limit_wait_seconds is not None
+            and retryable_method
+            and self.rate_limit_remaining > 0
             and rate_limit_wait_seconds <= self.max_rate_limit_wait_seconds
             and (self.claim_rate_retry is None or self.claim_rate_retry())
         ):
-            emit_structured_log(
-                logger,
-                logging.DEBUG,
-                "http_request_retry",
-                method=method.upper(),
-                url=redacted_error_url,
-                status=status_code,
-                elapsed_ms=round((time.monotonic() - started_at) * 1000, 3),
-                retry_after_seconds=retry_after_seconds,
-                attempt=attempt,
-                reason="rate_limit",
+            self.rate_limit_remaining -= 1
+            decision = RetryDecision(
+                kind="rate_limit", wait_seconds=rate_limit_wait_seconds
             )
-            self.rate_limit_policy = _consume_retry(self.rate_limit_policy)
-            return RetryDecision(
-                kind="rate_limit",
-                wait_seconds=max(0.0, rate_limit_wait_seconds),
-            )
-
-        if _retry_remaining(
-            self.transient_policy
-        ) > 0 and self.transient_policy.is_retry(
-            method.upper(), status_code, retry_after_seconds is not None
+        elif (
+            retryable_method
+            and is_transient_http_status(status_code)
+            and self.transient_remaining > 0
         ):
-            emit_structured_log(
-                logger,
-                logging.DEBUG,
-                "http_request_retry",
-                method=method.upper(),
-                url=redacted_error_url,
-                status=status_code,
-                elapsed_ms=round((time.monotonic() - started_at) * 1000, 3),
-                retry_after_seconds=retry_after_seconds,
-                attempt=attempt,
-                reason="transient_http",
-            )
-            self.transient_policy = _consume_retry(self.transient_policy)
-            wait_seconds = _transient_backoff_seconds(
-                self.transient_policy,
-                self.transient_attempts_made,
-            )
-            self.transient_attempts_made += 1
-            return RetryDecision(kind="transient_http", wait_seconds=wait_seconds)
+            decision = self._consume_transient("transient_http")
+        else:
+            decision = None
 
         emit_structured_log(
             logger,
             logging.DEBUG,
-            "http_request_failure",
+            "http_request_retry" if decision else "http_request_failure",
             method=method.upper(),
             url=redacted_error_url,
             status=status_code,
             elapsed_ms=round((time.monotonic() - started_at) * 1000, 3),
             retry_after_seconds=retry_after_seconds,
             attempt=attempt,
+            **({"reason": decision.kind} if decision else {}),
         )
+        if decision:
+            return decision
         raise RequestFailure(
             status_code,
             build_http_error_message(
@@ -272,7 +186,7 @@ class RetryState:
             headers=headers_map,
             url=redacted_error_url,
             retry_after_seconds=retry_after_seconds,
-            retryable=method.upper() in RETRYABLE_METHODS
+            retryable=retryable_method
             and (status_code == 429 or is_transient_http_status(status_code)),
         )
 
@@ -298,7 +212,7 @@ def parse_retry_after_seconds(value: str | None) -> int | None:
 
 
 def is_transient_http_status(status_code: int | None) -> bool:
-    return status_code is not None and 500 <= status_code < 600
+    return status_code in TRANSIENT_HTTP_STATUS_CODES
 
 
 __all__ = [
@@ -307,8 +221,6 @@ __all__ = [
     "TRANSIENT_HTTP_STATUS_CODES",
     "RetryDecision",
     "RetryState",
-    "build_rate_limit_retry_policy",
-    "build_transient_retry_policy",
     "is_transient_http_status",
     "parse_retry_after_seconds",
 ]

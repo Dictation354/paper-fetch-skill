@@ -22,7 +22,7 @@ def test_catalog_and_public_names_do_not_load_execution_dependencies():
         import sys
         import paper_fetch
         from paper_fetch.providers._definitions import PROVIDER_DEFINITIONS
-        execution = {d.implementation.split(":")[0] for d in PROVIDER_DEFINITIONS.values()}
+        execution = {"paper_fetch.providers." + n for n in PROVIDER_DEFINITIONS}
         assert not execution.intersection(sys.modules)
         assert not any(name.startswith(("paper_fetch.extraction", "paper_fetch.providers.browser_runtime")) for name in sys.modules)
         class BlockExecution:
@@ -44,7 +44,7 @@ def test_rule_alias_loads_only_the_selected_provider(name, query):
     run_script(f"""
         import sys
         from paper_fetch.providers._definitions import PROVIDER_DEFINITIONS
-        blocked = {{d.implementation.split(":")[0] for n, d in PROVIDER_DEFINITIONS.items() if n != {name!r}}}
+        blocked = {{"paper_fetch.providers." + n for n in PROVIDER_DEFINITIONS if n != {name!r}}}
         class BlockUnselected:
             def find_spec(self, name, path=None, target=None):
                 if name in blocked:

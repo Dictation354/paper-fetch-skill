@@ -297,8 +297,9 @@ def provider_bundle(name: str) -> ProviderBundle:
         raise KeyError(f"Unknown provider bundle: {name!r}") from exc
     with _BUNDLE_LOCK:
         if normalized not in _BUNDLE_CACHE:
-            module_name, attribute = definition.implementation.split(":")
-            bundle = getattr(importlib.import_module(module_name), attribute)
+            bundle = importlib.import_module(
+                f".{normalized}", __package__
+            ).PROVIDER_BUNDLE
             if bundle.catalog is not definition.catalog:
                 raise ValueError(
                     f"Provider implementation disagrees with definition: {normalized}"

@@ -26,7 +26,7 @@ from ..http import (
     RequestErrorCategory,
 )
 from ..metadata.types import ProviderMetadata
-from ..models.schema import AssetProfile
+from ..models.schema import ArticleModel, AssetProfile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..quality.html_availability import (
@@ -71,13 +71,11 @@ from ._pdf_request import PdfRequestContext
 from ._registry import ProviderBundle
 from ._springer_attempt import (
     MARKDOWN_TEXT_KEY,
-    SPRINGER_FETCH_RESULT_WARNINGS_KEY,
     SpringerHtmlAttempt,
     _cached_springer_html_payload,
     _cached_springer_scoped_assets,
     _springer_accepted_html_not_fulltext_message,
     _springer_fallback_attempt,
-    _springer_fetch_result_recovery_warnings,
     _springer_fulltext_failure_message,
     _springer_html_failure_code,
     _springer_html_payload_from_attempt,
@@ -91,7 +89,6 @@ from ._springer_result import (
     _finalize_springer_abstract_only_article,
 )
 from ._waterfall import (
-    DEFAULT_WATERFALL_CONTINUE_CODES,
     ProviderWaterfallState,
     WaterfallStep,
     run_provider_waterfall,
@@ -112,6 +109,36 @@ from .base import (
 from .html_springer_nature import springer_article_roots
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["springer"]
+
+
+def _springer_request(doi: str, metadata: Mapping[str, Any]) -> tuple[str, str]:
+    normalized = normalize_doi(doi)
+    if not normalized:
+        raise ProviderFailure(
+            NOT_SUPPORTED, "Springer direct HTML retrieval requires a DOI."
+        )
+    doi_url = f"https://doi.org/{urllib.parse.quote(normalized, safe='')}"
+    return normalized, choose_public_landing_page_url(
+        metadata.get("landing_page_url"), doi_url
+    ) or doi_url
+
+
+def _html_assets(
+    attempt: SpringerHtmlAttempt, context: RuntimeContext, asset_profile: AssetProfile
+) -> list[dict[str, Any]]:
+    if asset_profile == "none":
+        return []
+    assets = _cached_springer_scoped_assets(
+        context,
+        attempt.asset_body_html,
+        attempt.response_url,
+        asset_profile="all",
+        supplementary_html_text=attempt.asset_supplementary_html,
+        source_data_html_text=attempt.asset_source_data_html,
+    )
+    return _filter_springer_assets_for_profile(
+        [*assets, *attempt.inline_table_assets], asset_profile=asset_profile
+    )
 
 
 class SpringerClient(ProviderClient):
@@ -160,7 +187,6 @@ class SpringerClient(ProviderClient):
         attempt: SpringerHtmlAttempt,
         *,
         html_failure_message: str,
-        warnings: list[str],
         asset_profile: AssetProfile = "none",
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
@@ -237,7 +263,6 @@ class SpringerClient(ProviderClient):
             html_failure_message=html_failure_message,
             needs_local_copy=True,
             warnings=[
-                *warnings,
                 *pdf_fetch_result_warnings(pdf_result),
                 "Full text was extracted from PDF fallback after the Springer HTML path was not usable.",
             ],
@@ -246,6 +271,64 @@ class SpringerClient(ProviderClient):
                 fulltext_event("springer", "ok", route=PDF_FALLBACK),
             ],
         )
+
+    def _accepted_html_payload(
+        self,
+        attempt: SpringerHtmlAttempt,
+        context: RuntimeContext,
+        asset_profile: AssetProfile,
+        assets: list[dict[str, Any]],
+    ) -> RawFulltextPayload:
+        return _springer_html_payload_from_attempt(
+            attempt,
+            trace_events=[fulltext_event("springer", "ok", route="html")],
+            reason="Downloaded full text from the Springer landing page HTML.",
+            extracted_assets=assets,
+            supplementary=self._supplementary_from_attempt(
+                attempt, context, html_assets=assets
+            )
+            if asset_profile == "all"
+            else None,
+        )
+
+    def _pdf_fallback(
+        self,
+        attempt: SpringerHtmlAttempt,
+        html_failure: ProviderFailure,
+        *,
+        asset_profile: AssetProfile,
+        context: RuntimeContext,
+        record_transport: bool,
+    ) -> RawFulltextPayload:
+        try:
+            return self._fetch_pdf_payload_from_html_attempt(
+                attempt,
+                html_failure_message=html_failure.message,
+                asset_profile=asset_profile,
+                context=context,
+            )
+        except PdfFetchFailure as exc:
+            propagate_paywall(exc)
+            raise ProviderFailure(
+                NO_RESULT,
+                _springer_fulltext_failure_message(
+                    html_message=html_failure.message, pdf_message=exc.message
+                ),
+                diagnostics=FailureDiagnostics(
+                    provider="springer", route="direct_pdf", details=exc.details
+                ),
+                trace=[
+                    trace_event(
+                        "fulltext",
+                        "springer_pdf_transport",
+                        "fail",
+                        code=exc.kind,
+                        message=exc.message,
+                    )
+                ]
+                if record_transport
+                else [],
+            ) from exc
 
     def fetch_raw_fulltext(
         self,
@@ -256,63 +339,22 @@ class SpringerClient(ProviderClient):
     ) -> RawFulltextPayload:
         runtime_context = self._runtime_context(context)
         asset_profile = cast(AssetProfile, runtime_context.asset_profile or "all")
-        normalized_doi = normalize_doi(doi)
-        if not normalized_doi:
-            raise ProviderFailure(
-                NOT_SUPPORTED, "Springer direct HTML retrieval requires a DOI."
-            )
-
-        landing_url = (
-            choose_public_landing_page_url(
-                metadata.get("landing_page_url"),
-                f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}",
-            )
-            or f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}"
-        )
-        attempt_context: dict[str, Any] = {
-            "landing_url": landing_url,
-            "response_url": landing_url,
-            "html_text": "",
-            "merged_metadata": dict(metadata),
-            "attempt": None,
-        }
+        normalized_doi, landing_url = _springer_request(doi, metadata)
+        attempt: SpringerHtmlAttempt | None = None
 
         def run_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
+            nonlocal attempt
             attempt = self._prepare_html_attempt(
-                doi,
+                normalized_doi,
                 metadata,
+                landing_url=landing_url,
                 context=runtime_context,
                 asset_profile=asset_profile,
             )
-            attempt_context["attempt"] = attempt
-            attempt_context["response_url"] = attempt.response_url
-            attempt_context["html_text"] = attempt.html_text
-            attempt_context["merged_metadata"] = dict(attempt.merged_metadata)
             if attempt.diagnostics.accepted:
-                extracted_assets = _filter_springer_assets_for_profile(
-                    [
-                        *_cached_springer_scoped_assets(
-                            runtime_context,
-                            attempt.asset_body_html,
-                            attempt.response_url,
-                            asset_profile="all",
-                            supplementary_html_text=attempt.asset_supplementary_html,
-                            source_data_html_text=attempt.asset_source_data_html,
-                        ),
-                        *[dict(item) for item in attempt.inline_table_assets],
-                    ],
-                    asset_profile=asset_profile,
-                )
-                return _springer_html_payload_from_attempt(
-                    attempt,
-                    trace_events=[fulltext_event("springer", "ok", route="html")],
-                    reason="Downloaded full text from the Springer landing page HTML.",
-                    extracted_assets=extracted_assets,
-                    supplementary=self._supplementary_from_attempt(
-                        attempt, runtime_context, html_assets=extracted_assets
-                    )
-                    if asset_profile == "all"
-                    else None,
+                assets = _html_assets(attempt, runtime_context, asset_profile)
+                return self._accepted_html_payload(
+                    attempt, runtime_context, asset_profile, assets
                 )
             raise ProviderFailure(
                 _springer_html_failure_code(attempt.diagnostics.reason),
@@ -328,41 +370,20 @@ class SpringerClient(ProviderClient):
             )
 
         def run_pdf(state: ProviderWaterfallState) -> RawFulltextPayload:
-            html_failure = state.last_failure() or ProviderFailure(
-                NO_RESULT, "Springer HTML route failed."
-            )
-            attempt = _springer_fallback_attempt(
-                normalized_doi=normalized_doi,
-                landing_url=landing_url,
-                response_url=str(attempt_context.get("response_url") or landing_url),
-                html_text=str(attempt_context.get("html_text") or ""),
-                merged_metadata=dict(
-                    attempt_context.get("merged_metadata") or metadata
+            html_failure = state.last_failure()
+            assert html_failure is not None
+            return self._pdf_fallback(
+                attempt
+                or _springer_fallback_attempt(
+                    normalized_doi=normalized_doi,
+                    landing_url=landing_url,
+                    metadata=metadata,
                 ),
-                attempt=attempt_context["attempt"]
-                if isinstance(attempt_context["attempt"], SpringerHtmlAttempt)
-                else None,
+                html_failure,
+                asset_profile=pdf_asset_profile_from_context(runtime_context),
+                context=runtime_context,
+                record_transport=False,
             )
-            try:
-                return self._fetch_pdf_payload_from_html_attempt(
-                    attempt,
-                    html_failure_message=html_failure.message,
-                    warnings=[],
-                    asset_profile=pdf_asset_profile_from_context(runtime_context),
-                    context=runtime_context,
-                )
-            except PdfFetchFailure as exc:
-                propagate_paywall(exc)
-                raise ProviderFailure(
-                    NO_RESULT,
-                    _springer_fulltext_failure_message(
-                        html_message=html_failure.message,
-                        pdf_message=exc.message,
-                    ),
-                    diagnostics=FailureDiagnostics(
-                        provider="springer", route="direct_pdf", details=exc.details
-                    ),
-                ) from exc
 
         return run_provider_waterfall(
             [
@@ -410,133 +431,61 @@ class SpringerClient(ProviderClient):
         context: RuntimeContext | None = None,
     ) -> PreparedFetchResultPayload:
         context = self._runtime_context(context)
-        normalized_doi = normalize_doi(doi)
-        if not normalized_doi:
-            raise ProviderFailure(
-                NOT_SUPPORTED, "Springer direct HTML retrieval requires a DOI."
-            )
-
-        landing_url = (
-            choose_public_landing_page_url(
-                metadata.get("landing_page_url"),
-                f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}",
-            )
-            or f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}"
-        )
-        attempt_context: dict[str, Any] = {
-            "response_url": landing_url,
-            "html_text": "",
-            "merged_metadata": dict(metadata),
-            "attempt": None,
-            "provisional_payload": None,
-            "provisional_article": None,
-        }
+        normalized_doi, landing_url = _springer_request(doi, metadata)
+        attempt: SpringerHtmlAttempt | None = None
+        provisional_payload: RawFulltextPayload | None = None
+        provisional_article: ArticleModel | None = None
 
         def run_html(_state: ProviderWaterfallState) -> RawFulltextPayload:
+            nonlocal attempt, provisional_payload, provisional_article
             attempt = self._prepare_html_attempt(
-                doi,
+                normalized_doi,
                 metadata,
+                landing_url=landing_url,
                 context=context,
                 asset_profile=asset_profile,
             )
-            attempt_context["attempt"] = attempt
-            attempt_context["response_url"] = attempt.response_url
-            attempt_context["html_text"] = attempt.html_text
-            attempt_context["merged_metadata"] = dict(attempt.merged_metadata)
-            extracted_assets = _filter_springer_assets_for_profile(
-                [
-                    *_cached_springer_scoped_assets(
-                        context,
-                        attempt.asset_body_html,
-                        attempt.response_url,
-                        asset_profile="all",
-                        supplementary_html_text=attempt.asset_supplementary_html,
-                        source_data_html_text=attempt.asset_source_data_html,
-                    ),
-                    *[dict(item) for item in attempt.inline_table_assets],
-                ],
-                asset_profile=asset_profile,
-            )
+            assets = _html_assets(attempt, context, asset_profile)
             if attempt.diagnostics.accepted:
-                html_payload = _springer_html_payload_from_attempt(
-                    attempt,
-                    trace_events=[fulltext_event("springer", "ok", route="html")],
-                    reason="Downloaded full text from the Springer landing page HTML.",
-                    extracted_assets=extracted_assets,
-                    supplementary=self._supplementary_from_attempt(
-                        attempt, context, html_assets=extracted_assets
-                    )
-                    if asset_profile == "all"
-                    else None,
+                html_payload = self._accepted_html_payload(
+                    attempt, context, asset_profile, assets
                 )
-                provisional_article = self.to_article_model(
-                    metadata,
-                    html_payload,
-                    context=context,
-                )
-                if provisional_article.quality.content_kind == FULLTEXT:
+                article = self.to_article_model(metadata, html_payload, context=context)
+                if article.quality.content_kind == FULLTEXT:
+                    provisional_article = article
                     return html_payload
-                fallback_payload = _springer_html_payload_from_attempt(
-                    attempt,
-                    trace_events=[fulltext_event("springer", "fail", route="html")],
-                    reason=_springer_accepted_html_not_fulltext_message(
-                        provisional_article.quality.content_kind
-                    ),
-                    extracted_assets=extracted_assets,
+                message = _springer_accepted_html_not_fulltext_message(
+                    article.quality.content_kind
                 )
-                attempt_context["provisional_payload"] = fallback_payload
-                attempt_context["provisional_article"] = self.to_article_model(
-                    metadata,
-                    fallback_payload,
-                    context=context,
-                )
-                raise ProviderFailure(
-                    NO_RESULT,
-                    _springer_accepted_html_not_fulltext_message(
-                        provisional_article.quality.content_kind
-                    ),
-                    warnings=attempt.warnings,
-                    trace=attempt.trace,
-                    diagnostics=self._html_failure_diagnostics(
-                        attempt,
-                        context=context,
-                        failure_code=NO_RESULT,
-                        stage="quality",
-                    ),
-                )
+                failure_code = diagnostic_code = NO_RESULT
+                stage = "quality"
+            else:
+                diagnostic_code = attempt.diagnostics.reason
+                failure_code = _springer_html_failure_code(diagnostic_code)
+                message = availability_failure_message(attempt.diagnostics)
+                stage = "availability"
 
-            failure_code = _springer_html_failure_code(attempt.diagnostics.reason)
             if failure_code != NO_ACCESS:
                 provisional_payload = _springer_html_payload_from_attempt(
                     attempt,
                     trace_events=[fulltext_event("springer", "fail", route="html")],
-                    reason=availability_failure_message(attempt.diagnostics),
-                    extracted_assets=extracted_assets,
+                    reason=message,
+                    extracted_assets=assets,
                 )
-                attempt_context["provisional_payload"] = provisional_payload
-                attempt_context["provisional_article"] = self.to_article_model(
-                    metadata,
-                    provisional_payload,
-                    context=context,
+                provisional_article = self.to_article_model(
+                    metadata, provisional_payload, context=context
                 )
             raise ProviderFailure(
                 failure_code,
-                availability_failure_message(attempt.diagnostics),
+                message,
                 warnings=attempt.warnings,
                 trace=attempt.trace,
                 diagnostics=self._html_failure_diagnostics(
                     attempt,
                     context=context,
-                    failure_code=attempt.diagnostics.reason,
-                    stage="availability",
+                    failure_code=diagnostic_code,
+                    stage=stage,
                 ),
-            )
-
-        def final_html_failure(state: ProviderWaterfallState) -> ProviderFailure:
-            return (
-                state.failure("html")
-                or state.last_failure()
-                or ProviderFailure(NO_RESULT, "Springer HTML route failed.")
             )
 
         try:
@@ -546,19 +495,21 @@ class SpringerClient(ProviderClient):
                         label="html",
                         route_name="direct_html",
                         run=run_html,
-                        failure_event=fulltext_event("springer", "fail", route="html"),
                         success_events=(
                             fulltext_event("springer", "ok", route="html"),
                         ),
-                        continue_codes=DEFAULT_WATERFALL_CONTINUE_CODES,
+                        continue_codes=(),
                     ),
                 ],
                 doi=doi,
                 metadata=metadata,
                 client=self,
-                final_failure_factory=final_html_failure,
             )
-            return PreparedFetchResultPayload(raw_payload=raw_payload)
+            assert provisional_article is not None
+            provisional_article.trace = list(raw_payload.trace)
+            return PreparedFetchResultPayload(
+                raw_payload=raw_payload, provisional_article=provisional_article
+            )
         except ProviderFailure as exc:
             propagate_paywall(exc)
             html_failure = exc
@@ -598,52 +549,35 @@ class SpringerClient(ProviderClient):
             else event
             for event in html_failure.trace
         ]
-        if not any(
-            (event.stage, event.component, event.outcome)
-            == (
-                html_failure_event.stage,
-                html_failure_event.component,
-                html_failure_event.outcome,
-            )
-            for event in html_failure.trace
-        ):
-            html_failure.trace.append(html_failure_event)
 
-        fallback_attempt = _springer_fallback_attempt(
+        if provisional_payload is None:
+            # A rejected candidate must not supply content to the final result.
+            provisional_article = None
+        else:
+            provisional_payload.trace = list(html_failure.trace)
+        fallback_attempt = attempt or _springer_fallback_attempt(
             normalized_doi=normalized_doi,
             landing_url=landing_url,
-            response_url=str(attempt_context.get("response_url") or landing_url),
-            html_text=str(attempt_context.get("html_text") or ""),
-            merged_metadata=dict(attempt_context.get("merged_metadata") or metadata),
-            attempt=attempt_context["attempt"]
-            if isinstance(attempt_context["attempt"], SpringerHtmlAttempt)
-            else None,
+            metadata=metadata,
         )
-        response_url = fallback_attempt.response_url
-        html_text = fallback_attempt.html_text
-        merged_metadata = dict(fallback_attempt.merged_metadata)
-        provisional_payload = attempt_context.get("provisional_payload")
-        if isinstance(provisional_payload, RawFulltextPayload):
-            provisional_payload.trace = list(html_failure.trace)
         return PreparedFetchResultPayload(
             raw_payload=provisional_payload
             or RawFulltextPayload(
                 provider="springer",
                 content=ProviderContent(
                     route_kind="html",
-                    source_url=response_url,
+                    source_url=fallback_attempt.response_url,
                     content_type="text/html",
-                    body=html_text.encode("utf-8"),
+                    body=fallback_attempt.html_text.encode("utf-8"),
                     route_name="direct_html",
-                    merged_metadata=dict(merged_metadata),
+                    merged_metadata=fallback_attempt.merged_metadata,
                     reason="Springer HTML route was not usable.",
                 ),
                 trace=list(html_failure.trace),
             ),
-            provisional_article=attempt_context.get("provisional_article"),
+            provisional_article=provisional_article,
             context={
                 "html_failure": html_failure,
-                SPRINGER_FETCH_RESULT_WARNINGS_KEY: list(html_failure.warnings),
                 "pdf_attempt": fallback_attempt,
             },
         )
@@ -662,61 +596,20 @@ class SpringerClient(ProviderClient):
         if not isinstance(html_failure, ProviderFailure):
             return prepared
 
-        warnings = _springer_fetch_result_recovery_warnings(prepared, html_failure)
+        warnings = list(html_failure.warnings)
+        extend_unique(warnings, [_springer_html_unusable_warning(html_failure)])
         pdf_attempt = prepared.context.get("pdf_attempt")
         if not isinstance(pdf_attempt, SpringerHtmlAttempt):
             return prepared
 
         def run_pdf(_state: ProviderWaterfallState) -> RawFulltextPayload:
-            try:
-                return self._fetch_pdf_payload_from_html_attempt(
-                    pdf_attempt,
-                    html_failure_message=html_failure.message,
-                    warnings=[],
-                    asset_profile=asset_profile,
-                    context=context,
-                )
-            except PdfFetchFailure as exc:
-                propagate_paywall(exc)
-                raise ProviderFailure(
-                    NO_RESULT,
-                    _springer_fulltext_failure_message(
-                        html_message=html_failure.message,
-                        pdf_message=exc.message,
-                    ),
-                    diagnostics=FailureDiagnostics(
-                        provider="springer", route="direct_pdf", details=exc.details
-                    ),
-                    trace=[
-                        trace_event(
-                            "fulltext",
-                            "springer_pdf_transport",
-                            "fail",
-                            code=exc.kind,
-                            message=exc.message,
-                        )
-                    ],
-                ) from exc
-
-        def final_pdf_failure(state: ProviderWaterfallState) -> ProviderFailure:
-            failure = state.failure("pdf") or state.last_failure()
-            if failure is None:
-                return ProviderFailure(
-                    NO_RESULT,
-                    "Springer PDF fallback did not run.",
-                    warnings=state.warnings,
-                )
-            return ProviderFailure(
-                failure.code,
-                failure.message,
-                retry_after_seconds=failure.retry_after_seconds,
-                missing_env=failure.missing_env,
-                warnings=state.warnings,
-                trace=state.events,
-                diagnostics=failure.diagnostics,
+            return self._pdf_fallback(
+                pdf_attempt,
+                html_failure,
+                asset_profile=asset_profile,
+                context=context,
+                record_transport=True,
             )
-
-        html_events = list(html_failure.trace)
 
         try:
             recovered_payload = run_provider_waterfall(
@@ -725,6 +618,7 @@ class SpringerClient(ProviderClient):
                         label="pdf",
                         route_name="direct_pdf",
                         run=run_pdf,
+                        continue_codes=(),
                         success_events=(
                             fulltext_event("springer", "ok", route=PDF_FALLBACK),
                         ),
@@ -734,8 +628,7 @@ class SpringerClient(ProviderClient):
                 metadata=metadata,
                 client=self,
                 initial_warnings=warnings,
-                initial_events=html_events,
-                final_failure_factory=final_pdf_failure,
+                initial_events=html_failure.trace,
             )
         except ProviderFailure as exc:
             propagate_paywall(exc)
@@ -785,14 +678,6 @@ class SpringerClient(ProviderClient):
                 )
             raise combined from exc
 
-        recovered_payload.trace = merge_trace(
-            html_failure.trace,
-            [
-                event
-                for event in recovered_payload.trace
-                if event not in html_failure.trace
-            ],
-        )
         recovered_payload.content.diagnostics["html_failure"] = dict(
             html_failure.diagnostics.details
         )

@@ -133,7 +133,7 @@ def extract_elsevier_asset_references(
         if existing is None or priority < existing[0]:
             references_by_key[key] = (priority, reference)
 
-    for reference in extract_elsevier_object_references(root):
+    for reference in extract_elsevier_object_references(root, formula_sources.keys()):
         asset_kind = str(reference.get("asset_type") or "")
         ref = str(reference.get("source_ref") or "")
         register(

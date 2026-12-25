@@ -147,7 +147,7 @@ class AuthCancelledError(ProviderFailure, RequestCancelledError):
 
 def ams_profile_path(env: Mapping[str, str]) -> Path:
     runtime = load_runtime_config(env, provider="ams", doi=AUTH_TARGETS["ams"].doi)
-    return profile_path(_runtime_with_auth_profile(runtime, env=env, provider="ams"))
+    return profile_path(runtime_with_default_profile(runtime, env=env, provider="ams"))
 
 
 def verified_ams_auth_digest(env: Mapping[str, str]) -> str | None:
@@ -303,21 +303,6 @@ def _wait_for_manual_completion(
         ) from exc
 
 
-def _runtime_with_auth_profile(
-    runtime: BrowserRuntimeConfig,
-    *,
-    env: Mapping[str, str],
-    provider: str,
-) -> BrowserRuntimeConfig:
-    if runtime.profile_dir is None and runtime.user_data_dir is None:
-        runtime = runtime_with_default_profile(
-            runtime,
-            env=env,
-            provider=provider,
-        )
-    return runtime
-
-
 def _browser_page_snapshot(
     page: Any,
     *,
@@ -434,7 +419,7 @@ def authenticate_provider_profile(
         provider=provider_key,
         doi=auth_target.doi,
     )
-    runtime = _runtime_with_auth_profile(
+    runtime = runtime_with_default_profile(
         runtime,
         env=runtime_env,
         provider=provider_key,

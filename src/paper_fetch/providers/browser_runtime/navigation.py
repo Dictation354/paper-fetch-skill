@@ -94,7 +94,7 @@ def _challenge_payload(*, body=b"", headers=None):
     return bool(StealthySessionMixin._detect_cloudflare(html))
 
 
-def _recover(context, url, *, deadline, page=None):
+def _recover(context, url, *, deadline):
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
     if navigator is None:
         return False
@@ -113,9 +113,7 @@ def _recover(context, url, *, deadline, page=None):
         recovery.close()
 
 
-def context_get(
-    context, url, *, timeout=30000, page=None, recover_challenge=True, **kwargs
-):
+def context_get(context, url, *, timeout=30000, recover_challenge=True, **kwargs):
     deadline = time.monotonic() + timeout / 1000
     navigator = getattr(context, "__dict__", {}).get("_paper_fetch_navigator")
     context_request_get = getattr(navigator, "context_request_get", None)
@@ -132,7 +130,7 @@ def context_get(
     ):
         return response
     if _challenge_payload(body=response.body(), headers=headers) and _recover(
-        context, url, deadline=deadline, page=page
+        context, url, deadline=deadline
     ):
         remaining = int((deadline - time.monotonic()) * 1000)
         if remaining > 0:
@@ -177,7 +175,7 @@ def recover_get_result(page, url, result, *, deadline):
         headers=result.get("headers"),
     ):
         return False
-    return _recover(page.context, url, deadline=deadline, page=page)
+    return _recover(page.context, url, deadline=deadline)
 
 
 def evaluate_get(page, expression, args):
@@ -189,8 +187,3 @@ def evaluate_get(page, expression, args):
         if remaining > 0:
             result = page.evaluate(expression, [args[0], remaining, *args[2:]])
     return result
-
-
-def evaluate_main_world(page, expression: str):
-    """Read JavaScript state in the browser page world."""
-    return page.evaluate(expression)

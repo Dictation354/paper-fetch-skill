@@ -768,7 +768,6 @@ def test_article_page_handoff_and_direct_worker_overlap(
             provider="acs",
             user_agent="test-agent",
             browser_context_seed={},
-            browser_cookies=[],
             active_seed_urls=[article_url],
             runtime_context=runtime,
         )

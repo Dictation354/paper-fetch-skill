@@ -565,7 +565,6 @@ class BrowserWorkflowClient(ProviderClient):
             provider=self.name,
             user_agent=self.user_agent,
             browser_context_seed=browser_context_seed,
-            browser_cookies=list(browser_context_seed.get("browser_cookies") or []),
             active_seed_urls=[
                 normalized
                 for normalized in (

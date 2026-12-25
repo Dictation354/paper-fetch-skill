@@ -407,7 +407,6 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
             provider="wiley",
             user_agent="test",
             browser_context_seed={},
-            browser_cookies=[],
             active_seed_urls=[],
         ),
         image_fetcher_factory=lambda **kwargs: fetcher,

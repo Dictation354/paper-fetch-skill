@@ -209,19 +209,9 @@ class FrontiersClient(ProviderClient):
                 )
             return payload
 
-        direct_routes = self.route_candidates(
-            doi,
-            metadata,
-            discover_landing=False,
-        )
-        for route in direct_routes:
-            try:
-                return fetch_xml(route)
-            except ProviderFailure as exc:
-                propagate_paywall(exc)
-                failures.append(("xml", exc))
-
-            xml_failure_message = combine_provider_failures(failures).message
+        def fetch_pdf(
+            route: FrontiersArticleRoutes, xml_failure_message: str
+        ) -> RawFulltextPayload | None:
             try:
                 return self.validate_raw_payload_identity(
                     doi,
@@ -237,6 +227,24 @@ class FrontiersClient(ProviderClient):
             except ProviderFailure as exc:
                 propagate_paywall(exc)
                 failures.append(("pdf", exc))
+                return None
+
+        direct_routes = self.route_candidates(
+            doi,
+            metadata,
+            discover_landing=False,
+        )
+        for route in direct_routes:
+            try:
+                return fetch_xml(route)
+            except ProviderFailure as exc:
+                propagate_paywall(exc)
+                failures.append(("xml", exc))
+
+            xml_failure_message = combine_provider_failures(failures).message
+            pdf = fetch_pdf(route, xml_failure_message)
+            if pdf is not None:
+                return pdf
 
         discovered_routes = self.route_candidates(
             doi,
@@ -263,21 +271,9 @@ class FrontiersClient(ProviderClient):
             else "No XML candidates were available."
         )
         for route in routes:
-            try:
-                return self.validate_raw_payload_identity(
-                    doi,
-                    metadata,
-                    self._fetch_pdf_payload(
-                        route,
-                        doi,
-                        metadata,
-                        xml_failure_message=xml_failure_message,
-                        context=context,
-                    ),
-                )
-            except ProviderFailure as exc:
-                propagate_paywall(exc)
-                failures.append(("pdf", exc))
+            pdf = fetch_pdf(route, xml_failure_message)
+            if pdf is not None:
+                return pdf
 
         combined = combine_provider_failures(failures)
         if partial is not None:
@@ -305,34 +301,15 @@ class FrontiersClient(ProviderClient):
         context: RuntimeContext | None = None,
     ):
         del context
-        content = raw_payload.content
-        merged_metadata = content.merged_metadata
-        article_metadata = dict(
-            merged_metadata if isinstance(merged_metadata, Mapping) else metadata
-        )
-        doi = normalize_doi(
-            str(article_metadata.get("doi") or metadata.get("doi") or "")
-        )
-        route = normalize_text(content.route_kind).lower()
-        trace = list(
-            raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
-        )
-        warnings = list(raw_payload.warnings)
-        if asset_failures:
-            warnings.append(
-                f"Frontiers related assets were only partially downloaded ({len(asset_failures)} failed)."
-            )
-
+        route = normalize_text(raw_payload.content.route_kind).lower()
         source: SourceKind = (
             "frontiers_pdf" if route == PDF_FALLBACK else "frontiers_xml"
         )
         article = xml_article_from_payload(
-            content,
-            article_metadata,
-            doi=doi,
+            metadata,
+            raw_payload,
             source=source,
-            trace=trace,
-            warnings=warnings,
+            provider_label="Frontiers",
             empty_warning="Frontiers retrieval did not produce usable Markdown.",
             downloaded_assets=downloaded_assets,
             asset_failures=asset_failures,

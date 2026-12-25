@@ -423,7 +423,22 @@ class PublisherWaterfallTests(unittest.TestCase):
         ):
             raw_payload = client.fetch_raw_fulltext(doi, metadata)
             article = client.to_article_model(metadata, raw_payload)
+            with (
+                mock.patch.object(
+                    client, "to_article_model", wraps=client.to_article_model
+                ) as build,
+                mock.patch.object(
+                    springer_provider, "_cached_springer_scoped_assets"
+                ) as assets,
+            ):
+                result = client.fetch_result(doi, metadata, None, asset_profile="none")
 
+        build.assert_called_once()
+        assets.assert_not_called()
+        self.assertEqual(result.article.trace, result.trace)
+        self.assertTrue(
+            any(event.attempt_id == "springer:html:1" for event in result.trace)
+        )
         mocked_pdf.assert_not_called()
         self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(article.source, "springer_html")

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-import urllib.parse
 from collections.abc import Mapping
 from contextlib import nullcontext
 from time import monotonic, perf_counter
@@ -28,7 +27,7 @@ from ..http import (
 )
 from ..models.schema import AssetProfile
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
-from ..publisher_identity import normalize_doi, validate_extracted_identity
+from ..publisher_identity import validate_extracted_identity
 from ..quality.access_boundary import raise_for_paywall
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
@@ -36,16 +35,12 @@ from ..quality.html_availability import (
 from ..reason_codes import (
     ERROR,
     IDENTITY_MISMATCH,
-    NOT_SUPPORTED,
 )
 from ..runtime import RuntimeContext
 from ..tracing import (
     TraceEvent,
     merge_trace,
     trace_event,
-)
-from ..utils import (
-    choose_public_landing_page_url,
 )
 from . import _springer_dom
 from ._springer_attempt import (
@@ -262,25 +257,13 @@ def _fetch_html_response(
 
 def _prepare_html_attempt(
     self: SpringerClient,
-    doi: str,
+    normalized_doi: str,
     metadata: Mapping[str, Any],
     *,
+    landing_url: str,
     context: RuntimeContext,
     asset_profile: AssetProfile = "all",
 ) -> SpringerHtmlAttempt:
-    normalized_doi = normalize_doi(doi)
-    if not normalized_doi:
-        raise ProviderFailure(
-            NOT_SUPPORTED, "Springer direct HTML retrieval requires a DOI."
-        )
-
-    landing_url = (
-        choose_public_landing_page_url(
-            metadata.get("landing_page_url"),
-            f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}",
-        )
-        or f"https://doi.org/{urllib.parse.quote(normalized_doi, safe='')}"
-    )
     trace: list[TraceEvent] = []
     landing = self._fetch_html_landing(landing_url, context=context, trace=trace)
     response = landing.response

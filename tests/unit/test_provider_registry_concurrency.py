@@ -122,7 +122,6 @@ def test_fixed_catalog_conflicts_are_rejected(
         catalog = replace(catalog, domains=existing.catalog.domains)
     candidate = replace(
         existing,
-        implementation="example:bundle",
         catalog=replace(catalog, sources=sources),
     )
 
@@ -135,7 +134,6 @@ def test_fixed_catalog_rejects_duplicate_sources_within_bundle() -> None:
 
     candidate = replace(
         existing,
-        implementation="example:bundle",
         catalog=replace(
             existing.catalog,
             name="duplicate_sources",

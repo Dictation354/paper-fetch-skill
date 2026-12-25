@@ -944,6 +944,18 @@ class CopernicusClient(ProviderClient):
     ):
         del context
         content = raw_payload.content
+        route = normalize_text(content.route_kind).lower()
+        if route == "xml":
+            return xml_article_from_payload(
+                metadata,
+                raw_payload,
+                source="copernicus_xml",
+                provider_label="Copernicus",
+                empty_warning="Copernicus XML retrieval did not produce usable Markdown.",
+                downloaded_assets=downloaded_assets,
+                asset_failures=asset_failures,
+            )
+
         merged_metadata = content.merged_metadata
         article_metadata = dict(
             merged_metadata if isinstance(merged_metadata, Mapping) else metadata
@@ -951,7 +963,6 @@ class CopernicusClient(ProviderClient):
         doi = normalize_doi(
             str(article_metadata.get("doi") or metadata.get("doi") or "")
         )
-        route = normalize_text(content.route_kind).lower()
         trace = list(
             raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
         )
@@ -964,19 +975,6 @@ class CopernicusClient(ProviderClient):
         source: SourceKind = "copernicus_xml"
         if route == PDF_FALLBACK:
             source = "copernicus_pdf"
-
-        if route == "xml":
-            return xml_article_from_payload(
-                content,
-                article_metadata,
-                doi=doi,
-                source=source,
-                trace=trace,
-                warnings=warnings,
-                empty_warning="Copernicus XML retrieval did not produce usable Markdown.",
-                downloaded_assets=downloaded_assets,
-                asset_failures=asset_failures,
-            )
 
         markdown_text = str(content.markdown_text or "")
         if not markdown_text:

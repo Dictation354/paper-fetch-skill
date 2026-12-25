@@ -159,7 +159,6 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         )
         self._min_width = min_width
         self._min_height = min_height
-        self._active_image_fetch_budget: _ImageFetchBudget | None = None
 
     def __call__(
         self, image_url: str, _asset: Mapping[str, Any]
@@ -175,50 +174,36 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             return None
 
         budget = _ImageFetchBudget()
-        self._sync_context_cookies()
-        self._warm_seed_urls(
-            force=False,
-            timeout_ms=budget.timeout_ms(_IMAGE_DOCUMENT_SEED_WARM_TIMEOUT_MS),
-            max_urls=1,
-        )
-        previous_budget: _ImageFetchBudget | None = self._active_image_fetch_budget
-        self._active_image_fetch_budget = budget
-        try:
-            for attempt in range(_IMAGE_DOCUMENT_MAX_ATTEMPTS):
-                if budget.exhausted():
-                    self._record_failure(
-                        normalized_url, reason="image_fetch_budget_exhausted"
-                    )
-                    return None
-                result = self._fetch_with_page(
-                    normalized_url,
-                    allow_small_formula=bool(
-                        policy.small_formula_images and _asset.get("kind") == "formula"
-                    ),
-                    require_target_match=bool(
-                        policy.target_match_kinds
-                        and (
-                            "*" in policy.target_match_kinds
-                            or _asset.get("kind", "") in policy.target_match_kinds
-                        )
-                    ),
+        for attempt in range(_IMAGE_DOCUMENT_MAX_ATTEMPTS):
+            self._sync_context_cookies()
+            self._warm_seed_urls(
+                force=attempt > 0,
+                timeout_ms=budget.timeout_ms(_IMAGE_DOCUMENT_SEED_WARM_TIMEOUT_MS),
+                max_urls=1,
+            )
+            if budget.exhausted():
+                self._record_failure(
+                    normalized_url, reason="image_fetch_budget_exhausted"
                 )
-                if result is not None:
-                    return result
-                if attempt == 0:
-                    self._sync_context_cookies()
-                    self._warm_seed_urls(
-                        force=True,
-                        timeout_ms=budget.timeout_ms(
-                            _IMAGE_DOCUMENT_SEED_WARM_TIMEOUT_MS
-                        ),
-                        max_urls=1,
+                return None
+            result = self._fetch_with_page(
+                page,
+                normalized_url,
+                budget=budget,
+                allow_small_formula=bool(
+                    policy.small_formula_images and _asset.get("kind") == "formula"
+                ),
+                require_target_match=bool(
+                    policy.target_match_kinds
+                    and (
+                        "*" in policy.target_match_kinds
+                        or _asset.get("kind", "") in policy.target_match_kinds
                     )
-                    continue
-                break
-            return None
-        finally:
-            self._active_image_fetch_budget = previous_budget
+                ),
+            )
+            if result is not None:
+                return result
+        return None
 
     def _record_response_failure(
         self,
@@ -254,14 +239,12 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             canvas_error=normalize_text(canvas_error),
         )
 
-    def _active_budget(self) -> _ImageFetchBudget:
-        budget = self._active_image_fetch_budget
-        return budget if budget is not None else _ImageFetchBudget()
-
     def _fetch_with_page(
         self,
+        page: Any,
         image_url: str,
         *,
+        budget: _ImageFetchBudget,
         allow_small_formula: bool = False,
         require_target_match: bool = False,
     ) -> dict[str, Any] | None:
@@ -274,106 +257,94 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         commit_image_navigation = (
             wait_for_image_before_body or policy.image_navigation == "commit"
         )
-        budget = self._active_budget()
-        previous_budget: _ImageFetchBudget | None = self._active_image_fetch_budget
-        self._active_image_fetch_budget = budget
-        page = self._page
-        try:
-            if page is None:
-                return None
 
-            def article():
-                return self._payload_from_warmed_article_image(
-                    page,
-                    image_url,
-                    budget=budget,
-                    allow_small_formula=allow_small_formula,
-                    require_target_match=require_target_match,
-                )
-
-            def fetch():
-                return self._payload_from_page_fetch_url(page, image_url)
-
-            def request():
-                return self._payload_from_context_request(image_url)
-
-            payload = (
-                policy.load_image(request, article, fetch)
-                if policy.load_image
-                else article() or fetch() or request()
-            )
-            if payload is not None:
-                return payload
-
-            shared_session = self._shared_page_session
-            if shared_session is not None and shared_session.preserve_seed_page:
-                return None
-
-            navigation_response = None
-            try:
-                timeout_ms = budget.timeout_ms(_IMAGE_DOCUMENT_NAVIGATION_TIMEOUT_MS)
-                if timeout_ms <= 0:
-                    return None
-                navigation_response = navigate_page(
-                    page,
-                    image_url,
-                    wait_until="commit"
-                    if commit_image_navigation
-                    else "domcontentloaded",
-                    timeout=timeout_ms,
-                    mode="image",
-                )
-            except Exception:
-                navigation_response = None
-
-            image_info = None
-            if wait_for_image_before_body:
-                image_info = self._wait_for_primary_image(
-                    page,
-                    image_url,
-                    budget=budget,
-                    allow_small_formula=allow_small_formula,
-                    require_target_match=require_target_match,
-                )
-                if image_info is None:
-                    return None
-
-            direct_payload = self._payload_from_navigation_response(
-                navigation_response, fallback_url=image_url
-            )
-            if direct_payload is not None:
-                return direct_payload
-
-            if not wait_for_image_before_body:
-                image_info = self._wait_for_primary_image(
-                    page,
-                    image_url,
-                    budget=budget,
-                    require_target_match=require_target_match,
-                )
-            if image_info is None:
-                return None
-
-            return self._payload_from_page_fetch(
+        def article():
+            return self._payload_from_warmed_article_image(
                 page,
-                image_info,
+                image_url,
                 budget=budget,
                 allow_small_formula=allow_small_formula,
                 require_target_match=require_target_match,
             )
-        finally:
-            self._active_image_fetch_budget = previous_budget
+
+        def fetch():
+            return self._payload_from_page_fetch_url(page, image_url, budget=budget)
+
+        def request():
+            return self._payload_from_context_request(image_url, budget=budget)
+
+        payload = (
+            policy.load_image(request, article, fetch)
+            if policy.load_image
+            else article() or fetch() or request()
+        )
+        if payload is not None:
+            return payload
+
+        shared_session = self._shared_page_session
+        if shared_session is not None and shared_session.preserve_seed_page:
+            return None
+
+        navigation_response = None
+        try:
+            timeout_ms = budget.timeout_ms(_IMAGE_DOCUMENT_NAVIGATION_TIMEOUT_MS)
+            if timeout_ms <= 0:
+                return None
+            navigation_response = navigate_page(
+                page,
+                image_url,
+                wait_until="commit" if commit_image_navigation else "domcontentloaded",
+                timeout=timeout_ms,
+                mode="image",
+            )
+        except Exception:
+            navigation_response = None
+
+        image_info = None
+        if wait_for_image_before_body:
+            image_info = self._wait_for_primary_image(
+                page,
+                image_url,
+                budget=budget,
+                allow_small_formula=allow_small_formula,
+                require_target_match=require_target_match,
+            )
+            if image_info is None:
+                return None
+
+        direct_payload = self._payload_from_navigation_response(
+            navigation_response, fallback_url=image_url
+        )
+        if direct_payload is not None:
+            return direct_payload
+
+        if not wait_for_image_before_body:
+            image_info = self._wait_for_primary_image(
+                page,
+                image_url,
+                budget=budget,
+                require_target_match=require_target_match,
+            )
+        if image_info is None:
+            return None
+
+        return self._payload_from_page_fetch(
+            page,
+            image_info,
+            budget=budget,
+            allow_small_formula=allow_small_formula,
+            require_target_match=require_target_match,
+        )
 
     def _payload_from_warmed_article_image(
         self,
         page: Any,
         image_url: str,
         *,
-        budget: _ImageFetchBudget | None = None,
+        budget: _ImageFetchBudget,
         allow_small_formula: bool = False,
         require_target_match: bool = False,
     ) -> dict[str, Any] | None:
-        budget = budget or self._active_budget()
         image_src = normalize_text(str(image_url or ""))
         if not image_src:
             return None
@@ -413,15 +384,14 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             if fetched_payload is not None:
                 return fetched_payload
             try:
-                page.wait_for_timeout(min(500, budget.timeout_ms(500)))
+                page.wait_for_timeout(budget.timeout_ms(500))
             except Exception:
                 return None
         return None
 
     def _payload_from_context_request(
-        self, image_url: str, *, budget: _ImageFetchBudget | None = None
+        self, image_url: str, *, budget: _ImageFetchBudget
     ) -> dict[str, Any] | None:
-        budget = budget or self._active_budget()
         if self._context is None:
             return None
         timeout_ms = budget.timeout_ms(_IMAGE_DOCUMENT_NAVIGATION_TIMEOUT_MS)
@@ -515,15 +485,11 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         page: Any,
         image_url: str,
         *,
-        budget: _ImageFetchBudget | None = None,
+        budget: _ImageFetchBudget,
         allow_small_formula: bool = False,
         require_target_match: bool = False,
     ) -> dict[str, Any] | None:
-        deadline = (
-            budget.loop_deadline(15.0)
-            if budget is not None
-            else time.monotonic() + 15.0
-        )
+        deadline = budget.loop_deadline(15.0)
         last_info: Mapping[str, Any] | None = None
         while time.monotonic() < deadline:
             try:
@@ -602,7 +568,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 )
                 return None
             try:
-                timeout_ms = 500 if budget is None else min(500, budget.timeout_ms(500))
+                timeout_ms = budget.timeout_ms(500)
                 page.wait_for_timeout(timeout_ms)
             except Exception:
                 break
@@ -625,17 +591,12 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         image_url: str,
         *,
         dimensions: Mapping[str, Any] | None = None,
-        budget: _ImageFetchBudget | None = None,
+        budget: _ImageFetchBudget,
     ) -> dict[str, Any] | None:
         image_src = normalize_text(str(image_url or ""))
         if not image_src:
             return None
-        budget = budget or self._active_budget()
-        timeout_ms = (
-            budget.timeout_ms(_IMAGE_DOCUMENT_FETCH_TIMEOUT_MS)
-            if budget is not None
-            else _IMAGE_DOCUMENT_FETCH_TIMEOUT_MS
-        )
+        timeout_ms = budget.timeout_ms(_IMAGE_DOCUMENT_FETCH_TIMEOUT_MS)
         if timeout_ms <= 0:
             return None
         try:
@@ -765,11 +726,10 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         page: Any,
         image_info: Mapping[str, Any],
         *,
-        budget: _ImageFetchBudget | None = None,
+        budget: _ImageFetchBudget,
         allow_small_formula: bool = False,
         require_target_match: bool = False,
     ) -> dict[str, Any] | None:
-        budget = budget or self._active_budget()
         payload = self._payload_from_page_fetch_url(
             page,
             normalize_text(str(image_info.get("src") or "")),

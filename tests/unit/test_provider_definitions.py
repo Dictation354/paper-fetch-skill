@@ -16,7 +16,6 @@ from paper_fetch.providers.registry import FailedProviderClient, build_clients
         ("status_order", "status_order conflict"),
         ("domains", "domain conflict"),
         ("sources", "source conflict"),
-        ("implementation", "implementation conflict"),
         ("rules_aliases", "alias/profile conflict"),
         ("noise_profile", "alias/profile conflict"),
     ],
@@ -37,12 +36,12 @@ def test_definition_conflicts_fail_before_runtime_loading(field, message):
         validate_provider_definitions((first, second))
 
 
-def test_definition_rejects_malformed_implementation_and_duplicate_source():
+def test_definition_rejects_invalid_module_name_and_duplicate_source():
     definition = PROVIDER_DEFINITIONS["wiley"]
     for candidate, message in [
         (
-            replace(definition, implementation="bad reference"),
-            "implementation reference",
+            replace(definition, catalog=replace(definition.catalog, name="bad.name")),
+            "Python identifier",
         ),
         (
             replace(

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from dataclasses import replace
 from itertools import groupby, pairwise
 from pathlib import Path
@@ -36,13 +36,10 @@ from ._article_markdown_elsevier_tables import (
     should_render_elsevier_table_entry,
 )
 from ._elsevier_objects import (
-    build_elsevier_object_index,
-    elsevier_formula_locators,
     resolve_elsevier_formula_locator,
 )
 from ._elsevier_xml_rules import (
     ELSEVIER_ELEMENT_HANDLERS,
-    ELSEVIER_IMAGE_ASSET_TYPES,
     combine_elsevier_section_title,
     infer_elsevier_asset_group_key,
 )
@@ -612,7 +609,7 @@ def _render_elsevier_block(
 def build_elsevier_asset_lookup(
     assets: list[dict[str, Any]],
     *,
-    asset_types: set[str],
+    asset_types: Set[str],
 ) -> dict[str, dict[str, Any]]:
     lookup: dict[str, dict[str, Any]] = {}
     for asset in assets:
@@ -631,19 +628,15 @@ def build_elsevier_asset_lookup(
 
 
 def elsevier_formula_asset_lookup(
-    root: ET.Element,
-    assets: list[dict[str, Any]],
+    formula_locators: frozenset[str],
+    asset_lookup: dict[str, dict[str, Any]],
+    object_lookup: dict[str, dict[str, Any]],
     markdown_path: Path,
 ) -> dict[str, str]:
     """Resolve formula locators to local assets or official remote objects."""
 
-    asset_lookup = build_elsevier_asset_lookup(
-        assets,
-        asset_types=set(ELSEVIER_IMAGE_ASSET_TYPES),
-    )
-    object_lookup = build_elsevier_object_index(root)
     resolved: dict[str, str] = {}
-    for locator in elsevier_formula_locators(root):
+    for locator in formula_locators:
         asset = asset_lookup.get(locator)
         link = (
             str(asset["path"])
@@ -803,13 +796,10 @@ def elsevier_figure_registry(
     root: ET.Element,
     assets: list[dict[str, Any]],
     markdown_path: Path,
+    *,
+    image_assets: dict[str, dict[str, Any]],
+    formula_locator_keys: frozenset[str],
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
-    image_assets = build_elsevier_asset_lookup(
-        assets,
-        asset_types=set(ELSEVIER_IMAGE_ASSET_TYPES),
-    )
-    formula_locator_keys = elsevier_formula_locators(root)
-
     lookup: dict[str, dict[str, Any]] = {}
     entries: list[dict[str, Any]] = []
     used_asset_links: set[str] = set()
@@ -924,9 +914,12 @@ def elsevier_figure_registry(
 
 
 def elsevier_supplement_entries(
-    root: ET.Element, assets: list[dict[str, Any]], markdown_path: Path
+    root: ET.Element,
+    assets: list[dict[str, Any]],
+    markdown_path: Path,
+    *,
+    object_lookup: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    index = build_elsevier_object_index(root)
     appendix_components = {
         id(node)
         for appendix in root.iter()
@@ -963,7 +956,7 @@ def elsevier_supplement_entries(
             normalize_text(locator)
         )
         if not matched_asset and id(component) in appendix_components:
-            remote = index.get(locator) or {}
+            remote = object_lookup.get(locator) or {}
             url = remote.get("source_url")
             if url and url not in used_paths:
                 used_paths.add(url)

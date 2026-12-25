@@ -62,7 +62,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         provider="science",
                         user_agent="test-agent",
                         browser_context_seed={},
-                        browser_cookies=[],
                         active_seed_urls=[],
                         runtime_context=runtime_context,
                     )
@@ -679,7 +678,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 "browser_user_agent": "seed-agent",
                 "browser_final_url": "https://example.test/final",
             },
-            browser_cookies=[{"name": "sid", "value": "one"}],
             active_seed_urls=["https://example.test/article"],
         )
         image_fetcher = mock.Mock()
@@ -799,7 +797,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 "browser_user_agent": "Mozilla/5.0 Chrome/152.0",
                 "browser_final_url": "https://example.test/article",
             },
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
         download_assets = mock.Mock(return_value={"assets": [], "asset_failures": []})
@@ -847,7 +844,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             provider="science",
             user_agent="test-agent",
             browser_context_seed={"browser_final_url": "https://example.test/final"},
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
         body_started = threading.Event()
@@ -918,7 +914,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             provider="science",
             user_agent="test-agent",
             browser_context_seed={"browser_final_url": "https://example.test/final"},
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
         call_order: list[object] = []
@@ -987,7 +982,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             provider="science",
             user_agent="test-agent",
             browser_context_seed={"browser_final_url": "https://example.test/final"},
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
         main_thread_id = threading.get_ident()
@@ -1105,7 +1099,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             provider="ieee",
             user_agent="test-agent",
             browser_context_seed={},
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
 
@@ -1187,7 +1180,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             provider="annualreviews",
             user_agent="test-agent",
             browser_context_seed={},
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
         calls: list[dict[str, object]] = []
@@ -1405,8 +1397,23 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="pnas",
             user_agent="test-agent",
-            browser_context_seed={"browser_final_url": "https://example.test/article"},
-            browser_cookies=[],
+            browser_context_seed={
+                "browser_final_url": "https://example.test/article",
+                "browser_cookies": [
+                    {
+                        "name": "sid",
+                        "value": "old",
+                        "domain": "example.test",
+                        "path": "/",
+                    },
+                    {
+                        "name": "keep",
+                        "value": "unchanged",
+                        "domain": "example.test",
+                        "path": "/",
+                    },
+                ],
+            },
             active_seed_urls=["https://example.test/article"],
         )
         retry_body_result = {
@@ -1423,7 +1430,17 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         mocked_warm = mock.Mock(
             return_value=BrowserWarmResult(
-                seed={"browser_final_url": "https://example.test/refreshed"},
+                seed={
+                    "browser_final_url": "https://example.test/refreshed",
+                    "browser_cookies": [
+                        {
+                            "name": "sid",
+                            "value": "new",
+                            "domain": "example.test",
+                            "path": "/",
+                        }
+                    ],
+                },
                 changed=True,
                 accepted=True,
                 status=200,
@@ -1448,6 +1465,19 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         mocked_warm.assert_called_once()
         mocked_download_assets.assert_called_once()
+        retry_seed = mocked_download_assets.call_args.kwargs[
+            "options"
+        ].browser_context_seed
+        assert retry_seed["browser_cookies"] == [
+            {"name": "sid", "value": "new", "domain": "example.test", "path": "/"},
+            {
+                "name": "keep",
+                "value": "unchanged",
+                "domain": "example.test",
+                "path": "/",
+            },
+        ]
+        assert recovery.browser_context_seed["browser_cookies"][0]["value"] == "old"
         self.assertIs(mocked_download_assets.call_args.args[0], FIGURE_KIND)
         self.assertEqual(
             mocked_download_assets.call_args.kwargs["assets"], [failed_figure]
@@ -1507,7 +1537,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 "browser_final_url": "https://example.test/article",
                 "paper_fetch_html_fetcher": "direct_http",
             },
-            browser_cookies=[],
             active_seed_urls=["https://example.test/article"],
         )
         mocked_warm = mock.Mock(
@@ -1607,7 +1636,6 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
                 provider="wiley",
                 user_agent="test-agent",
                 browser_context_seed={},
-                browser_cookies=[],
                 active_seed_urls=[],
             )
             result = run_browser_asset_download_attempt(
@@ -1881,7 +1909,6 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
         provider="ieee",
         user_agent="test",
         browser_context_seed={},
-        browser_cookies=[],
         active_seed_urls=[],
     )
     image_fetcher = mock.Mock(requires_caller_thread=True)
@@ -2023,7 +2050,6 @@ def test_browser_supplement_failure_has_no_direct_fallback(provider, tmp_path):
         provider=provider,
         user_agent="test",
         browser_context_seed={},
-        browser_cookies=[],
         active_seed_urls=[],
     )
     result = run_browser_asset_download_attempt(

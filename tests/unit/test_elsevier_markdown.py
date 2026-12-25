@@ -71,7 +71,9 @@ class ElsevierMarkdownTests(unittest.TestCase):
                 )
                 resource.text = f"https://example.test/{style}.jpg"
 
-                references = elsevier_objects.extract_elsevier_object_references(root)
+                references = elsevier_objects.extract_elsevier_object_references(
+                    root, elsevier_objects.elsevier_formula_locators(root)
+                )
 
                 self.assertEqual(len(references), 1)
                 self.assertEqual(references[0]["asset_type"], "image")
@@ -1054,7 +1056,9 @@ def test_supplement_identity_survives_asset_order_and_article_rendering(tmp_path
         for ref, name in [("mmc1", "methods.docx"), ("mmc2", "data.pdf")]
     ]
     for ordered in (assets, assets[::-1]):
-        entries = elsevier_supplement_entries(root, ordered, tmp_path / "article.md")
+        entries = elsevier_supplement_entries(
+            root, ordered, tmp_path / "article.md", object_lookup={}
+        )
         assert [(e["heading"], e["link"], e["path"]) for e in entries] == [
             ("Supporting DOCX", "methods.docx", str(tmp_path / "methods.docx")),
             ("Supporting PDF", "data.pdf", str(tmp_path / "data.pdf")),
@@ -1082,6 +1086,7 @@ if __name__ == "__main__":
 
 def test_elsevier_download_diagnostics_survive_structure_and_article():
     from paper_fetch.providers._article_markdown_elsevier import (
+        build_elsevier_asset_lookup,
         elsevier_figure_registry,
         elsevier_supplement_entries,
         elsevier_table_registry,
@@ -1117,9 +1122,17 @@ def test_elsevier_download_diagnostics_survive_structure_and_article():
             ("supplementary", "mmc2"),
         ]
     ]
-    _, figures = elsevier_figure_registry(root, assets, Path("/tmp/article.md"))
+    _, figures = elsevier_figure_registry(
+        root,
+        assets,
+        Path("/tmp/article.md"),
+        image_assets=build_elsevier_asset_lookup(assets, asset_types={"image"}),
+        formula_locator_keys=frozenset(),
+    )
     _, tables = elsevier_table_registry(root, assets, Path("/tmp/article.md"))
-    supplements = elsevier_supplement_entries(root, assets, Path("/tmp/article.md"))
+    supplements = elsevier_supplement_entries(
+        root, assets, Path("/tmp/article.md"), object_lookup={}
+    )
     article = article_from_structure(
         source="elsevier_xml",
         metadata={"title": "Example"},

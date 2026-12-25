@@ -184,6 +184,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
         return client._prepare_html_attempt(
             GENERIC_EXTENDED_TABLE_DOI,
             metadata,
+            landing_url=GENERIC_EXTENDED_TABLE_LANDING_URL,
             context=RuntimeContext(env={}, transport=transport),
         )
 

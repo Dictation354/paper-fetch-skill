@@ -201,7 +201,7 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
         fetcher._warm_seed_urls = mock.Mock()
 
         def side_effect(
-            current_url: str, *, allow_small_formula=False, require_target_match=False
+            page, current_url: str, *, budget, allow_small_formula, require_target_match
         ):
             fetcher._record_failure(
                 current_url,

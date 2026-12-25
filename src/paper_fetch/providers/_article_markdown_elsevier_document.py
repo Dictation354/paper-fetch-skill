@@ -31,6 +31,7 @@ from ._article_markdown_common import (
     xml_local_name,
 )
 from ._article_markdown_elsevier import (
+    build_elsevier_asset_lookup,
     elsevier_figure_registry,
     elsevier_formula_asset_lookup,
     elsevier_supplement_entries,
@@ -38,8 +39,15 @@ from ._article_markdown_elsevier import (
     render_elsevier_blocks,
     render_elsevier_source_sections,
 )
+from ._elsevier_objects import (
+    build_elsevier_object_index,
+    elsevier_formula_locators,
+    extract_elsevier_object_references,
+    resolve_elsevier_formula_locator,
+)
 from ._elsevier_xml_rules import (
     ELSEVIER_DECLARATION_ELEMENTS,
+    ELSEVIER_IMAGE_ASSET_TYPES,
     format_elsevier_reference,
 )
 
@@ -427,8 +435,16 @@ def build_article_structure(
     formula_renders: list[FormulaRenderResult] = []
     body_node = first_descendant(root, "body")
     markdown_path = xml_path.with_suffix(".md")
-    formula_image_lookup = elsevier_formula_asset_lookup(root, assets, markdown_path)
-    from ._elsevier_objects import resolve_elsevier_formula_locator
+    formula_locators = elsevier_formula_locators(root)
+    object_lookup = build_elsevier_object_index(
+        extract_elsevier_object_references(root, formula_locators)
+    )
+    image_assets = build_elsevier_asset_lookup(
+        assets, asset_types=ELSEVIER_IMAGE_ASSET_TYPES
+    )
+    formula_image_lookup = elsevier_formula_asset_lookup(
+        formula_locators, image_assets, object_lookup, markdown_path
+    )
 
     for inline in iter_descendants(root, "inline-formula"):
         locator = resolve_elsevier_formula_locator(inline)
@@ -439,7 +455,11 @@ def build_article_structure(
             ET.SubElement(inline, "inline-graphic", href=formula_image_lookup[locator])
     table_lookup, table_entries = elsevier_table_registry(root, assets, markdown_path)
     figure_lookup, figure_entries = elsevier_figure_registry(
-        root, assets, markdown_path
+        root,
+        assets,
+        markdown_path,
+        image_assets=image_assets,
+        formula_locator_keys=formula_locators,
     )
     abstract_lines: list[str] = []
     abstract_sections: list[dict[str, Any]] = []
@@ -622,7 +642,7 @@ def build_article_structure(
         )
     )
     supplement_entries = elsevier_supplement_entries(
-        root, assets, xml_path.with_suffix(".md")
+        root, assets, markdown_path, object_lookup=object_lookup
     )
     references = extract_elsevier_references(root)
 

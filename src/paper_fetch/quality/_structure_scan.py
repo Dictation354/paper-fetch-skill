@@ -368,7 +368,6 @@ def scan_dom_structure(
             category = classify_html_paragraph(
                 node,
                 text,
-                title=title,
                 in_back_matter=scanner.state.in_back_matter,
                 in_front_matter=scanner.state.in_front_matter,
                 in_abstract=scanner.state.in_abstract,

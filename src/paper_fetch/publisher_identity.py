@@ -486,8 +486,8 @@ def validate_extracted_identity(
 ) -> IdentityValidationResult:
     """Compare independent response identity before related assets are fetched."""
 
-    observed_mapping = dict(observed or {})
-    evidence_mapping = dict(evidence or {})
+    observed_mapping = observed or {}
+    evidence_mapping = evidence or {}
     expected_doi = normalize_doi(_identity_value(expected, "doi")) or None
     observed_doi = (
         normalize_doi(

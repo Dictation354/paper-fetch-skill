@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from paper_fetch import runtime as runtime_module
+from paper_fetch.providers._registry import browser_page_policy
 from paper_fetch.providers.aip import AIP_BROWSER_PROFILE
 from paper_fetch.providers.browser_runtime.readiness import (
     wait_for_browser_html_readiness,
@@ -51,34 +52,34 @@ def test_reset_request_deadline_preserves_item_state_and_shared_transport(
 
 
 def test_provider_body_readiness_selectors_match_current_parser_containers() -> None:
-    assert readiness.atypon_body_ready_selectors("aip") == (
+    assert browser_page_policy("aip").body_selectors == (
         ".article-body .widget-ArticleFulltext",
         ".widget-ArticleFulltext",
         ".article-body",
     )
-    assert readiness.atypon_body_ready_selectors("science")[:3] == (
+    assert browser_page_policy("science").body_selectors[:3] == (
         "[data-extent='bodymatter']",
         "[property='articleBody']",
         "#bodymatter",
     )
-    assert readiness.atypon_body_ready_selectors("mdpi") == (
+    assert browser_page_policy("mdpi").body_selectors == (
         ".html-article-content",
         "#article-contents",
         ".prose-article",
     )
-    assert readiness.atypon_body_ready_selectors("royalsocietypublishing") == (
+    assert browser_page_policy("royalsocietypublishing").body_selectors == (
         ".widget-ArticleFulltext .article-body",
         ".widget-ArticleFulltext",
         ".article-body",
         ".article-content",
     )
-    assert readiness.atypon_body_ready_selectors("pnas") == (
+    assert browser_page_policy("pnas").body_selectors == (
         "#bodymatter [data-extent='bodymatter'][property='articleBody']",
         "#bodymatter [property='articleBody']",
         "#bodymatter [data-extent='bodymatter']",
         "#bodymatter",
     )
-    assert ".core-container" not in readiness.atypon_body_ready_selectors("pnas")
+    assert ".core-container" not in browser_page_policy("pnas").body_selectors
 
 
 def test_body_readiness_budget_includes_dom_evaluation_time(monkeypatch) -> None:

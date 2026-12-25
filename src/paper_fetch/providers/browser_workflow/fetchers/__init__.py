@@ -30,7 +30,6 @@ from .image import (
 from .memo import _MemoizedFigurePageFetcher, _MemoizedImageDocumentFetcher
 from .readiness import (
     BodyDomReadinessResult,
-    atypon_body_ready_selectors,
     wait_for_atypon_body_dom_ready,
 )
 
@@ -53,6 +52,5 @@ __all__ = [
     "_replace_runtime_shared_page_session",
     "_restore_runtime_shared_page_session",
     "_runtime_figure_page_session",
-    "atypon_body_ready_selectors",
     "wait_for_atypon_body_dom_ready",
 ]

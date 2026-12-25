@@ -8,7 +8,7 @@ from typing import Any
 from ..models.schema import Section, SourceKind
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
-from ..tracing import TraceEvent, download_event
+from ..tracing import TraceEvent, download_event, fulltext_event
 from ..utils import normalize_text
 from .base import (
     ProviderArtifacts,
@@ -107,13 +107,11 @@ def pdf_fallback_artifacts(
 
 
 def xml_article_from_payload(
-    content: ProviderContent,
-    article_metadata: dict[str, Any],
+    metadata: Mapping[str, Any],
+    raw_payload: RawFulltextPayload,
     *,
-    doi: str,
     source: SourceKind,
-    trace: list[TraceEvent],
-    warnings: list[str],
+    provider_label: str,
     empty_warning: str,
     downloaded_assets: list[Mapping[str, Any]] | None,
     asset_failures: list[Mapping[str, Any]] | None,
@@ -122,6 +120,19 @@ def xml_article_from_payload(
     """Assemble retained XML sections and extraction evidence without reparsing."""
     from ..extraction.html.assets import merge_extracted_and_downloaded_assets
     from ..models.builders import article_from_markdown, metadata_only_article
+
+    content = raw_payload.content
+    merged = content.merged_metadata
+    article_metadata = dict(merged if merged is not None else metadata)
+    doi = normalize_doi(str(article_metadata.get("doi") or metadata.get("doi") or ""))
+    trace = list(raw_payload.trace) or [
+        fulltext_event(raw_payload.provider, "ok", route="xml")
+    ]
+    warnings = list(raw_payload.warnings)
+    if asset_failures:
+        warnings.append(
+            f"{provider_label} related assets were only partially downloaded ({len(asset_failures)} failed)."
+        )
 
     markdown_text = str(content.markdown_text or "")
     if not markdown_text and content.body_sections is None:
@@ -153,7 +164,7 @@ def xml_article_from_payload(
     article = article_from_markdown(
         source=source,
         metadata=article_metadata,
-        doi=normalize_doi(str(article_metadata.get("doi") or doi)) or None,
+        doi=doi or None,
         markdown_text=markdown_text,
         body_sections=sections,
         quality_flags=diagnostics.get("quality_flags"),

@@ -149,7 +149,21 @@ def test_image_fetcher_records_browser_context_exception_diagnostic() -> None:
     assert failure["error_message"] == "browser context already active"
 
 
-def test_browser_image_fetcher_applies_budget_to_navigation_only() -> None:
+def test_image_budget_is_shared_by_both_attempts_and_reset_per_image():
+    fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
+        browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
+    )
+    fetcher._page = mock.Mock()
+    with mock.patch.object(fetcher, "_fetch_with_page", return_value=None) as fetch:
+        for name in ("one", "two"):
+            assert fetcher(f"https://example.test/{name}.png", {}) is None
+    first, retry, second, second_retry = [
+        call.kwargs["budget"] for call in fetch.call_args_list
+    ]
+    assert first is retry and second is second_retry and first is not second
+
+
+def test_browser_image_fetcher_limits_warmup_and_request_to_image_budget() -> None:
     image_url = "https://example.test/figure.png"
     seed_urls = ["https://example.test/article", "https://example.test/extra"]
 
@@ -397,7 +411,9 @@ def test_image_fetcher_does_not_navigate_shared_article_page_to_failed_asset() -
         mock.patch.object(fetcher, "_payload_from_page_fetch_url", return_value=None),
         mock.patch.object(fetcher, "_payload_from_context_request", return_value=None),
     ):
-        result = fetcher._fetch_with_page(image_url)
+        result = fetcher._fetch_with_page(
+            page, image_url, budget=image_fetchers._ImageFetchBudget()
+        )
 
     assert result is None
     page.goto.assert_not_called()
@@ -584,7 +600,12 @@ def test_small_formula_policy_reaches_readiness_and_canvas(size) -> None:
             fetcher, "_payload_from_navigation_response", return_value=None
         ),
     ):
-        result = fetcher._fetch_with_page(url, allow_small_formula=True)
+        result = fetcher._fetch_with_page(
+            page,
+            url,
+            budget=image_fetchers._ImageFetchBudget(),
+            allow_small_formula=True,
+        )
     assert result["dimensions"] == {"width": width, "height": height}
     assert page.goto.call_args.kwargs["wait_until"] == "commit"
     assert warm.call_args.kwargs["allow_small_formula"] is True
@@ -619,7 +640,9 @@ def test_small_formula_keeps_payload_validation(path, invalid, policy) -> None:
         ).decode(),
     }
     if path == "article":
-        result = fetcher._payload_from_warmed_article_image(page, url, **policy)
+        result = fetcher._payload_from_warmed_article_image(
+            page, url, budget=image_fetchers._ImageFetchBudget(), **policy
+        )
     else:
         result = fetcher._payload_from_loaded_image(page, {"src": url}, **policy)
     assert result is None
@@ -659,7 +682,10 @@ def test_small_formula_rejects_unready_or_missing_target(
     with mock.patch.object(fetcher, "_payload_from_page_fetch_url", return_value=None):
         if path == "article":
             result = fetcher._payload_from_warmed_article_image(
-                page, url, allow_small_formula=True
+                page,
+                url,
+                budget=image_fetchers._ImageFetchBudget(),
+                allow_small_formula=True,
             )
         elif path == "canvas":
             result = fetcher._payload_from_loaded_image(
@@ -667,7 +693,10 @@ def test_small_formula_rejects_unready_or_missing_target(
             )
         else:
             result = fetcher._wait_for_primary_image(
-                page, url, allow_small_formula=True
+                page,
+                url,
+                budget=image_fetchers._ImageFetchBudget(),
+                allow_small_formula=True,
             )
     assert result is None
     if path == "article" and not found:
@@ -738,7 +767,6 @@ def test_formula_navigation_policy_is_per_call(provider, tmp_path) -> None:
                 assert readiness.call_args.kwargs["allow_small_formula"] is False
                 assert readiness.call_args.kwargs["require_target_match"] is True
                 assert (fetcher._min_width, fetcher._min_height) == (80, 80)
-            assert fetcher._active_image_fetch_budget is None
 
 
 @pytest.mark.parametrize("ready", [False, True])
@@ -785,7 +813,9 @@ def test_formula_navigation_requires_readiness_and_valid_response(
         mock.patch.object(response, "body", wraps=response.body) as response_body,
     ):
         result = fetcher._fetch_with_page(
+            page,
             url,
+            budget=image_fetchers._ImageFetchBudget(),
             allow_small_formula=not figure,
             require_target_match=figure,
         )
@@ -842,7 +872,12 @@ def test_wiley_figure_target_match_recovery_order(recovery) -> None:
             return_value=payload if recovery == "request" else None,
         ) as request,
     ):
-        result = fetcher._fetch_with_page(url, require_target_match=True)
+        result = fetcher._fetch_with_page(
+            page,
+            url,
+            budget=image_fetchers._ImageFetchBudget(),
+            require_target_match=True,
+        )
     assert result["body"] == body
     assert fetch.call_count == (
         0 if recovery == "article" else 2 if recovery == "canvas" else 1
@@ -1008,7 +1043,12 @@ def test_pnas_requests_original_bytes_before_page_image_recovery(tmp_path, recov
             if recovery == "navigation"
             else None
         )
-        result = fetcher._fetch_with_page(url, require_target_match=True)
+        result = fetcher._fetch_with_page(
+            page,
+            url,
+            budget=image_fetchers._ImageFetchBudget(),
+            require_target_match=True,
+        )
     assert (result is not None) == (recovery != "failed")
     if result:
         assert result["body"] == body

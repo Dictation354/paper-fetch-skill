@@ -116,7 +116,6 @@ def test_iop_completes_four_way_http_before_serial_browser_recovery(tmp_path, mo
             provider="iop",
             user_agent="test",
             browser_context_seed={},
-            browser_cookies=[],
             active_seed_urls=[],
             runtime_context=context,
         )
@@ -223,7 +222,6 @@ def test_iop_scheduler_respects_budget_and_route_caps(tmp_path, max_files):
                 provider="iop",
                 user_agent="test",
                 browser_context_seed={},
-                browser_cookies=[],
                 active_seed_urls=[],
                 runtime_context=context,
             ),

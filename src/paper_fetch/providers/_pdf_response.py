@@ -277,9 +277,7 @@ def _refetch_pdf_with_browser_request(
             if request.deadline_monotonic is not None
             else int(request.timeout_seconds * 1000)
         )
-        response = context_get(
-            page.context, normalized_final, timeout=timeout_ms, page=page
-        )
+        response = context_get(page.context, normalized_final, timeout=timeout_ms)
         normalized_final = (
             normalize_text(str(getattr(response, "url", "") or "")) or normalized_final
         )

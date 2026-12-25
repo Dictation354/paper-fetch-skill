@@ -18,7 +18,7 @@ from paper_fetch.providers import _acs_html
 from paper_fetch.providers._atypon_browser_workflow_profiles import (
     publisher_profile,
 )
-from paper_fetch.providers._registry import provider_bundle
+from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
@@ -28,9 +28,6 @@ from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
 )
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
-from paper_fetch.providers.browser_workflow.fetchers.readiness import (
-    atypon_body_ready_selectors,
-)
 
 ACS_SAMPLE_DOI = "10.1021/acsomega.4c03987"
 ACS_SAMPLE_LANDING = f"https://pubs.acs.org/doi/{ACS_SAMPLE_DOI}"
@@ -139,7 +136,7 @@ def test_acs_profile_exposes_provider_owned_hooks_for_article_html_pdf_fallback_
 
 
 def test_acs_silverchair_browser_waits_for_article_body() -> None:
-    assert atypon_body_ready_selectors("acs") == (
+    assert browser_page_policy("acs").body_selectors == (
         ".article-body",
         ".widget-ArticleFulltext",
     )

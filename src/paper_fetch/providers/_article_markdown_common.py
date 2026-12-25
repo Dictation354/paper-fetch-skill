@@ -75,7 +75,7 @@ def _normalize_xml_character_data(value: str | None) -> str:
     return escape_markdown_text(re.sub(r"[ \t\r\n]+", " ", value or ""))
 
 
-def _render_xml_tail(child: ET.Element, next_child: ET.Element | None) -> str:
+def _render_xml_tail(child: ET.Element) -> str:
     tail = child.tail or ""
     wrapped_url = _wrapped_xml_url(child)
     if wrapped_url:
@@ -223,7 +223,7 @@ def render_inline_text(
             next_child = children[index + 1] if index + 1 < len(children) else None
             if not isinstance(child.tag, str):
                 if child.tail:
-                    parts.append(_render_xml_tail(child, next_child))
+                    parts.append(_render_xml_tail(child))
                 continue
 
             local_name = xml_local_name(child.tag)
@@ -266,11 +266,11 @@ def render_inline_text(
             if child.get("data-paper-fetch-markdown") is not None:
                 parts.append(child.text or "")
                 if child.tail:
-                    parts.append(_render_xml_tail(child, next_child))
+                    parts.append(_render_xml_tail(child))
                 continue
             if local_name in skip_names:
                 if child.tail:
-                    parts.append(_render_xml_tail(child, next_child))
+                    parts.append(_render_xml_tail(child))
                 continue
             if local_name == "math":
                 formula_result = render_mathml_formula_result(
@@ -375,7 +375,7 @@ def render_inline_text(
                 visit(child)
 
             if child.tail:
-                tail = _render_xml_tail(child, next_child)
+                tail = _render_xml_tail(child)
                 if tail.lstrip().startswith("."):
                     if local_name == "etal":
                         tail = tail.lstrip()

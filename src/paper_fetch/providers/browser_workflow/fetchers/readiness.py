@@ -93,10 +93,6 @@ def body_ready_script(probe: str) -> str:
     return _BODY_READY_SCRIPT.replace("/* provider probe */", probe)
 
 
-def atypon_body_ready_selectors(provider: str | None) -> tuple[str, ...]:
-    return browser_page_policy(normalize_text(provider).lower()).body_selectors
-
-
 def _coerce_readiness_payload(
     payload: Any,
     *,
@@ -261,7 +257,6 @@ def wait_for_atypon_body_dom_ready(
 
 __all__ = [
     "BodyDomReadinessResult",
-    "atypon_body_ready_selectors",
     "body_ready_script",
     "wait_for_atypon_body_dom_ready",
 ]

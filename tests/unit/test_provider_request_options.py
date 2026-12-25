@@ -819,7 +819,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         result = fetcher._payload_from_page_fetch_url(
-            page, "https://example.test/cdn/figure.jpg"
+            page,
+            "https://example.test/cdn/figure.jpg",
+            budget=image_fetcher._ImageFetchBudget(),
         )
 
         self.assertIsNone(result)
@@ -873,7 +875,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         result = fetcher._wait_for_primary_image(
-            page, "https://example.test/cdn/figure.jpg"
+            page,
+            "https://example.test/cdn/figure.jpg",
+            budget=image_fetcher._ImageFetchBudget(),
         )
 
         self.assertIsNone(result)
@@ -894,10 +898,12 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         with mock.patch.object(
-            image_fetcher.time, "monotonic", side_effect=[0.0, 16.0]
+            image_fetcher.time, "monotonic", side_effect=[0.0, 0.0, 0.0, 16.0]
         ):
             result = fetcher._wait_for_primary_image(
-                page, "https://example.test/cdn/figure.jpg"
+                page,
+                "https://example.test/cdn/figure.jpg",
+                budget=image_fetcher._ImageFetchBudget(),
             )
 
         self.assertIsNone(result)
@@ -924,7 +930,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             seed_urls_getter=lambda: [],
         )
 
-        result = fetcher._payload_from_page_fetch_url(page, image_url)
+        result = fetcher._payload_from_page_fetch_url(
+            page, image_url, budget=image_fetcher._ImageFetchBudget()
+        )
 
         self.assertIsNone(result)
         self.assertEqual(len(page.evaluate_calls), 1)
@@ -968,7 +976,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 side_effect=AssertionError("page fetch should not run"),
             ),
         ):
-            result = fetcher._fetch_with_page(image_url)
+            result = fetcher._fetch_with_page(
+                page, image_url, budget=image_fetcher._ImageFetchBudget()
+            )
 
         self.assertIsNotNone(result)
         assert result is not None
@@ -1017,13 +1027,16 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                 return_value=direct_payload,
             ) as mocked_direct,
         ):
-            result = fetcher._fetch_with_page(image_url)
+            result = fetcher._fetch_with_page(
+                page, image_url, budget=image_fetcher._ImageFetchBudget()
+            )
 
         self.assertIsNotNone(result)
         assert result is not None
         self.assertEqual(result, direct_payload)
-        mocked_page_fetch.assert_called_once_with(page, image_url)
-        mocked_direct.assert_called_once_with(image_url)
+        budget = mocked_page_fetch.call_args.kwargs["budget"]
+        mocked_page_fetch.assert_called_once_with(page, image_url, budget=budget)
+        mocked_direct.assert_called_once_with(image_url, budget=budget)
         self.assertEqual(fetcher.failure_for(image_url), None)
 
     def test_browser_image_fetcher_fetches_unloaded_article_target_from_page_context(
@@ -1057,7 +1070,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             seed_urls_getter=lambda: [],
         )
 
-        result = fetcher._payload_from_warmed_article_image(page, image_url)
+        result = fetcher._payload_from_warmed_article_image(
+            page, image_url, budget=image_fetcher._ImageFetchBudget()
+        )
 
         self.assertIsNotNone(result)
         assert result is not None
@@ -1097,7 +1112,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
             seed_urls_getter=lambda: [],
         )
 
-        result = fetcher._payload_from_warmed_article_image(page, image_url)
+        result = fetcher._payload_from_warmed_article_image(
+            page, image_url, budget=image_fetcher._ImageFetchBudget()
+        )
 
         self.assertIsNone(result)
         self.assertEqual(len(page.evaluate_calls), 2)
@@ -1139,7 +1156,9 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
         result = fetcher._payload_from_page_fetch(
-            page, {"src": image_url, "width": 500, "height": 198}
+            page,
+            {"src": image_url, "width": 500, "height": 198},
+            budget=image_fetcher._ImageFetchBudget(),
         )
 
         self.assertIsNotNone(result)
@@ -1308,7 +1327,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         fetcher._sync_context_cookies = mock.Mock()
         fetcher._warm_seed_urls = mock.Mock()
         fetcher._fetch_with_page = mock.Mock(
-            side_effect=lambda current_url, *, allow_small_formula=False, require_target_match=False: (
+            side_effect=lambda page, current_url, *, budget, allow_small_formula, require_target_match: (
                 fetcher._record_failure(
                     current_url,
                     status=403,
