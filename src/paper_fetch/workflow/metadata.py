@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from contextvars import copy_context
 from dataclasses import replace
 from time import perf_counter
@@ -11,6 +12,10 @@ from typing import Any, cast
 
 from ..http import PDF_MIME_TYPE, RequestFailure
 from ..metadata.types import ProviderMetadata, merge_primary_secondary_metadata
+from ..provider_catalog import (
+    provider_metadata_probe_short_circuit,
+    provider_supports_metadata_api_probe,
+)
 from ..providers.base import ProviderFailure, map_request_failure
 from ..providers.protocols import MetadataProvider
 from ..rsc_url import is_rsc_journal_url
@@ -182,30 +187,49 @@ def fetch_metadata_for_resolved_query(
                 events_for_failure("metadata", candidate_provider, failure),
             )
 
-    if resolved.doi and (
-        isinstance(crossref_client, MetadataProvider) or initial_probe_candidates
-    ):
-        max_workers = 1 + len(initial_probe_candidates)
-        with ThreadPoolExecutor(max_workers=max(1, max_workers)) as executor:
-            crossref_future = (
-                executor.submit(copy_context().run, fetch_crossref_metadata)
-                if isinstance(crossref_client, MetadataProvider)
-                else None
+    if resolved.doi:
+        use_crossref = isinstance(crossref_client, MetadataProvider)
+        blocking = [
+            c.provider
+            for c in initial_probe_candidates
+            if provider_supports_metadata_api_probe(c.provider)
+            and provider_metadata_probe_short_circuit(c.provider) is None
+            and isinstance(clients.get(c.provider), MetadataProvider)
+        ]
+        workers = len(blocking) + int(use_crossref)
+        with (
+            ThreadPoolExecutor(max_workers=workers)
+            if workers > 1
+            else nullcontext() as executor
+        ):
+            futures = (
+                {
+                    name: executor.submit(copy_context().run, run_probe, name)
+                    for name in blocking
+                }
+                if executor
+                else {}
             )
-            probe_futures = {
-                candidate.provider: executor.submit(
-                    copy_context().run, run_probe, candidate.provider
-                )
-                for candidate in initial_probe_candidates
-            }
-            if crossref_future is not None:
+            if use_crossref:
                 try:
-                    crossref_result = crossref_future.result()
+                    crossref_result = fetch_crossref_metadata()
                 except ProviderFailure as exc:
                     crossref_failure = exc
-            for candidate_provider, future in probe_futures.items():
-                initial_probe, failure_event = future.result()
-                initial_probe_results[candidate_provider] = initial_probe
+            for candidate in initial_probe_candidates:
+                name = candidate.provider
+                if name in futures:
+                    probe, failure_event = futures[name].result()
+                elif (
+                    name in blocking
+                    or provider_metadata_probe_short_circuit(name) is not None
+                ):
+                    probe, failure_event = run_probe(name)
+                else:
+                    probe, failure_event = (
+                        RouteProbeResult(provider=name, state="unknown"),
+                        None,
+                    )
+                initial_probe_results[name] = probe
                 if failure_event is not None:
                     events.append(failure_event)
 
@@ -242,14 +266,14 @@ def fetch_metadata_for_resolved_query(
             strategy=strategy,
         ):
             candidate_provider = candidate.provider
-            probe = initial_probe_results.get(candidate_provider)
-            if probe is None:
-                probe, failure_event = run_probe(candidate_provider)
+            probe_result = initial_probe_results.get(candidate_provider)
+            if probe_result is None:
+                probe_result, failure_event = run_probe(candidate_provider)
                 if failure_event is not None:
                     events.append(failure_event)
-            probes.append(probe)
-            events.append(route_event(f"probe_{candidate_provider}", probe.state))
-            if probe.state == "positive":
+            probes.append(probe_result)
+            events.append(route_event(f"probe_{candidate_provider}", probe_result.state))
+            if probe_result.state == "positive":
                 break
 
     selected_probe = select_route_probe(probes)

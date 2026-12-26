@@ -6,7 +6,6 @@ import json
 import os
 import tempfile
 from collections.abc import Mapping
-from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -17,7 +16,6 @@ from ...config import (
     resolve_user_data_dir,
 )
 from ...utils import normalize_text, sanitize_filename
-from .types import BrowserRuntimeConfig
 
 
 def backend_profile_dir(root: Path, backend: str) -> Path:
@@ -54,24 +52,6 @@ def configured_profile_dir(
         )
         if value
         else None
-    )
-
-
-def runtime_with_default_profile(
-    runtime: BrowserRuntimeConfig,
-    *,
-    env: Mapping[str, str],
-    provider: str,
-) -> BrowserRuntimeConfig:
-    if runtime.profile_dir is not None or runtime.user_data_dir is not None:
-        return runtime
-    return replace(
-        runtime,
-        user_data_dir=default_provider_user_data_dir(
-            env,
-            provider=provider,
-            backend=runtime.backend,
-        ),
     )
 
 

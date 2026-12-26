@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Literal
 
@@ -64,7 +66,7 @@ def _record(
     )
 
 
-def _iter_manifest_records() -> list[FixtureRecord]:
+def _iter_manifest_records(source_digest: Callable[[Path], str]) -> list[FixtureRecord]:
     manifest = golden_criteria_manifest()
     records: list[FixtureRecord] = []
     for sample_id, sample in manifest["samples"].items():
@@ -125,11 +127,7 @@ def _iter_manifest_records() -> list[FixtureRecord]:
                         ),
                         None,
                     )
-                    if (
-                        record is None
-                        or hashlib.sha256(path.read_bytes()).hexdigest()
-                        != record["sha256"]
-                    ):
+                    if record is None or source_digest(path) != record["sha256"]:
                         raise ValueError(
                             f"Unproven synthetic origin override: {fixture_path}"
                         )
@@ -159,9 +157,13 @@ def fixture_catalog() -> dict[str, FixtureRecord]:
 def build_fixture_catalog() -> dict[str, FixtureRecord]:
     from tests.support.fixture_provenance import rejected_source_hashes
 
+    @cache
+    def source_digest(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
     rejected = rejected_source_hashes()
     catalog: dict[str, FixtureRecord] = {}
-    for record in _iter_manifest_records():
+    for record in _iter_manifest_records(source_digest):
         existing = catalog.get(record.fixture_path)
         if existing and existing.origin_kind != record.origin_kind:
             raise ValueError(f"Conflicting asset origins: {record.fixture_path}")
@@ -170,7 +172,7 @@ def build_fixture_catalog() -> dict[str, FixtureRecord]:
             and record.absolute_path.suffix in {".html", ".xml", ".md"}
             and record.absolute_path.is_file()
         ):
-            digest = hashlib.sha256(record.absolute_path.read_bytes()).hexdigest()
+            digest = source_digest(record.absolute_path)
             if digest in rejected:
                 raise ValueError(
                     f"Disproven real source ({rejected[digest]}): {record.fixture_path}"

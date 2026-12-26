@@ -94,7 +94,6 @@ def fetch_paper(
                     article,
                     modes=requested_modes,
                     render=resolved_render,
-                    trace=list(runtime.fetch_trace),
                     diagnostic_artifacts=list(runtime.diagnostic_artifacts),
                 )
             return envelope

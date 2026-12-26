@@ -142,7 +142,12 @@ def test_only_selected_images_are_downloaded_and_repeated_fetch_reuses_files(sel
     with runtime(transport) as context:
         first = assets.fetch_selected_assets(state, runtime=context, **selection)
         count = len(transport.requests)
-        second = assets.fetch_selected_assets(state, runtime=context, **selection)
+        second = assets.fetch_selected_assets(
+            state,
+            runtime=context,
+            before_network=lambda: pytest.fail("unexpected network authorization"),
+            **selection,
+        )
     assert first["status"] == second["status"] == "ok"
     assert all(result["kind"] == "formula" for result in first["results"])
     assert len(first["results"]) == {"formula": 3, "url": 2, "id": 1}[selector]
@@ -187,15 +192,24 @@ def test_generic_image_denial_keeps_http_diagnostics():
     assert [a["stage"] for a in failure["recovery_attempts"]] == ["direct"]
 
 
-def test_missing_index_reads_source_only_and_never_fetches_body(monkeypatch):
+def test_query_discovers_images_once_without_fetching_full_paper(monkeypatch):
     import paper_fetch.service as service
 
     monkeypatch.setattr(
         service, "fetch_paper", lambda *a, **kw: pytest.fail("full paper fetch")
     )
-    state = assets.AssetContext(doi=None, provider="", source_url=SOURCE)
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        service,
+        "resolve_paper",
+        lambda *a, **kw: SimpleNamespace(
+            doi=None, provider_hint="", landing_url=SOURCE, title=""
+        ),
+    )
     transport = ImageTransport()
     with runtime(transport) as context:
+        state = assets.context_from_query(SOURCE, context)
         result = assets.fetch_selected_assets(
             state, urls=["https://example.test/math-1.gif"], runtime=context
         )
@@ -208,9 +222,7 @@ def test_missing_source_retains_actionable_failure():
         runtime(ImageTransport()) as context,
         pytest.raises(Exception, match="source URL") as error,
     ):
-        assets.fetch_selected_assets(
-            assets.AssetContext(None, "", ""), kind="formula", runtime=context
-        )
+        assets._load_source(assets.AssetContext(None, "", ""), context)
     assert error.value.code == "asset_index_unavailable"
 
 
@@ -579,3 +591,38 @@ def test_image_index_preserves_failures_by_object(tmp_path):
         )
     entries = json.loads((tmp_path / "images.json").read_text())["assets"]
     assert [a["failures"] for a in entries] == [[failure] for failure in failures]
+
+
+@pytest.mark.parametrize(
+    ("representation", "route"), [("html", "assets"), ("xml", "object_assets")]
+)
+def test_elsevier_targeted_assets_keep_source_route(
+    monkeypatch, tmp_path, representation, route
+):
+    from unittest.mock import Mock
+
+    from paper_fetch.providers import _elsevier_assets
+    from paper_fetch.providers.elsevier import ElsevierClient
+    from tests.support._browser_workflow_deps import install_browser_workflow_deps
+
+    client = ElsevierClient(None, {"ELSEVIER_API_KEY": "test"})
+    download = Mock(return_value={"assets": [], "asset_failures": []})
+    install_browser_workflow_deps(
+        client, ensure_runtime_ready=Mock(), download_assets=download
+    )
+    monkeypatch.setattr(_elsevier_assets, "download_assets", download)
+    state = assets.AssetContext(
+        "10.1016/example", "elsevier", SOURCE, route_kind=representation
+    )
+    url = (
+        "https://ars.els-cdn.com/content/image/example.jpg"
+        if representation == "html"
+        else "https://api.elsevier.com/content/object/example"
+    )
+    selected = [{"kind": "figure", "url": url}]
+    with RuntimeContext(env={}, clients={"elsevier": client}) as context:
+        assets._download_selected(state, selected, tmp_path, context)
+    (args,) = (call.kwargs for call in download.call_args_list if call.kwargs["assets"])
+    assert args["options"].route_name == route
+    assert args["assets"][0]["download_url"] == url
+    assert "download_url" not in selected[0]

@@ -329,7 +329,6 @@ def download_elsevier_related_assets(
     asset_profile: AssetProfile = "all",
     context: RuntimeContext | None = None,
     source_url: str | None = None,
-    asset_download_concurrency: int | None = None,
     selected_references: list[dict[str, Any]] | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     if output_dir is None:
@@ -355,17 +354,9 @@ def download_elsevier_related_assets(
         for reference in references
         if reference.get("asset_type") == "supplementary"
     ]
-    if asset_download_concurrency is not None:
-        try:
-            active_asset_download_concurrency = max(1, int(asset_download_concurrency))
-        except (TypeError, ValueError):
-            active_asset_download_concurrency = resolve_asset_download_concurrency(
-                context.env if context is not None else None
-            )
-    else:
-        active_asset_download_concurrency = resolve_asset_download_concurrency(
-            context.env if context is not None else None
-        )
+    active_asset_download_concurrency = resolve_asset_download_concurrency(
+        context.env if context is not None else None
+    )
 
     downloads: list[dict[str, Any]] = []
     failures: list[dict[str, Any]] = []

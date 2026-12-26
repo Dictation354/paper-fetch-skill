@@ -114,8 +114,6 @@ def test_legacy_byparr_record_and_preflight_use_the_same_ams_profile(
 
     config = browser_preflight._runtime_with_preflight_profile(
         browser_preflight.load_runtime_config(env, provider="ams", doi=DOI),
-        env=env,
-        provider="ams",
     )
     assert config.backend == "byparr"
     assert browser_preflight._profile_dir(config) == auth.ams_profile_path(env)

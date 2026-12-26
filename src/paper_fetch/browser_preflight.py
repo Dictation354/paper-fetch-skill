@@ -26,7 +26,6 @@ from .providers.browser_runtime import api as browser_api
 from .providers.browser_runtime.api import load_runtime_config, probe_runtime_status
 from .providers.browser_runtime.paths import (
     backend_profile_dir,
-    runtime_with_default_profile,
 )
 from .providers.browser_runtime.types import (
     BrowserHtmlReadiness,
@@ -197,20 +196,12 @@ def browser_preflight_next_action(provider: str, status: BrowserPreflightStatus)
 def _runtime_with_preflight_profile(
     runtime: BrowserRuntimeConfig,
     *,
-    env: Mapping[str, str],
-    provider: str,
     profile_dir: Path | None = None,
 ) -> BrowserRuntimeConfig:
     if profile_dir is not None:
         runtime = replace(
             runtime,
             profile_dir=backend_profile_dir(profile_dir, runtime.backend),
-        )
-    else:
-        runtime = runtime_with_default_profile(
-            runtime,
-            env=env,
-            provider=provider,
         )
     return runtime
 
@@ -587,8 +578,6 @@ def preflight_browser_provider(
     try:
         runtime = _runtime_with_preflight_profile(
             load_runtime_config(env, provider=provider_key, doi=target.doi),
-            env=env,
-            provider=provider_key,
             profile_dir=profile_dir,
         )
         storage_path = _profile_dir(runtime)

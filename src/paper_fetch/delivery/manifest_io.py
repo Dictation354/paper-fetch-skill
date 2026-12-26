@@ -33,6 +33,7 @@ from ..providers.base import ProviderFailure
 from ..publication_dates import citation_date
 from ..reason_codes import ERROR, OUTPUT_CONFLICT
 from ..utils import _extract_year, format_paper_stem, normalize_text
+from ..workflow.acceptance import FetchAcceptanceReport
 from ..workflow.batch_routing import expected_doi_from_query
 from ..workflow.rendering import rewrite_markdown_asset_links
 from ..workflow.types import PaperFetchFailure
@@ -58,6 +59,32 @@ class SingleFetchResult:
     conflict: FetchOutputConflict | None = None
     output_hashes: Mapping[Path, str] | None = None
     archive_source: tuple[ManifestRecord, Path] | None = None
+    preflight: FetchAcceptanceReport | None = None
+    acceptance_key: tuple[object, ...] | None = None
+
+
+def acceptance_key(
+    envelope: FetchEnvelope, query: str, parameters: dict[str, Any]
+) -> tuple[object, ...] | None:
+    article = envelope.article
+    if (
+        envelope.target != "paper"
+        or envelope.supplementary is not None
+        or article is None
+        or any(asset.path for asset in article.assets)
+        or parameters["strategy"]["require_local_body_assets"]
+        or parameters["strategy"]["require_full_size_body_assets"]
+    ):
+        return None
+    return (
+        query,
+        parameters,
+        envelope.doi,
+        article.doi,
+        envelope.source,
+        article.metadata.title,
+        tuple(envelope.trace),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -449,6 +476,17 @@ def _build_cli_manifest_record(
         ),
     )
 
+    parameters = _manifest_request_parameters(options, output_dir=context.output_dir)
+    preflight = None
+    if (
+        result
+        and result.preflight is not None
+        and result.acceptance_key is not None
+        and not result.conflict
+        and result.acceptance_key
+        == acceptance_key(result.envelope, attempt.query, parameters)
+    ):
+        preflight = result.preflight
     record = build_manifest_record(
         tool_version=context.tool_version,
         run_id=context.run_id,
@@ -456,11 +494,9 @@ def _build_cli_manifest_record(
         index=attempt.index,
         attempt=attempt.attempt,
         query=attempt.query,
-        request_parameters=_manifest_request_parameters(
-            options,
-            output_dir=context.output_dir,
-        ),
+        request_parameters=parameters,
         **acceptance_request(options, attempt.query),
+        preflight=preflight,
         envelope=envelope,
         error=manifest_error,
         aborted=aborted,

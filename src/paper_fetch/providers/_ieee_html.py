@@ -25,7 +25,7 @@ from ..models.schema import Section
 from ..publisher_identity import normalize_doi
 from ..reason_codes import NO_RESULT
 from ..runtime import RuntimeContext
-from ..utils import normalize_text
+from ..utils import dedupe_normalized, normalize_text
 from ._ieee_asset_identity import (
     IEEE_ASSET_URL_FIELDS,
     _dedupe_ieee_assets_by_priority,
@@ -235,17 +235,6 @@ def _first_ieee_text(node: Tag, selectors: tuple[str, ...]) -> str:
     return ""
 
 
-def _dedupe_ieee_urls(urls: list[str]) -> list[str]:
-    deduped: list[str] = []
-    seen: set[str] = set()
-    for raw_url in urls:
-        url = normalize_text(raw_url)
-        if url and url not in seen:
-            seen.add(url)
-            deduped.append(url)
-    return deduped
-
-
 def _ieee_media_urls_from_attrs(
     node: Tag, source_url: str, *, selector: str, attr_name: str
 ) -> list[str]:
@@ -262,7 +251,7 @@ def _ieee_media_urls_from_attrs(
             and not _is_ignored_ieee_asset_url(absolute_url)
         ):
             urls.append(absolute_url)
-    return _dedupe_ieee_urls(urls)
+    return dedupe_normalized(urls)
 
 
 def _preferred_ieee_url(urls: list[str], *, prefer_large: bool) -> str:

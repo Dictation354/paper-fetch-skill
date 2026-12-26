@@ -10,7 +10,7 @@ from paper_fetch.cli import fetch_runner
 from paper_fetch.manifest import ManifestRecord, build_manifest_record
 from paper_fetch.models.codec import envelope_from_payload
 from paper_fetch.models.schema import AssetQualitySummary, SemanticLosses
-from paper_fetch.tracing import TraceContext, trace_event
+from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
 from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 from tests.support.fetch_fixtures import sample_resolved_query
@@ -46,13 +46,15 @@ def _contract_envelope():
             "elsevier_html",
             "fail",
             code="browser_connect_timeout",
-            context=TraceContext(attempt=1, attempt_id="html-1"),
+            attempt=1,
+            attempt_id="html-1",
         ),
         trace_event(
             "fulltext",
             "elsevier_xml",
             "ok",
-            context=TraceContext(provider="elsevier", route="xml_api"),
+            provider="elsevier",
+            route="xml_api",
         ),
     ]
     envelope.acquisition = envelope.acquisition.__class__(

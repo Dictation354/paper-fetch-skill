@@ -41,28 +41,48 @@ def _workflow(name: str, *, repo_root: Path) -> dict[str, Any]:
     return payload if isinstance(payload, dict) else {}
 
 
-def _macos_release_matrix(*, repo_root: Path) -> list[dict[str, str]]:
-    namespace = runpy.run_path(str(repo_root / "scripts" / "prepare_release_assets.py"))
-    return [
-        item
-        for item in namespace["release_matrix"]()["include"]
-        if item["target"].startswith("macos-")
-    ]
-
-
-def _release_owner_facts(
-    *, repo_root: Path = REPO_ROOT
-) -> tuple[list[str], list[str], list[str]]:
-    namespace = runpy.run_path(str(repo_root / "scripts" / "prepare_release_assets.py"))
-    target_artifacts = namespace["TARGET_ARTIFACTS"]
-    targets = [target for target, _artifact, _installer in target_artifacts]
-    macos_targets = [target for target in targets if target.startswith("macos-")]
-    macos_installers = [
-        installer
-        for target, _artifact, installer in target_artifacts
-        if target.startswith("macos-")
-    ]
-    return targets, macos_targets, macos_installers
+def _offline_matrix_is_connected(workflow: dict[str, Any]) -> bool:
+    jobs = workflow.get("jobs", {})
+    plan = jobs.get("plan", {})
+    posix = jobs.get("posix", {})
+    script = next(
+        (
+            step.get("run", "")
+            for step in plan.get("steps", [])
+            if step.get("id") == "matrix"
+        ),
+        "",
+    )
+    commands = []
+    for line in script.splitlines():
+        line = re.sub(r"\s+#.*$", "", line.strip())
+        if not line or line.startswith("#"):
+            continue
+        if (
+            re.fullmatch(r"(?:echo|printf)\s+[^<>;&|`(){}]+", line)
+            and not re.match(r"printf\s+-v", line)
+            and not (commands and commands[-1].endswith("|"))
+            and "GITHUB_OUTPUT" not in line
+        ):
+            continue
+        if commands or re.search(
+            r"matrix\s*=|prepare_release_assets|GITHUB_OUTPUT", line
+        ):
+            commands.append(" ".join(line.split()))
+    matrix_command = """matrix="$(python3 scripts/prepare_release_assets.py matrix --version "$RELEASE_VERSION" |
+        jq -c '{include: [.include[] | select(.os != "windows-latest")]}')"
+        """
+    output = 'echo "posix_matrix=$matrix" >> "$GITHUB_OUTPUT"'
+    return (
+        " ".join(commands[:-1]) == " ".join(matrix_command.split())
+        and commands[-1] == output
+        and plan.get("outputs", {}).get("posix_matrix")
+        == "${{ steps.matrix.outputs.posix_matrix }}"
+        and posix.get("needs") == "plan"
+        and posix.get("strategy", {}).get("matrix")
+        == "${{ fromJSON(needs.plan.outputs.posix_matrix) }}"
+        and posix.get("runs-on") == "${{ matrix.os }}"
+    )
 
 
 def locked_extra_requirements(lock: dict[str, Any], extra: str) -> list[Requirement]:
@@ -131,27 +151,31 @@ def validate_contract(
     }.items():
         if offline.get(key) != expected:
             errors.append(f"support.offline.{key} must be {expected!r}")
-    matrix = _macos_release_matrix(repo_root=repo_root)
-    matrix_versions = [item.get("python-version", "") for item in matrix]
-    matrix_runners = sorted({item.get("os", "") for item in matrix})
-    matrix_targets = [item.get("target", "") for item in matrix]
-    _all_targets, owner_targets, owner_installers = _release_owner_facts(
-        repo_root=repo_root
-    )
-    owner_versions = [f"3.{target.rsplit('cp', 1)[1][-2:]}" for target in owner_targets]
-    owner_architectures = sorted(
-        {target.removeprefix("macos-").rsplit("-cp", 1)[0] for target in owner_targets}
-    )
+    if not _offline_matrix_is_connected(_workflow("offline.yml", repo_root=repo_root)):
+        errors.append(
+            "offline.yml must pass the release matrix excluding only Windows to the POSIX job"
+        )
+    owner = runpy.run_path(str(repo_root / "scripts" / "prepare_release_assets.py"))
+    matrix = [
+        item
+        for item in owner["release_matrix"]()["include"]
+        if item["target"].startswith("macos-")
+    ]
+    matrix_versions = [item["python-version"] for item in matrix]
+    matrix_runners = sorted({item["os"] for item in matrix})
+    owner_architectures = sorted({item["target"].split("-")[1] for item in matrix})
+    owner_installers = [
+        installer
+        for target, _, installer in owner["TARGET_ARTIFACTS"]
+        if target.startswith("macos-")
+    ]
     if offline.get("status") != "supported":
         errors.append("support.offline.status must be supported")
     if offline.get("minimum_os_version") != "15.0":
         errors.append("support.offline.minimum_os_version must be '15.0'")
     if offline.get("python_implementation") != "CPython":
         errors.append("support.offline.python_implementation must be CPython")
-    if (
-        offline.get("python_versions") != matrix_versions
-        or matrix_versions != owner_versions
-    ):
+    if offline.get("python_versions") != matrix_versions:
         errors.append(
             "support.offline.python_versions must match the offline workflow and release asset owner"
         )
@@ -161,10 +185,6 @@ def validate_contract(
         )
     if matrix_runners != [offline.get("runner")]:
         errors.append("support.offline.runner must match the offline workflow")
-    if matrix_targets != owner_targets:
-        errors.append(
-            "offline workflow macOS targets must match the release asset owner"
-        )
 
     installer = json.loads(
         (repo_root / "installer" / "manifest.json").read_text(encoding="utf-8")
@@ -389,7 +409,7 @@ def validate_repository(
     try:
         contract = load_contract(contract_path)
         return validate_contract(contract, repo_root=repo_root)
-    except (OSError, ValueError, KeyError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, ValueError, KeyError, yaml.YAMLError) as exc:
         return [f"cannot validate macOS adaptation contract: {exc}"]
 
 
@@ -404,10 +424,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"- {error}", file=sys.stderr)
         return 1
     contract = load_contract()
-    _targets, macos_targets, _installers = _release_owner_facts()
+    versions = contract["support"]["offline"]["python_versions"]
     print(
         f"macOS adaptation contract OK: {contract['contract_id']}; "
-        f"{len(macos_targets)} native package targets"
+        f"{len(versions)} native package targets"
     )
     return 0
 

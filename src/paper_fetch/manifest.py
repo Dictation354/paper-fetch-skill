@@ -449,6 +449,7 @@ def build_manifest_record(
     asset_summary: AssetAcceptanceSummary | None = None,
     require_local_body_assets: bool | None = None,
     require_full_size_body_assets: bool | None = None,
+    preflight: FetchAcceptanceReport | None = None,
 ) -> ManifestRecord:
     """Build one immutable record without writing any file or manifest."""
 
@@ -499,7 +500,7 @@ def build_manifest_record(
     supplementary_error = (
         manifest_error if request.parameters.get("target") == "supplementary" else None
     )
-    acceptance = evaluate_fetch_acceptance(
+    acceptance = preflight or evaluate_fetch_acceptance(
         envelope,
         asset_profile=asset_profile,
         target="supplementary"

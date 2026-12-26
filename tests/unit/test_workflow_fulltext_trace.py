@@ -8,7 +8,6 @@ from paper_fetch.models.schema import ArticleModel, Metadata, Quality, Section
 from paper_fetch.providers.base import ProviderFetchResult
 from paper_fetch.providers.protocols import FulltextProvider
 from paper_fetch.tracing import (
-    TraceContext,
     merge_trace,
     trace_event,
 )
@@ -115,16 +114,12 @@ def test_trace_attempts_preserve_retries_and_sanitize_targets() -> None:
             "fulltext",
             "frontiers_xml",
             outcome,
-            context=TraceContext(
-                provider="frontiers",
-                route="xml",
-                attempt=index,
-                attempt_id=f"xml-{index}",
-                duration_ms=duration,
-                target=(
-                    f"https://www.frontiersin.org/article/xml?token=secret-{index}"
-                ),
-            ),
+            provider="frontiers",
+            route="xml",
+            attempt=index,
+            attempt_id=f"xml-{index}",
+            duration_ms=duration,
+            target=(f"https://www.frontiersin.org/article/xml?token=secret-{index}"),
         )
         for index, (outcome, duration) in enumerate(
             (("fail", 10.0), ("fail", 20.0), ("ok", 100.0)),

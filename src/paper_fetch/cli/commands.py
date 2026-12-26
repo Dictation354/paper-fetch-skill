@@ -9,7 +9,6 @@ from uuid import UUID
 
 from ..delivery.contracts import (
     FetchExecutionOptions,
-    ProgressMode,
 )
 
 ResolutionMode = Literal["resolve", "check"]
@@ -66,7 +65,6 @@ class ResolutionCommand:
     mode: ResolutionMode
     queries: tuple[str, ...]
     batch_concurrency: int = 4
-    progress: ProgressMode = "none"
 
 
 @dataclass(frozen=True, slots=True)

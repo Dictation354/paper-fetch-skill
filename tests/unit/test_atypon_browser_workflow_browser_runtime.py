@@ -153,6 +153,8 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
                     },
                 )
 
+        self.assertTrue(warmed.accepted)
+        self.assertTrue(warmed.changed)
         self.assertEqual(
             warmed.seed["browser_cookies"],
             [

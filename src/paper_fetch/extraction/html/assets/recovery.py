@@ -28,7 +28,6 @@ from ._kind import (
 from .conversion import conversion_failure_attempt, converted_figure_response
 from .state import (
     AssetDownloadAttempt,
-    AssetDownloadCandidate,
     AssetDownloadResolution,
     AssetFetchResponse,
     asset_failure,
@@ -168,7 +167,7 @@ def fetch_document_fallback(
     if not isinstance(body, bytes | bytearray):
         return None
     content_type = header_value(response.get("headers"), "content-type")
-    if not kind.accepts_response(content_type, bytes(body)):
+    if kind.response_block_reason(content_type, bytes(body)):
         response.rollback()
         return None
     recovered = response.copy()
@@ -256,17 +255,17 @@ def unsupported_scheme_failure(
 def request_failure_attempt(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     exc: RequestFailure,
 ) -> AssetDownloadAttempt:
     content_type = header_value(exc.headers, "content-type")
     body = exc.body if isinstance(exc.body, bytes | bytearray) else b""
     return AssetDownloadAttempt(
-        candidate=candidate,
+        candidate_url=candidate_url,
         failure=asset_failure(
             kind.failure_template(
                 asset,
-                candidate.url,
+                candidate_url,
                 status=exc.status_code,
                 content_type=content_type,
                 final_url=exc.url,
@@ -283,7 +282,7 @@ def request_failure_attempt(
 def blocked_response_attempt(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     response: AssetFetchResponse,
     source_url: str,
     reason: str,
@@ -292,7 +291,7 @@ def blocked_response_attempt(
     if not isinstance(body, bytes | bytearray):
         body = b""
     return AssetDownloadAttempt(
-        candidate=candidate,
+        candidate_url=candidate_url,
         failure=asset_failure(
             kind.failure_template(
                 asset,
@@ -350,7 +349,7 @@ def budget_failure_resolution(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
     exc: AssetBudgetExceeded,
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     *,
     preview_url: str,
     full_size_url: str,
@@ -359,12 +358,12 @@ def budget_failure_resolution(
     rollback_response_reservation(response)
     diagnostic = kind.failure_template(
         asset,
-        candidate.url,
+        candidate_url,
         reason=exc.reason_code,
     )
     diagnostic.update(exc.diagnostic)
     attempt = AssetDownloadAttempt(
-        candidate=candidate,
+        candidate_url=candidate_url,
         failure=asset_failure(
             diagnostic,
             timing=response.timing if response is not None else None,
@@ -389,7 +388,7 @@ class CandidateRecoveryResult:
     conversion_degraded: bool = False
     budget_error: AssetBudgetExceeded | None = None
     budget_response: AssetFetchResponse | None = None
-    budget_candidate: AssetDownloadCandidate | None = None
+    budget_candidate: str | None = None
 
 
 @dataclass
@@ -400,6 +399,7 @@ class CandidateResolutionLoopState:
     asset: Mapping[str, Any]
     preview_url: str
     full_size_url: str
+    candidate_seconds: float = 0.0
     last_attempt: AssetDownloadAttempt | None = None
     conversion_degraded: bool = False
     full_size_access_failed: bool = False
@@ -415,7 +415,7 @@ class CandidateResolutionLoopState:
     def apply(
         self,
         recovery: CandidateRecoveryResult,
-        candidate: AssetDownloadCandidate,
+        candidate_url: str,
         *,
         preserve_last_attempt: bool = False,
     ) -> AssetDownloadResolution | None:
@@ -429,7 +429,7 @@ class CandidateResolutionLoopState:
                 self.kind,
                 self.asset,
                 recovery.budget_error,
-                recovery.budget_candidate or candidate,
+                recovery.budget_candidate or candidate_url,
                 preview_url=self.preview_url,
                 full_size_url=self.full_size_url,
                 response=recovery.budget_response,
@@ -439,20 +439,20 @@ class CandidateResolutionLoopState:
                 recovery.resolution,
                 conversion_degraded=self.conversion_degraded,
                 additional=preview_fallback_provenance(
-                    candidate.url,
+                    candidate_url,
                     preview_url=self.preview_url,
                     full_size_url=self.full_size_url,
                     full_size_access_failed=self.full_size_access_failed,
                 ),
             )
-        self.mark_non_preview_failure(candidate.url)
+        self.mark_non_preview_failure(candidate_url)
         return None
 
 
 def browser_first_candidate_recovery(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     *,
     request_context: AssetRequestContext,
     document_fetcher: DocumentFetcher | None,
@@ -463,19 +463,19 @@ def browser_first_candidate_recovery(
         response = fetch_document_fallback(
             kind,
             document_fetcher,
-            candidate.url,
+            candidate_url,
             asset,
             request_context=request_context,
         )
     except AssetBudgetExceeded as exc:
         return CandidateRecoveryResult(budget_error=exc)
     if response is None:
-        failure = document_fetch_failure(document_fetcher, candidate.url)
+        failure = document_fetch_failure(document_fetcher, candidate_url)
         return CandidateRecoveryResult(
             attempt=AssetDownloadAttempt(
-                candidate=candidate,
+                candidate_url=candidate_url,
                 failure=asset_failure(
-                    _failure_from_document_fetch(kind, asset, candidate.url, failure)
+                    _failure_from_document_fetch(kind, asset, candidate_url, failure)
                 ),
             )
         )
@@ -484,7 +484,7 @@ def browser_first_candidate_recovery(
         if request_context.fetch_policy != "browser_only" and kind.name == "figure":
             converted, _source_format = converted_figure_response(
                 response,
-                source_url=candidate.url,
+                source_url=candidate_url,
                 asset_budget=request_context.asset_budget,
             )
     except AssetBudgetExceeded as exc:
@@ -494,16 +494,18 @@ def browser_first_candidate_recovery(
         )
     except ImageConversionFailure as exc:
         return CandidateRecoveryResult(
-            attempt=conversion_failure_attempt(kind, asset, candidate, response, exc),
+            attempt=conversion_failure_attempt(
+                kind, asset, candidate_url, response, exc
+            ),
             conversion_degraded=True,
         )
     return CandidateRecoveryResult(
         resolution=resolution_from_attempt(
             asset=asset,
             attempt=AssetDownloadAttempt(
-                candidate=candidate,
+                candidate_url=candidate_url,
                 response=converted,
-                source_url=candidate.url,
+                source_url=candidate_url,
             ),
             preview_url=preview_url,
             full_size_url=full_size_url,
@@ -514,7 +516,7 @@ def browser_first_candidate_recovery(
 def recover_failed_candidate(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     *,
     request_context: AssetRequestContext,
     document_fetcher: DocumentFetcher | None,
@@ -538,7 +540,7 @@ def recover_failed_candidate(
         response = fetch_document_fallback(
             kind,
             document_fetcher,
-            candidate.url,
+            candidate_url,
             asset,
             request_context=request_context,
         )
@@ -548,7 +550,7 @@ def recover_failed_candidate(
             budget_error=exc,
         )
     if response is None:
-        fetch_failure = document_fetch_failure(document_fetcher, candidate.url)
+        fetch_failure = document_fetch_failure(document_fetcher, candidate_url)
         if (
             kind.name == "figure"
             and document_fetcher is not None
@@ -599,7 +601,7 @@ def recover_failed_candidate(
         if kind.name == "figure":
             converted, _source_format = converted_figure_response(
                 response,
-                source_url=candidate.url,
+                source_url=candidate_url,
                 asset_budget=request_context.asset_budget,
             )
     except AssetBudgetExceeded as exc:
@@ -610,7 +612,9 @@ def recover_failed_candidate(
         )
     except ImageConversionFailure as exc:
         return CandidateRecoveryResult(
-            attempt=conversion_failure_attempt(kind, asset, candidate, response, exc),
+            attempt=conversion_failure_attempt(
+                kind, asset, candidate_url, response, exc
+            ),
             conversion_degraded=True,
         )
     return CandidateRecoveryResult(
@@ -618,9 +622,9 @@ def recover_failed_candidate(
         resolution=resolution_from_attempt(
             asset=asset,
             attempt=AssetDownloadAttempt(
-                candidate=candidate,
+                candidate_url=candidate_url,
                 response=converted,
-                source_url=candidate.url,
+                source_url=candidate_url,
             ),
             preview_url=preview_url,
             full_size_url=full_size_url,
@@ -648,7 +652,6 @@ def browser_preview_upgrade(
     for upgrade_target in upgrade_targets(candidate_url, asset):
         if upgrade_target == candidate_url:
             continue
-        budget_candidate = AssetDownloadCandidate(upgrade_target)
         try:
             fallback_response = fetch_document_fallback(
                 kind,
@@ -661,7 +664,7 @@ def browser_preview_upgrade(
             rollback_response_reservation(response)
             return CandidateRecoveryResult(
                 budget_error=exc,
-                budget_candidate=budget_candidate,
+                budget_candidate=upgrade_target,
                 conversion_degraded=conversion_degraded,
             )
         if fallback_response is None:
@@ -678,7 +681,7 @@ def browser_preview_upgrade(
             return CandidateRecoveryResult(
                 budget_error=exc,
                 budget_response=fallback_response,
-                budget_candidate=budget_candidate,
+                budget_candidate=upgrade_target,
                 conversion_degraded=conversion_degraded,
             )
         except ImageConversionFailure:
@@ -689,7 +692,7 @@ def browser_preview_upgrade(
             resolution=resolution_from_attempt(
                 asset=asset,
                 attempt=AssetDownloadAttempt(
-                    candidate=budget_candidate,
+                    candidate_url=upgrade_target,
                     response=fallback_response,
                     source_url=upgrade_target,
                     download_tier_override="playwright_canvas_fallback",

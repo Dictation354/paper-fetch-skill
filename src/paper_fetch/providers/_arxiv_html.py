@@ -13,6 +13,7 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup, Tag
 
 from ..common_patterns import WORD_TOKEN_PATTERN
+from ..extraction.html.shared import class_tokens
 from ..extraction.markdown_render.sections import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
@@ -138,25 +139,8 @@ def _clean_arxiv_frontmatter_text(node: Any) -> str:
     return normalize_text(text)
 
 
-def _arxiv_node_classes(node: Any) -> set[str]:
-    if not isinstance(node, Tag):
-        return set()
-    raw_classes = (getattr(node, "attrs", None) or {}).get("class") or []
-    if isinstance(raw_classes, str):
-        return {
-            normalize_text(item).lower()
-            for item in raw_classes.split()
-            if normalize_text(item)
-        }
-    return {
-        normalize_text(str(item)).lower()
-        for item in raw_classes
-        if normalize_text(str(item))
-    }
-
-
 def _arxiv_node_has_class(node: Any, class_name: str) -> bool:
-    return normalize_text(class_name).lower() in _arxiv_node_classes(node)
+    return normalize_text(class_name).lower() in class_tokens(node)
 
 
 def _looks_like_html(content_type: str | None, body: bytes) -> bool:

@@ -46,10 +46,13 @@ class FetchOutputPlan:
     output: str = "-"
     output_is_explicit: bool = False
     output_dir: Path | None = None
-    primary_output_to_output_dir: bool = False
     save_output_copy: bool = False
     save_markdown_to_disk: bool = False
     overwrite: bool = False
+
+    @property
+    def primary_output_to_output_dir(self) -> bool:
+        return not self.output_is_explicit
 
 
 @dataclass(frozen=True)

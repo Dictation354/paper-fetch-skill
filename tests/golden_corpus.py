@@ -17,9 +17,6 @@ from paper_fetch.extraction.html.assets import merge_extracted_and_downloaded_as
 from paper_fetch.http import HttpTransport
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.providers import (
-    _acs_html,
-    _aip_html,
-    _ams_authors,
     _arxiv_html,
     _elsevier_xml,
     _frontiers_assets,
@@ -27,14 +24,9 @@ from paper_fetch.providers import (
     _frontiers_xml,
     _ieee_html,
     _ieee_metadata,
-    _iop_html,
     _oxfordacademic_html,
-    _pnas_html,
-    _science_html,
     _springer_dom,
     _springer_markdown,
-    _tandf_html,
-    _wiley_html,
 )
 from paper_fetch.providers import (
     acs as acs_provider,
@@ -87,7 +79,6 @@ from paper_fetch.providers import (
     wiley as wiley_provider,
 )
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
-from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
@@ -95,10 +86,6 @@ from paper_fetch.providers.browser_workflow.asset_download import (
 from paper_fetch.providers.ieee import IeeeClient
 from paper_fetch.publisher_identity import normalize_doi, validate_extracted_identity
 from paper_fetch.quality.html_availability import assess_html_fulltext_availability
-from paper_fetch.quality.html_signals import (
-    AMS_TEXT_MARKER_SIGNAL_SET,
-    evaluate_text_marker_blocking_signals,
-)
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
 from paper_fetch.utils import normalize_text
@@ -1300,218 +1287,11 @@ def _build_arxiv_article(fixture: GoldenCorpusFixture):
     )
 
 
-def _lightweight_arxiv_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    return _article_model_positive_summary(_build_arxiv_article(fixture), fixture)
-
-
-def _article_model_positive_summary(
-    article, fixture: GoldenCorpusFixture
-) -> dict[str, Any]:
-    abstract_sections = [
-        section for section in article.sections if section.kind == "abstract"
-    ]
-    body_sections = [section for section in article.sections if section.kind == "body"]
-    return {
-        "doi": normalize_doi(str(article.doi or fixture.doi)),
-        "has": {
-            "title": bool(normalize_text(article.metadata.title)),
-            "authors": bool(article.metadata.authors),
-            "abstract": bool(normalize_text(article.metadata.abstract))
-            or bool(abstract_sections),
-            "body": bool(body_sections),
-        },
-        "validated_fields": ("title", "authors", "abstract", "body"),
-        "blocking_fallback_signals": (),
-        "source_candidate_hit": True,
-    }
-
-
 def build_article_from_fixture(fixture: GoldenCorpusFixture):
     from tests.support.layer_policy import reject
 
     reject("full-paper replay builder")
     return golden_corpus_adapter(fixture.provider).build_article(fixture)
-
-
-def _lightweight_elsevier_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    return _article_model_positive_summary(_build_elsevier_article(fixture), fixture)
-
-
-def _lightweight_springer_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    metadata = _springer_dom.parse_html_metadata(html_text, fixture.source_url)
-    extraction_payload = _springer_markdown.extract_html_payload(
-        html_text,
-        fixture.source_url,
-    )
-    return {
-        "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),
-        "has": {
-            "title": bool(normalize_text(metadata.get("title"))),
-            "authors": bool(extraction_payload["extracted_authors"]),
-            "abstract": bool(normalize_text(metadata.get("abstract")))
-            or bool(extraction_payload["abstract_sections"]),
-            "body": bool(extraction_payload["section_hints"]),
-        },
-        "validated_fields": ("title", "authors", "abstract", "body"),
-        "blocking_fallback_signals": (),
-        "source_candidate_hit": True,
-    }
-
-
-def _lightweight_atypon_browser_workflow_summary(
-    fixture: GoldenCorpusFixture,
-) -> dict[str, Any]:
-    if fixture.route_kind == "pdf_fallback":
-        return _article_model_positive_summary(
-            _build_browser_workflow_article(fixture), fixture
-        )
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    metadata = parse_html_metadata(html_text, fixture.source_url)
-    browser_helpers = {
-        "ams": (
-            _ams_authors.extract_authors,
-            lambda html: evaluate_text_marker_blocking_signals(
-                html, AMS_TEXT_MARKER_SIGNAL_SET
-            ),
-        ),
-        "acs": (
-            _acs_html.extract_authors,
-            lambda _html_text: (),
-        ),
-        "aip": (
-            _aip_html.extract_authors,
-            lambda _html_text: (),
-        ),
-        "tandf": (
-            _tandf_html.extract_authors,
-            lambda _html_text: (),
-        ),
-        "science": (
-            _science_html.extract_authors,
-            _science_html.blocking_fallback_signals,
-        ),
-        "pnas": (
-            _pnas_html.extract_authors,
-            _pnas_html.blocking_fallback_signals,
-        ),
-        "wiley": (
-            _wiley_html.extract_authors,
-            _wiley_html.blocking_fallback_signals,
-        ),
-        "iop": (
-            _iop_html.extract_authors,
-            lambda _html_text: (),
-        ),
-    }
-    extract_authors, blocking_fallback_signals = browser_helpers[fixture.provider]
-    client = provider_bundle(fixture.provider).client_factory(None, {})
-    candidate_urls = client.html_candidates(
-        fixture.doi,
-        {"landing_page_url": fixture.landing_url},
-    )
-    return {
-        "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),
-        "has": {
-            "title": bool(normalize_text(metadata.get("title"))),
-            "authors": bool(extract_authors(html_text)),
-        },
-        "validated_fields": ("title", "authors"),
-        "blocking_fallback_signals": tuple(blocking_fallback_signals(html_text)),
-        "source_candidate_hit": fixture.source_url in candidate_urls
-        or fixture.landing_url in candidate_urls,
-    }
-
-
-def _lightweight_source_browser_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    if fixture.route_kind == "pdf_fallback":
-        return _article_model_positive_summary(
-            _build_browser_workflow_article(fixture), fixture
-        )
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    metadata = parse_html_metadata(html_text, fixture.source_url)
-    client_type = {
-        "mdpi": mdpi_provider.MdpiClient,
-        "annualreviews": annualreviews_provider.AnnualreviewsClient,
-    }[fixture.provider]
-    client = client_type(HttpTransport(), {})
-    _, extraction = client.extract_markdown(
-        html_text, fixture.source_url, metadata=metadata
-    )
-    diagnostics = extraction["availability_diagnostics"]
-    candidate_urls = client.html_candidates(
-        fixture.doi,
-        {"landing_page_url": fixture.landing_url},
-    )
-    return {
-        "doi": normalize_doi(str(metadata.get("doi") or fixture.doi)),
-        "has": {
-            "title": bool(
-                normalize_text(extraction.get("title") or metadata.get("title"))
-            ),
-            "authors": bool(extraction["extracted_authors"]),
-            "abstract": bool(extraction["abstract_sections"]),
-            "body": diagnostics["accepted"]
-            and any(
-                s["kind"] == "body" and s["text"] for s in extraction["body_sections"]
-            ),
-        },
-        "validated_fields": ("title", "authors", "abstract", "body"),
-        "blocking_fallback_signals": tuple(diagnostics["blocking_fallback_signals"]),
-        "source_candidate_hit": fixture.source_url in candidate_urls
-        or fixture.landing_url in candidate_urls,
-    }
-
-
-def _lightweight_ieee_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    if fixture.route_kind == "pdf_fallback":
-        return _article_model_positive_summary(_build_ieee_article(fixture), fixture)
-    metadata = _ieee_fixture_metadata(fixture)
-    html_text = fixture.raw_path.read_text(encoding="utf-8", errors="ignore")
-    extraction = _ieee_html._extract_ieee_html(
-        html_text,
-        fixture.source_url,
-        metadata=metadata,
-    )
-    return {
-        "doi": fixture.doi,
-        "has": {
-            "title": bool(normalize_text(metadata.get("title"))),
-            "authors": bool(metadata.get("authors")),
-            "abstract": bool(normalize_text(metadata.get("abstract")))
-            or bool(extraction.abstract_sections),
-            "body": bool(extraction.body_evidence),
-        },
-        "validated_fields": ("title", "authors", "abstract", "body"),
-        "blocking_fallback_signals": (),
-        "source_candidate_hit": True,
-    }
-
-
-def _lightweight_copernicus_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    return _article_model_positive_summary(_build_copernicus_article(fixture), fixture)
-
-
-def _lightweight_royalsocietypublishing_summary(
-    fixture: GoldenCorpusFixture,
-) -> dict[str, Any]:
-    return _article_model_positive_summary(
-        _build_royalsocietypublishing_article(fixture), fixture
-    )
-
-
-def _lightweight_plos_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    return _article_model_positive_summary(_build_plos_article(fixture), fixture)
-
-
-def _lightweight_frontiers_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    return _article_model_positive_summary(_build_frontiers_article(fixture), fixture)
-
-
-def _lightweight_oxfordacademic_summary(fixture: GoldenCorpusFixture) -> dict[str, Any]:
-    return _article_model_positive_summary(
-        _build_oxfordacademic_article(fixture), fixture
-    )
 
 
 def golden_contract_for_fixture(fixture: GoldenCorpusFixture) -> ProviderGoldenContract:
@@ -1598,14 +1378,9 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="rsc",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=lambda fixture: _article_model_positive_summary(
-                _build_browser_workflow_article(fixture), fixture
-            ),
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="rsc_html",
-                primary_marker=trace_event("fulltext", "rsc_html", "ok"),
             ),
         )
     )
@@ -1613,19 +1388,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="acs",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="acs",
-                primary_marker=trace_event("fulltext", "acs_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="acs",
-                    primary_marker=trace_event("fulltext", "acs_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1634,19 +1404,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="ams",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="ams_html",
-                primary_marker=trace_event("fulltext", "ams_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="ams_pdf",
-                    primary_marker=trace_event("fulltext", "ams_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1655,19 +1420,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="aip",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="aip_html",
-                primary_marker=trace_event("fulltext", "aip_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="aip_pdf",
-                    primary_marker=trace_event("fulltext", "aip_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1676,21 +1436,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="annualreviews",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_source_browser_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="annualreviews_html",
-                primary_marker=trace_event("fulltext", "annualreviews_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="annualreviews_pdf",
-                    primary_marker=trace_event(
-                        "fulltext", "annualreviews_pdf_fallback", "ok"
-                    ),
                 ),
             },
         )
@@ -1699,19 +1452,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="tandf",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="tandf_html",
-                primary_marker=trace_event("fulltext", "tandf_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="tandf_pdf",
-                    primary_marker=trace_event("fulltext", "tandf_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1720,12 +1468,9 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="elsevier",
             build_article=_build_elsevier_article,
-            lightweight_summary=_lightweight_elsevier_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="official",
                 content_prefix="text/xml",
-                source="elsevier_xml",
-                primary_marker=trace_event("fulltext", "elsevier_xml", "ok"),
             ),
         )
     )
@@ -1733,21 +1478,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="springer",
             build_article=_build_springer_article,
-            lightweight_summary=_lightweight_springer_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="springer_html",
-                primary_marker=trace_event("fulltext", "springer_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="springer_pdf",
-                    primary_marker=trace_event(
-                        "fulltext", "springer_pdf_fallback", "ok"
-                    ),
                 ),
             },
         )
@@ -1756,12 +1494,9 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="science",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="science",
-                primary_marker=trace_event("fulltext", "science_html", "ok"),
             ),
         )
     )
@@ -1769,12 +1504,9 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="wiley",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="wiley_browser",
-                primary_marker=trace_event("fulltext", "wiley_html", "ok"),
             ),
         )
     )
@@ -1782,19 +1514,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="pnas",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="pnas",
-                primary_marker=trace_event("fulltext", "pnas_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="pnas",
-                    primary_marker=trace_event("fulltext", "pnas_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1803,19 +1530,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="ieee",
             build_article=_build_ieee_article,
-            lightweight_summary=_lightweight_ieee_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="ieee_html",
-                primary_marker=trace_event("fulltext", "ieee_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="ieee_pdf",
-                    primary_marker=trace_event("fulltext", "ieee_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1824,19 +1546,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="iop",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_atypon_browser_workflow_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="iop_html",
-                primary_marker=trace_event("fulltext", "iop_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="iop_pdf",
-                    primary_marker=trace_event("fulltext", "iop_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1845,21 +1562,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="copernicus",
             build_article=_build_copernicus_article,
-            lightweight_summary=_lightweight_copernicus_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="xml",
                 content_prefix="application/xml",
-                source="copernicus_xml",
-                primary_marker=trace_event("fulltext", "copernicus_xml", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="copernicus_pdf",
-                    primary_marker=trace_event(
-                        "fulltext", "copernicus_pdf_fallback", "ok"
-                    ),
                 ),
             },
         )
@@ -1868,19 +1578,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="mdpi",
             build_article=_build_browser_workflow_article,
-            lightweight_summary=_lightweight_source_browser_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="mdpi_html",
-                primary_marker=trace_event("fulltext", "mdpi_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="mdpi_pdf",
-                    primary_marker=trace_event("fulltext", "mdpi_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1889,19 +1594,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="arxiv",
             build_article=_build_arxiv_article,
-            lightweight_summary=_lightweight_arxiv_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="arxiv_html",
-                primary_marker=trace_event("fulltext", "arxiv_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="arxiv_pdf",
-                    primary_marker=trace_event("fulltext", "arxiv_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1910,23 +1610,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="royalsocietypublishing",
             build_article=_build_royalsocietypublishing_article,
-            lightweight_summary=_lightweight_royalsocietypublishing_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="royalsocietypublishing_html",
-                primary_marker=trace_event(
-                    "fulltext", "royalsocietypublishing_html", "ok"
-                ),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="royalsocietypublishing_pdf",
-                    primary_marker=trace_event(
-                        "fulltext", "royalsocietypublishing_pdf_fallback", "ok"
-                    ),
                 ),
             },
         )
@@ -1935,21 +1626,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="oxfordacademic",
             build_article=_build_oxfordacademic_article,
-            lightweight_summary=_lightweight_oxfordacademic_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="html",
                 content_prefix="text/html",
-                source="oxfordacademic_html",
-                primary_marker=trace_event("fulltext", "oxfordacademic_html", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="oxfordacademic_pdf",
-                    primary_marker=trace_event(
-                        "fulltext", "oxfordacademic_pdf_fallback", "ok"
-                    ),
                 ),
             },
         )
@@ -1958,19 +1642,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="plos",
             build_article=_build_plos_article,
-            lightweight_summary=_lightweight_plos_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="xml",
                 content_prefix=("application/xml", "text/xml"),
-                source="plos_xml",
-                primary_marker=trace_event("fulltext", "plos_xml", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="plos_pdf",
-                    primary_marker=trace_event("fulltext", "plos_pdf_fallback", "ok"),
                 ),
             },
         )
@@ -1979,21 +1658,14 @@ def _register_golden_corpus_adapters() -> None:
         GoldenCorpusAdapter(
             provider="frontiers",
             build_article=_build_frontiers_article,
-            lightweight_summary=_lightweight_frontiers_summary,
             primary_contract=ProviderGoldenContract(
                 route_kind="xml",
                 content_prefix=("application/xml", "text/xml"),
-                source="frontiers_xml",
-                primary_marker=trace_event("fulltext", "frontiers_xml", "ok"),
             ),
             fallback_contracts={
                 "pdf_fallback": ProviderGoldenContract(
                     route_kind="pdf_fallback",
                     content_prefix="application/pdf",
-                    source="frontiers_pdf",
-                    primary_marker=trace_event(
-                        "fulltext", "frontiers_pdf_fallback", "ok"
-                    ),
                 ),
             },
         )

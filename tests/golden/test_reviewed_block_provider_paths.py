@@ -133,8 +133,6 @@ def test_original_rejection_page_obeys_fixed_stop_or_fallback_expectation(
                     seed={},
                     changed=False,
                     accepted=False,
-                    status=None,
-                    reason="no_refresh",
                 )
             ),
             fetch_pdf_with_browser=pdf,

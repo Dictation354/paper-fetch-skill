@@ -29,7 +29,7 @@ def test_elsevier_original_xml_object_download_and_final_article(tmp_path):
         output_dir=tmp_path,
         headers={"X-ELS-APIKey": "offline-placeholder"},
         asset_profile="body",
-        asset_download_concurrency=1,
+        context=RuntimeContext(env={"PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY": "1"}),
     )
     downloaded = next(a for a in result["assets"] if a.get("source_ref") == "gr1")
     assert Path(downloaded["path"]).read_bytes() == body

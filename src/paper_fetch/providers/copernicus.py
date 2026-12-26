@@ -62,7 +62,6 @@ from ..reason_codes import (
 )
 from ..runtime import RuntimeContext
 from ..tracing import (
-    TraceContext,
     TraceEvent,
     fulltext_event,
     trace_event,
@@ -162,15 +161,13 @@ def _failure_event(
         f"copernicus_{route}",
         "fail",
         code=failure.code if route == "xml" else None,
-        context=TraceContext(
-            provider="copernicus",
-            route=route,
-            attempt=attempt,
-            http_status=facts.http_status,
-            error_category=facts.error_category,
-            retryable=facts.retryable,
-            retry_after_seconds=failure.retry_after_seconds,
-        ),
+        provider="copernicus",
+        route=route,
+        attempt=attempt,
+        http_status=facts.http_status,
+        error_category=facts.error_category,
+        retryable=facts.retryable,
+        retry_after_seconds=failure.retry_after_seconds,
     )
 
 
@@ -658,16 +655,14 @@ class CopernicusClient(ProviderClient):
                         "fail",
                         code=details.get("code", exc.kind),
                         message=exc.message if details is exc.details else None,
-                        context=TraceContext(
-                            provider=self.name,
-                            route="direct_pdf",
-                            attempt=i,
-                            http_status=details.get("status"),
-                            error_category=details.get("error_category"),
-                            retryable=details.get("retryable"),
-                            retry_after_seconds=details.get("retry_after_seconds"),
-                            duration_ms=details.get("download_ms"),
-                        ),
+                        provider=self.name,
+                        route="direct_pdf",
+                        attempt=i,
+                        http_status=details.get("status"),
+                        error_category=details.get("error_category"),
+                        retryable=details.get("retryable"),
+                        retry_after_seconds=details.get("retry_after_seconds"),
+                        duration_ms=details.get("download_ms"),
                     )
                     for i, details in enumerate(
                         [*exc.details.get("candidate_transfers", []), exc.details], 1

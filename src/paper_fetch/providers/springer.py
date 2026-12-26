@@ -29,9 +29,6 @@ from ..metadata.types import ProviderMetadata
 from ..models.schema import ArticleModel, AssetProfile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
-from ..quality.html_availability import (
-    availability_failure_message,
-)
 from ..quality.html_signals import SPRINGER_AVAILABILITY_OVERRIDES
 from ..reason_codes import (
     ABSTRACT_ONLY,
@@ -44,7 +41,6 @@ from ..reason_codes import (
 )
 from ..runtime import RuntimeContext
 from ..tracing import (
-    TraceContext,
     download_event,
     fulltext_event,
     merge_trace,
@@ -77,7 +73,6 @@ from ._springer_attempt import (
     _springer_accepted_html_not_fulltext_message,
     _springer_fallback_attempt,
     _springer_fulltext_failure_message,
-    _springer_html_failure_code,
     _springer_html_payload_from_attempt,
     _springer_html_unusable_warning,
 )
@@ -149,7 +144,7 @@ class SpringerClient(ProviderClient):
     _fetch_html_landing = _springer_html._fetch_html_landing
     _fetch_html_response = _springer_html._fetch_html_response
     _headers = _springer_html._headers
-    _html_failure_diagnostics = _springer_html._html_failure_diagnostics
+    _html_failure = _springer_html._html_failure
     _prepare_html_attempt = _springer_html._prepare_html_attempt
     finalize_fetch_result_article = _springer_result.finalize_fetch_result_article
     to_article_model = _springer_result.to_article_model
@@ -356,18 +351,7 @@ class SpringerClient(ProviderClient):
                 return self._accepted_html_payload(
                     attempt, runtime_context, asset_profile, assets
                 )
-            raise ProviderFailure(
-                _springer_html_failure_code(attempt.diagnostics.reason),
-                availability_failure_message(attempt.diagnostics),
-                warnings=attempt.warnings,
-                trace=attempt.trace,
-                diagnostics=self._html_failure_diagnostics(
-                    attempt,
-                    context=runtime_context,
-                    failure_code=attempt.diagnostics.reason,
-                    stage="availability",
-                ),
-            )
+            raise self._html_failure(attempt, context=runtime_context)
 
         def run_pdf(state: ProviderWaterfallState) -> RawFulltextPayload:
             html_failure = state.last_failure()
@@ -454,39 +438,27 @@ class SpringerClient(ProviderClient):
                 if article.quality.content_kind == FULLTEXT:
                     provisional_article = article
                     return html_payload
-                message = _springer_accepted_html_not_fulltext_message(
-                    article.quality.content_kind
+                failure = self._html_failure(
+                    attempt,
+                    context=context,
+                    quality_message=_springer_accepted_html_not_fulltext_message(
+                        article.quality.content_kind
+                    ),
                 )
-                failure_code = diagnostic_code = NO_RESULT
-                stage = "quality"
             else:
-                diagnostic_code = attempt.diagnostics.reason
-                failure_code = _springer_html_failure_code(diagnostic_code)
-                message = availability_failure_message(attempt.diagnostics)
-                stage = "availability"
+                failure = self._html_failure(attempt, context=context)
 
-            if failure_code != NO_ACCESS:
+            if failure.code != NO_ACCESS:
                 provisional_payload = _springer_html_payload_from_attempt(
                     attempt,
                     trace_events=[fulltext_event("springer", "fail", route="html")],
-                    reason=message,
+                    reason=failure.message,
                     extracted_assets=assets,
                 )
                 provisional_article = self.to_article_model(
                     metadata, provisional_payload, context=context
                 )
-            raise ProviderFailure(
-                failure_code,
-                message,
-                warnings=attempt.warnings,
-                trace=attempt.trace,
-                diagnostics=self._html_failure_diagnostics(
-                    attempt,
-                    context=context,
-                    failure_code=diagnostic_code,
-                    stage=stage,
-                ),
-            )
+            raise failure
 
         try:
             raw_payload = run_provider_waterfall(
@@ -521,14 +493,12 @@ class SpringerClient(ProviderClient):
             "fail",
             code=details.get("failure_code") or html_failure.code,
             message=html_failure.message,
-            context=TraceContext(
-                provider="springer",
-                route="html",
-                http_status=html_failure.diagnostics.http_status,
-                error_category=html_failure.diagnostics.error_category,
-                retryable=html_failure.diagnostics.retryable,
-                target=details.get("diagnostic_path"),
-            ),
+            provider="springer",
+            route="html",
+            http_status=html_failure.diagnostics.http_status,
+            error_category=html_failure.diagnostics.error_category,
+            retryable=html_failure.diagnostics.retryable,
+            target=details.get("diagnostic_path"),
         )
         html_failure.trace = [
             replace(

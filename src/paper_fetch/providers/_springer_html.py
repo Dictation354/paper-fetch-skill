@@ -31,10 +31,12 @@ from ..publisher_identity import validate_extracted_identity
 from ..quality.access_boundary import raise_for_paywall
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
+    availability_failure_message,
 )
 from ..reason_codes import (
     ERROR,
     IDENTITY_MISMATCH,
+    NO_RESULT,
 )
 from ..runtime import RuntimeContext
 from ..tracing import (
@@ -49,6 +51,7 @@ from ._springer_attempt import (
     _cached_springer_html_payload,
     _decoded_springer_html,
     _raise_for_springer_paywall,
+    _springer_html_failure_code,
     _springer_html_timing,
     _springer_response_content_type,
     springer_cookie_error,
@@ -70,14 +73,22 @@ def _headers(self) -> dict[str, str]:
     }
 
 
-def _html_failure_diagnostics(
+def _html_failure(
     self: SpringerClient,
     attempt: SpringerHtmlAttempt,
     *,
     context: RuntimeContext,
-    failure_code: str,
-    stage: str,
-) -> FailureDiagnostics:
+    quality_message: str | None = None,
+) -> ProviderFailure:
+    if quality_message is None:
+        failure_code = attempt.diagnostics.reason
+        code = _springer_html_failure_code(failure_code)
+        message = availability_failure_message(attempt.diagnostics)
+        stage = "availability"
+    else:
+        code = failure_code = NO_RESULT
+        message = quality_message
+        stage = "quality"
     availability = (
         attempt.diagnostics.to_dict() if attempt.diagnostics is not None else {}
     )
@@ -112,12 +123,18 @@ def _html_failure_diagnostics(
     }
     if page.get("diagnostic_path"):
         details["diagnostic_path"] = page["diagnostic_path"]
-    return FailureDiagnostics(
-        provider=self.name,
-        route="html",
-        stage=stage,
-        http_status=response_status,
-        details=details,
+    return ProviderFailure(
+        code,
+        message,
+        warnings=attempt.warnings,
+        trace=attempt.trace,
+        diagnostics=FailureDiagnostics(
+            provider=self.name,
+            route="html",
+            stage=stage,
+            http_status=response_status,
+            details=details,
+        ),
     )
 
 

@@ -6,6 +6,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Literal, cast
+from urllib.parse import urlsplit
 
 from ...config import (
     build_publisher_user_agent,
@@ -17,7 +18,7 @@ from ...failure import FailureDiagnostics
 from ...metadata.types import ProviderMetadata
 from ...models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ...models.schema import AssetProfile
-from ...provider_catalog import provider_route, provider_routes
+from ...provider_catalog import provider_domain_matches, provider_route, provider_routes
 from ...publisher_identity import normalize_doi
 from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import (
@@ -33,8 +34,12 @@ from ...reason_codes import (
     REDIRECTED_TO_ABSTRACT,
 )
 from ...runtime import RuntimeContext
-from ...tracing import TraceContext, fulltext_event, trace_event
-from ...utils import empty_asset_results, normalize_text, provider_display_name
+from ...tracing import fulltext_event, trace_event
+from ...utils import (
+    empty_asset_results,
+    normalize_text,
+    provider_display_name,
+)
 from .._payloads import pdf_fallback_artifacts
 from .._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
@@ -232,9 +237,18 @@ class BrowserWorkflowClient(ProviderClient):
         return None
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
-        return build_browser_workflow_html_candidates(
-            self.require_profile().catalog, doi, metadata.get("landing_page_url")
+        profile = self.require_profile()
+        landing = metadata.get("landing_page_url")
+        candidates = build_browser_workflow_html_candidates(
+            profile.catalog,
+            normalize_doi(doi) if profile.prefer_trusted_landing else doi,
+            landing,
         )
+        if profile.prefer_trusted_landing:
+            url = normalize_text(str(landing or ""))
+            if provider_domain_matches(self.name, urlsplit(url).hostname):
+                return list(dict.fromkeys([url, *candidates]))
+        return candidates
 
     def pdf_candidates(self, doi: str, metadata: ProviderMetadata) -> list[str]:
         return build_browser_workflow_pdf_candidates(
@@ -334,9 +348,8 @@ class BrowserWorkflowClient(ProviderClient):
                                 "fail",
                                 code=bootstrap.html_failure_reason,
                                 message=bootstrap.html_failure_message,
-                                context=TraceContext(
-                                    provider=self.name, route="browser_html"
-                                ),
+                                provider=self.name,
+                                route="browser_html",
                             )
                         ]
                         if bootstrap.html_failure_reason
@@ -349,9 +362,8 @@ class BrowserWorkflowClient(ProviderClient):
                             "fail",
                             code=exc.kind,
                             message=exc.message,
-                            context=TraceContext(
-                                provider=self.name, route="browser_pdf"
-                            ),
+                            provider=self.name,
+                            route="browser_pdf",
                         )
                     ],
                 ) from exc

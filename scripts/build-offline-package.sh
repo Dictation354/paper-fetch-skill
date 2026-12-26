@@ -645,7 +645,7 @@ EOF
   printf '\n%s\n\n' "$install_line" >> "$staging/README.offline.md"
 
   cat >> "$staging/README.offline.md" <<'EOF'
-All browser routes use Scrapling Chromium with pinned Scrapling, Patchright and Playwright wheels.
+On Linux x86_64, AMS uses Byparr. All other browser routes use Scrapling Chromium with pinned Scrapling, Patchright and Playwright wheels.
 Preparation downloads Patchright's Chromium revision and reuses the same cache on first use.
 See `browser-setup-results.txt`, or rerun the shared preparation command above.
 Set `PAPER_FETCH_BROWSER_HEADLESS=false` only when running with a display-capable session.

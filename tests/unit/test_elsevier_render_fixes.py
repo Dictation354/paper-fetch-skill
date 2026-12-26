@@ -168,7 +168,6 @@ def test_xml_article_notes_keep_source_labels_and_table_notes_stay_out():
     <table><table-footnote><label>a</label><note-para>Table only.</note-para></table-footnote></table>
     <article-footnote><label>*</label><note-para>Special issue.</note-para></article-footnote></body></article>"""
     structure = build_article_structure(
-        provider="elsevier",
         metadata={"title": "Test"},
         xml_body=xml,
         xml_path=Path("a.xml"),
@@ -256,7 +255,6 @@ def test_xml_navigation_keeps_nested_formula_and_article_note_targets():
     <display><formula id="eq1"><tex-math>x=1</tex-math></formula></display></section></body>
     <footnote id="fn1"><label>1</label><note-para>Source note.</note-para></footnote></article>"""
     structure = build_article_structure(
-        provider="elsevier",
         metadata={"title": "Test"},
         xml_body=xml,
         xml_path=Path("a.xml"),

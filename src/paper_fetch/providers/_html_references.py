@@ -9,6 +9,7 @@ from urllib.parse import unquote
 
 from bs4 import Tag
 
+from ..extraction.html.shared import class_tokens
 from ..utils import normalize_text
 from ._reference_doi import reference_doi
 
@@ -117,30 +118,14 @@ def _reference_label(node: Any, *, fallback_index: int) -> str | None:
         return f"{fallback_index}."
     if normalize_text(str(node.get("data-bib-id") or "")):
         return f"{fallback_index}."
-    class_values = getattr(node, "attrs", {}).get("class") or []
-    if isinstance(class_values, str):
-        classes = {item.lower() for item in class_values.split()}
-    else:
-        classes = {normalize_text(str(item)).lower() for item in class_values}
+    classes = class_tokens(node)
     if classes & {"js-splitview-ref-item", "ref"}:
         return f"{fallback_index}."
     return None
 
 
 def _node_matches_reference_content(node: Tag) -> bool:
-    class_values = getattr(node, "attrs", {}).get("class") or []
-    if isinstance(class_values, str):
-        classes = {
-            normalize_text(item).lower()
-            for item in class_values.split()
-            if normalize_text(item)
-        }
-    else:
-        classes = {
-            normalize_text(str(item)).lower()
-            for item in class_values
-            if normalize_text(str(item))
-        }
+    classes = class_tokens(node)
     return bool(classes & REFERENCE_CONTENT_CLASS_TOKENS)
 
 

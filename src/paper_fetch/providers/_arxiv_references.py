@@ -8,6 +8,7 @@ from typing import Any
 
 from bs4 import NavigableString
 
+from ..extraction.html.shared import class_tokens
 from ..extraction.html.tables import render_table_markdown
 from ..extraction.markdown_render.sections import (
     INLINE_FIGURE_ALT_ATTR,
@@ -21,7 +22,6 @@ from ._arxiv_html import (
     ArxivSemanticPreparation,
     Tag,
     _arxiv_ar5iv_selectors,
-    _arxiv_node_classes,
     _arxiv_node_has_class,
     _arxiv_select,
     _arxiv_select_one,
@@ -181,7 +181,7 @@ def _is_arxiv_listing_node(node: Any) -> bool:
 def _is_arxiv_algorithm_figure(node: Any) -> bool:
     if not isinstance(node, Tag) or node.name != "figure":
         return False
-    classes = _arxiv_node_classes(node)
+    classes = class_tokens(node)
     if "ltx_algorithm" not in classes and "ltx_float" not in classes:
         return False
     return _arxiv_select_one(node, "algorithm_listing") is not None
@@ -190,7 +190,7 @@ def _is_arxiv_algorithm_figure(node: Any) -> bool:
 def _is_arxiv_inline_figure_container(node: Any) -> bool:
     if not isinstance(node, Tag) or node.name != "figure":
         return False
-    classes = _arxiv_node_classes(node)
+    classes = class_tokens(node)
     if classes.intersection(
         {"ltx_table", "ltx_algorithm", "ltx_equation", "ltx_listing"}
     ):

@@ -2939,6 +2939,7 @@ class CliTests(unittest.TestCase):
                 contracts.FetchOutputPlan(
                     output_format="markdown",
                     output="-",
+                    output_is_explicit=True,
                     save_markdown_to_disk=False,
                 )
             ),
@@ -2949,6 +2950,7 @@ class CliTests(unittest.TestCase):
                 contracts.FetchOutputPlan(
                     output_format="markdown",
                     output="/tmp/out.md",
+                    output_is_explicit=True,
                     save_markdown_to_disk=False,
                 )
             ),
@@ -2960,7 +2962,6 @@ class CliTests(unittest.TestCase):
                     output_format="markdown",
                     output="-",
                     save_markdown_to_disk=False,
-                    primary_output_to_output_dir=True,
                 )
             ),
             {"article", "markdown"},
@@ -2970,6 +2971,7 @@ class CliTests(unittest.TestCase):
                 contracts.FetchOutputPlan(
                     output_format="both",
                     output="-",
+                    output_is_explicit=True,
                     save_markdown_to_disk=False,
                 )
             ),
@@ -2980,6 +2982,7 @@ class CliTests(unittest.TestCase):
                 contracts.FetchOutputPlan(
                     output_format="json",
                     output="-",
+                    output_is_explicit=True,
                     save_markdown_to_disk=True,
                 )
             ),

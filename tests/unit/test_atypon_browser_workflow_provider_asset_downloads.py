@@ -871,8 +871,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 seed={},
                 changed=False,
                 accepted=False,
-                status=None,
-                reason="unavailable",
             )
         )
         with tempfile.TemporaryDirectory() as tmpdir:

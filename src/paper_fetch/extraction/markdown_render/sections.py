@@ -40,7 +40,7 @@ from ..html.provider_rules import (
     should_drop_html_element,
 )
 from ..html.semantics import HTML_BLOCK_TAGS, normalize_section_title
-from ..html.shared import source_selector
+from ..html.shared import class_tokens, source_selector
 from ..html.tables import render_table_inline_text
 from .figures import (
     FIGURE_LABEL_PATTERN as FIGURE_LABEL_PATTERN,
@@ -286,17 +286,9 @@ def render_container_markdown(
             if section_boundary:
                 section_boundary(child, lines, "leave")
             continue
-        if child.name == "section":
-            render_section_markdown(
-                child,
-                lines,
-                level=level,
-                section_content_selectors=section_content_selectors,
-                preserve_heading_levels=preserve_heading_levels,
-                render_table_cell=render_table_cell,
-            )
-            continue
-        if not retained and _is_div_section_container(child):
+        if child.name == "section" or (
+            not retained and _is_div_section_container(child)
+        ):
             render_section_markdown(
                 child,
                 lines,
@@ -336,7 +328,7 @@ def render_container_markdown(
             lines.append("")
             continue
         if (
-            child.name in {"p", "blockquote"}
+            child.name == "p"
             and child.find(["ul", "ol", "table", "div", "p", "figure", "section"])
             is not None
         ):
@@ -351,7 +343,7 @@ def render_container_markdown(
                 render_table_cell=render_table_cell,
             )
             continue
-        if child.name in {"p", "blockquote"}:
+        if child.name == "p":
             text = render_clean_text_from_html(child, collapse_prose_line_breaks=True)
             if text:
                 if record_paragraph:
@@ -674,11 +666,7 @@ def _render_html_list(
 def _is_div_section_container(node: Any) -> bool:
     if not isinstance(node, Tag) or normalize_text(node.name or "").lower() != "div":
         return False
-    class_values = getattr(node, "attrs", {}).get("class") or []
-    if isinstance(class_values, str):
-        classes = {item.lower() for item in class_values.split()}
-    else:
-        classes = {normalize_text(str(item)).lower() for item in class_values}
+    classes = class_tokens(node)
     return (
         bool(classes & {"section", "section_2"})
         and node.find(HEADING_TAG_PATTERN) is not None

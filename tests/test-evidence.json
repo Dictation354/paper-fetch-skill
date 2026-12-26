@@ -90,21 +90,21 @@
       "default": {
         "kind": "mechanism",
         "scope": "acceptance adapter contract",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_acquisition_provenance.py": {
       "default": {
         "kind": "mechanism",
         "scope": "acquisition provenance",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_acs_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "acs provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -122,7 +122,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "aip provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -154,7 +154,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "ams provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -173,7 +173,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "annualreviews provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -197,7 +197,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "arxiv provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -215,77 +215,77 @@
       "default": {
         "kind": "mechanism",
         "scope": "资产预算、原图与转换图的独立预留、发布和回滚。",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_asset_download_kind.py": {
       "default": {
         "kind": "mechanism",
         "scope": "asset download kind",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_asset_quality.py": {
       "default": {
         "kind": "mechanism",
         "scope": "asset quality",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_asset_retry_policy.py": {
       "default": {
         "kind": "mechanism",
         "scope": "asset retry policy",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atomic_commit.py": {
       "default": {
         "kind": "mechanism",
         "scope": "atomic commit and concurrent writes",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atypon_browser_workflow_browser_runtime.py": {
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow browser runtime",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atypon_browser_workflow_candidates.py": {
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow candidates",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atypon_browser_workflow_markdown.py": {
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow markdown",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atypon_browser_workflow_postprocess.py": {
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow postprocess; existing list images retain indentation, caption ownership and adjacent item grouping during URL replacement.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atypon_browser_workflow_postprocess_units.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Atypon 标题和图注的行内文本，以及表格的行列渲染。",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_atypon_browser_workflow_provider_asset_downloads.py": {
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow provider asset downloads",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -301,7 +301,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow provider asset failures",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -318,7 +318,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow provider fallbacks",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -335,7 +335,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow provider html",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -353,7 +353,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "atypon browser workflow provider retries",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -367,14 +367,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "auth",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_author_pipeline_per_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "author pipeline per provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -393,35 +393,35 @@
       "default": {
         "kind": "mechanism",
         "scope": "浏览器资产下载、线程归属、并发预算与 IEEE 同标题图片的预览、重试和诊断匹配",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_browser_preflight.py": {
       "default": {
         "kind": "mechanism",
         "scope": "浏览器逐站预检顺序、失败分类、取消传播和运行时准备取消。",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_browser_storage_state.py": {
       "default": {
         "kind": "mechanism",
         "scope": "browser storage state",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_browser_workflow_fetchers.py": {
       "default": {
         "kind": "mechanism",
         "scope": "browser workflow fetchers",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_scoped_files.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Scope-bounded reads, path aliases and integrity checks for retained artifacts.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_byparr_backend.py": {
@@ -435,7 +435,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "Chromium backend",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_ci_release_workflow.py": {
@@ -448,14 +448,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "cli",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_cli_manifest_v3.py": {
       "default": {
         "kind": "mechanism",
         "scope": "cli manifest v3",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_config.py": {
@@ -468,21 +468,21 @@
       "default": {
         "kind": "mechanism",
         "scope": "Article entitlement stops requests, with local degradation and evidence.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_cookie_requester.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Cookie 请求的响应及 HTTP 错误属性、重定向安全、大小限制与取消。",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_copernicus_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "copernicus provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -500,28 +500,28 @@
       "default": {
         "kind": "mechanism",
         "scope": "crossref response contract",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_datalayer_signal_set.py": {
       "default": {
         "kind": "mechanism",
         "scope": "datalayer signal set",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_elsevier_markdown.py": {
       "default": {
         "kind": "mechanism",
         "scope": "elsevier markdown",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_source_payload_roundtrip.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Source section order, language, continuation and bibliography group ownership through model round trips.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_fetch_browser_preparation.py": {
@@ -535,14 +535,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "fetch common",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_formula_conversion.py": {
       "default": {
         "kind": "mechanism",
         "scope": "formula conversion",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -571,7 +571,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "frontiers provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -589,21 +589,21 @@
       "default": {
         "kind": "mechanism",
         "scope": "golden corpus adapters",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_header_value.py": {
       "default": {
         "kind": "mechanism",
         "scope": "header value",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_html_access_signals.py": {
       "default": {
         "kind": "mechanism",
         "scope": "html access signals",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -620,7 +620,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html authors",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -634,7 +634,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html availability",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -652,7 +652,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html citations",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -670,7 +670,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html landing",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -684,7 +684,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html profiles",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -698,7 +698,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html renderer",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -712,7 +712,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html semantics",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -726,7 +726,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "html shared helpers",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -745,14 +745,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "http cache",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_ieee_provider_asset_downloads.py": {
       "default": {
         "kind": "mechanism",
         "scope": "ieee provider asset downloads",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -769,7 +769,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "ieee provider asset extraction",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -785,7 +785,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "ieee provider pdf golden",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -801,7 +801,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "ieee provider routes",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -818,21 +818,21 @@
       "default": {
         "kind": "mechanism",
         "scope": "image payloads",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_image_tools.py": {
       "default": {
         "kind": "mechanism",
         "scope": "image tools",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_iop_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "iop provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -850,7 +850,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "jats body availability",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -867,7 +867,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "live runtime env",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_macos_adaptation_validator.py": {
@@ -880,14 +880,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "manifest",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_markdown_render_ir.py": {
       "default": {
         "kind": "mechanism",
         "scope": "markdown render ir",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -901,7 +901,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "mdpi provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -919,14 +919,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "metadata layer merge",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_models_render.py": {
       "default": {
         "kind": "mechanism",
         "scope": "模型构造的 token 估算、降级重算、图表共用扫描及无资产渲染往返。CommonMark image splitting/boundaries retain list item and caption ownership for bullet and multi-digit ordered markers.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -968,7 +968,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "oxfordacademic provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -986,42 +986,42 @@
       "default": {
         "kind": "mechanism",
         "scope": "page diagnostics",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_pdf_document_acceptance.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Real wrong-document/preview and synthetic supplement rejection regressions.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_pdf_fallback_helpers.py": {
       "default": {
         "kind": "mechanism",
         "scope": "pdf fallback helpers",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_pdf_identity_insufficient.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Identity acceptance mechanism with bounded evidence and converter boundary mocks.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_pdf_reference_boundaries.py": {
       "default": {
         "kind": "mechanism",
         "scope": "PDF conversion output is opaque, including malformed bibliography/layout.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_plos_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "plos provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1035,14 +1035,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "presets contract",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_provider_bundle_registration.py": {
       "default": {
         "kind": "mechanism",
         "scope": "provider bundle registration",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1068,7 +1068,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider diagnostics",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1082,7 +1082,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider fetch result template",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1096,7 +1096,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider html rules shape",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1110,7 +1110,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider payloads",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1124,7 +1124,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider pdf fallback route contract",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1144,7 +1144,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider request options",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1158,7 +1158,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider status",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1172,7 +1172,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "IOP 的行内公式来源优先次序与公式选择器",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1186,7 +1186,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider waterfalls",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1202,14 +1202,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "publisher identity",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_regression_samples.py": {
       "default": {
         "kind": "mechanism",
         "scope": "regression samples",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_release_asset_inventory.py": {
@@ -1222,7 +1222,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "Local contracts exposed by full source replays, without replay in unit.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_resolve_offline_dependencies.py": {
@@ -1235,14 +1235,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "resolve query",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_retained_publisher_notes.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Minimal mechanism scenarios; publisher originals live in golden regressions.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1258,7 +1258,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "route execution policy",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_rsc_provider.py": {
@@ -1272,7 +1272,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "royalsocietypublishing provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1292,56 +1292,56 @@
       "default": {
         "kind": "mechanism",
         "scope": "runtime deadline and readiness",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_runtime_parse_cache.py": {
       "default": {
         "kind": "mechanism",
         "scope": "runtime parse cache",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_safe_remote_url_policy.py": {
       "default": {
         "kind": "mechanism",
         "scope": "safe remote url policy",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_section_scan.py": {
       "default": {
         "kind": "mechanism",
         "scope": "section scan",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_service_browser_workflow.py": {
       "default": {
         "kind": "mechanism",
         "scope": "service browser workflow",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_service_metadata_routing.py": {
       "default": {
         "kind": "mechanism",
         "scope": "service metadata routing",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_service_official_pipeline.py": {
       "default": {
         "kind": "mechanism",
         "scope": "service official pipeline",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_service_pdf_and_provider_fallbacks.py": {
       "default": {
         "kind": "mechanism",
         "scope": "service pdf and provider fallbacks",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1355,14 +1355,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "service probe and assets",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_service_provider_managed_fallbacks.py": {
       "default": {
         "kind": "mechanism",
         "scope": "service provider managed fallbacks",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1376,14 +1376,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "service runtime",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_session_cache.py": {
       "default": {
         "kind": "mechanism",
         "scope": "session cache",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_skill_installers.py": {
@@ -1402,14 +1402,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "springer cookie recovery",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_springer_html_regressions.py": {
       "default": {
         "kind": "mechanism",
         "scope": "springer html regressions",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1425,7 +1425,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "springer html tables",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1441,7 +1441,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "table grid",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1457,7 +1457,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "Local formula classification and hidden MathML contracts.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1474,7 +1474,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "tandf provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
@@ -1498,28 +1498,28 @@
       "default": {
         "kind": "mechanism",
         "scope": "text marker signal set",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_waterfall_default_fetch.py": {
       "default": {
         "kind": "mechanism",
         "scope": "waterfall default fetch",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_wiley_appendix.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Minimal Wiley DOM boundary scenarios; complete papers live in golden.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_wiley_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "wiley provider",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1533,35 +1533,35 @@
       "default": {
         "kind": "mechanism",
         "scope": "workflow acceptance",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_workflow_batch_runner.py": {
       "default": {
         "kind": "mechanism",
         "scope": "workflow batch runner",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_workflow_fulltext_trace.py": {
       "default": {
         "kind": "mechanism",
         "scope": "workflow fulltext trace",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_workflow_routing.py": {
       "default": {
         "kind": "mechanism",
         "scope": "workflow routing",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_xml_security.py": {
       "default": {
         "kind": "mechanism",
         "scope": "xml security",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1581,14 +1581,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "atomic commit and concurrent writes",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_browser_workflow_fetchers.py": {
       "default": {
         "kind": "mechanism",
         "scope": "browser workflow fetchers",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_fixture_provenance.py": {
@@ -1608,7 +1608,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "formula conversion",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -1652,14 +1652,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "Real subscription HTML stops fetching and still lands CLI reports.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_pdf_conversion_passthrough.py": {
       "default": {
         "kind": "mechanism",
         "scope": "A representative real conversion, with opaque output across model/rendering.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_resolve_offline_dependencies.py": {
@@ -1672,7 +1672,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "service runtime",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_skill_template.py": {
@@ -1685,14 +1685,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "Replay the publisher HTML through provider, service, CLI and CLI outputs.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_test_evidence_policy.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Child pytest probes demonstrate that evidence policy fails closed.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_test_layer_boundaries.py": {
@@ -4412,14 +4412,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "AIP readiness, optional Atom policy and isolated HTML analysis",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_iop_asset_scheduling.py": {
       "default": {
         "kind": "mechanism",
         "scope": "IOP HTTP scheduling, owner-thread recovery and cancellation cleanup",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_aip_terminal_readiness.py": {
@@ -4632,7 +4632,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "Single-selection identity scoring reuse, stable ties and mutating refiner invalidation",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/integration/test_main_context_html_snapshot.py": {
@@ -4875,7 +4875,7 @@
       "default": {
         "kind": "mechanism",
         "scope": "provider payloads",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。",
+        "reason": "仅验证局部机制。",
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
@@ -4915,14 +4915,14 @@
       "default": {
         "kind": "mechanism",
         "scope": "Compact CLI acceptance projection for unrequested assets.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_model_payload.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Article and envelope codec round trips for trace ownership and asset diagnostics.",
-        "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
+        "reason": "仅验证局部机制。"
       }
     },
     "tests/unit/test_delivery_provider_catalog.py": {

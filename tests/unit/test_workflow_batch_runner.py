@@ -489,3 +489,55 @@ def test_controlled_batch_waits_for_worker_cleanup_before_confirming_cancellatio
     )
     assert result.results[0].status is BatchItemStatus.CANCELLED
     assert not result.callback_failures
+
+
+def test_fixed_lane_limit_and_dispatch_order() -> None:
+    calls = Counter()
+    order = []
+
+    def limit(lane):
+        calls[lane] += 1
+        return provider_lane_limit(lane, global_limit=1)
+
+    items = ["wiley"] * 100
+    items.insert(2, "springer")
+    run_batch(items, order.append, lane_key=str, lane_limits=limit)
+    assert calls == {"wiley": 1, "springer": 1}
+    assert order == items
+
+
+def test_callback_can_release_payload_before_batch_ends() -> None:
+    import weakref
+
+    class Payload:
+        pass
+
+    delivered = []
+
+    def complete(result):
+        delivered.append(weakref.ref(result.value))
+        if result.index == 19:
+            assert delivered[0]() is None
+
+    batch = run_batch(
+        range(20),
+        lambda _: Payload(),
+        completion_callback=complete,
+        retain_payload=False,
+    )
+    assert not batch.callback_failures
+    assert len(delivered) == 20
+    assert all(r.value is None and r.error is None for r in batch.results)
+
+
+def test_cancel_inside_lane_before_multiple_submissions():
+    visited = []
+    result = run_batch(
+        [1, 2, 3],
+        visited.append,
+        max_workers=3,
+        lane_limits=lambda _: 3,
+        item_cancel_check=lambda item: item == 2,
+    )
+    assert sorted(visited) == [1, 3]
+    assert result.results[1].status == BatchItemStatus.CANCELLED

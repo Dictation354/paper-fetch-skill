@@ -5,7 +5,7 @@ import unittest
 
 from paper_fetch.models.codec import article_from_payload, envelope_from_payload
 from paper_fetch.models.schema import Asset
-from paper_fetch.tracing import TraceContext, trace_event
+from paper_fetch.tracing import trace_event
 from tests.golden_criteria import golden_criteria_scenario_asset
 from tests.support.fetch_fixtures import sample_envelope
 
@@ -24,14 +24,16 @@ class ModelPayloadTests(unittest.TestCase):
                 "springer_html",
                 "fail",
                 code="publisher_paywall",
-                context=TraceContext(attempt=1, attempt_id="html-1"),
+                attempt=1,
+                attempt_id="html-1",
             ),
             trace_event(
                 "fulltext",
                 "springer_html",
                 "fail",
                 code="publisher_paywall",
-                context=TraceContext(attempt=2, attempt_id="html-2"),
+                attempt=2,
+                attempt_id="html-2",
             ),
         ]
 

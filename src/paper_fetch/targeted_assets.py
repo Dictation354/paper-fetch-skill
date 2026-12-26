@@ -119,7 +119,6 @@ class AssetContext:
     # A serializable seed only: no browser/page/client or credentials in public views.
     browser_context_seed: dict[str, Any] = field(default_factory=dict, repr=False)
     route_kind: str = "html"
-    index_only: bool = False
     lock: Any = field(default_factory=threading.RLock, repr=False)
     cleanup_temporary: bool = True
     _temporary: Path | None = field(default=None, repr=False)
@@ -131,7 +130,6 @@ class AssetContext:
             source_url=self.source_url,
             assets=copy.deepcopy(self.assets),
             discovery_complete=self.discovery_complete,
-            index_only=self.index_only,
             metadata=copy.deepcopy(self.metadata),
             browser_context_seed=copy.deepcopy(self.browser_context_seed),
             route_kind=self.route_kind,
@@ -177,7 +175,7 @@ def discover_content_images(
     assets = list(content.extracted_assets)
     representation = _representation(content)
     if representation == "xml" and not assets:
-        assets = _xml_image_assets(content.body, content.source_url, provider)
+        assets = _xml_image_assets(content.body, content.source_url, provider, context)
     elif representation == "html" and not assets:
         html = decode_html(content.body, content_type=content.content_type)
         if provider == "springer":
@@ -232,7 +230,7 @@ def discover_content_images(
 
 
 def _xml_image_assets(
-    body: bytes, source_url: str, provider: str
+    body: bytes, source_url: str, provider: str, context: RuntimeContext | None
 ) -> list[dict[str, Any]]:
     from .extraction.xml_formulas import xml_formula_image_source
     from .providers._article_markdown_common import iter_children, render_inline_text
@@ -257,7 +255,9 @@ def _xml_image_assets(
                 "url": item.get("source_url"),
                 "heading": item.get("source_ref") or "Image",
             }
-            for item in extract_elsevier_asset_references(body, source_url=source_url)
+            for item in extract_elsevier_asset_references(
+                body, source_url=source_url, context=context
+            )
         ]
 
     root = parse_xml(body, source="image index", allow_external_doctype=True)
@@ -909,16 +909,6 @@ def fetch_selected_assets(
     try:
         with state.lock:
             selected, missing = _select_assets(state, asset_ids, urls, kind)
-            if (
-                not state.index_only
-                and not state.discovery_complete
-                and (kind or missing)
-            ):
-                if before_network is not None:
-                    before_network()
-                    before_network = None
-                _load_source(state, runtime)
-                selected, missing = _select_assets(state, asset_ids, urls, kind)
             output = (
                 Path(output_dir).expanduser().resolve()
                 if output_dir
@@ -1003,6 +993,5 @@ def context_from_manifest(path: Path) -> AssetContext:
         metadata=data.get("metadata", {}),
         route_kind=data.get("route_kind", "html"),
         discovery_complete=bool(data.get("discovery_complete")),
-        index_only=True,
         cleanup_temporary=False,
     )

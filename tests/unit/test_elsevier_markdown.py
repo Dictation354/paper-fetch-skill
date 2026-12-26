@@ -118,15 +118,13 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertEqual(references[0]["source_ref"], "gr1")
         self.assertEqual(references[0]["source_url"], "https://example.test/gr1.jpg")
 
-    def test_elsevier_structure_builder_dispatch_rejects_unknown_provider(self) -> None:
+    def test_elsevier_structure_builder_rejects_malformed_xml(self) -> None:
         structure = elsevier_document.build_article_structure(
-            provider="not_elsevier",
-            metadata={"doi": "10.1016/test", "title": "Unsupported"},
-            xml_body=b"<article/>",
-            xml_path=Path("unsupported.xml"),
+            metadata={"doi": "10.1016/test"},
+            xml_body=b"<article>",
+            xml_path=Path("invalid.xml"),
             assets=[],
         )
-
         self.assertIsNone(structure)
 
     def test_elsevier_asset_group_recognizes_author_manuscript_aliases(self) -> None:
@@ -221,7 +219,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 </full-text-retrieval-response>
 """
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={
                 "doi": "10.1016/figure-preserve",
                 "title": "Elsevier Figure Preserve",
@@ -240,7 +237,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         assert structure is not None
         self.assertEqual(len(structure.figure_entries), 1)
         self.assertEqual(len(structure.used_figure_keys), 1)
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={
                 "doi": "10.1016/figure-preserve",
@@ -294,7 +291,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             "https://api.elsevier.com/content/object/eid/gr1?httpAccept=%2A%2F%2A"
         )
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={
                 "doi": "10.1016/figure-preserve",
                 "title": "Elsevier Figure Preserve",
@@ -313,7 +309,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         assert structure is not None
         self.assertEqual(structure.figure_entries[0]["link"], remote_url)
         self.assertNotIn("path", structure.figure_entries[0])
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={
                 "doi": "10.1016/figure-preserve",
@@ -382,7 +378,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         xml_body = _load_elsevier_scenario_xml("elsevier_formula_missing")
 
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={
                 "doi": "10.1016/formula-missing",
                 "title": "Formula Missing Example",
@@ -426,7 +421,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         references = _elsevier_assets.extract_elsevier_asset_references(xml_body)
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": "10.1016/formula-images", "title": "Formula images"},
             xml_body=xml_body,
             xml_path=Path("10.1016_formula-images.xml"),
@@ -463,7 +457,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 """
 
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": "10.1016/formula-missing-object", "title": "Missing"},
             xml_body=xml_body,
             xml_path=Path("10.1016_formula-missing-object.xml"),
@@ -569,7 +562,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 """
 
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": "10.1016/grouped-table", "title": "Grouped table"},
             xml_body=xml_body,
             xml_path=Path("10.1016_grouped-table.xml"),
@@ -615,7 +607,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
 
         self.assertIn("- A: 1; B: 2", markdown)
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": "10.1016/test", "title": "Table fallback"},
             xml_body=xml_body,
             xml_path=Path("10.1016_test.xml"),
@@ -863,7 +854,6 @@ refers to the tie.</ce:para>
   <body><ce:para>Body text.</ce:para></body>
 </article>"""
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"abstract": "Metadata fallback must not replace XML abstracts."},
             xml_body=xml_body,
             xml_path=Path("article.xml"),
@@ -932,7 +922,6 @@ refers to the tie.</ce:para>
         ).read_bytes()
 
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={
                 "doi": "10.1016/test-authors",
                 "title": "Elsevier Author Example",
@@ -1063,7 +1052,7 @@ def test_supplement_identity_survives_asset_order_and_article_rendering(tmp_path
             ("Supporting DOCX", "methods.docx", str(tmp_path / "methods.docx")),
             ("Supporting PDF", "data.pdf", str(tmp_path / "data.pdf")),
         ]
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"doi": "10.1016/test", "title": "Test"},
             doi="10.1016/test",
@@ -1133,7 +1122,7 @@ def test_elsevier_download_diagnostics_survive_structure_and_article():
     supplements = elsevier_supplement_entries(
         root, assets, Path("/tmp/article.md"), object_lookup={}
     )
-    article = article_from_structure(
+    article, _ = article_from_structure(
         source="elsevier_xml",
         metadata={"title": "Example"},
         doi="10.1016/test",

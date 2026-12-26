@@ -683,6 +683,24 @@ class HtmlAvailabilityTests(unittest.TestCase):
         self.assertEqual(diagnostics.reason, "abstract_only")
         self.assertIn("canonical_abstract_url", diagnostics.blocking_fallback_signals)
 
+    def test_plain_text_computes_body_metrics_once(self) -> None:
+        paragraph = "The measurements show a consistent change in temperature. " * 25
+        for text in (
+            "Short.",
+            paragraph,
+            "## Results\n\n" + paragraph + "\n\n" + paragraph,
+            "## Abstract\n\n" + paragraph,
+        ):
+            with (
+                self.subTest(text=text[:20]),
+                patch(
+                    "paper_fetch.quality.html_availability.body_metrics",
+                    wraps=body_metrics,
+                ) as metrics,
+            ):
+                assess_plain_text_fulltext_availability(text, {})
+                metrics.assert_called_once()
+
     def test_assess_plain_text_accepts_short_editorial_when_marked_narrative(
         self,
     ) -> None:

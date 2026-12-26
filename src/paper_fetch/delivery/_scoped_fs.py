@@ -61,7 +61,6 @@ def read_scoped_file(
     download_dir: Path,
     path_text: str,
     *,
-    max_bytes: int | None = None,
     expected_size: int | None = None,
     expected_sha256: str | None = None,
 ) -> tuple[Path, bytes] | None:
@@ -83,8 +82,6 @@ def read_scoped_file(
             return None
         size = int(before.st_size)
         if expected_size is not None and size != int(expected_size):
-            return None
-        if max_bytes is not None and size > max(0, int(max_bytes)):
             return None
         chunks: list[bytes] = []
         remaining = size

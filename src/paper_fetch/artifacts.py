@@ -37,11 +37,7 @@ DEFAULT_ARTIFACT_MODE: ArtifactMode = "all"
 ARTIFACT_LOCK_DIRNAME = "locks"
 
 
-def artifact_file_lock_path(
-    path: Path,
-    *,
-    scope: Literal["artifact", "run"] = "artifact",
-) -> Path:
+def artifact_file_lock_path(path: Path) -> Path:
     """Return a stable path-scoped lock outside the user's output namespace."""
 
     digest = hashlib.sha256(
@@ -52,7 +48,7 @@ def artifact_file_lock_path(
     return (
         user_runtime_path(APP_NAME, appauthor=False)
         / ARTIFACT_LOCK_DIRNAME
-        / f"{scope}-{digest}.lock"
+        / f"artifact-{digest}.lock"
     )
 
 

@@ -83,7 +83,7 @@ def test_four_stage_order_and_short_circuit(monkeypatch, success, expected):
         )
 
     monkeypatch.setattr(
-        client, "_fetch_official_xml_payload", lambda doi: run("xml_api")
+        client, "_fetch_official_xml_payload", lambda doi, **kw: run("xml_api")
     )
     monkeypatch.setattr(client, "_official_payload_is_usable", lambda *a, **k: True)
     monkeypatch.setattr(
@@ -279,7 +279,7 @@ def test_exhausted_routes_retain_bound_preview_sections(monkeypatch, route):
             body=b"""<article><head><abstract xml:lang="es"><abstract-sec><simple-para>Resumen original.</simple-para></abstract-sec></abstract></head>
         <body><appendices><section><section-title>Appendix</section-title><para>Public note.</para></section></appendices></body></article>""",
         )
-        monkeypatch.setattr(client, "_fetch_official_xml_payload", lambda _: raw)
+        monkeypatch.setattr(client, "_fetch_official_xml_payload", lambda _, **kw: raw)
         monkeypatch.setattr(client, "_fetch_official_pdf_payload", missing_pdf)
         partial = None
     else:

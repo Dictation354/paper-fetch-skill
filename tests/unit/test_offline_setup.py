@@ -12,6 +12,7 @@ from unittest.mock import Mock
 import pytest
 from dotenv import dotenv_values
 
+from paper_fetch import offline_browsers
 from paper_fetch import offline_setup as wizard
 from paper_fetch import offline_windows_tools as windows
 from paper_fetch.providers.browser_runtime import preparation
@@ -134,7 +135,11 @@ def test_windows_request_choices_are_independent_and_secrets_deleted(
 
     monkeypatch.setattr(setup, "image", image)
     monkeypatch.setattr(
-        setup, "browser", lambda **kw: calls.append(("browser", kw["selected"]))
+        offline_browsers,
+        "prepare",
+        lambda owner, *, interactive: calls.append(
+            ("browser", owner is setup and interactive)
+        ),
     )
     assert (
         wizard.main(["--install-root", str(setup.root), "--request", str(request)]) == 0
@@ -306,24 +311,18 @@ def test_macos_brew_uses_absolute_path_without_sudo(setup, monkeypatch):
     )
 
 
-def test_browser_uses_combined_runtime_preparation(setup, monkeypatch):
-    from paper_fetch import offline_browsers
-
-    prepare = Mock(side_effect=lambda setup, **kw: setup.report("Chromium", "ready"))
-    monkeypatch.setattr(offline_browsers, "prepare", prepare)
-    setup.browser(selected=True)
-    prepare.assert_called_once_with(setup, interactive=True)
-    assert "Chromium: ready" in setup.summary()
-
-
 def test_browser_download_failure_preserves_core(setup, monkeypatch):
-    from paper_fetch import offline_browsers
-
+    request = setup.root / "request.txt"
+    request.write_text("\n\n1\n0\n0\n")
+    monkeypatch.setattr(wizard, "Setup", lambda *a, **kw: setup)
+    monkeypatch.setattr(setup, "image", Mock())
     monkeypatch.setattr(
         offline_browsers, "prepare", Mock(side_effect=OSError("offline"))
     )
-    setup.step("Chromium", lambda: setup.browser(selected=True))
-    assert "Chromium: failed" in setup.summary()
+    assert (
+        wizard.main(["--install-root", str(setup.root), "--request", str(request)]) == 0
+    )
+    assert "Browser preparation: failed" in setup.summary()
     assert "core installation is preserved" in setup.summary()
 
 
@@ -570,7 +569,7 @@ def test_terminal_configuration_never_prepares_browsers(setup, monkeypatch):
         side_effect=AssertionError("libraries must run only in automatic preparation")
     )
     monkeypatch.setattr(setup, "image", image)
-    monkeypatch.setattr(setup, "browser", browser)
+    monkeypatch.setattr(offline_browsers, "prepare", browser)
     setup.terminal()
     assert [call.args[0] for call in image.call_args_list] == list(wizard.TOOL_KEYS)
     browser.assert_not_called()

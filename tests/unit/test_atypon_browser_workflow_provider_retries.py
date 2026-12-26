@@ -72,8 +72,6 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     seed=refreshed_seed,
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             mocked_builder = mock.Mock(
@@ -170,8 +168,6 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     seed={"browser_final_url": article_url},
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             supplementary_results = iter([supplementary_failure, supplementary_success])
@@ -319,8 +315,6 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     seed={"browser_final_url": article_url},
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             body_results = iter([initial_body_result, retry_body_result])

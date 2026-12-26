@@ -37,19 +37,6 @@ def write_fake_python(path: Path, log_path: Path) -> None:
     path.chmod(path.stat().st_mode | stat.S_IXUSR)
 
 
-def write_fake_mcp_cli(path: Path, log_path: Path) -> None:
-    path.write_text(
-        "#!/bin/sh\n"
-        f'echo "$0 $@" >> "{log_path}"\n'
-        'if [ "$1" = "mcp" ] && [ "$2" = "get" ]; then\n'
-        "  exit 1\n"
-        "fi\n"
-        "exit 0\n",
-        encoding="utf-8",
-    )
-    path.chmod(path.stat().st_mode | stat.S_IXUSR)
-
-
 def copy_installer_fixture(repo_dir: Path) -> None:
     (repo_dir / "scripts").mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO_ROOT / "install.sh", repo_dir / "install.sh")
@@ -74,10 +61,6 @@ def copy_installer_fixture(repo_dir: Path) -> None:
     verifier = repo_dir / "scripts" / "skill_integrity.py"
     shutil.copy2(REPO_ROOT / "scripts/skill_integrity.py", verifier)
     shutil.copy2(REPO_ROOT / "pyproject.toml", repo_dir / "pyproject.toml")
-
-
-def iter_skill_markdown_files(root: Path) -> list[Path]:
-    return sorted(path for path in root.rglob("*.md") if path.is_file())
 
 
 def assert_skill_bundle_matches_repo(
@@ -197,11 +180,6 @@ class InstallerSmokeTests(unittest.TestCase):
         self,
         *,
         script_name: str,
-        args: list[str] | None = None,
-        extra_env: dict[str, str] | None = None,
-        fake_codex: bool = False,
-        fake_claude: bool = False,
-        create_repo_env: bool = False,
     ) -> tuple[Path, Path, Path]:
         temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(temp_dir.cleanup)
@@ -213,26 +191,18 @@ class InstallerSmokeTests(unittest.TestCase):
         log_path = sandbox / "python.log"
 
         copy_installer_fixture(repo_dir)
-        if create_repo_env:
-            (repo_dir / ".env").write_text("ELSEVIER_API_KEY=dev\n", encoding="utf-8")
         fake_bin_dir.mkdir(parents=True, exist_ok=True)
         home_dir.mkdir(parents=True, exist_ok=True)
         codex_home.mkdir(parents=True, exist_ok=True)
         write_fake_python(fake_bin_dir / "python3", log_path)
-        if fake_codex:
-            write_fake_mcp_cli(fake_bin_dir / "codex", log_path)
-        if fake_claude:
-            write_fake_mcp_cli(fake_bin_dir / "claude", log_path)
 
         env = os.environ.copy()
         env["PATH"] = f"{fake_bin_dir}{os.pathsep}{env.get('PATH', '')}"
         env["HOME"] = str(home_dir)
         env["CODEX_HOME"] = str(codex_home)
-        if extra_env:
-            env.update(extra_env)
 
         subprocess.run(
-            ["bash", str(repo_dir / "scripts" / script_name), *(args or [])],
+            ["bash", str(repo_dir / "scripts" / script_name)],
             cwd=repo_dir,
             env=env,
             check=True,

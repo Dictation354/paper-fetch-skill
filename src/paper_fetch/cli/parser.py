@@ -680,7 +680,6 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
         raise CliUsageError(
             "--resume-run requires --query-file and --output-dir.", command="fetch"
         )
-    primary_output_to_output_dir = batch_mode or not output_is_explicit
     save_output_copy = (
         explicit_format
         and output_is_explicit
@@ -695,12 +694,11 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
         save_markdown_to_disk = True
     elif artifact_mode != "markdown-assets":
         save_markdown_to_disk = False
-    elif output != "-" and not primary_output_to_output_dir:
+    elif output != "-":
         save_markdown_to_disk = False
     else:
         save_markdown_to_disk = not (
-            output_format == "markdown"
-            and (save_output_copy or primary_output_to_output_dir)
+            output_format == "markdown" and (save_output_copy or not output_is_explicit)
         )
 
     output_plan = FetchOutputPlan(
@@ -708,7 +706,6 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
         output=output,
         output_is_explicit=output_is_explicit,
         output_dir=output_dir,
-        primary_output_to_output_dir=primary_output_to_output_dir,
         save_output_copy=save_output_copy,
         save_markdown_to_disk=save_markdown_to_disk,
         overwrite=bool(ns.overwrite),
@@ -789,7 +786,6 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
             mode=mode,
             queries=queries,
             batch_concurrency=int(ns.batch_concurrency),
-            progress=cast(ProgressMode, ns.progress),
         )
 
     if command_name == "fetch-assets":

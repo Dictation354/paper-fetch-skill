@@ -14,7 +14,6 @@ from ..extraction.html._runtime import (
     _body_metrics_from_blocks,
     body_metrics,
     body_metrics_are_sufficient,
-    has_sufficient_article_body,
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import availability_rules_for_provider
@@ -709,10 +708,10 @@ def assess_plain_text_fulltext_availability(
         title=normalized_title,
         section_hints=section_hints,
     )
-    body_ok = structure_accepts_fulltext(structure) or has_sufficient_article_body(
-        markdown_text, metadata_map, section_hints=section_hints
-    )
     metrics = body_metrics(markdown_text, metadata_map, section_hints=section_hints)
+    body_ok = structure_accepts_fulltext(structure) or body_metrics_are_sufficient(
+        metrics, None
+    )
     metrics.update(
         {
             "body_run_paragraph_count": structure.body_run_paragraph_count,

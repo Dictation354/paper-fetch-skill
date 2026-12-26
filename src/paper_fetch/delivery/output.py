@@ -35,6 +35,7 @@ from .manifest_io import (
     _formatted_output_filename,
     _manifest_request_parameters,
     _same_output_path,
+    acceptance_key,
     acceptance_request,
     save_formatted_output_copy,
     serialize_envelope,
@@ -101,12 +102,14 @@ def deliver_output(
     output_hashes: dict[Path, str] = {}
     output_copy_dir = output_dir
     write_text = None
+    preflight = key = None
     if delivery_dir is not None and (
         not plan.output_is_explicit
         or plan.save_markdown_to_disk
         or plan.save_output_copy
     ):
         parameters = _manifest_request_parameters(options, output_dir=output_dir)
+        key = acceptance_key(envelope, query, parameters)
         acceptance = evaluate_fetch_acceptance(
             envelope,
             supplementary_operation=ManifestRequest(
@@ -119,6 +122,13 @@ def deliver_output(
         has_identity = (
             doi and acceptance.identity.status == IdentityAcceptanceStatus.RESOLVED
         )
+        if (
+            key is not None
+            and has_identity
+            and acceptance.content.has_fulltext
+            and acceptance.overall == "complete"
+        ):
+            preflight = acceptance
         if not plan.output_is_explicit and has_identity and grade < 2:
             archive_source = find_archive_paper(
                 output_dir,
@@ -251,5 +261,7 @@ def deliver_output(
         saved_markdown_path=saved_markdown_path,
         conflict=conflict,
         output_hashes=output_hashes,
+        preflight=preflight,
+        acceptance_key=key,
         archive_source=archive_source if conflict is None else None,
     )

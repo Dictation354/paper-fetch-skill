@@ -300,9 +300,7 @@ def test_wiley_small_formula_and_figure_use_http_without_page_navigation(
     factory = Mock(return_value=Mock(return_value=None))
     monkeypatch.setattr(client, "_browser_asset_image_fetcher", factory)
     refresh = Mock(
-        return_value=BrowserWarmResult(
-            seed={}, changed=False, accepted=False, status=None, reason="unavailable"
-        )
+        return_value=BrowserWarmResult(seed={}, changed=False, accepted=False)
     )
     figure_page = Mock()
     deps = install_browser_workflow_deps(
@@ -389,9 +387,7 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
     configure_stream_transport(transport)
     transport.request.side_effect = RequestFailure(403, "Forbidden")
     refresh = Mock(
-        return_value=BrowserWarmResult(
-            seed={}, changed=False, accepted=False, status=None, reason="unavailable"
-        )
+        return_value=BrowserWarmResult(seed={}, changed=False, accepted=False)
     )
     result = download_browser_backed_related_assets(
         BrowserAssetDownloadPlan(

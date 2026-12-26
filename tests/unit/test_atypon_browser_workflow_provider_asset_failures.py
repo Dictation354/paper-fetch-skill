@@ -140,8 +140,6 @@ class AtyponBrowserWorkflowProviderAssetFailureTests(
                     seed=refreshed_seed,
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             mocked_builder = mock.Mock(side_effect=[first_fetcher, retry_fetcher])

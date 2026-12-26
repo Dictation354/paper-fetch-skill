@@ -457,16 +457,6 @@ def _evaluate_text_marker_rules(
     )
 
 
-def evaluate_text_marker_blocking_signals(
-    html_text: str, signal_set: TextMarkerSignalSet, *, access_text: str | None = None
-) -> list[str]:
-    return _evaluate_text_marker_rules(
-        normalize_text(html_text).lower(),
-        signal_set.blocking_rules,
-        access_text=access_text,
-    )
-
-
 def _empty_shell_signals(
     soup: BeautifulSoup, rules: tuple[EmptyShellRule, ...]
 ) -> list[str]:

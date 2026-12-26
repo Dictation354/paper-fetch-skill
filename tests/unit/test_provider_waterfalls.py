@@ -115,7 +115,7 @@ class PublisherWaterfallTests(unittest.TestCase):
 
         usable = client._official_payload_is_usable(
             {"doi": "10.1016/example", "title": "Example Article"},
-            raw_payload,
+            elsevier_provider.PreparedFetchResultPayload(raw_payload),
         )
 
         self.assertTrue(usable)
@@ -149,10 +149,12 @@ class PublisherWaterfallTests(unittest.TestCase):
             transport=mock.Mock(), env={"ELSEVIER_API_KEY": "secret"}
         )
 
-        with mock.patch.object(client, "to_article_model", return_value=fake_article):
+        with mock.patch.object(
+            client, "_build_official_article", return_value=(fake_article, None)
+        ):
             usable = client._official_payload_is_usable(
                 {"doi": "10.1016/example", "title": "Example Article"},
-                raw_payload,
+                elsevier_provider.PreparedFetchResultPayload(raw_payload),
             )
 
         self.assertFalse(usable)
@@ -1313,8 +1315,6 @@ class PublisherWaterfallTests(unittest.TestCase):
                     },
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             mocked_browser_pdf = mock.Mock(

@@ -261,11 +261,6 @@ class AssetFetchResponse(Mapping[str, Any]):
 
 
 @dataclass(frozen=True)
-class AssetDownloadCandidate:
-    url: str
-
-
-@dataclass(frozen=True)
 class AssetDownloadFailure:
     diagnostic: dict[str, Any]
     timing: dict[str, float] = field(default_factory=dict)
@@ -275,7 +270,7 @@ class AssetDownloadFailure:
 
 @dataclass(frozen=True)
 class AssetDownloadAttempt:
-    candidate: AssetDownloadCandidate
+    candidate_url: str
     response: AssetFetchResponse | None = None
     source_url: str = ""
     failure: AssetDownloadFailure | None = None
@@ -433,7 +428,7 @@ def resolution_from_attempt(
     return AssetDownloadResolution(
         asset=dict(asset),
         response=attempt.response,
-        source_url=attempt.source_url or attempt.candidate.url,
+        source_url=attempt.source_url or attempt.candidate_url,
         failure=attempt.failure,
         preview_url=preview_url,
         full_size_url=full_size_url,
@@ -827,7 +822,6 @@ __all__ = [
     "AssetBinaryPayload",
     "AssetDeferredBrowserWork",
     "AssetDownloadAttempt",
-    "AssetDownloadCandidate",
     "AssetDownloadFailure",
     "AssetDownloadResolution",
     "AssetFetchResponse",

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, TypedDict
 
@@ -81,11 +81,6 @@ class BrowserWarmResult:
     seed: Mapping[str, Any]
     changed: bool
     accepted: bool
-    status: int | None
-    reason: str
-    final_url: str | None = None
-    cookie_delta: Mapping[str, int] = field(default_factory=dict)
-    diagnostics: Mapping[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

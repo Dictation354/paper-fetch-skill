@@ -356,7 +356,7 @@ def article_from_structure(
     inline_figure_keys: Sequence[str] | None = None,
     inline_table_keys: Sequence[str] | None = None,
     allow_downgrade_from_diagnostics: bool = False,
-) -> ArticleModel:
+) -> tuple[ArticleModel, Mapping[str, Any]]:
     _check_access_diagnostics(
         metadata, availability_diagnostics, abstract_sections, abstract_lines
     )
@@ -446,7 +446,7 @@ def article_from_structure(
         diagnostics_payload = assess_structured_article_fulltext_availability(
             article, title=article_metadata.title
         ).to_dict()
-    return apply_quality_assessment(
+    apply_quality_assessment(
         article,
         availability_diagnostics=diagnostics_payload,
         semantic_losses=semantic_losses,
@@ -455,6 +455,7 @@ def article_from_structure(
         allow_downgrade_from_diagnostics=allow_downgrade_from_diagnostics
         and has_provider_diagnostics,
     )
+    return article, diagnostics_payload
 
 
 def article_from_markdown(

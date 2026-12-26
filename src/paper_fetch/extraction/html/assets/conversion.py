@@ -28,7 +28,6 @@ from .dom import (
 from .state import (
     AssetBinaryPayload,
     AssetDownloadAttempt,
-    AssetDownloadCandidate,
     AssetDownloadFailure,
     AssetDownloadResolution,
     AssetFetchResponse,
@@ -184,20 +183,20 @@ def converted_figure_response(
 def conversion_failure_attempt(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     response: AssetFetchResponse,
     exc: ImageConversionFailure,
 ) -> AssetDownloadAttempt:
     rollback_response_reservation(response)
     return AssetDownloadAttempt(
-        candidate=candidate,
+        candidate_url=candidate_url,
         failure=asset_failure(
             kind.failure_template(
                 asset,
-                candidate.url,
+                candidate_url,
                 status=response.get("status_code"),
                 content_type=header_value(response.get("headers"), "content-type"),
-                final_url=normalize_text(str(response.get("url") or candidate.url)),
+                final_url=normalize_text(str(response.get("url") or candidate_url)),
                 reason=f"{exc.reason_code}: {exc}",
             ),
             timing=response.timing,

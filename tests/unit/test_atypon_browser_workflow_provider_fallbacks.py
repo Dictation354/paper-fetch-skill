@@ -92,8 +92,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                     },
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             mocked_pdf = mock.Mock(
@@ -578,8 +576,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                     },
                     changed=True,
                     accepted=True,
-                    status=200,
-                    reason="refreshed",
                 )
             )
             mocked_pdf = mock.Mock(

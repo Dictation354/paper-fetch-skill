@@ -671,9 +671,10 @@ def fetch_article(
         runtime.artifact_store.save_provider_html_payload(
             provider, content=result.content, doi=resolved.doi, metadata=metadata
         )
-        runtime.fetch_trace = merge_trace(events, result.article.trace)
         return finalize_article(
-            result.article, warnings=result.warnings, trace=runtime.fetch_trace
+            result.article,
+            warnings=result.warnings,
+            trace=merge_trace(events, result.article.trace),
         )
 
     runtime.raise_if_cancelled()
@@ -727,7 +728,6 @@ def fetch_article(
         )
         provider_failures.extend(attempt_outputs.failures)
         if article is not None:
-            runtime.fetch_trace = article.trace
             return article
         events.append(route_event(f"provider_candidate_{provider_name}_rejected"))
         if candidate.strength == "strong" and any(
@@ -750,7 +750,7 @@ def fetch_article(
             [fallback_event(f"{provider_name}_html_managed_by_provider")],
         )
 
-    fallback_article = _fallback_to_metadata_only(
+    return _fallback_to_metadata_only(
         metadata=metadata,
         resolved=resolved,
         strategy=strategy,
@@ -759,5 +759,3 @@ def fetch_article(
         trace=trace,
         provider_failure=_primary_provider_failure(provider_failures),
     )
-    runtime.fetch_trace = merge_trace(events, trace)
-    return fallback_article

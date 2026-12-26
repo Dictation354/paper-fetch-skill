@@ -85,8 +85,6 @@ class PdfFallbackHelperTests(unittest.TestCase):
                 seed=warmed_seed,
                 changed=True,
                 accepted=True,
-                status=200,
-                reason="refreshed",
             )
         )
         mocked_fetch_pdf = mock.Mock(

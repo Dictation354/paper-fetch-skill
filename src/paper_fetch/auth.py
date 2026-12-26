@@ -30,7 +30,6 @@ from .provider_catalog import (
 from .providers.base import ProviderFailure
 from .providers.browser_runtime.api import ensure_runtime_ready, load_runtime_config
 from .providers.browser_runtime.navigation import navigate_page
-from .providers.browser_runtime.paths import runtime_with_default_profile
 from .providers.browser_runtime.profile import (
     PublisherProfileManager,
     _metadata,
@@ -147,7 +146,7 @@ class AuthCancelledError(ProviderFailure, RequestCancelledError):
 
 def ams_profile_path(env: Mapping[str, str]) -> Path:
     runtime = load_runtime_config(env, provider="ams", doi=AUTH_TARGETS["ams"].doi)
-    return profile_path(runtime_with_default_profile(runtime, env=env, provider="ams"))
+    return profile_path(runtime)
 
 
 def verified_ams_auth_digest(env: Mapping[str, str]) -> str | None:
@@ -418,11 +417,6 @@ def authenticate_provider_profile(
         runtime_env,
         provider=provider_key,
         doi=auth_target.doi,
-    )
-    runtime = runtime_with_default_profile(
-        runtime,
-        env=runtime_env,
-        provider=provider_key,
     )
     profile_dir = profile_path(runtime)
     manager: Any | None = None

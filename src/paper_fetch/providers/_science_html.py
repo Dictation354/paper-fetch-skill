@@ -24,8 +24,6 @@ from ..extraction.section_hints import normalize_section_hint_heading
 from ..models.render import render_section
 from ..quality.html_signals import (
     AAAS_DATALAYER_PATTERN,
-    SCIENCE_SIGNAL_SET,
-    evaluate_datalayer_blocking_signals,
 )
 from ..utils import dedupe_authors
 from ._html_authors import (
@@ -235,10 +233,6 @@ def prepare_browser_page(
 def _load_aaas_datalayer(html_text: str) -> Mapping[str, Any] | None:
     payload = extract_assignment_json(html_text, AAAS_DATALAYER_PATTERN)
     return payload if isinstance(payload, Mapping) else None
-
-
-def blocking_fallback_signals(html_text: str) -> list[str]:
-    return evaluate_datalayer_blocking_signals(html_text, SCIENCE_SIGNAL_SET)
 
 
 def _extract_datalayer_authors(html_text: str) -> list[str]:

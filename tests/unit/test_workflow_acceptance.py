@@ -21,7 +21,7 @@ from paper_fetch.models.schema import (
 )
 from paper_fetch.reason_codes import METADATA_ONLY, NO_ACCESS, RATE_LIMITED
 from paper_fetch.targeted_assets import image_index
-from paper_fetch.tracing import TraceContext, trace_event
+from paper_fetch.tracing import trace_event
 from paper_fetch.workflow.acceptance import (
     FETCH_ACCEPTANCE_SCHEMA_VERSION,
     AssetAcceptanceStatus,
@@ -833,13 +833,15 @@ def test_fallback_flag_must_match_structured_trace() -> None:
             "fulltext",
             "elsevier_xml",
             "fail",
-            context=TraceContext(provider="elsevier", route="xml_api"),
+            provider="elsevier",
+            route="xml_api",
         ),
         trace_event(
             "fulltext",
             "elsevier_pdf",
             "ok",
-            context=TraceContext(provider="elsevier", route="pdf_api"),
+            provider="elsevier",
+            route="pdf_api",
         ),
     ]
     envelope = _envelope(trace=events)
@@ -869,18 +871,17 @@ def test_recovered_rate_limit_remains_structured_degradation() -> None:
                     "elsevier_api",
                     RATE_LIMITED,
                     code=RATE_LIMITED,
-                    context=TraceContext(
-                        provider="elsevier",
-                        route="api",
-                        http_status=429,
-                        retry_after_seconds=7,
-                    ),
+                    provider="elsevier",
+                    route="api",
+                    http_status=429,
+                    retry_after_seconds=7,
                 ),
                 trace_event(
                     "fulltext",
                     "elsevier_pdf",
                     "ok",
-                    context=TraceContext(provider="elsevier", route="pdf"),
+                    provider="elsevier",
+                    route="pdf",
                 ),
             ]
         ),
@@ -902,13 +903,15 @@ def test_recovered_metadata_lookup_failure_does_not_degrade_fulltext() -> None:
                     "crossref",
                     "fail",
                     code="crossref_not_found",
-                    context=TraceContext(provider="crossref", route="api"),
+                    provider="crossref",
+                    route="api",
                 ),
                 trace_event(
                     "fulltext",
                     "arxiv_html",
                     "ok",
-                    context=TraceContext(provider="arxiv", route="html"),
+                    provider="arxiv",
+                    route="html",
                 ),
             ]
         ),
@@ -1136,7 +1139,8 @@ def test_receipt_reports_only_failed_routes_before_limited_results(tmp_path, con
             "metadata",
             "crossref",
             "fail",
-            context=TraceContext(provider="crossref", http_status=404),
+            provider="crossref",
+            http_status=404,
         ),
         trace_event(
             "fulltext",
@@ -1144,20 +1148,23 @@ def test_receipt_reports_only_failed_routes_before_limited_results(tmp_path, con
             "fail",
             code="empty_html_attempts",
             message="private",
-            context=TraceContext(provider="ams", route="browser_html"),
+            provider="ams",
+            route="browser_html",
         ),
         trace_event(
             "fulltext",
             "ams_pdf_transport",
             "fail",
             code="empty_pdf_attempts",
-            context=TraceContext(provider="ams", route="browser_pdf"),
+            provider="ams",
+            route="browser_pdf",
         ),
         trace_event(
             "fulltext",
             "ams",
             "fail",
-            context=TraceContext(provider="ams", http_status=404),
+            provider="ams",
+            http_status=404,
         ),
     ]
     envelope = _envelope(content, trace=trace)

@@ -112,14 +112,16 @@ def test_static_browser_capabilities_never_claims_live_health(monkeypatch) -> No
     assert report["scrapling"]["available"] is True
 
 
-def test_browser_preflight_adds_provider_storage_path_for_chromium(
+def test_browser_preflight_uses_configured_chromium_storage_path(
     tmp_path: Path,
 ) -> None:
     captured: dict[str, object] = {}
 
     def load_runtime_config(env, *, provider, doi):
         captured["env"] = dict(env)
-        return _runtime_config(tmp_path, provider=provider, doi=doi)
+        return browser_preflight.browser_api.load_runtime_config(
+            env, provider=provider, doi=doi
+        )
 
     def fetch_html_with_browser(candidate_urls, *, publisher, config, **kwargs):
         del kwargs

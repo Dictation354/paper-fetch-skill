@@ -5,18 +5,14 @@ import re
 import unittest
 from pathlib import Path
 
+from tests.support._installer_support import _shell_function
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUILD_OFFLINE_PACKAGE = REPO_ROOT / "scripts" / "build-offline-package.sh"
 BUILD_OFFLINE_PACKAGE_WINDOWS = (
     REPO_ROOT / "scripts" / "build-offline-package-windows.ps1"
 )
 VERIFY_OFFLINE_PACKAGE = REPO_ROOT / "scripts" / "verify-offline-package.sh"
-
-
-def _shell_function(script: str, name: str, next_name: str) -> str:
-    start = script.index(f"{name}()")
-    end = script.index(f"{next_name}()", start)
-    return script[start:end]
 
 
 class OfflinePackageBuildTests(unittest.TestCase):
@@ -178,6 +174,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn('"platform": target_platform', manifest_block)
         self.assertIn('"arch": target_arch', manifest_block)
         self.assertIn("README.offline.md", script)
+        self.assertIn("On Linux x86_64, AMS uses Byparr.", script)
         self.assertIn("PAPER_FETCH_BROWSER_HEADLESS=false", script)
         self.assertNotIn("CLOAKBROWSER_", script)
         self.assertNotIn("PAPER_FETCH_BROWSER_USER_AGENT", script)

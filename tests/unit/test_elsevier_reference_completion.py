@@ -57,6 +57,56 @@ def setup(*, parent=None):
     return client, context, crossref, browser
 
 
+@pytest.mark.parametrize(
+    ("title", "assessments"), [("Example", 1), ("Alternate title", 2)]
+)
+def test_official_xml_reuses_structure_and_matching_assessment(
+    monkeypatch, title, assessments
+):
+    from paper_fetch.providers import _elsevier_xml, elsevier
+    from paper_fetch.quality import html_availability
+
+    client, context, _, browser = setup()
+    content = xml_payload().content
+    body = content.body.replace(
+        b"<article>", b"<article><head><title>Example</title></head>"
+    )
+    client.transport = Mock()
+    client.transport.request.return_value = {
+        "body": body,
+        "headers": {"content-type": "text/xml"},
+        "url": content.source_url,
+        "status": 200,
+    }
+    parse = Mock(wraps=_elsevier_xml.parse_xml)
+    build = Mock(wraps=elsevier.build_article_structure)
+    assess = Mock(
+        wraps=html_availability.assess_structured_article_fulltext_availability
+    )
+    monkeypatch.setattr(_elsevier_xml, "parse_xml", parse)
+    monkeypatch.setattr(elsevier, "build_article_structure", build)
+    monkeypatch.setattr(
+        html_availability, "assess_structured_article_fulltext_availability", assess
+    )
+    monkeypatch.setattr(
+        elsevier._elsevier_api,
+        "assess_structured_article_fulltext_availability",
+        assess,
+    )
+    result = client.fetch_result(
+        DOI, {"doi": DOI, "title": title}, None, context=context
+    )
+    parse.assert_called_once()
+    build.assert_called_once()
+    assert assess.call_count == assessments
+    assert result.article.references[0].doi is None
+    assert result.article.metadata.title == "Example"
+    assert result.content.diagnostics["availability_diagnostics"]["accepted"]
+    assert result.article.trace == result.trace
+    assert result.trace[-1].stage == "references"
+    browser.assert_not_called()
+
+
 def parent_record(**changes):
     record = {
         "key": DOI + "_bib-changed",
@@ -338,7 +388,7 @@ def test_zero_matches_preserve_xml_and_report_crossref_availability(
             search_error, "Title lookup"
         )
     monkeypatch.setattr(
-        client, "_fetch_official_xml_payload", lambda doi: xml_payload()
+        client, "_fetch_official_xml_payload", lambda doi, **kw: xml_payload()
     )
     pdf = Mock()
     monkeypatch.setattr(client, "_fetch_official_pdf_payload", pdf)

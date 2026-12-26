@@ -359,7 +359,6 @@ def build_fetch_envelope(
     *,
     modes: set[OutputMode],
     render: RenderOptions,
-    trace: list[TraceEvent] | None = None,
     diagnostic_artifacts: list[dict[str, Any]] | None = None,
 ) -> FetchEnvelope:
     resolved_asset_profile = render.asset_profile or default_asset_profile_for_source(
@@ -390,7 +389,7 @@ def build_fetch_envelope(
         doi=article.doi,
         source=public_source_for_article(article),
         acquisition=article.acquisition,
-        trace=list(trace or article.trace),
+        trace=list(article.trace),
         quality=article.quality,
         diagnostics=diagnostics,
         supplementary=SupplementaryResult(**inventory)

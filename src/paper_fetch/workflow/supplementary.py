@@ -8,7 +8,6 @@ from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
 from ..reason_codes import NOT_SUPPORTED
 from ..tracing import (
-    TraceContext,
     merge_trace,
     resolve_event,
     trace_event,
@@ -156,7 +155,8 @@ def fetch_supplementary(query, *, strategy, context, modes):
                     "fail",
                     code=exc.code,
                     message=exc.message,
-                    context=TraceContext(provider=name, route=exc.diagnostics.route),
+                    provider=name,
+                    route=exc.diagnostics.route,
                 )
             )
             if exc.code != NOT_SUPPORTED:

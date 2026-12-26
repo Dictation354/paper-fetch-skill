@@ -35,27 +35,6 @@ class TraceEvent:
     duration_ms: float | None = None
 
 
-@dataclass(frozen=True)
-class TraceContext:
-    """Typed timing, route, retry, and target fields for one trace event."""
-
-    provider: str | None = None
-    route: str | None = None
-    span_id: str | None = None
-    attempt_id: str | None = None
-    parent_span_id: str | None = None
-    attempt: int | None = None
-    http_status: int | None = None
-    error_category: str | None = None
-    retryable: bool | None = None
-    retry_after_seconds: int | None = None
-    target: str | None = None
-    target_sha256: str | None = None
-    started_at: float | None = None
-    finished_at: float | None = None
-    duration_ms: float | None = None
-
-
 def trace_event(
     stage: str,
     component: str,
@@ -63,36 +42,44 @@ def trace_event(
     *,
     code: str | None = None,
     message: str | None = None,
-    context: TraceContext | None = None,
+    provider: str | None = None,
+    route: str | None = None,
+    span_id: str | None = None,
+    attempt_id: str | None = None,
+    parent_span_id: str | None = None,
+    attempt: int | None = None,
+    http_status: int | None = None,
+    error_category: str | None = None,
+    retryable: bool | None = None,
+    retry_after_seconds: int | None = None,
+    target: str | None = None,
+    target_sha256: str | None = None,
+    started_at: float | None = None,
+    finished_at: float | None = None,
+    duration_ms: float | None = None,
 ) -> TraceEvent:
-    trace_context = context or TraceContext()
-    safe_target, inferred_target_digest = _safe_trace_target(trace_context.target)
+    safe_target, inferred_target_digest = _safe_trace_target(target)
     return TraceEvent(
         stage=normalize_text(stage).lower(),
         component=normalize_text(component).lower(),
         outcome=normalize_text(outcome).lower() or "info",
         code=normalize_text(code) or None,
         message=normalize_text(message) or None,
-        provider=normalize_text(trace_context.provider).lower() or None,
-        route=normalize_text(trace_context.route).lower() or None,
-        span_id=normalize_text(trace_context.span_id) or None,
-        attempt_id=normalize_text(trace_context.attempt_id) or None,
-        parent_span_id=normalize_text(trace_context.parent_span_id) or None,
-        attempt=(
-            trace_context.attempt
-            if isinstance(trace_context.attempt, int) and trace_context.attempt > 0
-            else None
-        ),
-        http_status=trace_context.http_status,
-        error_category=normalize_text(trace_context.error_category).lower() or None,
-        retryable=trace_context.retryable,
-        retry_after_seconds=trace_context.retry_after_seconds,
+        provider=normalize_text(provider).lower() or None,
+        route=normalize_text(route).lower() or None,
+        span_id=normalize_text(span_id) or None,
+        attempt_id=normalize_text(attempt_id) or None,
+        parent_span_id=normalize_text(parent_span_id) or None,
+        attempt=(attempt if isinstance(attempt, int) and attempt > 0 else None),
+        http_status=http_status,
+        error_category=normalize_text(error_category).lower() or None,
+        retryable=retryable,
+        retry_after_seconds=retry_after_seconds,
         target=safe_target,
-        target_sha256=normalize_text(trace_context.target_sha256)
-        or inferred_target_digest,
-        started_at=trace_context.started_at,
-        finished_at=trace_context.finished_at,
-        duration_ms=trace_context.duration_ms,
+        target_sha256=normalize_text(target_sha256) or inferred_target_digest,
+        started_at=started_at,
+        finished_at=finished_at,
+        duration_ms=duration_ms,
     )
 
 
@@ -126,9 +113,9 @@ def provider_stage_event(
         stage,
         component,
         outcome,
-        context=TraceContext(
-            provider=provider_name, route=route, duration_ms=duration_ms
-        ),
+        provider=provider_name,
+        route=route,
+        duration_ms=duration_ms,
     )
 
 
@@ -159,9 +146,7 @@ def route_event(component: str, outcome: str = "info") -> TraceEvent:
 def resolve_event(
     component: str, outcome: str = "info", *, duration_ms: float | None = None
 ) -> TraceEvent:
-    return trace_event(
-        "resolve", component, outcome, context=TraceContext(duration_ms=duration_ms)
-    )
+    return trace_event("resolve", component, outcome, duration_ms=duration_ms)
 
 
 def fallback_event(component: str, outcome: str = "info") -> TraceEvent:

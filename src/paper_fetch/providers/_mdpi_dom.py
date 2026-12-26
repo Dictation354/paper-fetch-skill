@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
-from ..extraction.html.shared import short_text
+from ..extraction.html.shared import class_tokens, short_text
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import render_table_markdown
 from ..extraction.html.viewers import merge_viewer_children
@@ -33,7 +33,6 @@ from ._mdpi_math import (
     _split_mdpi_paragraph_display_blocks,
 )
 from ._mdpi_nodes import (
-    _class_tokens,
     _has_class,
     _mdpi_image_url,
     _mdpi_preview_images,
@@ -544,7 +543,7 @@ def _is_mdpi_non_inline_wrapper_node(node: Tag) -> bool:
         return True
     if node.get(_MDPI_DISPLAY_BLOCK_ATTR):
         return True
-    if _class_tokens(node) & _MDPI_NON_INLINE_WRAPPER_CLASSES:
+    if class_tokens(node) & _MDPI_NON_INLINE_WRAPPER_CLASSES:
         return True
     role = normalize_text(str(node.get("role") or "")).lower()
     return role in {"figure", "list", "listitem", "math", "table"}

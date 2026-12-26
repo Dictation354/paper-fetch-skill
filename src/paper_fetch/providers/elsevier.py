@@ -24,6 +24,7 @@ from ..models.builders import (
     metadata_only_article,
 )
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
+from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import (
     propagate_paywall,
@@ -74,6 +75,7 @@ from ._waterfall import (
     run_provider_waterfall,
 )
 from .base import (
+    PreparedFetchResultPayload,
     ProviderContent,
     ProviderFailure,
     ProviderStatusResult,
@@ -206,6 +208,26 @@ class ElsevierClient(BrowserWorkflowClient):
             for pii in elsevier_pii_candidates_from_metadata(metadata)
         ]
 
+    def _download_browser_backed_related_assets(self, *args, assets=None, **kwargs):
+        if assets is not None:
+            from ..extraction.html.assets.identity import html_asset_is_supplementary
+
+            # Older ScienceDirect selections may only carry the primary CDN URL.
+            assets = [
+                asset
+                if html_asset_is_supplementary(asset)
+                else {
+                    **asset,
+                    "download_url": asset.get("download_url")
+                    or asset.get("full_size_url")
+                    or asset.get("url"),
+                }
+                for asset in assets
+            ]
+        return super()._download_browser_backed_related_assets(
+            *args, assets=assets, **kwargs
+        )
+
     def fetch_raw_fulltext(
         self,
         doi: str,
@@ -213,6 +235,18 @@ class ElsevierClient(BrowserWorkflowClient):
         *,
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
+        return self.prepare_fetch_result_payload(
+            doi, metadata, context=context
+        ).raw_payload
+
+    def prepare_fetch_result_payload(
+        self,
+        doi: str,
+        metadata: Mapping[str, Any],
+        *,
+        asset_profile: AssetProfile = "none",
+        context: RuntimeContext | None = None,
+    ) -> PreparedFetchResultPayload:
         context = self._runtime_context(context)
         normalized_doi = normalize_doi(doi)
         if not normalized_doi:
@@ -282,6 +316,13 @@ class ElsevierClient(BrowserWorkflowClient):
                     diagnostics=FailureDiagnostics(details=exc.details),
                 ) from exc
 
+        prepared: PreparedFetchResultPayload | None = None
+
+        def usable_xml(payload: RawFulltextPayload) -> bool:
+            nonlocal prepared
+            prepared = PreparedFetchResultPayload(raw_payload=payload)
+            return self._official_payload_is_usable(metadata, prepared, context=context)
+
         def keep_partial_xml(payload):
             nonlocal retained_xml
             if retained_xml is None and payload.content.diagnostics.get(
@@ -290,8 +331,10 @@ class ElsevierClient(BrowserWorkflowClient):
                 retained_xml = payload
 
         def run_xml(_state: ProviderWaterfallState) -> RawFulltextPayload:
-            xml_payload = self._fetch_official_xml_payload(normalized_doi)
-            if self._official_payload_is_usable(metadata, xml_payload, context=context):
+            xml_payload = self._fetch_official_xml_payload(
+                normalized_doi, context=context
+            )
+            if usable_xml(xml_payload):
                 return xml_payload
             keep_partial_xml(xml_payload)
             raise ProviderFailure(
@@ -323,14 +366,14 @@ class ElsevierClient(BrowserWorkflowClient):
             last_failure: ProviderFailure | None = None
             for pii in pii_candidates:
                 try:
-                    xml_payload = self._fetch_official_pii_xml_payload(pii)
+                    xml_payload = self._fetch_official_pii_xml_payload(
+                        pii, context=context
+                    )
                 except ProviderFailure as exc:
                     propagate_paywall(exc)
                     last_failure = exc
                     continue
-                if self._official_payload_is_usable(
-                    metadata, xml_payload, context=context
-                ):
+                if usable_xml(xml_payload):
                     return xml_payload
                 keep_partial_xml(xml_payload)
                 last_failure = ProviderFailure(
@@ -449,7 +492,21 @@ class ElsevierClient(BrowserWorkflowClient):
             from ._elsevier_reference_completion import complete_reference_dois
 
             payload = complete_reference_dois(normalized_doi, payload, context)
-        return payload
+            if (
+                prepared is not None
+                and prepared.raw_payload is payload
+                and prepared.provisional_article is not None
+                and not payload.content.diagnostics.get(
+                    "reference_doi_completion", {}
+                ).get("matches")
+            ):
+                article = prepared.provisional_article
+                article.trace = list(payload.trace)
+                article.quality.warnings = list(
+                    dict.fromkeys([*payload.warnings, *article.quality.warnings])
+                )
+                return prepared
+        return PreparedFetchResultPayload(raw_payload=payload)
 
     def maybe_recover_fetch_result_payload(self, doi, metadata, prepared, **kwargs):
         raw = prepared.raw_payload
@@ -538,6 +595,14 @@ class ElsevierClient(BrowserWorkflowClient):
                 asset_failures=asset_failures,
                 context=context,
             )
+        article, _ = self._build_official_article(
+            metadata, raw_payload, context=context, downloaded_assets=downloaded_assets
+        )
+        return article
+
+    def _build_official_article(
+        self, metadata, raw_payload, *, context, downloaded_assets=None
+    ):
         content = raw_payload.content
         route = normalize_text(content.route_kind).lower()
         merged_metadata = content.merged_metadata
@@ -563,7 +628,7 @@ class ElsevierClient(BrowserWorkflowClient):
                         *trace,
                         *[fulltext_event("elsevier", "fail", route="parse")],
                     ],
-                )
+                ), None
             return article_from_markdown(
                 source="elsevier_pdf",
                 metadata=article_metadata,
@@ -572,7 +637,7 @@ class ElsevierClient(BrowserWorkflowClient):
                 assets=list(content.extracted_assets),
                 warnings=warnings,
                 trace=trace,
-            )
+            ), None
 
         if is_xml_content_type(raw_payload.content.content_type):
             xml_root = elsevier_xml_root_from_payload(
@@ -594,7 +659,6 @@ class ElsevierClient(BrowserWorkflowClient):
                 f"{sanitize_filename(doi or str(metadata.get('title') or 'article'))}.xml"
             )
             structure = build_article_structure(
-                provider="elsevier",
                 metadata=metadata,
                 xml_body=raw_payload.content.body,
                 xml_path=xml_path,
@@ -635,7 +699,7 @@ class ElsevierClient(BrowserWorkflowClient):
                     xml_article_metadata["authors"] = dedupe_authors(
                         [*structure.authors, *existing_authors]
                     )
-                article = article_from_structure(
+                article, availability = article_from_structure(
                     source="elsevier_xml",
                     metadata=xml_article_metadata,
                     doi=doi or None,
@@ -669,7 +733,7 @@ class ElsevierClient(BrowserWorkflowClient):
                                 render_state="inline",
                             )
                         )
-                return article
+                return article, availability
         if raw_payload.content.content_type.startswith("text/"):
             try:
                 text = raw_payload.content.body.decode("utf-8", errors="replace")
@@ -686,7 +750,7 @@ class ElsevierClient(BrowserWorkflowClient):
                 markdown_text=text,
                 warnings=warnings,
                 trace=trace,
-            )
+            ), None
         warnings.append(
             "Official full text was not convertible to AI-friendly Markdown."
         )
@@ -696,21 +760,7 @@ class ElsevierClient(BrowserWorkflowClient):
             doi=doi or None,
             warnings=warnings,
             trace=trace,
-        )
-
-
-def _cdn_assets(body_assets):
-    # ScienceDirect supplies the chosen CDN URL as the primary image,
-    # including in saved selections that predate an explicit full-size URL.
-    return [
-        {
-            **asset,
-            "download_url": asset.get("download_url")
-            or asset.get("full_size_url")
-            or asset.get("url"),
-        }
-        for asset in body_assets
-    ]
+        ), None
 
 
 PROVIDER_BUNDLE = ProviderBundle(
@@ -720,8 +770,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         figure_page_discovery=False,
         click_supplements="serial",
         target_match_kinds=("*",),
-        prepare_body_assets=_cdn_assets,
-        asset_route="assets",
     ),
     browser_page_policy=BrowserPagePolicy(
         prepare_browser_page=mathjax.prepare_browser_page,

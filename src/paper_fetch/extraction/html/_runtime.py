@@ -707,23 +707,6 @@ def _body_metrics_from_blocks(
     }
 
 
-def has_sufficient_article_body(
-    markdown_text: str,
-    metadata: Mapping[str, Any],
-    *,
-    section_hints: Any = None,
-    noise_profile: str | None = None,
-    provider: str | None = None,
-) -> bool:
-    metrics = body_metrics(
-        markdown_text,
-        metadata,
-        section_hints=section_hints,
-        noise_profile=noise_profile,
-    )
-    return body_metrics_are_sufficient(metrics, provider or noise_profile)
-
-
 def body_metrics_are_sufficient(
     metrics: Mapping[str, Any], provider: str | None
 ) -> bool:

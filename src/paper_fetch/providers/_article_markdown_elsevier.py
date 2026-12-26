@@ -34,7 +34,7 @@ from ._article_markdown_elsevier_tables import (
     paragraph_mentions_table,
     resolve_elsevier_table_key,
     resolve_elsevier_table_locator,
-    should_render_elsevier_table_entry,
+    should_render_elsevier_entry,
 )
 from ._elsevier_objects import (
     resolve_elsevier_formula_locator,
@@ -86,16 +86,6 @@ def paragraph_mentions_figure(text: str, heading: str) -> bool:
     return bool(pattern.search(text))
 
 
-def should_render_elsevier_figure_entry(
-    entry: Mapping[str, str] | None,
-    *,
-    inside_appendix: bool,
-) -> bool:
-    if not entry:
-        return False
-    return inside_appendix or entry.get("section") != "appendix"
-
-
 def add_elsevier_figure_once(
     lines: list[str],
     entry: Mapping[str, str] | None,
@@ -103,7 +93,7 @@ def add_elsevier_figure_once(
     *,
     inside_appendix: bool,
 ) -> None:
-    if not should_render_elsevier_figure_entry(entry, inside_appendix=inside_appendix):
+    if not should_render_elsevier_entry(entry, inside_appendix=inside_appendix):
         return
     add_figure_once(lines, entry, used_figure_keys)
 
@@ -493,7 +483,7 @@ def _render_elsevier_block(
                 for entry in entries:
                     if entry["key"] in used_keys:
                         continue
-                    if not should_render_elsevier_figure_entry(
+                    if not should_render_elsevier_entry(
                         entry, inside_appendix=inside_appendix
                     ):
                         continue
@@ -507,7 +497,7 @@ def _render_elsevier_block(
                     seen_table_keys.add(entry_key)
                     if entry_key in used_table_entries:
                         continue
-                    if not should_render_elsevier_table_entry(
+                    if not should_render_elsevier_entry(
                         entry, inside_appendix=inside_appendix
                     ):
                         continue

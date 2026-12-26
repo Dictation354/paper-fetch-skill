@@ -30,7 +30,6 @@ from ..extraction.html.shared import (
     direct_child_tags,
     source_selector,
 )
-from ..quality.html_signals import WILEY_SIGNAL_SET, evaluate_datalayer_blocking_signals
 from ..utils import normalize_text
 from ._html_asset_engine import (
     HtmlAssetExtractionPolicy,
@@ -228,10 +227,6 @@ WILEY_SUPPORTING_SECTION_SELECTORS = (
 )
 WILEY_SUPPLEMENTARY_DOWNLOAD_PATH_SEGMENT = "downloadsupplement"
 WILEY_SUPPLEMENTARY_FILENAME_QUERY_KEYS = ("file", "filename", "attachment", "download")
-
-
-def blocking_fallback_signals(html_text: str) -> list[str]:
-    return evaluate_datalayer_blocking_signals(html_text, WILEY_SIGNAL_SET)
 
 
 def find_supporting_information_sections(container: Any) -> list[Any]:

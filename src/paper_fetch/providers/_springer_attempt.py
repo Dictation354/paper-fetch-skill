@@ -28,7 +28,6 @@ from ..reason_codes import (
 )
 from ..runtime import RuntimeContext
 from ..tracing import (
-    TraceContext,
     TraceEvent,
     trace_event,
 )
@@ -341,9 +340,7 @@ def _springer_html_timing(component: str, started: float, outcome: str) -> Trace
         "fulltext",
         component,
         outcome,
-        context=TraceContext(
-            provider="springer",
-            route="direct_html",
-            duration_ms=round((perf_counter() - started) * 1000, 3),
-        ),
+        provider="springer",
+        route="direct_html",
+        duration_ms=round((perf_counter() - started) * 1000, 3),
     )

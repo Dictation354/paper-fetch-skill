@@ -181,6 +181,7 @@ class BatchExecutionSession:
                 lane, global_limit=max_workers
             ),
             completion_callback=finished,
+            retain_payload=False,
             result_classifier=classify,
             cancel_event=cancel_event,
             pause_event=pause_event,

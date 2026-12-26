@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from typing import Any
 
 from ....utils import normalize_text
@@ -12,7 +12,6 @@ from .recovery import (
 )
 from .state import (
     AssetDeferredBrowserWork,
-    AssetDownloadAttempt,
     AssetDownloadResolution,
     AssetHostRecoveryCircuit,
     AssetHostRouteDecision,
@@ -20,15 +19,6 @@ from .state import (
 from .streaming import (
     with_asset_timing,
 )
-
-
-@dataclass(frozen=True)
-class _DeferredCandidatePause:
-    candidate_urls: tuple[str, ...]
-    candidate_index: int
-    direct_attempt: AssetDownloadAttempt
-    conversion_degraded: bool
-    full_size_access_failed: bool
 
 
 def _resolution_with_diagnostics(
@@ -125,27 +115,22 @@ def _finalize_circuit_route_diagnostics(
 
 
 def _finish_candidate_loop(
-    outcome: AssetDownloadResolution | _DeferredCandidatePause,
+    outcome: AssetDownloadResolution | AssetDeferredBrowserWork,
     loop_state: CandidateResolutionLoopState,
     circuit: AssetHostRecoveryCircuit | None,
     decision: AssetHostRouteDecision | None,
-    candidate_seconds: float,
 ) -> AssetDownloadResolution:
-    if isinstance(outcome, _DeferredCandidatePause):
+    if isinstance(outcome, AssetDeferredBrowserWork):
         if circuit is not None and decision is not None:
             circuit.defer_to_browser(decision)
         return AssetDownloadResolution(
             asset=dict(loop_state.asset),
             preview_url=loop_state.preview_url,
             full_size_url=loop_state.full_size_url,
-            deferred_browser=AssetDeferredBrowserWork(
-                candidate_urls=outcome.candidate_urls,
-                candidate_index=outcome.candidate_index,
-                candidate_seconds=candidate_seconds,
-                direct_attempt=outcome.direct_attempt,
+            deferred_browser=replace(
+                outcome,
+                candidate_seconds=loop_state.candidate_seconds,
                 decision=decision,
-                conversion_degraded=outcome.conversion_degraded,
-                full_size_access_failed=outcome.full_size_access_failed,
             ),
         )
 
@@ -153,5 +138,5 @@ def _finish_candidate_loop(
         outcome,
         circuit=circuit,
         decision=decision,
-        candidate_seconds=candidate_seconds,
+        candidate_seconds=loop_state.candidate_seconds,
     )

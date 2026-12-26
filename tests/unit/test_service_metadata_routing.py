@@ -854,3 +854,24 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             ),
             trace_facts(article.trace),
         )
+
+
+def test_signal_and_local_probes_need_no_executor():
+    for doi, provider, state in [
+        ("10.1007/example", "springer", "unknown"),
+        ("10.48550/arXiv.2401.12345", "arxiv", "positive"),
+    ]:
+        with mock.patch("paper_fetch.workflow.metadata.ThreadPoolExecutor") as pool:
+            _, _, events = fetch_metadata_for_resolved_query(
+                ResolvedQuery(
+                    query=doi, query_kind="doi", doi=doi, provider_hint=provider
+                ),
+                context=RuntimeContext(
+                    clients={"crossref": FixtureProvider(metadata={"doi": doi})}
+                ),
+                strategy=FetchStrategy(),
+            )
+        pool.assert_not_called()
+        assert any(
+            e.component == "probe_" + provider and e.outcome == state for e in events
+        )

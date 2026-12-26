@@ -1418,8 +1418,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 },
                 changed=True,
                 accepted=True,
-                status=200,
-                reason="refreshed",
             )
         )
         mocked_download_assets = mock.Mock(return_value=retry_body_result)
@@ -1517,8 +1515,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 seed={},
                 changed=False,
                 accepted=False,
-                status=None,
-                reason="unavailable",
             )
         )
         mocked_download_assets = mock.Mock()

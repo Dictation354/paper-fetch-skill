@@ -202,9 +202,9 @@ from pathlib import Path
 import tests.fixture_catalog as catalog
 original = catalog._iter_manifest_records
 
-def checked_records():
+def checked_records(source_digest):
     Path("catalog-validated").touch(exist_ok=False)
-    return original()
+    return original(source_digest)
 
 catalog._iter_manifest_records = checked_records
 """

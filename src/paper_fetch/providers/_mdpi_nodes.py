@@ -7,6 +7,7 @@ import urllib.parse
 
 from bs4 import BeautifulSoup, Tag
 
+from ..extraction.html.shared import class_tokens
 from ..utils import normalize_text
 
 _MDPI_INLINE_IMAGE_ATTRS = (
@@ -22,23 +23,8 @@ _MDPI_INLINE_IMAGE_ATTRS = (
 )
 
 
-def _class_tokens(node: Tag) -> set[str]:
-    raw_classes = node.get("class") or []
-    if isinstance(raw_classes, str):
-        return {
-            normalize_text(item).lower()
-            for item in raw_classes.split()
-            if normalize_text(item)
-        }
-    return {
-        normalize_text(str(item)).lower()
-        for item in raw_classes
-        if normalize_text(str(item))
-    }
-
-
 def _has_class(node: Tag, class_name: str) -> bool:
-    return class_name.lower() in _class_tokens(node)
+    return class_name.lower() in class_tokens(node)
 
 
 def _mdpi_preview_images(wrapper: Tag) -> list[Tag]:

@@ -8,7 +8,7 @@ from paper_fetch.models.codec import (
     trace_from_payload,
 )
 from paper_fetch.models.schema import FetchEnvelope
-from paper_fetch.tracing import TraceContext, trace_event
+from paper_fetch.tracing import trace_event
 from tests.support.fetch_fixtures import sample_envelope
 
 
@@ -19,8 +19,8 @@ def test_envelope_round_trip_has_one_quality_and_acquisition_owner(monkeypatch):
 
     envelope = sample_envelope(modes={"article", "markdown", "metadata"})
     envelope.trace = [
-        trace_event("fulltext", "elsevier", "fail", context=TraceContext(attempt=1)),
-        trace_event("fulltext", "elsevier", "ok", context=TraceContext(attempt=2)),
+        trace_event("fulltext", "elsevier", "fail", attempt=1),
+        trace_event("fulltext", "elsevier", "ok", attempt=2),
     ]
     envelope.quality.confidence = "low"
     envelope.quality.semantic_losses.table_fallback_count = 1

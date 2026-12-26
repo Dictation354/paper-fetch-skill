@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 
 from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_doi
 from ..errors import ProviderFailure
-from ..provider_catalog import provider_batch_concurrency, provider_names
+from ..provider_catalog import provider_batch_concurrency
 from ..publisher_identity import (
     extract_doi,
     infer_provider_from_doi,
@@ -129,8 +129,6 @@ def provider_lane_limit(lane: object, *, global_limit: int) -> int:
     provider = normalize_text(str(lane)).lower()
     if provider == GENERIC_BATCH_LANE:
         return global_limit
-    if provider not in provider_names():
-        return 1
     return min(global_limit, provider_batch_concurrency(provider))
 
 

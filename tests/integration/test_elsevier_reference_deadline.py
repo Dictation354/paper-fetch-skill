@@ -224,7 +224,9 @@ def test_reference_http_header_slow_drip_keeps_accepted_xml(endpoint, monkeypatc
             return self.lookup.transport.request("GET", url + "/drip-headers")
 
     client = ElsevierClient(transport, {"ELSEVIER_API_KEY": "key"})
-    monkeypatch.setattr(client, "_fetch_official_xml_payload", lambda doi: payload)
+    monkeypatch.setattr(
+        client, "_fetch_official_xml_payload", lambda doi, *, context: payload
+    )
     try:
         with RuntimeContext(
             env={}, transport=transport, clients={"crossref": Crossref()}

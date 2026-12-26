@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import re
 import urllib.parse
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any
 
-from ..utils import normalize_text
+from ..utils import dedupe_normalized, normalize_text
 
 IEEE_BASE_URL = "https://ieeexplore.ieee.org"
 IEEE_DOCUMENT_URL_TEMPLATE = IEEE_BASE_URL + "/document/{article_number}/"
@@ -77,15 +77,6 @@ def _is_ignored_ieee_asset_url(url: str) -> bool:
     )
 
 
-def _dedupe_urls(urls: Sequence[str | None]) -> list[str]:
-    deduped: list[str] = []
-    for raw_url in urls:
-        url = normalize_text(str(raw_url or ""))
-        if url and url not in deduped:
-            deduped.append(url)
-    return deduped
-
-
 def _is_ieee_rest_document_url(url: str, article_number: str) -> bool:
     parsed = urllib.parse.urlparse(normalize_text(url))
     host = normalize_text(parsed.netloc).lower()
@@ -112,4 +103,4 @@ def _pdf_candidates(landing_attempt: Any) -> list[str]:
                 article_number=landing_attempt.article_number
             )
         )
-    return _dedupe_urls(candidates)
+    return dedupe_normalized(candidates)

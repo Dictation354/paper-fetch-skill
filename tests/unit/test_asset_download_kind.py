@@ -30,10 +30,13 @@ def test_figure_kind_candidate_response_and_failure_template_round_trip() -> Non
         "https://example.test/download.png",
         "https://example.test/preview.png",
     ]
-    assert FIGURE_KIND.accepts_response(
-        "application/octet-stream", b"\x89PNG\r\n\x1a\npayload"
+    assert (
+        FIGURE_KIND.response_block_reason(
+            "application/octet-stream", b"\x89PNG\r\n\x1a\npayload"
+        )
+        is None
     )
-    assert not FIGURE_KIND.accepts_response("text/html", b"<html></html>")
+    assert FIGURE_KIND.response_block_reason("text/html", b"<html></html>") is not None
 
     failure = FIGURE_KIND.failure_template(
         asset,
@@ -80,10 +83,16 @@ def test_supplementary_kind_candidate_response_and_failure_template_round_trip()
         "https://example.test/landing",
     ]
     assert SUPPLEMENTARY_KIND.upgrade_targets is None
-    assert SUPPLEMENTARY_KIND.accepts_response("application/pdf", b"%PDF-1.7\n")
-    assert not SUPPLEMENTARY_KIND.accepts_response(
-        "text/html",
-        b"<html><title>Access denied</title><body>cloudflare challenge</body></html>",
+    assert (
+        SUPPLEMENTARY_KIND.response_block_reason("application/pdf", b"%PDF-1.7\n")
+        is None
+    )
+    assert (
+        SUPPLEMENTARY_KIND.response_block_reason(
+            "text/html",
+            b"<html><title>Access denied</title><body>cloudflare challenge</body></html>",
+        )
+        is not None
     )
     assert SUPPLEMENTARY_KIND.output_subdir(asset) == Path("source_data")
 

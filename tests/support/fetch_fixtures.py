@@ -13,7 +13,7 @@ from paper_fetch.models.schema import (
     TokenEstimateBreakdown,
 )
 from paper_fetch.resolve.query import ResolvedQuery
-from paper_fetch.tracing import TraceContext, trace_event
+from paper_fetch.tracing import trace_event
 
 
 def sample_article() -> ArticleModel:
@@ -67,13 +67,15 @@ def sample_envelope(*, modes: set[str], doi: str = "10.1000/example") -> FetchEn
                 "metadata",
                 "elsevier",
                 "ok",
-                context=TraceContext(provider="elsevier", route="metadata_api"),
+                provider="elsevier",
+                route="metadata_api",
             ),
             trace_event(
                 "fulltext",
                 "elsevier_xml",
                 "ok",
-                context=TraceContext(provider="elsevier", route="xml_api"),
+                provider="elsevier",
+                route="xml_api",
             ),
         ],
         quality=article.quality,

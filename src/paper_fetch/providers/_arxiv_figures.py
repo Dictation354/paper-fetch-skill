@@ -194,10 +194,8 @@ def _caption_similarity(left: Any, right: Any) -> int:
     right_text = _caption_match_text(right)
     if not left_text or not right_text:
         return 0
-    try:
-        from rapidfuzz import fuzz
-    except Exception:
-        return 100 if left_text == right_text else 0
+    from rapidfuzz import fuzz
+
     # A short generic caption contained in a longer one is not object identity.
     return int(fuzz.token_sort_ratio(left_text, right_text))
 

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from ....image_tools import source_image_format_from_payload
-from ....utils import normalize_text
+from ....utils import dedupe_normalized, normalize_text
 from ...image_payloads import image_mime_type_from_bytes
 from ..shared import (
     html_text_snippet as _html_text_snippet,
@@ -24,24 +24,13 @@ class AssetDownloadKind:
     name: Literal["figure", "supplementary"]
     candidate_url_resolver: Callable[[Mapping[str, Any]], list[str]]
     upgrade_targets: Callable[[str, Mapping[str, Any]], list[str]] | None
-    accepts_response: Callable[[str | None, bytes], bool]
     response_block_reason: Callable[[str | None, bytes], str | None]
     failure_template: Callable[..., dict[str, Any]]
     output_subdir: Callable[[Mapping[str, Any]], Path | None]
-    request_headers: Callable[
-        [Mapping[str, str] | None, str, Mapping[str, Any] | None], dict[str, str]
-    ]
 
 
 def _dedupe_asset_urls(asset: Mapping[str, Any], fields: tuple[str, ...]) -> list[str]:
-    candidates: list[str] = []
-    seen: set[str] = set()
-    for field in fields:
-        candidate = normalize_text(str(asset.get(field) or ""))
-        if candidate and candidate not in seen:
-            seen.add(candidate)
-            candidates.append(candidate)
-    return candidates
+    return dedupe_normalized(str(asset.get(field) or "") for field in fields)
 
 
 def requires_image_payload(asset: Mapping[str, Any]) -> bool:
@@ -202,26 +191,30 @@ def _figure_upgrade_targets(candidate_url: str, asset: Mapping[str, Any]) -> lis
     return targets
 
 
-def _figure_accepts_response(content_type: str | None, body: bytes) -> bool:
-    normalized_content_type = normalize_text(content_type).split(";", 1)[0].lower()
-    if image_mime_type_from_bytes(body):
-        return True
-    if source_image_format_from_payload(body, content_type=content_type):
-        return True
-    if normalized_content_type and not normalized_content_type.startswith("image/"):
-        return False
-    return False
-
-
 def _figure_response_block_reason(content_type: str | None, body: bytes) -> str | None:
-    if _figure_accepts_response(content_type, body):
+    if image_mime_type_from_bytes(body) or source_image_format_from_payload(
+        body, content_type=content_type
+    ):
         return None
     normalized_content_type = normalize_text(content_type)
     return f"Asset candidate did not return image content (content-type: {normalized_content_type or 'unknown'})."
 
 
-def _supplementary_accepts_response(content_type: str | None, body: bytes) -> bool:
-    return bool(body) and not supplementary_response_block_reason(content_type, body)
+def _copy_failure_source(asset: Mapping[str, Any], failure: dict[str, Any]) -> None:
+    for key in (
+        "asset_id",
+        "anchor_key",
+        "asset_type",
+        "source_kind",
+        "source_ref",
+        "filename_hint",
+        "attachment_type",
+        "object_type",
+        "category",
+    ):
+        value = asset.get(key)
+        if value:
+            failure[key] = value
 
 
 def _figure_failure_template(
@@ -269,20 +262,7 @@ def _figure_failure_template(
         failure["error_message"] = error_message
     if error_category:
         failure["error_category"] = error_category
-    for key in (
-        "asset_id",
-        "anchor_key",
-        "asset_type",
-        "source_kind",
-        "source_ref",
-        "filename_hint",
-        "attachment_type",
-        "object_type",
-        "category",
-    ):
-        value = asset.get(key)
-        if value:
-            failure[key] = value
+    _copy_failure_source(asset, failure)
     return failure
 
 
@@ -322,20 +302,7 @@ def _supplementary_template(
     body_snippet = _html_text_snippet(body)
     if body_snippet:
         failure["body_snippet"] = body_snippet
-    for key in (
-        "asset_id",
-        "anchor_key",
-        "asset_type",
-        "source_kind",
-        "source_ref",
-        "filename_hint",
-        "attachment_type",
-        "object_type",
-        "category",
-    ):
-        value = asset.get(key)
-        if value:
-            failure[key] = value
+    _copy_failure_source(asset, failure)
     if extra:
         for key, value in extra.items():
             if value not in (None, "", [], {}):
@@ -348,7 +315,7 @@ def _supplementary_response_block_reason(
 ) -> str | None:
     if not body:
         return "empty_response_body"
-    return supplementary_response_block_reason(content_type, body)
+    return supplementary_response_block_reason(content_type, body) or None
 
 
 def _source_data_output_subdir(asset: Mapping[str, Any]) -> Path | None:
@@ -385,22 +352,18 @@ FIGURE_KIND = AssetDownloadKind(
     name="figure",
     candidate_url_resolver=_figure_candidate_urls,
     upgrade_targets=_figure_upgrade_targets,
-    accepts_response=_figure_accepts_response,
     response_block_reason=_figure_response_block_reason,
     failure_template=_figure_failure_template,
     output_subdir=lambda _asset: None,
-    request_headers=_base_request_headers,
 )
 
 SUPPLEMENTARY_KIND = AssetDownloadKind(
     name="supplementary",
     candidate_url_resolver=_supplementary_candidate_urls,
     upgrade_targets=None,
-    accepts_response=_supplementary_accepts_response,
     response_block_reason=_supplementary_response_block_reason,
     failure_template=_supplementary_template,
     output_subdir=_source_data_output_subdir,
-    request_headers=_base_request_headers,
 )
 
 

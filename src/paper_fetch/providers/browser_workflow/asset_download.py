@@ -372,11 +372,7 @@ def _download_body_assets(
     if not plan.body_assets:
         return empty_asset_results()
 
-    body_assets = (
-        policy.prepare_body_assets(plan.body_assets)
-        if policy.prepare_body_assets
-        else plan.body_assets
-    )
+    body_assets = plan.body_assets
     active_figure_page_fetcher = figure_page_fetcher
     if recovery.runtime is not None and policy.preload_figure_selector:
         # Resolve missing originals on the owning thread before launching the
@@ -589,11 +585,14 @@ def run_browser_asset_download_attempt(
                 ),
             )
 
+    asset_route = compile_route_execution_policy_for_kind(
+        recovery.provider, "assets", prefer_transport="browser"
+    )
     options = AssetDownloadOptions(
         asset_budget=getattr(recovery.runtime_context, "asset_budget", None),
         artifact_store=getattr(recovery.runtime_context, "artifact_store", None),
         provider_name=recovery.provider,
-        route_name=policy.asset_route,
+        route_name=asset_route.route,
         runtime_context=recovery.runtime_context,
         asset_download_concurrency=recovery.concurrency,
         fetch_policy="direct_then_browser",
@@ -612,9 +611,7 @@ def run_browser_asset_download_attempt(
         and plan.body_assets
         and plan.supplementary_assets
     ):
-        route_cap = compile_route_execution_policy_for_kind(
-            recovery.provider, "assets"
-        ).concurrency
+        route_cap = asset_route.concurrency
         budget = (
             options.asset_budget
             or current_asset_budget()

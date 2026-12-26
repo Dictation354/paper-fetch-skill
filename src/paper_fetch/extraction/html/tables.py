@@ -25,7 +25,7 @@ from ..table_grid import (
 from .inline import (
     render_html_inline_node,
 )
-from .shared import attr_text
+from .shared import attr_text, class_tokens
 
 RenderInlineTextFn = Callable[[Any], str]
 
@@ -101,19 +101,7 @@ def table_cell_data(
     except ValueError:
         colspan = 1
         colspan_valid = False
-    class_values: Any = cell.get("class") or []
-    if isinstance(class_values, str):
-        classes = {
-            normalize_text(item).lower()
-            for item in class_values.split()
-            if normalize_text(item)
-        }
-    else:
-        classes = {
-            normalize_text(str(item)).lower()
-            for item in class_values
-            if normalize_text(str(item))
-        }
+    classes = class_tokens(cell)
     is_header = normalize_text(cell.name or "").lower() == "th"
     has_bold_text = cell.find(["b", "strong"]) is not None or bool(
         cell.select(".ltx_font_bold")

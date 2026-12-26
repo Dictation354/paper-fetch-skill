@@ -5,11 +5,11 @@ from __future__ import annotations
 import math
 import threading
 import time
-from collections import Counter
+from collections import Counter, OrderedDict
 from collections.abc import Callable, Hashable, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from contextvars import copy_context
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 from typing import Generic, TypeVar
 
@@ -192,6 +192,7 @@ def run_batch(
     max_workers: int = 1,
     lane_key: Callable[[ItemT], LaneKey] | None = None,
     lane_limits: LaneLimit | None = None,
+    retain_payload: bool = True,
     completion_callback: CompletionCallback[ItemT, ResultT] | None = None,
     cancel_event: threading.Event | None = None,
     pause_event: threading.Event | None = None,
@@ -215,7 +216,17 @@ def run_batch(
 
     values = tuple(items)
     lanes = tuple(lane_key(item) if lane_key else None for item in values)
-    remaining = list(range(len(values)))
+    remaining = OrderedDict.fromkeys(range(len(values)))
+    queues: dict[LaneKey, OrderedDict[int, None]] = {}
+    limits: dict[LaneKey, int] = {}
+    if lane_limits:
+        for index, lane in enumerate(lanes):
+            if lane not in queues:
+                queues[lane] = OrderedDict()
+                limits[lane] = _validate_worker_limit(
+                    lane_limits(lane), name=f"lane limit for {lane!r}"
+                )
+            queues[lane][index] = None
     results: dict[int, BatchItemResult[ItemT, ResultT]] = {}
     pending: dict[Future[ResultT], tuple[int, float]] = {}
     in_flight: Counter[LaneKey] = Counter()
@@ -226,7 +237,9 @@ def run_batch(
     escalated_at: float | None = None
 
     def record(result: BatchItemResult[ItemT, ResultT]) -> None:
-        results[result.index] = result
+        results[result.index] = (
+            result if retain_payload else replace(result, value=None, error=None)
+        )
         if completion_callback:
             try:
                 completion_callback(result)
@@ -257,9 +270,11 @@ def run_batch(
 
     def dispatch() -> None:
         if item_cancel_check:
-            for index in remaining[:]:
+            for index in tuple(remaining):
                 if item_cancel_check(values[index]):
-                    remaining.remove(index)
+                    del remaining[index]
+                    if lane_limits:
+                        del queues[lanes[index]][index]
                     record_failure(
                         index,
                         BatchItemStatus.CANCELLED,
@@ -269,22 +284,30 @@ def run_batch(
                             cancelled=True,
                         ),
                     )
-        for index in remaining[:]:
-            if (
-                cancel.is_set()
-                or pause.is_set()
-                or len(pending) - slots.waiting >= max_workers
-            ):
+        while (
+            remaining
+            and not cancel.is_set()
+            and not pause.is_set()
+            and len(pending) - slots.waiting < max_workers
+        ):
+            # A profile waiter gives up its global slot but retains its lane.
+            if lane_limits:
+                index = min(
+                    (
+                        next(iter(queue))
+                        for key, queue in queues.items()
+                        if queue and key not in blocked and in_flight[key] < limits[key]
+                    ),
+                    default=-1,
+                )
+            else:
+                index = next((i for i in remaining if lanes[i] not in blocked), -1)
+            if index < 0:
                 return
             lane = lanes[index]
-            if lane in blocked:
-                continue
-            # A profile waiter gives up its global slot but retains its lane.
-            if lane_limits and in_flight[lane] >= _validate_worker_limit(
-                lane_limits(lane), name=f"lane limit for {lane!r}"
-            ):
-                continue
-            remaining.remove(index)
+            del remaining[index]
+            if lane_limits:
+                del queues[lane][index]
             submitted_at = time.monotonic()
             future = executor.submit(
                 copy_context().run, slots.run, worker, values[index]

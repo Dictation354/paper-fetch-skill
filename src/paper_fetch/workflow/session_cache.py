@@ -25,4 +25,6 @@ def cached_call(
     cached = context.get_session_cache(cache_key, default=_CACHE_MISSING)
     if cached is not _CACHE_MISSING:
         return cached
-    return context.set_session_cache(cache_key, fn())
+    value = fn()
+    context.set_session_cache(cache_key, value)
+    return value

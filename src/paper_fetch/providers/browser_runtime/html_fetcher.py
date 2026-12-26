@@ -33,13 +33,12 @@ from .html_page import (
     _browser_route_timeout_ms,
     _candidate_deadline_failure,
     _candidate_failure_outcome,
-    _cookie_delta,
+    _cookie_state,
     _ensure_browser_html_page,
     _install_page_route_filter,
     _navigate_browser_page,
     _open_browser_html_context,
     _safe_close,
-    _safe_int,
     _seed_browser_html_context,
     logger,
 )
@@ -467,13 +466,7 @@ def warm_browser_html_context(
 ) -> BrowserWarmResult:
     merged_seed = merge_browser_context_seeds(browser_context_seed)
     if not candidate_urls:
-        return BrowserWarmResult(
-            seed=merged_seed,
-            changed=False,
-            accepted=False,
-            status=None,
-            reason="empty_warm_candidates",
-        )
+        return BrowserWarmResult(seed=merged_seed, changed=False, accepted=False)
 
     try:
         result = fetch_browser_html(
@@ -484,41 +477,13 @@ def warm_browser_html_context(
             runtime_context=runtime_context,
             options=BrowserHtmlFetchOptions(lightweight_seed_only=lightweight),
         )
-    except BrowserRuntimeFailure as exc:
-        trace = exc.details.get("trace")
-        status = None
-        if isinstance(trace, Mapping):
-            candidates = trace.get("candidates")
-            if isinstance(candidates, list) and candidates:
-                candidate = candidates[-1]
-                if isinstance(candidate, Mapping):
-                    status = _safe_int(candidate.get("status"), default=0) or None
-        return BrowserWarmResult(
-            seed=merged_seed,
-            changed=False,
-            accepted=False,
-            status=status,
-            reason=exc.kind,
-            final_url=(
-                normalize_text(
-                    str((exc.browser_context_seed or {}).get("browser_final_url") or "")
-                )
-                or None
-            ),
-            diagnostics=dict(exc.details),
-        )
+    except BrowserRuntimeFailure:
+        return BrowserWarmResult(seed=merged_seed, changed=False, accepted=False)
     refreshed_seed = merge_browser_context_seeds(
         merged_seed, result.browser_context_seed
     )
-    delta = _cookie_delta(merged_seed, refreshed_seed)
-    changed = any(delta.values())
     return BrowserWarmResult(
         seed=refreshed_seed,
-        changed=changed,
+        changed=_cookie_state(merged_seed) != _cookie_state(refreshed_seed),
         accepted=True,
-        status=result.response_status,
-        reason="refreshed" if changed else "no_cookie_change",
-        final_url=result.final_url,
-        cookie_delta=delta,
-        diagnostics=dict(result.diagnostics or {}),
     )

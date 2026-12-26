@@ -108,8 +108,6 @@ class BrowserAssetPolicy:
         "domcontentloaded"
     )
     load_image: Callable[..., Any] | None = None
-    prepare_body_assets: Callable[..., list[dict[str, Any]]] | None = None
-    asset_route: str | None = None
     annotate_downloads: Callable[..., None] | None = None
 
 

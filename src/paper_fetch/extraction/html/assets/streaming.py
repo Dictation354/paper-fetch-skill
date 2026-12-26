@@ -33,7 +33,7 @@ from ....reason_codes import (
 )
 from ....utils import normalize_text
 from ...image_payloads import image_dimensions_from_path
-from ._kind import AssetDownloadKind
+from ._kind import AssetDownloadKind, _base_request_headers
 from .requester import cookie_header_for_url as _cookie_header_for_url
 from .state import AssetBinaryPayload, AssetFetchResponse
 
@@ -437,7 +437,7 @@ def request_asset_candidate(
     *,
     request_context: AssetRequestContext,
 ) -> AssetFetchResponse:
-    request_headers = kind.request_headers(
+    request_headers = _base_request_headers(
         request_context.headers,
         request_context.user_agent,
         request_context.browser_context_seed,

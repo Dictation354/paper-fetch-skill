@@ -217,8 +217,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         article_api=("api.elsevier.com", "/content/article/"),
         targets=("paper", "supplementary"),
         rules_name="elsevier",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -339,8 +337,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         article_api=("api.wiley.com", "/onlinelibrary/tdm/v1/articles/"),
         targets=("paper", "supplementary"),
         rules_name="wiley",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -369,7 +365,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         targets=("paper", "supplementary"),
         rules_name="science",
         rules_aliases=("aaas",),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -398,7 +393,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="pnas",
-        rules_aliases=(),
         noise_profile="pnas",
     ),
     ProviderDefinition(
@@ -422,7 +416,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="ieee",
-        rules_aliases=(),
         noise_profile="ieee",
     ),
     ProviderDefinition(
@@ -480,8 +473,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="arxiv",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -528,14 +519,11 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             provider_managed_abstract_only=True,
             status_order=9,
             base_domains=("journals.ametsoc.org",),
-            crossref_pdf_position=0,
             sources=("ams_html", "ams_pdf"),
             routes=_BROWSER_ROUTES_WITH_DIRECT_ASSETS,
         ),
         targets=("paper", "supplementary"),
         rules_name="ams",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -555,7 +543,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="mdpi",
-        rules_aliases=(),
         noise_profile="mdpi",
     ),
     ProviderDefinition(
@@ -579,8 +566,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="royalsocietypublishing",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -604,14 +589,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                 "/doi/{doi}",
             ),
             pdf_path_templates=("/doi/pdf/{doi}",),
-            crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
             sources=("annualreviews_html", "annualreviews_pdf"),
             routes=_BROWSER_ROUTES_WITH_DIRECT_ASSETS,
         ),
         targets=("paper", "supplementary"),
         rules_name="annualreviews",
-        rules_aliases=(),
         noise_profile="annualreviews",
     ),
     ProviderDefinition(
@@ -665,8 +648,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="plos",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -713,7 +694,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="oxfordacademic",
-        rules_aliases=(),
         noise_profile="oxfordacademic",
     ),
     ProviderDefinition(
@@ -743,8 +723,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="acs",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -765,14 +743,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             base_domains=("iopscience.iop.org",),
             html_path_templates=("/article/{doi}",),
             pdf_path_templates=("/article/{doi}/pdf",),
-            crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
             sources=("iop_html", "iop_pdf"),
             routes=_CROSSREF_BROWSER_ROUTES,
         ),
         targets=("paper", "supplementary"),
         rules_name="iop",
-        rules_aliases=(),
         noise_profile="iop",
     ),
     ProviderDefinition(
@@ -795,15 +771,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             base_domains=("pubs.aip.org",),
             html_path_templates=("/doi/full/{doi}", "/doi/{doi}"),
             pdf_path_templates=ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
-            crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
             sources=("aip_html", "aip_pdf"),
             routes=_BROWSER_ROUTES,
         ),
         targets=("paper", "supplementary"),
         rules_name="aip",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -837,8 +810,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         targets=("paper", "supplementary"),
         rules_name="frontiers",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(
@@ -860,15 +831,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             base_domains=("www.tandfonline.com",),
             html_path_templates=("/doi/full/{doi}", "/doi/abs/{doi}", "/doi/{doi}"),
             pdf_path_templates=ATYPON_DEFAULT_PDF_PATH_TEMPLATES,
-            crossref_pdf_position=0,
             body_text_thresholds=BodyTextThresholds(min_chars=1200),
             sources=("tandf_html", "tandf_pdf"),
             routes=_BROWSER_ROUTES,
         ),
         targets=("paper", "supplementary"),
         rules_name="tandf",
-        rules_aliases=(),
-        noise_profile="generic",
     ),
     ProviderDefinition(
         catalog=ProviderSpec(

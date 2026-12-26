@@ -1548,8 +1548,15 @@ def test_lightweight_warm_rejects_unusable_navigation(
 
     assert result.accepted is False
     assert result.changed is False
-    assert result.status == status
-    assert result.reason == expected_reason
+    with pytest.raises(browser_types.BrowserRuntimeFailure) as raised:
+        html_fetcher.fetch_browser_html(
+            ["https://example.test/doi/full/10.1000/example"],
+            publisher="example",
+            config=config,
+            options=browser_types.BrowserHtmlFetchOptions(lightweight_seed_only=True),
+        )
+    assert raised.value.kind == expected_reason
+    assert raised.value.details["trace"]["candidates"][-1]["status"] == status
 
 
 def test_lightweight_warm_reports_no_cookie_change(monkeypatch, tmp_path) -> None:
@@ -1576,8 +1583,6 @@ def test_lightweight_warm_reports_no_cookie_change(monkeypatch, tmp_path) -> Non
 
     assert result.accepted is True
     assert result.changed is False
-    assert result.reason == "no_cookie_change"
-    assert result.cookie_delta == {"added": 0, "updated": 0, "removed": 0}
 
 
 def test_chromium_figure_page_waits_for_image_selector_without_fixed_sleep(

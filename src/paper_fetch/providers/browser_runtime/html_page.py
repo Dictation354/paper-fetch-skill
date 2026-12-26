@@ -74,13 +74,6 @@ _STABLE_BROWSER_ACCESS_FAILURE_KINDS = frozenset(
 )
 
 
-def _safe_int(value: Any, *, default: int = 0) -> int:
-    try:
-        return int(value)
-    except (TypeError, ValueError):
-        return default
-
-
 def _safe_close(value: Any) -> None:
     if value is None:
         return
@@ -115,23 +108,6 @@ def _cookie_state(seed: Mapping[str, Any] | None) -> dict[tuple[str, str, str], 
         if key[0]:
             state[key] = str(cookie.get("value") or "")
     return state
-
-
-def _cookie_delta(
-    before: Mapping[str, Any] | None,
-    after: Mapping[str, Any] | None,
-) -> dict[str, int]:
-    before_state = _cookie_state(before)
-    after_state = _cookie_state(after)
-    return {
-        "added": len(after_state.keys() - before_state.keys()),
-        "updated": sum(
-            1
-            for key in before_state.keys() & after_state.keys()
-            if before_state[key] != after_state[key]
-        ),
-        "removed": len(before_state.keys() - after_state.keys()),
-    }
 
 
 def _build_session_context_seed(

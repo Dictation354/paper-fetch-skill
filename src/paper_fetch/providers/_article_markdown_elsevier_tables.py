@@ -81,7 +81,7 @@ def paragraph_mentions_table(text: str, heading: str) -> bool:
     return False
 
 
-def should_render_elsevier_table_entry(
+def should_render_elsevier_entry(
     entry: Mapping[str, Any] | None,
     *,
     inside_appendix: bool,
@@ -98,6 +98,6 @@ def add_elsevier_table_once(
     *,
     inside_appendix: bool,
 ) -> None:
-    if not should_render_elsevier_table_entry(entry, inside_appendix=inside_appendix):
+    if not should_render_elsevier_entry(entry, inside_appendix=inside_appendix):
         return
     add_table_once(lines, entry, used_table_keys)

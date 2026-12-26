@@ -46,7 +46,6 @@ def _build_elsevier_golden_structure(doi: str):
     xml_body = _load_elsevier_golden_xml(doi)
     slug = doi.replace("/", "_")
     return elsevier_document.build_article_structure(
-        provider="elsevier",
         metadata={"doi": doi, "title": f"Elsevier Golden Fixture {doi}"},
         xml_body=xml_body,
         xml_path=Path(f"{slug}.xml"),
@@ -146,7 +145,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
     def test_build_article_structure_extracts_numbered_xml_references(self) -> None:
         doi = "10.1016/j.agrformet.2024.109975"
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             xml_body=_load_elsevier_golden_xml(doi),
             xml_path=Path("10.1016_j.agrformet.2024.109975.xml"),
@@ -169,7 +167,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertIn("10.1002/2015rg000483", first_reference.raw)
         self.assertIn("[Anav et al., 2015]", first_reference.raw)
 
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
@@ -340,7 +338,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
             )
         )
 
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"doi": doi, "title": "Formula image regression"},
             doi=doi,
@@ -387,7 +385,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         doi = "10.1016/j.jhydrol.2021.126210"
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             xml_body=_load_elsevier_golden_xml(doi),
             xml_path=Path("10.1016_j.jhydrol.2021.126210.xml"),
@@ -395,7 +392,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
@@ -510,7 +507,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         for asset in assets:
             asset["path"] = asset["filename_hint"]
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             xml_body=xml_body,
             xml_path=Path("article.xml"),
@@ -525,7 +521,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
             [entry["path"] for entry in structure.supplement_entries],
             [asset["path"] for asset in assets],
         )
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"doi": doi, "title": structure.title},
             doi=doi,
@@ -555,7 +551,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         doi = "10.1016/j.scitotenv.2022.158499"
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             xml_body=_load_elsevier_golden_xml(doi),
             xml_path=Path("10.1016_j.scitotenv.2022.158499.xml"),
@@ -643,7 +638,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
     ) -> None:
         doi = "10.1016/j.jhydrol.2021.126210"
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             xml_body=_load_elsevier_golden_xml(doi),
             xml_path=Path("10.1016_j.jhydrol.2021.126210.xml"),
@@ -651,7 +645,7 @@ class ElsevierMarkdownTests(unittest.TestCase):
         )
 
         assert structure is not None
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
@@ -723,7 +717,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self.assertIn("## Additional Tables", markdown)
         self.assertIn("Floating table.", markdown)
         structure = elsevier_document.build_article_structure(
-            provider="elsevier",
             metadata={},
             xml_body=xml_body,
             xml_path=Path("table.xml"),

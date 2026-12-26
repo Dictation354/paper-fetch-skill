@@ -127,12 +127,20 @@ def elsevier_xml_root_from_payload(
 
 
 def extract_elsevier_xml_identity(
-    xml_body: bytes, *, xml_root: ET.Element | None = None
+    xml_body: bytes,
+    *,
+    xml_root: ET.Element | None = None,
+    context: RuntimeContext | None = None,
+    source_url: str | None = None,
 ) -> dict[str, Any]:
     """Extract independent article identity only from Elsevier coredata."""
 
     root = (
-        xml_root if xml_root is not None else elsevier_xml_root_from_payload(xml_body)
+        xml_root
+        if xml_root is not None
+        else elsevier_xml_root_from_payload(
+            xml_body, context=context, source_url=source_url
+        )
     )
     if root is None:
         return {}

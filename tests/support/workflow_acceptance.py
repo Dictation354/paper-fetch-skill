@@ -14,7 +14,6 @@ from paper_fetch.models.schema import (
     SemanticLosses,
 )
 from paper_fetch.tracing import (
-    TraceContext,
     acquisition_fallback_used,
     trace_event,
 )
@@ -73,7 +72,8 @@ def _envelope(
                 "fulltext",
                 "elsevier",
                 "ok",
-                context=TraceContext(provider="elsevier", route="xml"),
+                provider="elsevier",
+                route="xml",
             ),
         ]
         if trace is None

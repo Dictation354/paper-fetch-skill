@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -11,10 +9,7 @@ from ..extraction.html.provider_rules import (
     ProviderAssetRules,
     ProviderHtmlRules,
 )
-from ..provider_catalog import provider_domain_matches
-from ..publisher_identity import normalize_doi
 from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
-from ..utils import extend_unique, normalize_text
 from . import _aip_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
@@ -56,6 +51,7 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 
 AIP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
+    prefer_trusted_landing=True,
     fallback_author_extractor=_aip_html.extract_authors,
     supplementary_index_wait_seconds=90.0,
 )
@@ -65,15 +61,6 @@ class AipClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
     supplementary_extractor = staticmethod(_aip_html.extract_supplementary_index)
     profile = AIP_BROWSER_PROFILE
-
-    def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
-        normalized_doi = normalize_doi(doi)
-        candidates: list[str] = []
-        landing = normalize_text(str(metadata.get("landing_page_url") or ""))
-        if provider_domain_matches(self.name, urlsplit(landing).hostname):
-            extend_unique(candidates, [landing])
-        extend_unique(candidates, super().html_candidates(normalized_doi, metadata))
-        return candidates
 
 
 __all__ = ["AipClient"]

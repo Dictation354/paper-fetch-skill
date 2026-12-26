@@ -33,7 +33,7 @@ from .conversion import (
     conversion_failure_attempt,
     converted_figure_response,
 )
-from .download_results import _DeferredCandidatePause, _finish_candidate_loop
+from .download_results import _finish_candidate_loop
 from .figures import FigurePageFetcher
 from .recovery import (
     AssetFetchPolicy,
@@ -53,7 +53,6 @@ from .recovery import (
 from .state import (
     AssetDeferredBrowserWork,
     AssetDownloadAttempt,
-    AssetDownloadCandidate,
     AssetDownloadResolution,
     AssetFetchResponse,
     AssetHostRecoveryCircuit,
@@ -159,7 +158,9 @@ def _iter_staged_candidates(
     if asset_budget.internally_cancelled:
         return
     asset_budget.raise_if_cancelled()
+    started = time.monotonic()
     remaining = list(dict.fromkeys(fallback_resolver(asset)))
+    loop_state.candidate_seconds += time.monotonic() - started
     _, loop_state.full_size_url = _resolution_preview_fields(
         kind, asset, [*initial_candidates, *remaining]
     )
@@ -185,6 +186,7 @@ def _next_candidate_round(
     assert failure is not None
 
     def resolve_next() -> AssetDownloadResolution:
+        loop_state.candidate_seconds = 0.0
         outcome = _resolve_candidate_loop(
             kind,
             asset,
@@ -193,7 +195,7 @@ def _next_candidate_round(
             options=options,
             loop_state=loop_state,
         )
-        return _finish_candidate_loop(outcome, loop_state, None, None, 0.0)
+        return _finish_candidate_loop(outcome, loop_state, None, None)
 
     return AssetDownloadResolution(
         asset=dict(asset),
@@ -215,10 +217,10 @@ def _recover_direct_failure(
     headers: Mapping[str, Any] | None,
     body: bytes | bytearray,
     recovery_allowed: bool,
-) -> AssetDownloadResolution | _DeferredCandidatePause | None:
+) -> AssetDownloadResolution | AssetDeferredBrowserWork | None:
     request_context = options.request
     document_fetcher = options.document_fetcher
-    candidate = failed_attempt.candidate
+    candidate_url = failed_attempt.candidate_url
     if request_context.provider_name == "ams" and asset.get("kind") == "formula":
         assert failed_attempt.failure is not None
         diagnostic = failed_attempt.failure.diagnostic
@@ -242,11 +244,11 @@ def _recover_direct_failure(
         and (
             options.host_recovery_circuit is None
             or should_use_document_fetcher_for_candidate(
-                kind, candidate.url, document_fetcher
+                kind, candidate_url, document_fetcher
             )
         )
     ):
-        return _DeferredCandidatePause(
+        return AssetDeferredBrowserWork(
             candidate_urls=tuple(materialized_candidates),
             candidate_index=candidate_index,
             direct_attempt=failed_attempt,
@@ -256,7 +258,7 @@ def _recover_direct_failure(
     recovery = recover_failed_candidate(
         kind,
         asset,
-        candidate,
+        candidate_url,
         request_context=request_context,
         document_fetcher=document_fetcher,
         last_attempt=failed_attempt,
@@ -264,7 +266,7 @@ def _recover_direct_failure(
         full_size_url=loop_state.full_size_url,
         recovery_allowed=recovery_allowed,
     )
-    return loop_state.apply(recovery, candidate)
+    return loop_state.apply(recovery, candidate_url)
 
 
 def _finish_direct_response(
@@ -272,10 +274,9 @@ def _finish_direct_response(
     asset: Mapping[str, Any],
     options: AssetResolutionOptions,
     loop_state: CandidateResolutionLoopState,
-    candidate: AssetDownloadCandidate,
+    candidate_url: str,
     response: AssetFetchResponse,
 ) -> AssetDownloadResolution | None:
-    candidate_url = candidate.url
     request_context = options.request
     active_budget = request_context.asset_budget
     document_fetcher = options.document_fetcher
@@ -304,7 +305,7 @@ def _finish_direct_response(
         if (
             resolved := loop_state.apply(
                 upgrade,
-                candidate,
+                candidate_url,
                 preserve_last_attempt=True,
             )
         ) is not None:
@@ -329,7 +330,7 @@ def _finish_direct_response(
         loop_state.last_attempt = conversion_failure_attempt(
             kind,
             asset,
-            candidate,
+            candidate_url,
             response,
             exc,
         )
@@ -339,7 +340,7 @@ def _finish_direct_response(
             kind,
             asset,
             exc,
-            candidate,
+            candidate_url,
             preview_url=loop_state.preview_url,
             full_size_url=loop_state.full_size_url,
             response=response,
@@ -348,7 +349,7 @@ def _finish_direct_response(
     return resolution_from_attempt(
         asset=asset,
         attempt=AssetDownloadAttempt(
-            candidate=candidate,
+            candidate_url=candidate_url,
             response=response,
             source_url=candidate_url,
         ),
@@ -382,15 +383,14 @@ def _attempt_candidate(
     materialized_candidates: list[str],
     candidate_index: int,
     candidate_url: str,
-) -> AssetDownloadResolution | _DeferredCandidatePause | None:
+) -> AssetDownloadResolution | AssetDeferredBrowserWork | None:
     request_context = options.request
     document_fetcher = options.document_fetcher
     fetch_policy = request_context.fetch_policy
-    candidate = AssetDownloadCandidate(candidate_url)
     parsed = urllib.parse.urlparse(candidate_url)
     if parsed.scheme not in {"http", "https"}:
         loop_state.last_attempt = AssetDownloadAttempt(
-            candidate=candidate,
+            candidate_url=candidate_url,
             failure=asset_failure(
                 unsupported_scheme_failure(kind, asset, candidate_url)
             ),
@@ -408,13 +408,13 @@ def _attempt_candidate(
         recovery = browser_first_candidate_recovery(
             kind,
             asset,
-            candidate,
+            candidate_url,
             request_context=request_context,
             document_fetcher=document_fetcher,
             preview_url=loop_state.preview_url,
             full_size_url=loop_state.full_size_url,
         )
-        return loop_state.apply(recovery, candidate)
+        return loop_state.apply(recovery, candidate_url)
 
     try:
         response = request_asset_candidate(
@@ -428,12 +428,12 @@ def _attempt_candidate(
             kind,
             asset,
             exc,
-            candidate,
+            candidate_url,
             preview_url=loop_state.preview_url,
             full_size_url=loop_state.full_size_url,
         )
     except RequestFailure as exc:
-        failed_attempt = request_failure_attempt(kind, asset, candidate, exc)
+        failed_attempt = request_failure_attempt(kind, asset, candidate_url, exc)
         return _recover_direct_failure(
             kind,
             asset,
@@ -480,7 +480,7 @@ def _attempt_candidate(
         failed_attempt = blocked_response_attempt(
             kind,
             asset,
-            candidate,
+            candidate_url,
             response,
             candidate_url,
             block_reason,
@@ -504,7 +504,7 @@ def _attempt_candidate(
         )
 
     return _finish_direct_response(
-        kind, asset, options, loop_state, candidate, response
+        kind, asset, options, loop_state, candidate_url, response
     )
 
 
@@ -516,7 +516,7 @@ def _resolve_candidate_loop(
     start_index: int = 0,
     options: AssetResolutionOptions,
     loop_state: CandidateResolutionLoopState,
-) -> AssetDownloadResolution | _DeferredCandidatePause:
+) -> AssetDownloadResolution | AssetDeferredBrowserWork:
     request_context = options.request.for_asset(kind, asset)
     options = replace(options, request=request_context)
     active_budget = request_context.asset_budget
@@ -536,7 +536,7 @@ def _resolve_candidate_loop(
             asset=asset,
             attempt=(
                 AssetDownloadAttempt(
-                    candidate=AssetDownloadCandidate(""),
+                    candidate_url="",
                     failure=asset_failure(failure),
                 )
                 if failure is not None
@@ -604,21 +604,6 @@ def resolve_asset_download(
     candidate_started_at = time.monotonic()
     candidate_urls = list(candidate_resolver(asset))
     candidate_seconds = time.monotonic() - candidate_started_at
-    fallback_resolver = options.fallback_candidate_url_resolver
-
-    def timed_fallback(current_asset: Mapping[str, Any]) -> list[str]:
-        nonlocal candidate_seconds
-        started = time.monotonic()
-        try:
-            return list(fallback_resolver(current_asset)) if fallback_resolver else []
-        finally:
-            candidate_seconds += time.monotonic() - started
-
-    prepared_options = replace(
-        options,
-        candidate_url_resolver=lambda _asset: list(candidate_urls),
-        fallback_candidate_url_resolver=timed_fallback if fallback_resolver else None,
-    )
     preview_url, full_size_url = _resolution_preview_fields(kind, asset, candidate_urls)
 
     decision: AssetHostRouteDecision | None = None
@@ -630,12 +615,12 @@ def resolve_asset_download(
     ):
         circuit_candidate = next(
             (
-                candidate
-                for candidate in candidate_urls
-                if urllib.parse.urlparse(candidate).scheme in {"http", "https"}
+                candidate_url
+                for candidate_url in candidate_urls
+                if urllib.parse.urlparse(candidate_url).scheme in {"http", "https"}
                 and should_use_document_fetcher_for_candidate(
                     kind,
-                    candidate,
+                    candidate_url,
                     options.document_fetcher,
                 )
             ),
@@ -657,10 +642,10 @@ def resolve_asset_download(
                         ),
                     )
                 if decision.route == "browser":
-                    prepared_options = replace(
-                        prepared_options,
+                    options = replace(
+                        options,
                         request=replace(
-                            prepared_options.request,
+                            options.request,
                             fetch_policy="browser_first",
                         ),
                     )
@@ -670,13 +655,14 @@ def resolve_asset_download(
         asset=asset,
         preview_url=preview_url,
         full_size_url=full_size_url,
+        candidate_seconds=candidate_seconds,
     )
     try:
         outcome = _resolve_candidate_loop(
             kind,
             asset,
             initial_candidates=candidate_urls,
-            options=prepared_options,
+            options=options,
             loop_state=loop_state,
         )
     except BaseException:
@@ -684,6 +670,4 @@ def resolve_asset_download(
             circuit.abandon(decision)
         raise
 
-    return _finish_candidate_loop(
-        outcome, loop_state, circuit, decision, candidate_seconds
-    )
+    return _finish_candidate_loop(outcome, loop_state, circuit, decision)

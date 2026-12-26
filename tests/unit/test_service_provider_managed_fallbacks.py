@@ -704,7 +704,11 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                     ),
                 ),
                 mock.patch.object(
-                    provider_client, "fetch_raw_fulltext", return_value=raw_payload
+                    provider_client,
+                    "prepare_fetch_result_payload",
+                    return_value=elsevier_provider.PreparedFetchResultPayload(
+                        raw_payload
+                    ),
                 ),
                 mock.patch.object(
                     provider_client,

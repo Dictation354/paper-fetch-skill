@@ -32,7 +32,6 @@ from ..quality.html_availability import (
     assess_html_fulltext_availability,
     require_source_html_fulltext,
 )
-from ..quality.html_signals import PNAS_SIGNAL_SET, evaluate_datalayer_blocking_signals
 from ._html_asset_engine import (
     HtmlAssetExtractionPolicy,
     extract_scoped_assets_with_policy,
@@ -59,10 +58,6 @@ PNAS_IGNORED_AUTHOR_TEXT = {
     *ATYPON_AUTHOR_NOISE_TEXT,
     *ATYPON_AUTHOR_COLLAPSE_UI_TEXT,
 }
-
-
-def blocking_fallback_signals(html_text: str) -> list[str]:
-    return evaluate_datalayer_blocking_signals(html_text, PNAS_SIGNAL_SET)
 
 
 def _extract_dom_authors(html_text: str) -> list[str]:

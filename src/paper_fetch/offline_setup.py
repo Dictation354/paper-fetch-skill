@@ -22,7 +22,6 @@ from pathlib import Path
 from dotenv import dotenv_values
 from dotenv.parser import parse_stream
 
-from .browser_runtime_policy import browser_label
 from .image_tools.convert import _probe_working_binary, convert_source_image_path_to_png
 from .image_tools.paths import ghostscript_binary_candidates, vips_binary_candidates
 
@@ -452,23 +451,6 @@ class Setup:
                 f"Exit {status}; packages already installed are preserved. Retry: {shlex.join(command)}",
             )
 
-    def browser(self, *, selected: bool | None = None) -> None:
-        """Prepare and validate through the real backend with temporary state."""
-        if selected is None:
-            selected = confirm(
-                f"Prepare and locally test {browser_label()} in the user cache?"
-            )
-        if not selected:
-            self.report(
-                "Browser preparation",
-                "skipped",
-                "Runtime automatic preparation remains enabled",
-            )
-            return
-        from .offline_browsers import prepare
-
-        prepare(self, interactive=True)
-
     def terminal(self) -> None:
         print(
             f"Optional configuration. Core installation is complete. Credentials: {self.env_file}\nBlank credentials preserve existing values; all installs default to No."
@@ -605,7 +587,11 @@ def main(argv=None) -> int:
                     ),
                 )
             if lines[2] == "1":
-                setup.step("Browser preparation", lambda: setup.browser(selected=True))
+                from .offline_browsers import prepare
+
+                setup.step(
+                    "Browser preparation", lambda: prepare(setup, interactive=True)
+                )
         else:
             setup.terminal()
     except (KeyboardInterrupt, EOFError):

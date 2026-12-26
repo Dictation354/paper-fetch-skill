@@ -18,7 +18,6 @@ from ..reason_codes import (
     RATE_LIMITED,
 )
 from ..tracing import (
-    TraceContext,
     TraceEvent,
     extend_trace,
     merge_trace,
@@ -194,21 +193,19 @@ def run_provider_waterfall(
                             "fail",
                             code=exc.code,
                             message=exc.message,
-                            context=TraceContext(
-                                provider=provider_name,
-                                route=route_name,
-                                span_id=span_id,
-                                attempt_id=attempt_id,
-                                attempt=attempt_index,
-                                http_status=exc.diagnostics.http_status,
-                                error_category=exc.diagnostics.error_category,
-                                retryable=exc.diagnostics.retryable,
-                                retry_after_seconds=exc.retry_after_seconds,
-                                started_at=attempt_started_epoch,
-                                finished_at=time.time(),
-                                duration_ms=round(
-                                    (time.monotonic() - attempt_started) * 1000, 3
-                                ),
+                            provider=provider_name,
+                            route=route_name,
+                            span_id=span_id,
+                            attempt_id=attempt_id,
+                            attempt=attempt_index,
+                            http_status=exc.diagnostics.http_status,
+                            error_category=exc.diagnostics.error_category,
+                            retryable=exc.diagnostics.retryable,
+                            retry_after_seconds=exc.retry_after_seconds,
+                            started_at=attempt_started_epoch,
+                            finished_at=time.time(),
+                            duration_ms=round(
+                                (time.monotonic() - attempt_started) * 1000, 3
                             ),
                         )
                     ],
@@ -244,18 +241,14 @@ def run_provider_waterfall(
                     "fulltext",
                     f"{provider_name}_{step.label}" if provider_name else step.label,
                     "ok",
-                    context=TraceContext(
-                        provider=provider_name,
-                        route=successful_route_name,
-                        span_id=span_id,
-                        attempt_id=attempt_id,
-                        attempt=attempt_index,
-                        started_at=attempt_started_epoch,
-                        finished_at=time.time(),
-                        duration_ms=round(
-                            (time.monotonic() - attempt_started) * 1000, 3
-                        ),
-                    ),
+                    provider=provider_name,
+                    route=successful_route_name,
+                    span_id=span_id,
+                    attempt_id=attempt_id,
+                    attempt=attempt_index,
+                    started_at=attempt_started_epoch,
+                    finished_at=time.time(),
+                    duration_ms=round((time.monotonic() - attempt_started) * 1000, 3),
                 )
             ],
         )

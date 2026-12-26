@@ -110,7 +110,9 @@ class PublisherWaterfallTests(unittest.TestCase):
             transport=mock.Mock(), env={"ELSEVIER_API_KEY": "secret"}
         )
 
-        usable = client._official_payload_is_usable(metadata, raw_payload)
+        usable = client._official_payload_is_usable(
+            metadata, elsevier_provider.PreparedFetchResultPayload(raw_payload)
+        )
 
         self.assertTrue(usable)
         diagnostics = _payload_availability_diagnostics(raw_payload)

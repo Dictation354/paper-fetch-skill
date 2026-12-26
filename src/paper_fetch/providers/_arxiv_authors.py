@@ -10,6 +10,7 @@ from importlib import resources
 from typing import Any
 
 from ..extraction.html import assets as html_assets
+from ..extraction.html.shared import class_tokens
 from ..extraction.markdown_render.sections import (
     render_clean_text_from_html,
     source_selector,
@@ -21,7 +22,6 @@ from ._arxiv_html import (
     BeautifulSoup,
     Tag,
     _arxiv_ar5iv_selectors,
-    _arxiv_node_classes,
     _arxiv_select,
     _arxiv_select_one,
     _clean_arxiv_frontmatter_text,
@@ -327,7 +327,7 @@ def _clean_official_html_latexml_noise(article: Any) -> dict[str, int]:
     for node in list(_arxiv_select(article, "latexml_error_nodes")):
         if not isinstance(node, Tag):
             continue
-        classes = _arxiv_node_classes(node)
+        classes = class_tokens(node)
         text = normalize_text(node.get_text("", strip=True))
         if ("ltx_error" in classes or "undefined" in classes) and (
             not text or _ARXIV_UNDEFINED_MACRO_PATTERN.fullmatch(text)
@@ -395,7 +395,7 @@ def _arxiv_math_is_display(node: Any) -> bool:
     # nodes individually carry display="inline". Their equation-cell role,
     # rather than a guess based on TeX commands, establishes display context.
     return any(
-        isinstance(parent, Tag) and "ltx_eqn_cell" in _arxiv_node_classes(parent)
+        isinstance(parent, Tag) and "ltx_eqn_cell" in class_tokens(parent)
         for parent in node.parents
     )
 
@@ -522,7 +522,7 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
     for note in list(_arxiv_select(article, "note_nodes")):
         if not isinstance(note, Tag):
             continue
-        classes = _arxiv_node_classes(note)
+        classes = class_tokens(note)
         if not classes & {
             "ltx_role_footnote",
             "ltx_role_endnote",

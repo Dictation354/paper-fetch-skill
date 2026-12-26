@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..extraction.html.asset_fields import DEFAULT_ASSET_URL_FIELDS
-from ..utils import normalize_text
+from ..utils import dedupe_normalized, normalize_text
 from ._asset_retry import AssetRetryPolicy, is_retryable_asset_failure
 from ._ieee_url import IEEE_MEDIASTORE_PATH_PREFIX
 
@@ -175,14 +175,7 @@ def _unique_ieee_assets(assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def _ieee_asset_values_for_fields(
     asset: Mapping[str, Any], fields: tuple[str, ...]
 ) -> list[str]:
-    values: list[str] = []
-    seen: set[str] = set()
-    for field in fields:
-        value = normalize_text(str(asset.get(field) or ""))
-        if value and value not in seen:
-            seen.add(value)
-            values.append(value)
-    return values
+    return dedupe_normalized(str(asset.get(field) or "") for field in fields)
 
 
 def _ieee_asset_identity_values(asset: Mapping[str, Any]) -> list[str]:

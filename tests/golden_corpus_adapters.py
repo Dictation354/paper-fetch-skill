@@ -11,15 +11,12 @@ from typing import Any
 class ProviderGoldenContract:
     route_kind: str
     content_prefix: str | tuple[str, ...]
-    source: str
-    primary_marker: str
 
 
 @dataclass(frozen=True)
 class GoldenCorpusAdapter:
     provider: str
     build_article: Callable[[Any], Any]
-    lightweight_summary: Callable[[Any], dict[str, Any]]
     primary_contract: ProviderGoldenContract
     fallback_contracts: Mapping[str, ProviderGoldenContract] = field(
         default_factory=dict

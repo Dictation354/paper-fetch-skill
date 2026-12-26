@@ -120,7 +120,8 @@
 
 批量任务统一调用 `paper_fetch.workflow.batch_runner.run_batch()`。调度器使用同步线程池和 `concurrent.futures.wait`。身份解析完成后按论文分组，代表项执行元数据与路由、全文获取和渲染。等待 profile 时，工作线程保留所属 lane 的名额并让出全局执行名额，恢复后仍在原线程使用浏览器。
 
-- CLI 与 runner 共用批次并发范围 `1..16`。批量抓取按 provider 分配名额，实际并发篇数取批次设置与 provider 限额的较小值。没有必需浏览器路线的 provider 默认限 8 篇，含必需浏览器路线的 provider 默认限 1 篇，Wiley 显式限 1 篇。HTTP 同主机请求和单篇资产下载各自使用独立限额。runner 在每次完成后扫描未提交的输入，某个 lane 占满时可继续调度其他 lane。
+- CLI 与 runner 共用批次并发范围 `1..16`。批量抓取按 provider 分配名额，实际并发篇数取批次设置与 provider 限额的较小值。没有必需浏览器路线的 provider 默认限 8 篇，含必需浏览器路线的 provider 默认限 1 篇，Wiley 显式限 1 篇。HTTP 同主机请求和单篇资产下载各自使用独立限额。每批只读取一次各 provider 的固定限额。调度器按 lane 排队，从可执行队首中选择输入序号最小的一项。启用逐项取消时仍检查排队中的输入。
+- `run_batch()` 默认保留结果载荷。仅 CLI 批量抓取阶段设置 `retain_payload=False`，完成回调取得完整结果并分发给重复输入，调度器保存的终态清空 `value` 和 `error`。身份解析及 `resolve/check` 保留载荷。
 - lane 并发上限由调用方的函数给出，省略时只受全局执行名额限制。调度器从异常或结果分类函数取得结构化失败码和可选的 `retry_after_seconds`。观察到限流后，仅在本轮阻止该 lane 的新任务，未调度项保留对应失败码和重试时间。
 - 同步完成回调按观察顺序接收 `BatchItemResult`，每项只交付一次。`BatchRunResult.results` 按输入顺序排列。回调异常写入 `callback_failures` 并保留原终态。
 - 暂停阻止新派发。逐项取消由队列和在途请求分别处理。整批取消后在途任务通过 `RuntimeContext.cancel_check` 协作退出，超过宽限期时调度器调用一次取消升级回调。完成回调设置的取消事件在下一次派发前生效。
@@ -131,7 +132,7 @@
 
 `paper_fetch.workflow.acceptance.evaluate_fetch_acceptance()` 在入口收集本地文件事实。调用方提供的 `AssetAcceptanceSummary` 优先。否则复用与请求档位匹配的质量审计。已有结果缺少匹配审计时，本次调用只补建一次，报告仍保留 `audited=false`。正文文件计数来自质量诊断，同一资产的失败记录合并到对应诊断。随文附件逐件核对普通文件、非零大小及已记录的下载字节数。
 
-`models` 定义数据模型和旧记录读法。各分面使用结构化事实判定，`evaluate` 汇总结果。验收期间不联网、不写文件，也不按警告文案分类。provider 记录实际执行的附件操作。CLI 归档预判和 manifest 终验均按 `ManifestRequest.supplementary_operation` 验收请求的索引或下载目标。预判、终验和后续复用分别执行所需的文件核验。
+`models` 定义数据模型和旧记录读法。各分面使用结构化事实判定，`evaluate` 汇总结果。验收期间不联网、不写文件，也不按警告文案分类。provider 记录实际执行的附件操作。CLI 归档预判和 manifest 终验均按 `ManifestRequest.supplementary_operation` 验收请求的索引或下载目标。持久化正文交付通过 `SingleFetchResult` 传递预验收报告。仅当验收完整、查询与身份、输出要求和 trace 未变，且没有本地资产、随文附件、严格资产要求或输出冲突时复用。其余路径重新验收。
 
 `FetchAcceptanceReport` 固定包含七个分面：
 
@@ -159,11 +160,11 @@
 
 验收 schema 当前为 v3（每份报告序列化 `schema_version=3`）。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。严格验收使用 `asset.body_assets` 的 `all_local` 和 `all_full_size`。显式零计数表示没有正文文件义务。旧摘要缺少该字段时，读取时沿用聚合计数，序列化后保留这一结果。`delivery.acceptance_payloads.compact_acceptance_payload()` 将报告投影为 CLI 回执 v2。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。v3 reader 忽略未知 additive field，缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
 
-`FetchEnvelope.trace` 是一次 fetch 的唯一完整 trace owner。provider/waterfall 先在局部列表累积事件，workflow 最终只写入 envelope 一次；`Quality` 仅保存质量事实，独立 ArticleModel 保留完整结构化 trace。acceptance、manifest 与 CLI 都只投影 envelope 顶层 trace，两个不同 attempt 的同 code 会保留为两条真实事件。
+`FetchEnvelope.trace` 是一次 fetch 的唯一完整 trace owner。provider/waterfall 先在局部列表累积事件，正文 workflow 将最终文章的 trace 直接交给 envelope，补充材料独立汇总其请求 trace；`Quality` 仅保存质量事实，独立 ArticleModel 保留完整结构化 trace。acceptance、manifest 与 CLI 都只投影 envelope 顶层 trace，两个不同 attempt 的同 code 会保留为两条真实事件。
 
 #### 版本化 manifest record
 
-`paper_fetch.manifest` 是单篇 CLI、CLI batch 共用的 manifest record owner。adapter 只向 `build_manifest_record()` 提交原 query、JSON-safe 请求参数、`FetchEnvelope` 或结构化 error、输出文件声明和 run/index/attempt；schema 字段、验收报告、trace 与文件快照均由 builder 统一派生。builder 读取文件事实，不写输出文件。
+`paper_fetch.manifest` 是单篇 CLI、CLI batch 共用的 manifest record owner。adapter 向 `build_manifest_record()` 提交原 query、JSON-safe 请求参数、`FetchEnvelope` 或结构化 error、输出文件声明和 run/index/attempt，并可传入符合复用条件的预验收报告。builder 始终处理冲突状态、trace 和文件快照。builder 读取文件事实，不写输出文件。
 
 manifest record schema 当前为 v3（`schema_version=3`）。每条记录以 `record_status` 表示 `completed/failed/aborted`，以 `error.status` 表示失败分类，以 `output_artifacts` 记录最终文件；请求语义从 `record.request` 读取，身份、DOI、来源、acquisition、原因码、语义损失与资产计数统一从 `record.acceptance` 读取，顶层不再重复镜像（CLI stdout 的 `paper-fetch/receipt` 紧凑回执顶层仍保留 `doi`、`identity`、`query`、`acceptance`、`body_path`、`section_index_path` 等便捷投影）。
 
@@ -172,7 +173,7 @@ manifest record schema 当前为 v3（`schema_version=3`）。每条记录以 `r
 - `index` 与 `attempt` 都从 1 开始；`run_id`、`record_id`、带时区的开始/结束时间、clock 与 UUID factory 均可注入；默认 clock 与 artifact mtime 使用 UTC。
 - `request_fingerprint` 是 `record.request`（原 query 和 JSON-safe `parameters`）的 canonical JSON SHA-256；对象键顺序不会改变 fingerprint，数组顺序会保留。
 - 身份、DOI、来源、acquisition、原因码、语义损失与资产摘要仅由内嵌的 `FetchAcceptanceReport`（v3）唯一持有，不会重新按 warning/message 文本分类。原 warning 文本只为兼容和人工诊断原样保留在 `warnings`。
-- `trace` 直接由各 producer 的 `TraceEvent` 组成；message 只是说明文字，不参与 fallback/warning/failure 分类。
+- `trace` 直接由各 producer 的 `TraceEvent` 组成。内部调用将 provider、路由、重试、计时和目标作为 `trace_event()` 的关键字参数传入，移除 `TraceContext` 后持久化字段不变；message 只是说明文字，不参与 fallback/warning/failure 分类。
 - 每个 `output_artifacts[*]` 记录 path、kind、size、SHA-256、mtime、record completion time 和 `verified/missing/unreadable` 快照状态。stat 与 hash reader 可注入，builder 只读文件，不落盘。
 - artifact facts 只表示 record 完成时观察到的状态，不证明文件现在仍存在或内容未变。
 
@@ -254,7 +255,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 `RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 在复用和续跑过滤后按需创建子上下文。按规范 DOI 分组后释放重复项的解析上下文，代表项保留解析缓存。同组输入只读共享本批次的获取结果，各自生成终态记录和回执。
 
-- `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context，不共享可变 DOM。
+- `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context。默认写入时 `set_session_cache()` 深拷贝一次并返回 `None`，`cached_call()` 未命中时返回新建的原对象，命中时返回独立副本。`copy_value=False` 允许共享对象。
 - browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用平台对应的后端。Linux x86_64 和 Windows x86_64 上的 AMS 使用 Byparr，其他组合使用 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
 - 异步取消先设置 cooperative event 与 commit fence，再等待有界 grace；重复取消不会跳过等待。未调度、重复输入及已运行 child 都会幂等关闭。
 - `RuntimeContext.asset_budget` 是同篇所有二进制资产的共享边界；默认单文件与累计字节数均无上限，每图最多 64,000,000 像素，worker 还受 route cap 限制。HTTP 和浏览器响应在获取边界转换为提供只读映射的 `AssetFetchResponse`，诊断字段通过 `diagnostics` 写入，其 `AssetBinaryPayload` 显式持有内存字节或暂存路径、字节数和 reservation；原始转换资源与 timing 通过类型字段传递。attempt/resolution 共用资源所有权，失败回滚原始与转换资源，发布成功才 commit；对外资产字典保持原格式。具体资产候选与调度见 [provider 指南](../providers.md#资产调度与资源边界)。
@@ -303,7 +304,7 @@ merge。事实源是 `paper_fetch.metadata.types.PRIMARY_SECONDARY_METADATA_MERG
 
 Springer 的原始获取和结果组装共用请求身份、落地页、HTML 资产和 PDF 回退处理。结果组装复用通过质量检查的 HTML 文章，在路线身份校验成功后同步完整 trace。最终身份校验仍在资产下载前执行。资产下载有结果、记录失败或内容被替换时重新组装文章。
 
-Elsevier 在单次 XML 组装中共享公式定位符、对象索引和图片索引，表格单独建索引。`providers._payloads.xml_article_from_payload` 供 PLOS、Frontiers、Copernicus 合并元数据、初始化 trace 和警告，并组装章节、引用和资产。章节列表为空时保留来源的空结构，只有缺失章节时才从 Markdown 解析。浏览器文章的资产重扫受 `asset_rescan` 和当前资产范围共同约束，定向图片索引仍可在 `profile=none` 时独立建立。
+Elsevier 官方 XML 的身份识别、正文组装、参考文献 DOI 补全和图片发现复用请求内的只读 XML 根节点。可用性检查与组装的标题一致时复用评估结果。成功路线通过 `PreparedFetchResultPayload.provisional_article` 传递文章，并同步最终警告和 trace。新增 DOI 匹配、资产变化或保留部分来源章节时重新组装。单次 XML 组装中共享公式定位符、对象索引和图片索引，表格单独建索引。`providers._payloads.xml_article_from_payload` 供 PLOS、Frontiers、Copernicus 合并元数据、初始化 trace 和警告，并组装章节、引用和资产。章节列表为空时保留来源的空结构，只有缺失章节时才从 Markdown 解析。浏览器文章的资产重扫受 `asset_rescan` 和当前资产范围共同约束，定向图片索引仍可在 `profile=none` 时独立建立。
 
 PDF 获取层负责遍历候选、检查访问与身份、限制大小并管理超时。Springer 的候选和 Range 传输位于 `_springer_pdf`，IEEE 的包装页与 iframe 导航位于 `_ieee_pdf`。两者均沿用统一的 PDF 字节验收和转换入口。
 

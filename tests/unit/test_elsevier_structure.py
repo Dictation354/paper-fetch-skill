@@ -74,7 +74,6 @@ def test_declarations_across_head_body_tail_preserve_order_without_duplicates():
     <data-availability><section-title>Nested statement</section-title><para>Nested data.</para></data-availability></conflict-of-interest>
     <acknowledgment><section-title>Thanks</section-title><para>Final acknowledgment.</para></acknowledgment></tail></article>"""
     structure = build_article_structure(
-        provider="elsevier",
         metadata={},
         xml_body=xml,
         xml_path=Path("article.xml"),
@@ -195,7 +194,6 @@ def test_distinct_xml_figures_can_share_one_download_and_caption():
     <para>Between objects.</para>
     <para><display><figure id="second"><label>Figure 2</label><caption><simple-para>Same observation.</simple-para></caption><link locator="gr1"/></figure></display></para></section></body></article>"""
     structure = build_article_structure(
-        provider="elsevier",
         metadata={},
         xml_body=xml,
         xml_path=Path("article.xml"),

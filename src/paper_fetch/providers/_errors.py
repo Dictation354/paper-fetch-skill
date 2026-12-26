@@ -339,16 +339,6 @@ def _map_request_failure(
                 retryable=exc.retryable if exc.retryable is not None else True,
             ),
         )
-    if status_code in {400, 406, 422}:
-        return ProviderFailure(
-            ERROR,
-            str(exc),
-            diagnostics=FailureDiagnostics(
-                http_status=status_code,
-                error_category=str(exc.error_category or "") or None,
-                retryable=False,
-            ),
-        )
     if status_code is None:
         category = str(exc.error_category or "") or None
         return ProviderFailure(

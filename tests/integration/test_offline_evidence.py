@@ -12,28 +12,9 @@ from paper_fetch.browser_runtime_policy import (
     BYPARR_PACKAGE_PINS,
     CHROMIUM_PACKAGE_PINS,
 )
+from tests.support._installer_support import _install_fake_distribution
 
 BROWSER_VERSIONS = CHROMIUM_PACKAGE_PINS | BYPARR_PACKAGE_PINS
-
-
-def _install_fake_distribution(site_packages: Path, name: str, version: str) -> None:
-    package_name = name.replace("-", "_")
-    package = site_packages / package_name
-    metadata = site_packages / f"{package_name}-{version}.dist-info"
-    package.mkdir(parents=True)
-    metadata.mkdir()
-    (package / "__init__.py").write_text(
-        f"__version__ = {version!r}\n", encoding="utf-8"
-    )
-    (metadata / "METADATA").write_text(
-        f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n",
-        encoding="utf-8",
-    )
-    with (metadata / "RECORD").open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
-        writer.writerow([f"{package_name}/__init__.py", "", ""])
-        writer.writerow([f"{metadata.name}/METADATA", "", ""])
-        writer.writerow([f"{metadata.name}/RECORD", "", ""])
 
 
 def _fixture(tmp_path: Path) -> tuple[Path, Path, Path]:

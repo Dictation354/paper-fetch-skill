@@ -656,15 +656,18 @@ def convert_with_mathml_to_latex(
         runtime_env
     )
 
-    if command_error:
+    def failed(error: str) -> FormulaConversionResult:
         return _completed_result(
             backend=BACKEND_MATHML_TO_LATEX,
             raw_mathml=raw_mathml,
             display_mode=display_mode,
             started_at=started_at,
             status="failed",
-            error=command_error,
+            error=error,
         )
+
+    if command_error:
+        return failed(command_error)
 
     worker_error: str | None = None
     if _worker_enabled(runtime_env):
@@ -707,26 +710,12 @@ def convert_with_mathml_to_latex(
             args, input_text=raw_mathml, env=runtime_env, cwd=script_cwd
         )
     except subprocess.TimeoutExpired:
-        return _completed_result(
-            backend=BACKEND_MATHML_TO_LATEX,
-            raw_mathml=raw_mathml,
-            display_mode=display_mode,
-            started_at=started_at,
-            status="failed",
-            error="mathml-to-latex timed out",
-        )
+        return failed("mathml-to-latex timed out")
     except OSError as exc:
         error = _executable_failed_error("mathml-to-latex node", node_bin, exc)
         if worker_error:
             error = f"worker failed: {worker_error}; CLI failed: {error}"
-        return _completed_result(
-            backend=BACKEND_MATHML_TO_LATEX,
-            raw_mathml=raw_mathml,
-            display_mode=display_mode,
-            started_at=started_at,
-            status="failed",
-            error=error,
-        )
+        return failed(error)
 
     if process.returncode != 0:
         error = (
@@ -736,25 +725,11 @@ def convert_with_mathml_to_latex(
         ).strip()
         if worker_error:
             error = f"worker failed: {worker_error}; CLI failed: {error}"
-        return _completed_result(
-            backend=BACKEND_MATHML_TO_LATEX,
-            raw_mathml=raw_mathml,
-            display_mode=display_mode,
-            started_at=started_at,
-            status="failed",
-            error=error,
-        )
+        return failed(error)
 
     latex = _normalize_mathml_latex(process.stdout)
     if not latex:
-        return _completed_result(
-            backend=BACKEND_MATHML_TO_LATEX,
-            raw_mathml=raw_mathml,
-            display_mode=display_mode,
-            started_at=started_at,
-            status="failed",
-            error="mathml-to-latex returned empty output",
-        )
+        return failed("mathml-to-latex returned empty output")
     return _completed_result(
         backend=BACKEND_MATHML_TO_LATEX,
         raw_mathml=raw_mathml,

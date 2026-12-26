@@ -11,6 +11,54 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
     def test_current_contract_is_valid(self) -> None:
         self.assertEqual(validator.validate_repository(), [])
 
+    def test_offline_matrix_must_not_filter_out_macos(self) -> None:
+        original = validator._workflow
+        workflow = validator._workflow("offline.yml", repo_root=validator.REPO_ROOT)
+        step = next(
+            s for s in workflow["jobs"]["plan"]["steps"] if s.get("id") == "matrix"
+        )
+        step["run"] = step["run"].replace(
+            'select(.os != "windows-latest")', 'select(.os != "macos-15")'
+        )
+        with patch.object(
+            validator,
+            "_workflow",
+            side_effect=lambda name, **kw: (
+                workflow if name == "offline.yml" else original(name, **kw)
+            ),
+        ):
+            self.assertIn(
+                "excluding only Windows", " ".join(validator.validate_repository())
+            )
+
+    def test_matrix_logs_and_drift(self) -> None:
+        workflow = validator._workflow("offline.yml", repo_root=validator.REPO_ROOT)
+        step = next(
+            s for s in workflow["jobs"]["plan"]["steps"] if s.get("id") == "matrix"
+        )
+        script = step["run"]
+        step["run"] = (
+            script.replace('echo "posix_matrix', '# publish\n  echo "posix_matrix')
+            + '\n echo "matrix ready"\n'
+        )
+        self.assertTrue(validator._offline_matrix_is_connected(workflow))
+        for modified in (
+            script.replace("prepare_release_assets.py", "other.py"),
+            script.replace(
+                'echo "posix_matrix', 'printf -v matrix "{}"\necho "posix_matrix'
+            ),
+            script + '\necho "posix_matrix={}" >> "$GITHUB_OUTPUT"',
+            script.replace('echo "posix_matrix', 'matrix="{}"\necho "posix_matrix'),
+            script.replace(
+                'select(.os != "windows-latest")', 'select(.os == "ubuntu-latest")'
+            ),
+        ):
+            step["run"] = modified
+            self.assertFalse(validator._offline_matrix_is_connected(workflow))
+        step["run"] = script
+        workflow["jobs"]["posix"]["needs"] = "other"
+        self.assertFalse(validator._offline_matrix_is_connected(workflow))
+
     def test_node_runtime_contract_drift_is_rejected(self) -> None:
         contract = validator.load_contract()
         for key, value in contract["node_runtime"].items():

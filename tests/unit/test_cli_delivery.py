@@ -624,3 +624,21 @@ def test_diagnostic_body_metrics_follow_saved_body_and_artifact_mode(
     assert saved["diagnostics"]["availability_diagnostics"]["body_metrics"] == expected
     assert saved["diagnostics"]["extraction"] == [{"body_metrics": expected}]
     assert metrics["text"] == "full body" and metrics["abstract_text"] == "abstract"
+
+
+def test_persistent_body_evaluates_acceptance_once(isolated, tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    from paper_fetch import manifest
+    from paper_fetch.delivery import output
+
+    evaluate = Mock(wraps=output.evaluate_fetch_acceptance)
+    monkeypatch.setattr(output, "evaluate_fetch_acceptance", evaluate)
+    monkeypatch.setattr(manifest, "evaluate_fetch_acceptance", evaluate)
+    assert (
+        cli.main(
+            ["fetch", "--query", "10.1000/acceptance", "--output-dir", str(tmp_path)]
+        )
+        == 0
+    )
+    assert evaluate.call_count == 1

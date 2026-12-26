@@ -38,3 +38,19 @@ class SessionCacheTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_cache_miss_copies_once_and_returns_original():
+    from copy import deepcopy
+    from unittest.mock import patch
+
+    context = RuntimeContext(env={})
+    value = [1]
+    key = ("copy",)
+    with patch("paper_fetch.runtime.copy.deepcopy", wraps=deepcopy) as copy:
+        assert cached_call(key, context, lambda: value) is value
+        copy.assert_called_once_with(value)
+    context.get_session_cache(key).append(2)
+    assert context.get_session_cache(key) == [1]
+    assert context.set_session_cache(key, value, copy_value=False) is None
+    assert context.get_session_cache(key, copy_value=False) is value

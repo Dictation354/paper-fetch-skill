@@ -494,11 +494,10 @@ class RuntimeContext:
         value: Any,
         *,
         copy_value: bool = True,
-    ) -> Any:
+    ) -> None:
         stored = copy.deepcopy(value) if copy_value else value
         with self._session_cache_lock:
             self.session_cache[key] = stored
-        return copy.deepcopy(stored) if copy_value else stored
 
     def get_or_set_session_cache(
         self,

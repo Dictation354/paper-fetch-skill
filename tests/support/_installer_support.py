@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import stat
 import subprocess
 import textwrap
@@ -31,3 +32,29 @@ def write_posix_command_wrappers(staging: Path) -> None:
         ],
         check=True,
     )
+
+
+def _install_fake_distribution(site_packages: Path, name: str, version: str) -> None:
+    package_name = name.replace("-", "_")
+    package = site_packages / package_name
+    metadata = site_packages / f"{package_name}-{version}.dist-info"
+    package.mkdir(parents=True)
+    metadata.mkdir()
+    (package / "__init__.py").write_text(
+        f"__version__ = {version!r}\n", encoding="utf-8"
+    )
+    (metadata / "METADATA").write_text(
+        f"Metadata-Version: 2.1\nName: {name}\nVersion: {version}\n",
+        encoding="utf-8",
+    )
+    with (metadata / "RECORD").open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow([f"{package_name}/__init__.py", "", ""])
+        writer.writerow([f"{metadata.name}/METADATA", "", ""])
+        writer.writerow([f"{metadata.name}/RECORD", "", ""])
+
+
+def _shell_function(script: str, name: str, next_name: str) -> str:
+    start = script.index(f"{name}()")
+    end = script.index(f"{next_name}()", start)
+    return script[start:end]

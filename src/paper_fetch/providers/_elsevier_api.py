@@ -50,6 +50,7 @@ from ..utils import (
     strip_html_tags,
 )
 from ._elsevier_xml import extract_elsevier_keywords, extract_elsevier_xml_identity
+from ._errors import PreparedFetchResultPayload
 from ._payloads import build_provider_payload
 from ._pdf_common import (
     PdfFetchFailure,
@@ -109,6 +110,7 @@ def _fetch_official_xml_payload_from_url(
     *,
     reason: str,
     trace_route: str,
+    context: RuntimeContext,
 ) -> RawFulltextPayload:
     try:
         response = self.transport.request(
@@ -159,27 +161,33 @@ def _fetch_official_xml_payload_from_url(
         source_url=response["url"],
         content_type=content_type,
         body=body,
-        diagnostics=extract_elsevier_xml_identity(body),
+        diagnostics=extract_elsevier_xml_identity(
+            body, context=context, source_url=response["url"]
+        ),
         reason=reason,
         trace_events=[fulltext_event("elsevier", "ok", route=trace_route)],
         needs_local_copy=False,
     )
 
 
-def _fetch_official_xml_payload(self: ElsevierClient, doi: str) -> RawFulltextPayload:
+def _fetch_official_xml_payload(
+    self: ElsevierClient, doi: str, *, context: RuntimeContext
+) -> RawFulltextPayload:
     return self._fetch_official_xml_payload_from_url(
         self._official_article_url(doi),
         reason="Downloaded full text from the official Elsevier API.",
+        context=context,
         trace_route="xml",
     )
 
 
 def _fetch_official_pii_xml_payload(
-    self: ElsevierClient, pii: str
+    self: ElsevierClient, pii: str, *, context: RuntimeContext
 ) -> RawFulltextPayload:
     return self._fetch_official_xml_payload_from_url(
         self._official_article_pii_url(pii),
         reason="Downloaded full text from the official Elsevier API PII route.",
+        context=context,
         trace_route="xml_pii",
     )
 
@@ -291,12 +299,16 @@ def _fetch_official_pdf_payload(
 def _official_payload_is_usable(
     self: ElsevierClient,
     metadata: Mapping[str, Any],
-    raw_payload: RawFulltextPayload,
+    prepared: PreparedFetchResultPayload,
     *,
     context: RuntimeContext | None = None,
 ) -> bool:
     context = self._runtime_context(context)
-    article = self.to_article_model(metadata, raw_payload, context=context)
+    raw_payload = prepared.raw_payload
+    article, availability = self._build_official_article(
+        metadata, raw_payload, context=context
+    )
+    prepared.provisional_article = article
     title = normalize_text(
         str(
             metadata.get("title")
@@ -309,18 +321,18 @@ def _official_payload_is_usable(
     is_text = not is_xml and content.content_type.startswith("text/")
     if is_text:
         markdown_text = content.body.decode("utf-8", errors="replace")
-        diagnostics = assess_plain_text_fulltext_availability(
+        availability = assess_plain_text_fulltext_availability(
             markdown_text, metadata, title=title or None
-        )
-    else:
-        diagnostics = assess_structured_article_fulltext_availability(
+        ).to_dict()
+    elif availability is None or title != article.metadata.title:
+        availability = assess_structured_article_fulltext_availability(
             article, title=title or None
-        )
+        ).to_dict()
     diagnostics_payload = dict(content.diagnostics)
-    diagnostics_payload["availability_diagnostics"] = diagnostics.to_dict()
+    diagnostics_payload["availability_diagnostics"] = availability
     if (
         is_xml
-        and not diagnostics.accepted
+        and not availability["accepted"]
         and (
             article.references
             or any(s.source_selector and s.text for s in article.sections)
@@ -328,7 +340,7 @@ def _official_payload_is_usable(
     ):
         diagnostics_payload["retained_source_sections"] = True
     raw_payload.content = replace(content, diagnostics=diagnostics_payload)
-    return (is_xml or is_text) and diagnostics.accepted
+    return (is_xml or is_text) and availability["accepted"]
 
 
 def fetch_metadata(

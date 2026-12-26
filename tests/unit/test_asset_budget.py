@@ -1594,7 +1594,6 @@ def test_typed_conversion_resources_share_ownership_and_rollback_on_save_error(
     from paper_fetch.extraction.html.assets.state import (
         AssetBinaryPayload,
         AssetDownloadAttempt,
-        AssetDownloadCandidate,
         AssetFetchResponse,
         resolution_from_attempt,
     )
@@ -1621,7 +1620,7 @@ def test_typed_conversion_resources_share_ownership_and_rollback_on_save_error(
         ),
     )
     attempt = AssetDownloadAttempt(
-        candidate=AssetDownloadCandidate("https://example.test/a"), response=response
+        candidate_url="https://example.test/a", response=response
     )
     resolution = resolution_from_attempt(asset={"kind": "figure"}, attempt=attempt)
     assert resolution.response.payload is attempt.response.payload

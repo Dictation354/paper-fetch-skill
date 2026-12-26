@@ -49,7 +49,7 @@ from ..reason_codes import (
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import TraceEvent, fulltext_event
-from ..utils import empty_asset_results, normalize_text
+from ..utils import dedupe_normalized, empty_asset_results, normalize_text
 from . import _ieee_browser_html as ieee_browser_html
 from . import _ieee_html as ieee_html
 from . import _ieee_landing as ieee_landing
@@ -415,7 +415,7 @@ class IeeeClient(ProviderClient):
             browser_seed = merge_browser_context_seeds(
                 landing_attempt.browser_context_seed
             )
-            browser_seed_urls = ieee_url._dedupe_urls(
+            browser_seed_urls = dedupe_normalized(
                 [
                     str(browser_seed.get("browser_final_url") or ""),
                     landing_attempt.response_url,

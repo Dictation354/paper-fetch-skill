@@ -1136,7 +1136,7 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertEqual(article.quality.extraction_revision, EXTRACTION_REVISION)
 
     def test_article_from_structure_populates_token_breakdown(self) -> None:
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={
                 "title": "Structured",
@@ -1369,7 +1369,7 @@ class ModelsRenderTests(unittest.TestCase):
     def test_article_from_structure_keeps_headingless_body_flat_without_synthetic_heading(
         self,
     ) -> None:
-        article = article_from_structure(
+        article, _ = article_from_structure(
             source="elsevier_xml",
             metadata={"title": "Structured Headingless"},
             doi="10.1000/headingless-structure",

@@ -518,8 +518,6 @@ def test_pdf_fallback_uses_citation_pdf_url_after_html_is_not_fulltext() -> None
             },
             changed=True,
             accepted=True,
-            status=200,
-            reason="refreshed",
         )
     )
     metadata = {

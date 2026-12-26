@@ -85,7 +85,9 @@ class ScopedFilesystemTests(unittest.TestCase):
                 )
             )
             self.assertIsNone(
-                read_scoped_file(download_dir, str(cached), max_bytes=len(payload) - 1)
+                read_scoped_file(
+                    download_dir, str(cached), expected_size=len(payload) - 1
+                )
             )
             self.assertIsNone(
                 read_scoped_file(download_dir, str(cached), expected_sha256="0" * 64)

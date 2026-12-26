@@ -400,15 +400,12 @@ def extract_elsevier_references(root: ET.Element) -> list[Reference]:
 @formula_document(new_document=True)
 def build_article_structure(
     *,
-    provider: str,
     metadata: Mapping[str, Any],
     xml_body: bytes,
     xml_path: Path,
     assets: list[dict[str, Any]],
     xml_root: ET.Element | None = None,
 ) -> ArticleStructure | None:
-    if provider != "elsevier":
-        return None
     if xml_root is None:
         try:
             root = parse_xml(xml_body, source="Elsevier article XML payload")

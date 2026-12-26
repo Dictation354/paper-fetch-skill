@@ -35,6 +35,7 @@ class BrowserWorkflowBootstrapResult:
 class ProviderBrowserProfile:
     catalog: ProviderSpec
     fallback_author_extractor: Callable[[str], list[str]] | None
+    prefer_trusted_landing: bool = False
     html_readiness: BrowserHtmlReadiness | None = None
     blocked_resource_types: tuple[str, ...] = ()
     supplementary_index_wait_seconds: float | None = None

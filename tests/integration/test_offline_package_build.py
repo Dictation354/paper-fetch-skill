@@ -16,18 +16,14 @@ from pathlib import Path
 
 import pytest
 
+from tests.support._installer_support import _shell_function
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BUILD_OFFLINE_PACKAGE = REPO_ROOT / "scripts" / "build-offline-package.sh"
 BUILD_OFFLINE_PACKAGE_WINDOWS = (
     REPO_ROOT / "scripts" / "build-offline-package-windows.ps1"
 )
 VERIFY_OFFLINE_PACKAGE = REPO_ROOT / "scripts" / "verify-offline-package.sh"
-
-
-def _shell_function(script: str, name: str, next_name: str) -> str:
-    start = script.index(f"{name}()")
-    end = script.index(f"{next_name}()", start)
-    return script[start:end]
 
 
 def _copy_posix_builder_fixture(
