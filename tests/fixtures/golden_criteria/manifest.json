@@ -31175,6 +31175,45 @@
         "title": "Modulating FCC/HCP phase boundaries in inverse Co@BOx catalysts via crystal-phase-ratio variation for propane oxidative dehydrogenation"
       }
     },
+    "10.1017_jfm.2024.1175": {
+      "doi": "10.1017/jfm.2024.1175",
+      "publisher": "cambridge",
+      "source_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+      "title": "Regimes of near-inertial wave dynamics",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "JFM browser document and hydrated DOM with equation alternatives, figures, appendices and bibliography",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1017_jfm.2024.1175/original.html",
+        "acquisition/browser.dom.html": "tests/fixtures/golden_criteria/10.1017_jfm.2024.1175/acquisition/browser.dom.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1017_jfm.2024.1175/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
+    "10.1017_s030500092400045x": {
+      "doi": "10.1017/s030500092400045x",
+      "publisher": "cambridge",
+      "source_url": "https://www.cambridge.org/core/journals/journal-of-child-language/article/heritage-language-development-in-spanishenglishspeaking-preschoolers-influences-on-growth-and-challenges-in-the-first-year-of-englishonly-instruction/CCE0FF52C761B1411220D580EF897A2D",
+      "title": "Heritage language development in Spanish–English-speaking preschoolers: Influences on growth and challenges in the first year of English-only instruction",
+      "origin_kind": "real_replay",
+      "usage_kind": "content",
+      "purpose": "Cambridge Core journal DOM with image tables, footnotes and supplementary download",
+      "fixture_family": "golden",
+      "route_kind": "html",
+      "expected_outcome": "fulltext",
+      "assets": {
+        "original.html": "tests/fixtures/golden_criteria/10.1017_s030500092400045x/original.html",
+        "acquisition/provenance.json": "tests/fixtures/golden_criteria/10.1017_s030500092400045x/acquisition/provenance.json"
+      },
+      "asset_origins": {
+        "acquisition/provenance.json": "derived"
+      }
+    },
     "10.59717_j.xinn-geo.2023.100034": {
       "doi": "10.59717/j.xinn-geo.2023.100034",
       "publisher": "innovation",

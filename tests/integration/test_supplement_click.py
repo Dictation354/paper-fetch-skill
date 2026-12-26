@@ -950,6 +950,37 @@ def test_mdpi_existing_modal_link_maps_to_normalized_asset(
         context.close()
 
 
+def test_cambridge_opens_materials_tab_for_original_download(click_browser):
+    with RuntimeContext(env={}) as runtime:
+        context = click_browser.new_context()
+        fetcher = click_fetcher(context, runtime, provider="cambridge")
+        body = b"PK\x03\x04cambridge-attachment"
+        url = "https://static.example.test/si.zip"
+        html = article_html(f"""
+            <a href="{url}" onclick="return false">Unrelated link</a>
+            <a role="tab" aria-controls="supplementary-materials-tab" href="#supplementary-materials-tab"
+               onclick="document.getElementById('supplementary-materials-tab').hidden=false">Materials</a>
+            <div id="supplementary-materials-tab" hidden><a href="{url}" download>File</a></div>
+        """)
+
+        def route(route):
+            if route.request.url.endswith("/article"):
+                route.fulfill(body=html, content_type="text/html")
+            else:
+                route.fulfill(
+                    body=body,
+                    content_type="application/zip",
+                    headers={"Content-Disposition": 'attachment; filename="si.zip"'},
+                )
+
+        context.route("https://example.test/article", route)
+        context.route(url, route)
+        result = fetcher(url, {"source_href": url})
+        assert result is not None, fetcher.failure_for(url)
+        assert result["body"] == body
+        context.close()
+
+
 @pytest.mark.parametrize("dropdown", [False, True, "redraw"])
 def test_annualreviews_opens_existing_supplementary_tab(click_browser, dropdown):
     with RuntimeContext(env={}) as runtime:

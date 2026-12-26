@@ -25,6 +25,8 @@ SourceKind = Literal[
     "wiley_browser",
     "essoar_pdf",
     "innovation_html",
+    "cambridge_html",
+    "cambridge_pdf",
     "science",
     "pnas",
     "mdpi_html",

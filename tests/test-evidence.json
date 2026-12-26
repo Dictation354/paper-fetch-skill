@@ -30,11 +30,26 @@
         }
       }
     },
+    "tests/unit/test_cambridge_provider.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "Cambridge Core journal routing, article identity, browser PDF recovery, access boundaries and attachment controls."
+      }
+    },
     "tests/unit/test_innovation_provider.py": {
       "default": {
         "kind": "mechanism",
         "scope": "Official HTML identity, access, local status and inline math contracts.",
         "reason": "Minimal landing and endpoint responses isolate the HTTP and rendering decisions."
+      }
+    },
+    "tests/golden/test_cambridge_provider.py": {
+      "default": {
+        "kind": "content",
+        "scope": "Cambridge Core JFM main document and hydrated DOM plus Journal of Child Language browser DOM through retrieval, serialization and Markdown rendering.",
+        "primary": [
+          "source"
+        ]
       }
     },
     "tests/golden/test_innovation_html_replay.py": {

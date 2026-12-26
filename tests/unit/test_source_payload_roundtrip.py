@@ -79,6 +79,27 @@ def test_serialized_source_sections_retain_languages_order_and_parent_continuati
     )
 
 
+def test_reference_doi_preserves_a_paired_terminal_parenthesis():
+    from paper_fetch.models.builders import build_references
+
+    envelope = sample_envelope(modes={"article"}, doi=DOI)
+    envelope.article.references = build_references(
+        [
+            {"raw": "First citation.", "doi": "10.1000/A(12)"},
+            {"raw": "Second citation.", "doi": "10.1000/B)"},
+        ]
+    )
+    restored = envelope_from_payload(envelope.to_dict())
+    assert [r.doi for r in restored.article.references] == [
+        "10.1000/a(12)",
+        "10.1000/b",
+    ]
+    markdown = restored.article.to_ai_markdown(
+        include_refs="all", max_tokens="full_text"
+    )
+    assert "https://doi.org/10.1000/a(12)" in markdown
+
+
 def test_serialized_bibliography_introduction_stays_with_its_first_citation():
     from paper_fetch.models.builders import build_references
 

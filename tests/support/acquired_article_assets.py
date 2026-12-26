@@ -5,6 +5,7 @@ from paper_fetch.providers import (
     aip,
     ams,
     annualreviews,
+    cambridge,
     iop,
     mdpi,
     pnas,
@@ -15,6 +16,7 @@ from paper_fetch.providers import (
 )
 
 CLIENTS = {
+    "cambridge": cambridge.CambridgeClient,
     "ams": ams.AmsClient,
     "iop": iop.IopClient,
     "pnas": pnas.PnasClient,

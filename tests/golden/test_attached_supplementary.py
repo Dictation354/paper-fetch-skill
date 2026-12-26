@@ -64,6 +64,7 @@ ROWS = [
 ROWS += [
     ("iop", "10.1088/1748-9326/ab7d02"),
     ("rsc", "10.1039/d5gc03562g"),
+    ("cambridge", "10.1017/s030500092400045x"),
     ("arxiv", "10.48550/arxiv.0811.2625v2"),
     ("frontiers", "10.3389/fmars.2023.1101972"),
 ]
@@ -217,6 +218,13 @@ def _replay(client, doi, context, output, monkeypatch):
         if provider == "rsc":
             expected = [
                 "https://pubs.rsc.org/gc/article-supplement/894100/pdf/d5gc03562g1_suppl/"
+            ]
+        if provider == "cambridge":
+            expected = [
+                link["href"]
+                for link in BeautifulSoup(body, "lxml").select(
+                    "#supplementary-materials-tab a[download]"
+                )
             ]
     result = attached_supplementary(client, doi, metadata, raw, output, context)
     return raw, result, expected

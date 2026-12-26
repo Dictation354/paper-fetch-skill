@@ -33,6 +33,7 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 | `arxiv` | 官方摘要页 | 平台浏览器依次打开摘要页、官方 HTML，正文不足时获取 PDF | 正文优先匹配同版本 e-print 源图，未匹配时下载 HTML 图片；`all` 同时下载官方附件 | 中 | 来源为 `arxiv_html` 或 `arxiv_pdf`，回执记录 `browser_html` 或 `browser_pdf` |
 | `copernicus` | 依赖 Crossref merge + landing metadata | `landing HTML / DOI-derived URL -> NLM/JATS XML -> direct HTTP PDF -> metadata fallback` | XML 路线支持 `none` / `body` / `all`，figure 从官方 JATS `graphic`/rendition 中选择最高质量候选；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | 开放获取 direct HTTP 路线，不需要登录态或本地浏览器运行时；XML 成功公开为 `copernicus_xml`，PDF fallback 公开为 `copernicus_pdf` |
 | `royalsocietypublishing` | Crossref/DOI browser HTML metadata merge | `selected-browser DOI HTML -> browser-seeded PDF -> metadata fallback` | HTML 路线支持 `none` / `body` / `all`；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | Royal Society Publishing 通过 `10.1098/` DOI 和 `royalsocietypublishing.org` 路由；HTML 成功公开为 `royalsocietypublishing_html`，PDF fallback 公开为 `royalsocietypublishing_pdf`；需要 Playwright/browser runtime；显式不把 `citation_xml_url` 当作 XML/JATS 路线 |
+| `cambridge` | Crossref、Cambridge Core 期刊文章页 | 受管浏览器 HTML → 同会话浏览器 PDF | `body` 保存图文摘要、正文插图和图片表格，`all` 及独立附件目标读取 Supplementary materials 页签 | 中 | 含 Journal of Fluid Mechanics，来源为 `cambridge_html` 或 `cambridge_pdf`，详见 [Cambridge Core](#cambridge-core) |
 | `rsc` | Crossref | `浏览器 HTML → 浏览器 PDF → metadata_only` | HTML 路线支持 `none` / `body` / `all`，`all` 包含论文补充材料。PDF 路线在允许落盘时支持提取正文图片 | 中 | Royal Society of Chemistry 期刊通过 `10.1039/`、`pubs.rsc.org` 和 Crossref 出版者名称路由。公开来源为 `rsc_html` 和 `rsc_pdf`，支持 `paper-fetch auth rsc`。详见 [RSC](#rsc) |
 | `annualreviews` | 依赖 Crossref routing | `selected-browser landing/full-text HTML -> browser-seeded PDF -> provider-managed abstract_only -> metadata fallback` | HTML 路线支持 `none` / `body` / `all`；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 中 | Annual Reviews 通过 `10.1146/` DOI 和 `annualreviews.org` 域名路由，排除 Knowable Magazine / 非 article 样本；HTML 成功公开为 `annualreviews_html`，PDF fallback 公开为 `annualreviews_pdf`；需要 Playwright/browser runtime |
 | `plos` | 依赖 Crossref routing | `public JATS XML -> direct HTTP PDF -> metadata fallback` | XML 路线支持 `none` / `body` / `all`；PDF fallback 在 `body/all` 且允许落盘时提取 PDF 图片到 `<doi>_assets/` | 强 | PLOS 通过 `10.1371/` DOI prefix 和 `journals.plos.org` 路由；XML 成功公开为 `plos_xml`，PDF fallback 公开为 `plos_pdf`；按 access review 不把 HTML 作为全文路线 |
@@ -50,8 +51,15 @@ provider 能力、API 约束、路由和 waterfall 的文档说明集中在本�
 - Provider/source/domain/API/fallback marker、候选 URL 模板、HTML artifact 持久化、XML 路径模板与正文阈值的事实来源是 `paper_fetch.provider_catalog.ProviderSpec`。`SOURCE_PROVIDER_MAP` 登记实际 envelope / `ArticleModel.source` 值；例如 Springer HTML / PDF fallback 分别公开 `springer_html` / `springer_pdf`，二者都映射到 `springer` provider。
 - CLI 宿主不应从工具 description 或本文抽取名单；使用 `paper-fetch doctor --catalog --json`。该 JSON 直接从静态 `ProviderSpec` 清单 投影，包含 provider/source、逐 route transport/timeout/concurrency/QPS/retry/acceptance/assets、status/preflight 能力和资产默认值；它不是本地就绪或远端可访证明。
 - 浏览器 provider 共用当前平台的受管浏览器后端，并在同次抓取的同一出版社各阶段复用 context；状态模式、配置和线程所有权分别见 [浏览器后端](browser-backends.md)与 [runtime](browser-runtime.md)。
-- Science、Wiley、PNAS、IEEE、AMS、MDPI、Royal Society、Annual Reviews、ACS、IOP、AIP、Taylor & Francis、RSC、Elsevier 的浏览器附件链路使用 `direct_then_click`。在同一受管会话的新标签页打开已发现的附件 URL，直达失败后点击原文章页或附件目录中的控件一次。两种方式各有 300 秒，均须取得目标文件。IOP 目录 HTML 与 IEEE multimedia JSON 继续使用 `context_request` 做发现。
+- Science、Wiley、PNAS、IEEE、AMS、MDPI、Royal Society、Annual Reviews、ACS、IOP、AIP、Taylor & Francis、RSC、Cambridge Core、Elsevier 的浏览器附件链路使用 `direct_then_click`。在同一受管会话的新标签页打开已发现的附件 URL，直达失败后点击原文章页或附件目录中的控件一次。两种方式各有 300 秒，均须取得目标文件。IOP 目录 HTML 与 IEEE multimedia JSON 继续使用 `context_request` 做发现。
 - 点击下载支持下载事件与内联文件响应，只捕获当前控件目标及其重定向链；结束后恢复文章页、关闭本次 popup、移除监听器。Wiley 保留 supporting accordion 的重绘/展开处理，IOP 保留目录页与附件 ID，IEEE 通过 Media/Multimedia/Supplemental Items 标签、文件名或附件 DOI 定位已有附件控件，并限定同源文件路径的跟踪参数差异，Annual Reviews 打开 Supplemental Material 标签，MDPI 优先点击页面可见的既有文件链接，附件仅在 supplementary modal 中时先展开该模态框，并保留实际点击的原始链接以对应资产 URL。成功与失败均记录点击页、原始链接及最终地址，成功记录在资产 `recovery_attempts` 中保留点击关联证据；所有文件仍经共享验收、预算与原子落盘。
+
+### Cambridge Core
+
+- `cambridge` 根据 `10.1017/`、Cambridge University Press (CUP) 出版社名称或 Cambridge Core 域名路由。范围限于期刊论文，不含图书和章节。示例命令为 `paper-fetch fetch 10.1017/jfm.2024.1175`。
+- 使用常规 Scrapling Chromium 路线，优先打开官方文章页或 Crossref 的期刊产品入口，也可经 DOI 跳转。核对文章页 `citation_doi` 后提取正文、附录和书目。页面脚本移除 TeX 时，仅从同次浏览器导航、同篇论文及同一公式图片对应的原始响应恢复。图片表格保留原图、表题和表注。
+- 正文不足时，只采用该文章页 PDF 控件或 `citation_pdf_url` 中与文章标识一致的官方正文 PDF。复用浏览器会话并执行统一 PDF 验收。已确认的正文付费墙按共享策略停止。可用 `paper-fetch browser-preflight --provider cambridge` 检查浏览器，需要登录时可运行 `paper-fetch auth cambridge`。
+- 附件从 Supplementary materials 页签的下载控件发现，直达失败时展开页签并点击原控件。外部数据与代码链接保留在原段落。文章明确标注为补充材料的说明随 `--asset-profile all` 输出。
 
 ### Copernicus
 

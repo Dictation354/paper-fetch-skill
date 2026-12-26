@@ -65,6 +65,20 @@ def golden_criteria_fixture(doi: str, filename: str) -> str:
 
 
 PROVIDER_BENCHMARK_SAMPLES: dict[str, ProviderBenchmarkSample] = {
+    "cambridge": ProviderBenchmarkSample(
+        provider="cambridge",
+        doi="10.1017/jfm.2024.1175",
+        year=2025,
+        title="Regimes of near-inertial wave dynamics",
+        landing_url="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+        accepted_sources=("cambridge_html", "cambridge_pdf"),
+        accepted_live_events_groups=(
+            (trace_event("fulltext", "cambridge_html", "ok"),),
+            (trace_event("fulltext", "cambridge_pdf_fallback", "ok"),),
+        ),
+        fixture_name=golden_criteria_fixture("10.1017/jfm.2024.1175", "original.html"),
+        fixture_kind="html",
+    ),
     "innovation": ProviderBenchmarkSample(
         provider="innovation",
         doi="10.59717/j.xinn-geo.2023.100034",

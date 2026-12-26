@@ -1,0 +1,28 @@
+{
+  "records": [
+    {
+      "captured_at_utc": "2026-12-26T08:17:11.122162+00:00",
+      "doi": "10.1017/s030500092400045x",
+      "provider": "cambridge",
+      "transport": "Scrapling Chromium",
+      "method": "GET",
+      "requested_url": "https://www.cambridge.org/core/journals/journal-of-child-language/article/heritage-language-development-in-spanishenglishspeaking-preschoolers-influences-on-growth-and-challenges-in-the-first-year-of-englishonly-instruction/CCE0FF52C761B1411220D580EF897A2D",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-child-language/article/heritage-language-development-in-spanishenglishspeaking-preschoolers-influences-on-growth-and-challenges-in-the-first-year-of-englishonly-instruction/CCE0FF52C761B1411220D580EF897A2D",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "capture_kind": "browser_rendered_dom",
+      "original_sha256": "ff4c25165bf93e143f6795ce2471c4eaa69d99dc09bc41e6e339199899a8a3ac",
+      "redactions": [
+        "script",
+        "style",
+        "noscript",
+        "iframe",
+        "input",
+        "optanon tracking images"
+      ],
+      "body_file": "original.html",
+      "size": 693238,
+      "sha256": "ed7651d70083306bd7b739e35b13fdc1700d56227e4dbafd17c789a6bece6c09"
+    }
+  ]
+}

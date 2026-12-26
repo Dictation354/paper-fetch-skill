@@ -41,7 +41,7 @@ def test_each_provider_bundle_is_exported_once() -> None:
 
     assert len(names) == len(set(names))
     assert set(names) == set(PROVIDER_CATALOG)
-    assert len(names) == 23
+    assert len(names) == 24
     assert len({bundle.client_factory for bundle in bundles}) == len(names)
 
 

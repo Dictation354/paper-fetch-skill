@@ -1,0 +1,52 @@
+{
+  "records": [
+    {
+      "captured_at_utc": "2026-12-26T08:17:06.247341+00:00",
+      "doi": "10.1017/jfm.2024.1175",
+      "provider": "cambridge",
+      "transport": "Scrapling Chromium",
+      "method": "GET",
+      "requested_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "capture_kind": "http_response_entity",
+      "original_sha256": "cd0ec669c0720e6dbe86d3d9c864b519b78e7b27b672d794b5c32b4c3acec5ec",
+      "redactions": [
+        "script",
+        "style",
+        "noscript",
+        "iframe",
+        "input",
+        "optanon tracking images"
+      ],
+      "body_file": "original.html",
+      "size": 1093561,
+      "sha256": "53b3650764777eb158a71e41b648ac76d3dd16dae8bb908eeeaa28f912a72230"
+    },
+    {
+      "captured_at_utc": "2026-12-26T08:17:06.247341+00:00",
+      "doi": "10.1017/jfm.2024.1175",
+      "provider": "cambridge",
+      "transport": "Scrapling Chromium",
+      "method": "GET",
+      "requested_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+      "final_url": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+      "status_code": 200,
+      "content_type": "text/html; charset=utf-8",
+      "capture_kind": "browser_rendered_dom",
+      "original_sha256": "bea4ac7eb5b4fb2c4e426d1b5773692472e9686d10fda8bb60dec0d2503340ef",
+      "redactions": [
+        "script",
+        "style",
+        "noscript",
+        "iframe",
+        "input",
+        "optanon tracking images"
+      ],
+      "body_file": "acquisition/browser.dom.html",
+      "size": 1060763,
+      "sha256": "ae16511ad758b7a735ae491989e4e91824ce604690eb4fad7a0e846b8fa18aaa"
+    }
+  ]
+}

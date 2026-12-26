@@ -54,6 +54,10 @@ class AuthTarget:
 
 
 AUTH_TARGETS: Mapping[str, AuthTarget] = {
+    "cambridge": AuthTarget(
+        doi="10.1017/jfm.2024.1175",
+        url="https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/regimes-of-nearinertial-wave-dynamics/EF5D7BF32476D89A6582B8C3033252F9",
+    ),
     "elsevier": AuthTarget(
         doi="10.1016/j.agrformet.2024.109975",
         url="https://www.sciencedirect.com/science/article/pii/S016819232400090X",

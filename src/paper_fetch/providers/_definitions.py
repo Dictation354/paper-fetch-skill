@@ -921,6 +921,27 @@ BUILTIN_PROVIDER_DEFINITIONS = (
         ),
         rules_name="innovation",
     ),
+    ProviderDefinition(
+        catalog=ProviderSpec(
+            name="cambridge",
+            display_name="Cambridge Core",
+            official=True,
+            domains=("www.cambridge.org", "cambridge.org"),
+            doi_prefixes=("10.1017/",),
+            publisher_aliases=(
+                "cambridge university press",
+                "cambridge university press (cup)",
+            ),
+            asset_default="body",
+            probe_capability="routing_signal",
+            provider_managed_abstract_only=True,
+            status_order=23,
+            sources=("cambridge_html", "cambridge_pdf"),
+            routes=_CROSSREF_BROWSER_ROUTES,
+        ),
+        targets=("paper", "supplementary"),
+        rules_name="cambridge",
+    ),
 )
 
 PROVIDER_DEFINITIONS = MappingProxyType(

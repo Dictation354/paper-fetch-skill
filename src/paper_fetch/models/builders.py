@@ -11,7 +11,7 @@ from bs4 import BeautifulSoup
 
 from ..markdown.citations import normalize_inline_citation_markdown
 from ..publication_dates import normalize_publication_dates
-from ..publisher_identity import normalize_doi
+from ..publisher_identity import DOI_PATTERN, normalize_doi
 from ..quality.access_boundary import confirmed_paywall, paywall_failure
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text, safe_text
@@ -248,7 +248,7 @@ def build_references(raw_references: Any) -> list[Reference]:
             references.append(
                 Reference(
                     raw=raw,
-                    doi=normalize_doi(safe_text(item.get("doi"))) or None,
+                    doi=_normalized_reference_doi(safe_text(item.get("doi"))),
                     title=safe_text(item.get("title")) or None,
                     year=safe_text(item.get("year")) or None,
                     group_intro=str(item.get("group_intro") or "").strip() or None,
@@ -259,6 +259,18 @@ def build_references(raw_references: Any) -> list[Reference]:
             if raw:
                 references.append(Reference(raw=raw))
     return references
+
+
+def _normalized_reference_doi(value: str) -> str | None:
+    # In a structured DOI field, a balanced closing parenthesis belongs to
+    # the identifier itself, even at the end of the field.
+    if (
+        value.endswith(")")
+        and value.count("(") == value.count(")")
+        and DOI_PATTERN.fullmatch(value)
+    ):
+        return value.lower()
+    return normalize_doi(value) or None
 
 
 def _normalized_reference_raw(item: Mapping[str, Any]) -> str:

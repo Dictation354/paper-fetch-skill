@@ -89,6 +89,7 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
             "royalsocietypublishing",
             "rsc",
             "essoar",
+            "cambridge",
         ):
             with self.subTest(provider=name):
                 client = provider_bundle(name).client_factory(None, {})

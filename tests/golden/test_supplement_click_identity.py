@@ -22,7 +22,7 @@ from paper_fetch.providers.browser_workflow.asset_download import (
     plan_browser_asset_download,
 )
 from paper_fetch.runtime import RuntimeContext
-from tests.golden_criteria import golden_criteria_asset
+from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.provider_benchmark_samples import provider_benchmark_sample
 from tests.support.acquired_article_assets import CLIENTS
 
@@ -39,7 +39,10 @@ from tests.support.acquired_article_assets import CLIENTS
 def test_real_article_supplement_href_and_body_scope(provider, tmp_path):
     sample = provider_benchmark_sample(provider)
     doi, source_url = sample.doi, sample.landing_url
-    if provider == "science":
+    if provider == "cambridge":
+        doi = "10.1017/s030500092400045x"
+        source_url = golden_criteria_sample_for_doi(doi)["source_url"]
+    elif provider == "science":
         doi = "10.1126/sciadv.adl6155"
         source_url = "https://www.science.org/doi/full/" + doi
     elif provider == "mdpi":
@@ -107,7 +110,15 @@ def test_real_article_supplement_href_and_body_scope(provider, tmp_path):
             )
         else:
             assert urljoin(source_url, asset["source_href"]) == asset["url"]
-    if provider in {"mdpi", "annualreviews", "rsc", "science", "wiley", "elsevier"}:
+    if provider in {
+        "mdpi",
+        "annualreviews",
+        "rsc",
+        "science",
+        "wiley",
+        "elsevier",
+        "cambridge",
+    }:
         assert supplements, "Known captured article must retain its attachments"
 
 
@@ -160,6 +171,7 @@ def test_real_iop_directory_retains_attachment_id_and_original_link():
         ("aip", ["125205_1_epaps"]),
         ("royalsocietypublishing", ["rsos150470supp1"]),
         ("rsc", ["d5gc03562g1_suppl"]),
+        ("cambridge", ["S030500092400045Xsup001.docx"]),
         ("tandf", ["tgrs_a_2667034_sm1980.docx"]),
         ("ams", ["10.1175_JCLI-D-23-0738.s1.pdf"]),
     ],
@@ -173,7 +185,10 @@ def test_independent_supplementary_scope_replays_publisher_material_links(
 
     sample = provider_benchmark_sample(provider)
     doi, url = sample.doi, sample.landing_url
-    if provider == "science":
+    if provider == "cambridge":
+        doi = "10.1017/s030500092400045x"
+        url = golden_criteria_sample_for_doi(doi)["source_url"]
+    elif provider == "science":
         doi, url = (
             "10.1126/sciadv.adl6155",
             "https://www.science.org/doi/full/10.1126/sciadv.adl6155",

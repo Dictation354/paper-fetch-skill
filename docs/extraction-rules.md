@@ -46,6 +46,7 @@
 - JATS 中另列的短题名、署名 ORCID 和共同贡献说明，以及 Elsevier XML/ScienceDirect 的署名 ORCID，按源字段与作者对应。ScienceDirect 的陈列公式及前后篇导航只替换已识别的对象，保留周围的论文文字。T&F 用表格排版的列表保留表题、独立行和有链接的项目标号。AIP 与 Royal Society 的书目回退保留出版商元标签中各条记录的作者、题名、出版信息和定位字段。
 
 - ACS、RSC 的图文摘要保留在摘要位置，图片资产随摘要归类。RSC 图窗中的独有说明随原图交付。ACS、AIP、T&F 和 Oxford 的工具栏清理保留外层正文及控件相邻说明。
+- Cambridge Core 的图文摘要、图表及表注保留在所属章节，单独的图表浏览页签不重复进入正文。浏览器渲染后缺失的 TeX 仅由同次主文档响应中 DOI 和公式图片均匹配的节点补回，保留原公式编号。
 - Science 的有序列表仅在书目条目结构得到确认后移交书目。PNAS 有序列表由所属条目标记确定编号，普通包装下的条目仍按源序输出。AMS 关键词面板中的独立研究链接随文保留。IOP 许可栏内的独立说明和链接作为后置信息交付。MDPI 署名行保留姓名与单位上标、通讯标记及 ORCID 的对应关系。
 - PLOS 保留 XML 中明示的编辑职务和姓名。JATS 段落中嵌入的列表保留条目并按所属章节计入正文证据。书目注释中的连续文字、多个段落及相邻链接按来源顺序保留。Elsevier 的文章类别、脚注内各段及链接按各自 XML 或 HTML 来源交付。
 - IEEE 的 HTML 书目和网页摘要保留局部强调、行内公式及研究链接。arXiv 的 LaTeXML 粗体、斜体止于原文恢复正常字形的位置，算法各行之间的说明和陈列公式均按原序保留。公式表仅合并连续的数学行，原位交付其间的解释段。
@@ -148,6 +149,7 @@
 | ACS | 当前 Silverchair `.widget-ArticleDataSupplements` 中的稳定 publisher `/article-supplement/` 附件。 | 嵌入 Figshare viewer/downloader、正文 figure/table asset、citation/download chrome 和机构 OpenURL 链接不归 canonical supplementary。 |
 | IEEE | `--target supplementary` 和正文的 `--asset-profile all` 均使用论文落地页和 Multimedia 附件列表。独立入口先核对落地页的论文身份和文章编号，再读取对应的 `/rest/document/{article_number}/multimedia`。 | `asset_profile=body` 只下载正文 figure/table/formula；正文 `data` / `dataset` / `code` / `media` / repository 链接和文件后缀不能单独触发 supplementary。 |
 | RSC | Silverchair 附件区的原始 `href` 存入 `source_href`，下载 URL 根据文章页解析。 | 图表与脚注沿用正文对象 ID。 |
+| Cambridge Core | Supplementary materials 页签内的文件下载控件，保留原始链接、标题和说明。 | 论文中引用的外部数据与代码仓库链接保留在原段落。 |
 | Copernicus | NLM/JATS XML 中的 `supplementary-material`、`inline-supplementary-material` 和明确 `xlink:href` 附件节点。 | 正文 Data/Code Availability 普通仓库链接不凭文本或后缀升级为 supplementary。 |
 | IOP | 正文页的 `#supplDataLink` 或同 DOI `/article/{doi}/data[N]` 入口只是索引；复用文章浏览器 cookie/Referer 打开索引页后，只接受 `#supplementarydata` 内 `id=SM数字` 的真实附件。 | `/data` HTML 本身、正文 figure 的 Standard/High-resolution 控件、页脚 WeChat QR 和未编号链接都不归 supplementary；索引 challenge、DOI 不匹配或空附件必须记录 asset failure。 |
 
@@ -817,6 +819,7 @@ Springer 的 `Ethics compliance` / `Ethics statement` 若在 DOM 中属于 Metho
 | --- | --- | --- |
 | Elsevier | XML `<ce:bibliography>` / `<ce:bib-reference>` / `<sb:reference>`。 | 保留结构化 label、作者、题名、来源、页码、年份和 DOI；缺字段时保留 raw citation text 或显式占位。 |
 | Wiley | HTML reference item 的可见 citation body。 | 清理 `Google Scholar`、`Crossref`、`getFTR` 和隐藏链接区，不把 DOI-only 链接当完整 reference。 |
+| Cambridge Core | 文章页的 References 列表。 | 书目检索控件不进入引文文字。优先读取同一条目检索链接中的完整 DOI，保留旧式 DOI 的尖括号字段及成对的末尾圆括号。 |
 | Science / PNAS | `#bibliography .biblioentry` 及旧版 `role=listitem` 的可见 citation body。 | 保留原编号、正文、DOI 与顺序；只有编号而 citation 容器为空的源节点不伪装成完整书目，也不重排后续编号。PNAS `2317456120` 捕获页有 22 个节点，其中 `r22` 为空，仅能恢复 21 条正文。 |
 | IEEE | `/rest/document/{article_number}/references` 的可见 citation text。 | payload 非空时覆盖 Crossref / metadata fallback；payload 为空或不可用时才保留 fallback。 |
 
