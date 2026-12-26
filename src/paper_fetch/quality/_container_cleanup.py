@@ -22,12 +22,7 @@ from ..extraction.html.semantics import (
     node_identity_text,
     node_source_selector,
 )
-from ..extraction.html.shared import (
-    class_tokens as _class_tokens,
-)
-from ..extraction.html.shared import (
-    direct_child_tags as _direct_child_tags,
-)
+from ..extraction.html.shared import ContainerRefiner
 from ..extraction.html.signals import CHALLENGE_PATTERNS
 from ..utils import normalize_text
 
@@ -69,7 +64,7 @@ class HtmlContainerSelectionPolicy:
     avoid_page_level_container: bool = False
     body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS
     abstract_node_finder: Callable[[Tag], list[Tag]] | None = None
-    refine_selected_container: Callable[..., Any] | None = None
+    refine_selected_container: ContainerRefiner | None = None
 
 
 @dataclass(frozen=True)
@@ -431,6 +426,9 @@ def select_container(
     # Mutating refiner path (used by provider workflows such as T&F): pass
     # live uncached scoring callbacks into each refiner, then build a fresh
     # post-mutation snapshot only if tie-breaking across alternatives is needed.
+    def score_key(node: Tag) -> tuple[int, float]:
+        return raw_completeness(node), raw_score(node)
+
     def refine_with_live_dom(node: Tag) -> Tag:
         base_node = (
             new_snapshot().ancestor(node)
@@ -438,13 +436,7 @@ def select_container(
             else node
         )
         assert active_policy.refine_selected_container is not None
-        refined = active_policy.refine_selected_container(
-            base_node,
-            direct_child_tags=_direct_child_tags,
-            class_tokens=_class_tokens,
-            container_completeness_score=raw_completeness,
-            score_container=raw_score,
-        )
+        refined = active_policy.refine_selected_container(base_node, score_key)
         return refined if isinstance(refined, Tag) else base_node
 
     preferred = refine_with_live_dom(candidates[0])

@@ -60,7 +60,7 @@ def _normalize_display_author_name(name: str) -> str:
     return normalize_text(f"{right} {left}")
 
 
-def _normalize_display_authors(authors: list[str]) -> list[str]:
+def normalize_display_authors(authors: list[str]) -> list[str]:
     return dedupe_authors(
         [
             _normalize_display_author_name(author)
@@ -70,18 +70,14 @@ def _normalize_display_authors(authors: list[str]) -> list[str]:
     )
 
 
-def normalize_display_authors(authors: list[str]) -> list[str]:
-    return _normalize_display_authors(authors)
-
-
 def _extract_meta_authors(html_text: str) -> list[str]:
-    return _normalize_display_authors(
+    return normalize_display_authors(
         extract_common_meta_authors(html_text, keys={"citation_author"})
     )
 
 
 def _extract_jsonld_authors(html_text: str) -> list[str]:
-    return _normalize_display_authors(
+    return normalize_display_authors(
         extract_common_jsonld_authors(
             html_text,
             article_types=SPRINGER_ARTICLE_JSONLD_TYPES,
@@ -106,7 +102,7 @@ def _node_author_text(node: Any) -> str:
 
 
 def _extract_dom_authors(html_text: str) -> list[str]:
-    return _normalize_display_authors(
+    return normalize_display_authors(
         extract_common_selector_authors(
             html_text,
             selectors=(

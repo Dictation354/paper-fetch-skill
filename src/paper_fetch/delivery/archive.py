@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Iterator
 from pathlib import Path
 from threading import Lock
@@ -18,7 +19,7 @@ from ..workflow.acceptance import (
     IdentityAcceptanceStatus,
     OverallAcceptanceStatus,
 )
-from ._scoped_fs import _scoped_file, read_scoped_file
+from ._scoped_fs import _scoped_file_stat, read_scoped_file
 from .batch_resume import verify_artifact, verify_record_outputs
 from .lookup import (
     accepted_reading,
@@ -27,6 +28,14 @@ from .lookup import (
     reading_dois,
 )
 from .receipts import reading_body_artifact, target_satisfied
+
+
+def _decode_manifest(payload: bytes) -> ManifestRecord | None:
+    try:
+        data = json.loads(payload)
+        return parse_manifest_record(data) if isinstance(data, dict) else None
+    except ValueError:
+        return None
 
 
 class ArchiveIndex:
@@ -58,12 +67,7 @@ class ArchiveIndex:
             for index, key in self._keys(record):
                 index[key].discard(path)
 
-    def _update(self, path: Path) -> None:
-        try:
-            st = path.stat(follow_symlinks=False)
-        except OSError:
-            self._remove(path)
-            return
+    def _update(self, path: Path, st: os.stat_result) -> None:
         state = st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
         if self._states.get(path) == state:
             return
@@ -72,12 +76,8 @@ class ArchiveIndex:
         if not manifest:
             return
         self._states[path] = state
-        try:
-            data = json.loads(manifest[1])
-            if not isinstance(data, dict):
-                return
-            record = parse_manifest_record(data)
-        except ValueError:
+        record = _decode_manifest(manifest[1])
+        if record is None:
             return
         self._records[path] = record
         for index, key in self._keys(record):
@@ -85,26 +85,28 @@ class ArchiveIndex:
 
     def committed(self, path: Path) -> None:
         with self._lock:
-            if scoped := _scoped_file(self.root, str(path)):
-                self._update(scoped)
+            if scoped := _scoped_file_stat(self.root, str(path)):
+                self._update(*scoped)
 
     def candidates(
         self, *, doi: str | None = None, name: str = ""
     ) -> list[tuple[ManifestRecord, Path]]:
         with self._lock:
-            paths = [
-                path
-                for file in (self.root / ".paper-fetch-results").glob(
-                    "*/*/manifest.json"
-                )
-                if (path := _scoped_file(self.root, str(file)))
-            ]
-            for stale in self._states.keys() - set(paths):
+            seen: set[Path] = set()
+            candidates = []
+            index, key = (self._dois, doi) if doi else (self._names, name)
+            for file in (self.root / ".paper-fetch-results").glob("*/*/manifest.json"):
+                scoped = _scoped_file_stat(self.root, str(file))
+                if scoped is None:
+                    continue
+                path, info = scoped
+                seen.add(path)
+                self._update(path, info)
+                if path in index.get(key, ()):
+                    candidates.append((self._records[path], path))
+            for stale in self._states.keys() - seen:
                 self._remove(stale)
-            for path in paths:
-                self._update(path)
-            matches = self._dois.get(doi) if doi else self._names.get(name)
-            return [(self._records[p], p) for p in paths if matches and p in matches]
+            return candidates
 
 
 def _readings(
@@ -169,17 +171,13 @@ def owns_primary_file(
     index: ArchiveIndex | None = None,
 ) -> bool:
     """Called with the destination's artifact file lock held."""
-    for record, manifest in (index or ArchiveIndex(root)).candidates(name=path.name):
+    for _, manifest in (index or ArchiveIndex(root)).candidates(name=path.name):
         # Under the destination lock, re-read the authority for replacement.
         current = read_scoped_file(root, str(manifest))
         if not current:
             continue
-        try:
-            data = json.loads(current[1])
-            if not isinstance(data, dict):
-                continue
-            record = parse_manifest_record(data)
-        except ValueError:
+        record = _decode_manifest(current[1])
+        if record is None:
             continue
         identity = record.acceptance.identity
         if (

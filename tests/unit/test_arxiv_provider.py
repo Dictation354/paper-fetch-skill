@@ -431,7 +431,8 @@ if __name__ == "__main__":
 
 def test_compact_author_list_keeps_names_after_affiliation_superscripts():
     html = '<article><div class="ltx_authors"><span class="ltx_personname">A. Alpha<sup>a</sup>, B. Beta<sup>b</sup>, and C. Gamma<sup>a</sup></span></div></article>'
-    assert _arxiv_authors._extract_arxiv_person_authors(html) == [
+    soup = _arxiv_html.BeautifulSoup(html, "lxml")
+    assert _arxiv_authors.extract_arxiv_authors(soup.article) == [
         "A. Alpha",
         "B. Beta",
         "C. Gamma",

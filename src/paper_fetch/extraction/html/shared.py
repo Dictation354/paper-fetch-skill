@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import html as html_lib
 import re
+from collections.abc import Callable
 from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
 from ...utils import normalize_text
 from ..image_payloads import image_mime_type_from_bytes
+
+ContainerScoreKey = Callable[[Tag], tuple[int, float]]
+ContainerRefiner = Callable[[Tag, ContainerScoreKey], Tag]
 
 
 def direct_child_tags(node: Tag) -> list[Tag]:

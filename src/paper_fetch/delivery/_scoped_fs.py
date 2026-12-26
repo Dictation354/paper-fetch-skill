@@ -8,7 +8,9 @@ import stat
 from pathlib import Path
 
 
-def _scoped_file(download_dir: Path, path_text: str) -> Path | None:
+def _scoped_file_stat(
+    download_dir: Path, path_text: str
+) -> tuple[Path, os.stat_result] | None:
     root_alias = download_dir.expanduser().absolute()
     try:
         root = root_alias.resolve(strict=True)
@@ -42,12 +44,17 @@ def _scoped_file(download_dir: Path, path_text: str) -> Path | None:
                 return None
         resolved = absolute.resolve(strict=True)
         resolved.relative_to(root)
-        mode = resolved.lstat().st_mode
+        info = resolved.lstat()
     except (OSError, ValueError):
         return None
-    if not stat.S_ISREG(mode):
+    if not stat.S_ISREG(info.st_mode):
         return None
-    return resolved
+    return resolved, info
+
+
+def _scoped_file(download_dir: Path, path_text: str) -> Path | None:
+    scoped = _scoped_file_stat(download_dir, path_text)
+    return scoped[0] if scoped else None
 
 
 def read_scoped_file(

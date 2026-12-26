@@ -365,6 +365,23 @@ def _unsupported_provider_failure(provider: str) -> ProviderFailure:
     )
 
 
+def _diagnostic_urls(
+    diagnostics: dict[str, Any], target_url: str | None, final_url: str | None
+) -> tuple[str | None, str | None]:
+    summaries: dict[str, dict[str, str]] = {}
+
+    def add_url(key: str, url: str | None) -> str | None:
+        if not url:
+            return None
+        if url not in summaries:
+            summaries[url] = diagnostic_url_payload(url)
+        summary = summaries[url]
+        diagnostics.setdefault(key, summary.copy())
+        return summary.get("url")
+
+    return add_url("target_url", target_url), add_url("final_url", final_url)
+
+
 def _failure_result(
     provider: str,
     *,
@@ -422,16 +439,7 @@ def _failure_result(
             str(failure_diagnostic.get("diagnostic_path") or "")
         ):
             diagnostic_payload["diagnostic_path"] = diagnostic_path
-    if target_url:
-        diagnostic_payload.setdefault(
-            "target_url",
-            diagnostic_url_payload(target_url),
-        )
-    if final_url:
-        diagnostic_payload.setdefault(
-            "final_url",
-            diagnostic_url_payload(final_url),
-        )
+    target_url, final_url = _diagnostic_urls(diagnostic_payload, target_url, final_url)
     return BrowserPreflightResult(
         provider=provider,
         provider_label=provider_display_name(provider),
@@ -443,10 +451,8 @@ def _failure_result(
         reason_code=normalized_reason,
         stage=normalized_stage,
         message=normalize_text(message) or "Browser preflight failed.",
-        target_url=diagnostic_url_payload(target_url).get("url")
-        if target_url
-        else None,
-        final_url=diagnostic_url_payload(final_url).get("url") if final_url else None,
+        target_url=target_url,
+        final_url=final_url,
         title=normalize_text(title) or None,
         profile_dir=profile_dir,
         diagnostics=diagnostic_payload,
@@ -463,16 +469,7 @@ def _ready_result(
     diagnostics: Mapping[str, Any] | None,
 ) -> BrowserPreflightResult:
     diagnostic_payload = dict(diagnostics or {})
-    if target_url:
-        diagnostic_payload.setdefault(
-            "target_url",
-            diagnostic_url_payload(target_url),
-        )
-    if final_url:
-        diagnostic_payload.setdefault(
-            "final_url",
-            diagnostic_url_payload(final_url),
-        )
+    target_url, final_url = _diagnostic_urls(diagnostic_payload, target_url, final_url)
     return BrowserPreflightResult(
         provider=provider,
         provider_label=provider_display_name(provider),
@@ -480,10 +477,8 @@ def _ready_result(
         reason_code="browser_preflight_ready",
         stage="complete",
         message="Publisher browser HTML preflight completed successfully.",
-        target_url=diagnostic_url_payload(target_url).get("url")
-        if target_url
-        else None,
-        final_url=diagnostic_url_payload(final_url).get("url") if final_url else None,
+        target_url=target_url,
+        final_url=final_url,
         title=title,
         profile_dir=profile_dir,
         diagnostics=diagnostic_payload,

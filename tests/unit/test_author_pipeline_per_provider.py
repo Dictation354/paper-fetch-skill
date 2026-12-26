@@ -206,7 +206,7 @@ def test_arxiv_author_pipeline_prefers_multiple_creator_nodes() -> None:
         "html.parser",
     )
 
-    assert _arxiv_authors._AUTHOR_PIPELINE(str(soup.article)) == [
+    assert _arxiv_authors.extract_arxiv_authors(soup.article) == [
         "Ada Lovelace",
         "Grace Hopper",
     ]
@@ -226,7 +226,7 @@ def test_arxiv_author_pipeline_falls_back_to_person_boundary_split() -> None:
         "html.parser",
     )
 
-    assert _arxiv_authors._AUTHOR_PIPELINE(str(soup.article)) == [
+    assert _arxiv_authors.extract_arxiv_authors(soup.article) == [
         "Katherine Johnson",
         "Alan Turing",
         "Alonzo Church",
@@ -244,7 +244,7 @@ def test_ieee_author_pipeline_handles_metadata_author_shapes() -> None:
         ]
     }
 
-    assert _ieee_metadata._AUTHOR_PIPELINE(json.dumps(metadata)) == [
+    assert _ieee_metadata._extract_ieee_authors(metadata) == [
         "Ada Preferred",
         "Grace Hopper",
         "Alan Turing",
@@ -258,7 +258,7 @@ def test_ieee_author_pipeline_uses_authors_before_authors_list() -> None:
         "authorsList": [{"name": "Fallback Author"}],
     }
 
-    assert _ieee_metadata._AUTHOR_PIPELINE(json.dumps(metadata)) == ["Primary Author"]
+    assert _ieee_metadata._extract_ieee_authors(metadata) == ["Primary Author"]
 
 
 def test_ieee_author_pipeline_falls_back_to_authors_list_container() -> None:
@@ -271,7 +271,7 @@ def test_ieee_author_pipeline_falls_back_to_authors_list_container() -> None:
         }
     }
 
-    assert _ieee_metadata._AUTHOR_PIPELINE(json.dumps(metadata)) == [
+    assert _ieee_metadata._extract_ieee_authors(metadata) == [
         "List Author",
         "Second Author",
     ]

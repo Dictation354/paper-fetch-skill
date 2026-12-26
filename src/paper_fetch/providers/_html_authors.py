@@ -6,6 +6,7 @@ import re
 from collections.abc import Callable, Collection, Mapping
 from contextvars import ContextVar
 from dataclasses import dataclass
+from functools import partial
 from re import Pattern
 from typing import Any
 
@@ -52,9 +53,8 @@ class AuthorStep:
 
 
 class AuthorExtractionPipeline:
-    def __init__(self, *steps: Callable[[str], list[str]] | AuthorStep) -> None:
-        self.steps = tuple(self._coerce_step(step) for step in steps)
-        self.extractors = tuple(step.extractor for step in self.steps)
+    def __init__(self, *steps: AuthorStep) -> None:
+        self.steps = steps
 
     def __call__(self, html_text: str) -> list[str]:
         token = _AUTHOR_PIPELINE_CONTEXT.set({"html_text": html_text, "soup": None})
@@ -67,11 +67,19 @@ class AuthorExtractionPipeline:
         finally:
             _AUTHOR_PIPELINE_CONTEXT.reset(token)
 
-    @staticmethod
-    def _coerce_step(step: Callable[[str], list[str]] | AuthorStep) -> AuthorStep:
-        if isinstance(step, AuthorStep):
-            return step
-        return AuthorStep(getattr(step, "__name__", step.__class__.__name__), step)
+
+def meta_jsonld_author_pipeline(
+    article_types: set[str] | frozenset[str],
+) -> AuthorExtractionPipeline:
+    return AuthorExtractionPipeline(
+        AuthorStep(
+            "meta",
+            partial(extract_meta_authors, keys={"citation_author", "dc.creator"}),
+        ),
+        AuthorStep(
+            "jsonld", partial(extract_jsonld_authors, article_types=article_types)
+        ),
+    )
 
 
 def normalized_author_tokens(value: str | None) -> list[str]:
@@ -244,7 +252,9 @@ def extract_jsonld_authors(
     author_paths: tuple[str, ...] = ("author",),
 ) -> list[str]:
     authors: list[str] = []
-    for payload in extract_script_json(html_text, type_pattern="ld+json"):
+    for payload in extract_script_json(
+        _pipeline_soup_for_html(html_text), type_pattern="ld+json"
+    ):
         for node in iter_jsonld_nodes(payload):
             if not (jsonld_types(node) & article_types):
                 continue

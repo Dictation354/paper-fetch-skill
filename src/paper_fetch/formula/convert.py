@@ -339,38 +339,20 @@ def _compact_error_text(value: object) -> str:
 
 def _resolve_mathml_to_latex_command(
     runtime_env: Mapping[str, str],
+    *,
+    worker: bool = False,
 ) -> tuple[str, str, Path | None, str | None]:
     node_bin = _env_config_value(runtime_env, "MATHML_TO_LATEX_NODE_BIN") or "node"
-    configured_script = _env_config_value(runtime_env, "MATHML_TO_LATEX_SCRIPT")
-    script_candidates = mathml_to_latex_script_candidates(runtime_env)
-    script_path = configured_script or first_existing_path_cached(script_candidates)
-    if not script_path and script_candidates:
-        script_path = str(script_candidates[0])
-
-    resolved_node = shutil.which(node_bin, path=runtime_env.get("PATH", os.defpath))
-    if resolved_node is None and not Path(node_bin).exists():
-        return node_bin, script_path, None, f"node executable not found: {node_bin}"
-    if not Path(script_path).exists():
-        return (
-            node_bin,
-            script_path,
-            None,
-            f"mathml-to-latex wrapper script not found: {script_path}",
+    if worker:
+        configured_script = _env_config_value(
+            runtime_env, "MATHML_TO_LATEX_WORKER_SCRIPT"
         )
-    return (
-        resolved_node or node_bin,
-        script_path,
-        Path(script_path).resolve().parent,
-        None,
-    )
-
-
-def _resolve_mathml_to_latex_worker_command(
-    runtime_env: Mapping[str, str],
-) -> tuple[str, str, Path | None, str | None]:
-    node_bin = _env_config_value(runtime_env, "MATHML_TO_LATEX_NODE_BIN") or "node"
-    configured_script = _env_config_value(runtime_env, "MATHML_TO_LATEX_WORKER_SCRIPT")
-    script_candidates = mathml_to_latex_worker_script_candidates(runtime_env)
+        script_candidates = mathml_to_latex_worker_script_candidates(runtime_env)
+        kind = "worker"
+    else:
+        configured_script = _env_config_value(runtime_env, "MATHML_TO_LATEX_SCRIPT")
+        script_candidates = mathml_to_latex_script_candidates(runtime_env)
+        kind = "wrapper"
     script_path = configured_script or first_existing_path_cached(script_candidates)
     if not script_path and script_candidates:
         script_path = str(script_candidates[0])
@@ -383,7 +365,7 @@ def _resolve_mathml_to_latex_worker_command(
             node_bin,
             script_path,
             None,
-            f"mathml-to-latex worker script not found: {script_path}",
+            f"mathml-to-latex {kind} script not found: {script_path}",
         )
     return (
         resolved_node or node_bin,
@@ -687,7 +669,7 @@ def convert_with_mathml_to_latex(
     worker_error: str | None = None
     if _worker_enabled(runtime_env):
         worker_node, worker_script, worker_cwd, worker_command_error = (
-            _resolve_mathml_to_latex_worker_command(runtime_env)
+            _resolve_mathml_to_latex_command(runtime_env, worker=True)
         )
         if worker_command_error is None:
             worker = _mathml_worker_for(

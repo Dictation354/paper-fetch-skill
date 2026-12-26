@@ -86,68 +86,43 @@ def texmath_binary_candidates(env: Mapping[str, str] | None = None) -> list[Path
     return candidates
 
 
-def mathml_to_latex_script_candidates(
-    env: Mapping[str, str] | None = None,
+def _script_candidates(
+    env: Mapping[str, str] | None,
+    config_key: str,
+    filename: str,
 ) -> list[Path]:
     active_env = formula_env(env)
     candidates: list[Path] = []
 
-    configured = normalize_optional_path(active_env.get("MATHML_TO_LATEX_SCRIPT"))
+    configured = normalize_optional_path(active_env.get(config_key))
     if configured is not None:
         candidates.append(configured)
 
-    for candidate in formula_tools_subpaths(FORMULA_NODE_SCRIPT_NAME, active_env):
+    for candidate in formula_tools_subpaths(filename, active_env):
         if candidate not in candidates:
             candidates.append(candidate)
 
     root = repo_root()
     if root is not None:
-        repo_script = (
-            root
-            / "src"
-            / "paper_fetch"
-            / "resources"
-            / "formula"
-            / FORMULA_NODE_SCRIPT_NAME
-        )
+        repo_script = root / "src" / "paper_fetch" / "resources" / "formula" / filename
         if repo_script not in candidates:
             candidates.append(repo_script)
 
     return candidates
+
+
+def mathml_to_latex_script_candidates(
+    env: Mapping[str, str] | None = None,
+) -> list[Path]:
+    return _script_candidates(env, "MATHML_TO_LATEX_SCRIPT", FORMULA_NODE_SCRIPT_NAME)
 
 
 def mathml_to_latex_worker_script_candidates(
     env: Mapping[str, str] | None = None,
 ) -> list[Path]:
-    active_env = formula_env(env)
-    candidates: list[Path] = []
-
-    configured = normalize_optional_path(
-        active_env.get("MATHML_TO_LATEX_WORKER_SCRIPT")
+    return _script_candidates(
+        env, "MATHML_TO_LATEX_WORKER_SCRIPT", FORMULA_NODE_WORKER_SCRIPT_NAME
     )
-    if configured is not None:
-        candidates.append(configured)
-
-    for candidate in formula_tools_subpaths(
-        FORMULA_NODE_WORKER_SCRIPT_NAME, active_env
-    ):
-        if candidate not in candidates:
-            candidates.append(candidate)
-
-    root = repo_root()
-    if root is not None:
-        repo_script = (
-            root
-            / "src"
-            / "paper_fetch"
-            / "resources"
-            / "formula"
-            / FORMULA_NODE_WORKER_SCRIPT_NAME
-        )
-        if repo_script not in candidates:
-            candidates.append(repo_script)
-
-    return candidates
 
 
 def bundled_formula_resources() -> Traversable:

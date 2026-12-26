@@ -71,9 +71,7 @@ from tests.support.transport import RecordedStreamTransport
 
 
 def _render_inline_text(text, *, policy="body"):
-    return render_inline_tokens(
-        inline_markdown_tokens(text, parse_citations=True), policy=policy
-    )
+    return render_inline_tokens(inline_markdown_tokens(text), policy=policy)
 
 
 class _DelayedAssetTransport(RecordedStreamTransport, HttpTransport):

@@ -11,6 +11,7 @@ from urllib.parse import urljoin, urlparse
 from bs4 import BeautifulSoup, NavigableString, Tag
 
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.shared import ContainerScoreKey
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
 )
@@ -405,7 +406,7 @@ def tandf_asset_body_container(container: Any) -> None:
     _normalize_tandf_figure_containers(container)
 
 
-def refine_selected_container(node: Tag, **_kwargs: Any) -> Tag:
+def refine_selected_container(node: Tag, _score_key: ContainerScoreKey) -> Tag:
     """Keep T&F extraction inside the full-text fragment, not page-level chrome."""
 
     root = _tandf_document_root(node)

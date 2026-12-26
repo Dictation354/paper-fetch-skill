@@ -57,9 +57,9 @@ def test_original_arxiv_naturally_uses_person_name_fallback(doi, expected):
     html = golden_criteria_asset(doi, "original.html").read_text()
     soup = BeautifulSoup(html, "lxml")
     assert len(soup.select("article .ltx_creator.ltx_role_author")) == 1
-    assert _arxiv_authors._extract_arxiv_creator_authors(html) == []
-    assert _arxiv_authors._extract_arxiv_person_authors(html) == expected
-    assert _arxiv_authors._AUTHOR_PIPELINE(html) == expected
+    assert _arxiv_authors._extract_arxiv_creator_authors(soup.article) == []
+    assert _arxiv_authors._extract_arxiv_person_authors(soup.article) == expected
+    assert _arxiv_authors.extract_arxiv_authors(soup.article) == expected
 
 
 @pytest.mark.parametrize(

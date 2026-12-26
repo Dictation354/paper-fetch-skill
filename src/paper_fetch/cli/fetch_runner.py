@@ -285,7 +285,7 @@ def _run_batch_item(
     deps: ManifestBuilderDependencies,
     auth_failures: dict[Path, Exception],
     delivery_dir: Path | None,
-    archive_index: ArchiveIndex,
+    archive_index: ArchiveIndex | None,
 ) -> CliFetchOutcome:
     started_at = deps.clock()
     token = request_cancel_check.set(context.cancel_check)
@@ -436,7 +436,6 @@ def run_batch_fetch(
         )
         for index, query in enumerate(queries, start=1)
     ]
-    archive_index = ArchiveIndex(output_dir)
     cancel_event = progress.cancel_all
     pause_event = progress.pause_event
     assert pause_event is not None
@@ -445,6 +444,7 @@ def run_batch_fetch(
         if _persistent_paper(options)
         else None
     )
+    archive_index = ArchiveIndex(output_dir) if archive_run_dir is not None else None
 
     with (
         RuntimeContext(

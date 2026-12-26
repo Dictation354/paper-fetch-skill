@@ -924,9 +924,12 @@ def test_batch_reuses_only_definitive_resolution_failures(
     )
     resolve = mock.Mock(side_effect=failure)
     monkeypatch.setattr(resolution, "resolve_paper", resolve)
-    assert (
-        fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={}) == 1
-    )
+    with mock.patch.object(fetch_runner, "ArchiveIndex") as index:
+        assert (
+            fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={})
+            == 1
+        )
+    index.assert_not_called()
     assert resolve.call_count == calls
     record = parse_manifest_record(json.loads(results.read_text("utf-8")))
     assert record.error.status == code

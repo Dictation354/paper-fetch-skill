@@ -5,86 +5,14 @@ from __future__ import annotations
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Any
 
-from ..extraction.table_grid import (
-    TableConversionReason,
-    TableConversionStatus,
-    normalize_table,
-)
-from ..extraction.xml_tables import ParsedXmlTable, parse_xml_table_groups
 from ._article_markdown_common import (
     add_table_once,
-    normalize_table_cell_text,
     normalize_text,
     render_inline_text,
-    table_conversion_note,
     xml_local_name,
 )
-
-
-@dataclass
-class ElsevierTableRenderResult:
-    headers: list[str]
-    rows: list[list[str]]
-    prefix_rows: list[str]
-    status: TableConversionStatus = TableConversionStatus.EXACT
-    reasons: tuple[TableConversionReason, ...] = ()
-    note: str | None = None
-
-    @property
-    def lossy(self) -> bool:
-        return self.status in {
-            TableConversionStatus.LAYOUT_DEGRADED,
-            TableConversionStatus.FALLBACK,
-            TableConversionStatus.SEMANTIC_LOSS,
-        }
-
-    @property
-    def render_kind(self) -> str:
-        if self.status in {
-            TableConversionStatus.FALLBACK,
-            TableConversionStatus.SEMANTIC_LOSS,
-        }:
-            return "structured_list"
-        return "structured"
-
-
-def _render_parsed_elsevier_table(
-    parsed: ParsedXmlTable,
-) -> ElsevierTableRenderResult:
-    normalized = normalize_table(
-        parsed.rows,
-        declared_width=parsed.declared_width,
-        header_row_indices=tuple(
-            index for index, row in enumerate(parsed.rows) if row.role == "header"
-        ),
-        reasons=parsed.reasons,
-    )
-    return ElsevierTableRenderResult(
-        headers=list(normalized.headers),
-        rows=[list(row) for row in normalized.rows],
-        prefix_rows=list(normalized.prefix_rows),
-        status=normalized.status,
-        reasons=normalized.reasons,
-        note=table_conversion_note(normalized.status),
-    )
-
-
-def render_elsevier_table_results(
-    table: ET.Element | None,
-) -> list[ElsevierTableRenderResult]:
-    if table is None:
-        return []
-
-    parsed_groups = parse_xml_table_groups(
-        table,
-        render_cell_text=lambda cell: normalize_table_cell_text(
-            render_inline_text(cell)
-        ),
-    )
-    return [_render_parsed_elsevier_table(parsed) for parsed in parsed_groups]
 
 
 def resolve_elsevier_table_locator(table: ET.Element | None) -> str:

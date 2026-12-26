@@ -7,7 +7,7 @@ from paper_fetch.providers._html_authors import (
 )
 
 
-def test_author_extraction_pipeline_accepts_callables_and_named_steps() -> None:
+def test_author_extraction_pipeline_short_circuits_named_steps() -> None:
     calls: list[str] = []
 
     def empty_step(html_text: str) -> list[str]:
@@ -25,7 +25,7 @@ def test_author_extraction_pipeline_accepts_callables_and_named_steps() -> None:
         return ["Ignored Author"]
 
     pipeline = AuthorExtractionPipeline(
-        empty_step,
+        AuthorStep("empty_step", empty_step),
         AuthorStep("author-step", author_step),
         AuthorStep("late-step", late_step),
     )
@@ -35,7 +35,6 @@ def test_author_extraction_pipeline_accepts_callables_and_named_steps() -> None:
         "author-step",
         "late-step",
     ]
-    assert pipeline.extractors[0] is empty_step
     assert pipeline("<html></html>") == ["Ada Lovelace", "Grace Hopper"]
     assert calls == ["empty", "authors"]
 
@@ -87,3 +86,20 @@ def test_author_extraction_pipeline_reuses_soup_between_html_steps(monkeypatch) 
 
     assert pipeline(html_text) == ["Ada Lovelace"]
     assert parse_count == 1
+
+
+def test_jsonld_fallback_reuses_meta_dom(monkeypatch):
+    from bs4 import BeautifulSoup
+
+    parses = []
+    original = BeautifulSoup.__init__
+
+    def count_parse(self, *args, **kwargs):
+        parses.append(self)
+        original(self, *args, **kwargs)
+
+    monkeypatch.setattr(BeautifulSoup, "__init__", count_parse)
+    pipeline = html_authors.meta_jsonld_author_pipeline({"article"})
+    html = '<script type="application/ld+json">{"@type":"Article","author":"Ada Lovelace"}</script>'
+    assert pipeline(html) == ["Ada Lovelace"]
+    assert len(parses) == 1

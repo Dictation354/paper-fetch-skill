@@ -18,6 +18,7 @@ from ..extraction.html.formula_rules import (
 )
 from ..extraction.html.inline import render_html_inline_node
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.shared import ContainerScoreKey
 from ..extraction.html.shared import soup_root as _soup_root
 from ..extraction.markdown_render.formulas import (
     html_formula_latex_from_node,
@@ -774,15 +775,7 @@ def _ams_inline_image(node: Any) -> Any:
     return None
 
 
-def refine_selected_container(
-    node: Any,
-    *,
-    direct_child_tags,
-    class_tokens,
-    container_completeness_score,
-    score_container,
-) -> Any:
-    del direct_child_tags, class_tokens, container_completeness_score, score_container
+def refine_selected_container(node: Tag, _score_key: ContainerScoreKey) -> Tag:
     root = node
     while root.parent is not None:
         root = root.parent

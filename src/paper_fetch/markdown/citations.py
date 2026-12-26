@@ -90,7 +90,7 @@ def _normalize_inline_token_lines(text: str) -> str:
             if INLINE_TOKEN_MARKER_PATTERN.search(body):
                 indent = body[: len(body) - len(body.lstrip(" \t"))]
                 body = indent + render_inline_tokens(
-                    inline_markdown_tokens(body[len(indent) :], parse_citations=True),
+                    inline_markdown_tokens(body[len(indent) :]),
                     policy="body",
                     collapse_newlines=False,
                     break_render="<br>",

@@ -16,6 +16,7 @@ from ..provider_contracts import (
 
 if TYPE_CHECKING:
     from ..extraction.html.provider_rules import ProviderHtmlRules
+    from ..extraction.html.shared import ContainerRefiner
     from ..extraction.html.signals import HtmlExtractionFailure
     from ..http import HttpTransport
     from ._asset_retry import AssetRetryPolicy
@@ -64,7 +65,7 @@ class BrowserPagePolicy:
     document_hosts: tuple[str, ...] = ()
     document_matches: Callable[[str, str, str, str], bool] | None = None
     prepare_browser_page: Callable[..., Mapping[str, Any] | None] | None = None
-    refine_selected_container: Callable[..., Any] | None = None
+    refine_selected_container: ContainerRefiner | None = None
     extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
     extract_asset_html_scopes: Callable[..., tuple[str, str]] | None = None
     scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None

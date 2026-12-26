@@ -24,7 +24,12 @@ from ..extraction.html.formula_rules import (
 )
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.provider_rules import provider_html_rules
-from ..extraction.html.shared import source_selector
+from ..extraction.html.shared import (
+    ContainerScoreKey,
+    class_tokens,
+    direct_child_tags,
+    source_selector,
+)
 from ..quality.html_signals import WILEY_SIGNAL_SET, evaluate_datalayer_blocking_signals
 from ..utils import normalize_text
 from ._html_asset_engine import (
@@ -319,14 +324,7 @@ def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
     return str(scope), supplementary_html
 
 
-def refine_selected_container(
-    node: Any,
-    *,
-    direct_child_tags,
-    class_tokens,
-    container_completeness_score,
-    score_container,
-) -> Any:
+def refine_selected_container(node: Tag, score_key: ContainerScoreKey) -> Tag:
     article_candidates = [
         candidate
         for candidate in [node, *list(node.find_all("article"))]
@@ -360,8 +358,7 @@ def refine_selected_container(
             1 if has_direct_abstract else 0,
             1 if has_direct_body else 0,
             1 if normalize_text(candidate.get("lang") or "") else 0,
-            container_completeness_score(candidate),
-            score_container(candidate),
+            *score_key(candidate),
         )
 
     best_candidate = max(article_candidates, key=candidate_key)

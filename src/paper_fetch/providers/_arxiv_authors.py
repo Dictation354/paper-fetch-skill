@@ -27,7 +27,6 @@ from ._arxiv_html import (
     _clean_arxiv_frontmatter_text,
 )
 from ._arxiv_parsing import ARXIV_HTML_PARSER
-from ._html_authors import AuthorExtractionPipeline, AuthorStep
 
 _ARXIV_AUTHOR_LABEL_PATTERN = re.compile(
     r"(?P<name>[^\d,;]+?)\s+(?:\d+(?:\s*,\s*\d+)*)\b"
@@ -251,19 +250,7 @@ def _split_arxiv_author_text(text: str) -> list[str]:
     return dedupe_authors(authors)
 
 
-def _arxiv_author_article_from_html(html_text: str) -> Any:
-    soup = BeautifulSoup(html_text, ARXIV_HTML_PARSER)
-    article = soup.find("article")
-    if isinstance(article, Tag):
-        return article
-    wrapper_soup = BeautifulSoup(f"<article>{html_text}</article>", ARXIV_HTML_PARSER)
-    return wrapper_soup.find("article")
-
-
-def _extract_arxiv_creator_authors(html_text: str) -> list[str]:
-    article = _arxiv_author_article_from_html(html_text)
-    if not isinstance(article, Tag):
-        return []
+def _extract_arxiv_creator_authors(article: Tag) -> list[str]:
     creators = [
         node
         for node in _arxiv_select(article, "author_creators")
@@ -280,10 +267,7 @@ def _extract_arxiv_creator_authors(html_text: str) -> list[str]:
     return dedupe_authors(authors)
 
 
-def _extract_arxiv_person_authors(html_text: str) -> list[str]:
-    article = _arxiv_author_article_from_html(html_text)
-    if not isinstance(article, Tag):
-        return []
+def _extract_arxiv_person_authors(article: Tag) -> list[str]:
     authors = []
     for person_node in _arxiv_select(article, "author_person_names"):
         # Older LaTeXML keeps several comma-separated authors in one person
@@ -310,10 +294,10 @@ def _extract_arxiv_person_authors(html_text: str) -> list[str]:
     return dedupe_authors(authors)
 
 
-_AUTHOR_PIPELINE = AuthorExtractionPipeline(
-    AuthorStep("creators", _extract_arxiv_creator_authors),
-    AuthorStep("person-names", _extract_arxiv_person_authors),
-)
+def extract_arxiv_authors(article: Tag) -> list[str]:
+    return _extract_arxiv_creator_authors(article) or _extract_arxiv_person_authors(
+        article
+    )
 
 
 _ARXIV_UNDEFINED_MACRO_PATTERN = re.compile(r"^\\[A-Za-z@]+\*?$")

@@ -9,7 +9,6 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
-from ..extraction.html.parsing import choose_parser
 from ..utils import normalize_text
 
 _JSON_CLOSERS = {"{": "}", "[": "]"}
@@ -97,8 +96,7 @@ def extract_assignment_json(text: str, assignment: str | Pattern[str]) -> Any | 
     return loads_json(balanced_payload)
 
 
-def extract_script_json(html_text: str, *, type_pattern: str) -> list[Any]:
-    soup = BeautifulSoup(html_text, choose_parser())
+def extract_script_json(soup: BeautifulSoup, *, type_pattern: str) -> list[Any]:
     payloads: list[Any] = []
     for script in soup.find_all("script"):
         if not isinstance(script, Tag):

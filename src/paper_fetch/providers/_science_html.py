@@ -521,10 +521,7 @@ def finalize_extraction(
     source_url: str,
     markdown_text: str,
     extraction: Mapping[str, Any],
-    *,
-    metadata: Mapping[str, Any] | None = None,
 ) -> tuple[str, dict[str, Any]]:
-    del metadata
     soup = BeautifulSoup(html_text, choose_parser())
     finalized = dict(extraction)
     # The forum has its own citations and contributors, independent of the paper.

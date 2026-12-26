@@ -134,9 +134,7 @@ def _sup_sub_token_from_body(tag: str, body: str) -> SupSubToken | None:
     )
 
 
-def inline_markdown_tokens(
-    text: str, *, parse_citations: bool = True
-) -> list[InlineToken]:
+def inline_markdown_tokens(text: str) -> list[InlineToken]:
     """Tokenize a Markdown inline fragment containing existing sup/sub tags."""
 
     tokens: list[InlineToken] = []
@@ -145,10 +143,7 @@ def inline_markdown_tokens(
         if match.start() > offset:
             tokens.append(TextToken(text[offset : match.start()]))
         if match.group("citation"):
-            if parse_citations:
-                tokens.append(CitationToken(match.group("payload")))
-            else:
-                tokens.append(TextToken(match.group(0)))
+            tokens.append(CitationToken(match.group("payload")))
         elif match.group("br"):
             tokens.append(BreakToken())
         else:

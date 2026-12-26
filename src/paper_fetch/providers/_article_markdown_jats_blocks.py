@@ -6,15 +6,10 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import replace
 from typing import Any
 
-from ..extraction.table_grid import (
-    TableConversionReason,
-    TableConversionStatus,
-    normalize_table,
-)
-from ..extraction.xml_tables import ParsedXmlTable, parse_xml_table_groups
+from ..extraction.xml_tables import ParsedXmlTable
 from ..utils import normalize_text
 from ._article_markdown_common import (
     XLINK_HREF,
@@ -23,10 +18,10 @@ from ._article_markdown_common import (
     first_child,
     iter_children,
     iter_descendants,
-    normalize_table_cell_text,
+    parse_table_groups,
     render_inline_text,
     split_xml_inline_blocks,
-    table_conversion_note,
+    structured_table_fields,
     xml_local_name,
 )
 
@@ -38,25 +33,6 @@ JATS_BLOCK_LOCAL_NAMES = {
     "table",
     "table-wrap",
 }
-
-
-@dataclass(frozen=True)
-class _JatsTableRenderResult:
-    headers: list[str]
-    rows: list[list[str]]
-    prefix_rows: list[str]
-    status: TableConversionStatus = TableConversionStatus.EXACT
-    reasons: tuple[TableConversionReason, ...] = ()
-    layout_degraded: bool = False
-
-    @property
-    def render_kind(self) -> str:
-        if self.status in {
-            TableConversionStatus.FALLBACK,
-            TableConversionStatus.SEMANTIC_LOSS,
-        }:
-            return "structured_list"
-        return "structured"
 
 
 def _attribute_text(element: ET.Element | None, *names: str) -> str:
@@ -212,40 +188,11 @@ def _figure_entries(
     return entries
 
 
-def _render_parsed_structured_table(
-    parsed: ParsedXmlTable,
-) -> _JatsTableRenderResult:
-    normalized = normalize_table(
-        parsed.rows,
-        declared_width=parsed.declared_width,
-        header_row_indices=tuple(
-            index for index, row in enumerate(parsed.rows) if row.role == "header"
-        ),
-        reasons=parsed.reasons,
-    )
-    return _JatsTableRenderResult(
-        headers=list(normalized.headers),
-        rows=[list(row) for row in normalized.rows],
-        prefix_rows=list(normalized.prefix_rows),
-        status=normalized.status,
-        reasons=normalized.reasons,
-        layout_degraded=normalized.layout_degraded,
-    )
-
-
-def _render_structured_table_groups(
-    table: ET.Element,
-) -> list[_JatsTableRenderResult]:
-    def render_cell(cell: ET.Element) -> str:
-        return normalize_table_cell_text(render_inline_text(cell))
-
-    parsed_groups = parse_xml_table_groups(
-        table,
-        render_cell_text=render_cell,
-    )
+def _jats_table_groups(table: ET.Element) -> Iterator[ParsedXmlTable]:
+    parsed_groups = parse_table_groups(table)
     if not any(xml_local_name(child.tag) == "tgroup" for child in table):
-        return [_render_parsed_structured_table(group) for group in parsed_groups]
-    results = []
+        yield from parsed_groups
+        return
     for parsed in parsed_groups:
         rows = parsed.rows
 
@@ -263,7 +210,7 @@ def _render_structured_table_groups(
             or len(rows) < 3
             or rows[1].role == "header"
         ):
-            results.append(_render_parsed_structured_table(parsed))
+            yield parsed
             continue
         starts = [i for i, row in enumerate(rows) if full_width(row)]
         for start, end in zip(starts, [*starts[1:], len(rows)], strict=True):
@@ -275,10 +222,7 @@ def _render_structured_table_groups(
                     and not group[2].cells[0].text
                 ):
                     group[2] = replace(group[2], role="header")
-            results.append(
-                _render_parsed_structured_table(replace(parsed, rows=tuple(group)))
-            )
-    return results
+            yield replace(parsed, rows=tuple(group))
 
 
 def _table_grid(representation: ET.Element | None) -> ET.Element | None:
@@ -314,73 +258,25 @@ def _table_entry(
                     label_text = render_inline_text(xref)
                     xref.set("data-paper-fetch-markdown", "1")
                     xref.text = f"[{label_text}]({source_url.split('#')[0]}#{target})"
-        render_results = _render_structured_table_groups(table)
-        rendered_groups = [
-            result for result in render_results if result.rows or any(result.headers)
-        ]
-        lossy = any(result.layout_degraded for result in rendered_groups)
+        fields = structured_table_fields(_jats_table_groups(table))
     else:
-        render_results = []
-        rendered_groups = []
-        lossy = False
-    if rendered_groups:
-        primary_group = rendered_groups[0]
-        fallback_count = sum(
-            1 for result in rendered_groups if result.render_kind == "structured_list"
-        )
-        layout_degraded_count = sum(
-            1 for result in rendered_groups if result.layout_degraded
-        )
-        conversion_notes = list(
-            dict.fromkeys(
-                note
-                for result in rendered_groups
-                if result.layout_degraded
-                for note in [table_conversion_note(result.status)]
-                if note
-            )
-        )
+        fields = {}
+    if fields:
         entry: dict[str, Any] = {
             "kind": "table",
-            "table_render_kind": (
-                "grouped" if len(rendered_groups) > 1 else primary_group.render_kind
-            ),
+            **fields,
             "key": key,
             "anchor_key": key,
             "heading": label,
             "caption": caption,
-            "headers": primary_group.headers,
-            "rows": primary_group.rows,
             "footnotes": [],
             "section": "body",
             "render_state": "inline",
-            "_table_fallback_count": fallback_count,
-            "_table_layout_degraded_count": layout_degraded_count,
         }
-        if len(rendered_groups) > 1:
-            entry["_table_groups"] = [
-                {
-                    "table_render_kind": result.render_kind,
-                    "headers": result.headers,
-                    "rows": result.rows,
-                    **(
-                        {"_table_prefix_rows": result.prefix_rows}
-                        if result.prefix_rows
-                        else {}
-                    ),
-                }
-                for result in rendered_groups
-            ]
-        elif primary_group.prefix_rows:
-            entry["_table_prefix_rows"] = primary_group.prefix_rows
         if graphic_alternatives:
             entry["link"] = graphic_alternatives[0]["url"]
             entry["original_url"] = graphic_alternatives[0]["url"]
             entry["alternatives"] = graphic_alternatives
-        if lossy:
-            if conversion_notes:
-                entry["lossy_message"] = conversion_notes[0]
-                entry["conversion_notes"] = conversion_notes
         return entry
     if caption or graphic_alternatives:
         fallback_message = (

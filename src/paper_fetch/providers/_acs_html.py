@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 import re
 from dataclasses import asdict
-from functools import partial
 from typing import Any
 from urllib.parse import urljoin
 
@@ -18,6 +17,7 @@ from ..extraction.html.assets.figures import (
 from ..extraction.html.assets.formulas import extract_formula_assets
 from ..extraction.html.assets.silverchair import promote_silverchair_srcset_originals
 from ..extraction.html.parsing import choose_parser
+from ..extraction.html.shared import ContainerScoreKey
 from ..extraction.html.signals import HtmlExtractionFailure
 from ..extraction.html.tables import (
     _table_rows_to_ir,
@@ -44,10 +44,7 @@ from ..quality.html_availability import (
     require_source_html_fulltext,
 )
 from ._html_authors import (
-    AuthorExtractionPipeline,
-    AuthorStep,
-    extract_jsonld_authors,
-    extract_meta_authors,
+    meta_jsonld_author_pipeline,
 )
 from ._html_references import _clean_reference_text as normalize_reference
 from ._html_references import _reference_doi, _reference_label, _reference_year
@@ -84,20 +81,7 @@ REFERENCE_CONTROLS = (
 )
 
 
-def _extract_jsonld_authors(html_text: str) -> list[str]:
-    return extract_jsonld_authors(
-        html_text,
-        article_types=ACS_JSONLD_ARTICLE_TYPES,
-    )
-
-
-_AUTHOR_PIPELINE = AuthorExtractionPipeline(
-    AuthorStep(
-        "meta",
-        partial(extract_meta_authors, keys={"citation_author", "dc.creator"}),
-    ),
-    AuthorStep("jsonld", _extract_jsonld_authors),
-)
+_AUTHOR_PIPELINE = meta_jsonld_author_pipeline(ACS_JSONLD_ARTICLE_TYPES)
 
 
 def extract_authors(html_text: str) -> list[str]:
@@ -444,7 +428,7 @@ def _objects(body, source_url, losses):
             note.string = text
 
 
-def refine_selected_container(node, **_kwargs):
+def refine_selected_container(node: Tag, _score_key: ContainerScoreKey) -> Tag:
     root = node
     while root.parent is not None:
         root = root.parent

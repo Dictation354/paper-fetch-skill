@@ -23,7 +23,7 @@
 
 `delivery.contracts` 定义单篇和批量共用的执行选项与输出计划。`delivery.output` 选择主文件、保护已有全文并按目标路径重写资产链接。`delivery.manifest_io` 构建请求参数、阅读快照、尝试记录和回执，`delivery.batch` 负责续跑记录及最终 JSONL。CLI 为文件交付同时获取 `article` 和 `markdown`。验收和请求指纹仍使用 `compute_output_modes()` 从用户输出计划推导的模式。
 
-每批次按输出根目录持有一个内存 `ArchiveIndex`。首次查询扫描历史 manifest，此后每次查询仍枚举目录，按设备、inode、大小、纳秒级 mtime 和 ctime 更新变化的记录。新提交的 manifest 立即登记。DOI 和文件名只用于筛选候选，复用前仍核验请求及文件字节。覆盖主文件时在目标锁内重新读取归属记录并验证大小和 SHA-256。单篇和 `lookup` 不创建持久索引。
+仅持久化正文批次按输出根目录持有一个内存 `ArchiveIndex`。临时正文和独立附件批次照常发布回执及 manifest，跳过批次索引登记。首次查询扫描历史 manifest，此后每次查询仍枚举目录，按设备、inode、大小、纳秒级 mtime 和 ctime 更新变化的记录。新提交的 manifest 立即登记。DOI 和文件名只用于筛选候选，复用前仍核验请求及文件字节。覆盖主文件时在目标锁内重新读取归属记录并验证大小和 SHA-256。单篇和 `lookup` 不创建持久索引。
 
 ### 3. Skill 层
 

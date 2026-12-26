@@ -21,16 +21,17 @@ from ._article_markdown_common import (
     first_child,
     first_descendant,
     normalize_text,
+    parse_table_groups,
     path_relative_to,
     render_inline_text,
     split_xml_inline_blocks,
+    structured_table_fields,
     xml_local_name,
 )
 from ._article_markdown_elsevier_tables import (
     add_elsevier_table_once,
     extract_elsevier_table_footnotes,
     paragraph_mentions_table,
-    render_elsevier_table_results,
     resolve_elsevier_table_key,
     resolve_elsevier_table_locator,
     should_render_elsevier_table_entry,
@@ -688,62 +689,20 @@ def elsevier_table_registry(
         label = child_text(table, "label") or fallback_table_heading(table_id)
         caption = render_inline_text(first_child(table, "caption"))
         footnotes = extract_elsevier_table_footnotes(table)
-        table_results = render_elsevier_table_results(table)
-        rendered_groups = [
-            result for result in table_results if result.rows or any(result.headers)
-        ]
+        fields = structured_table_fields(parse_table_groups(table))
         asset = table_assets.get(locator) or table_assets.get(table_id)
         link = resolve_elsevier_asset_link(markdown_path, asset)
 
-        if rendered_groups:
-            primary_group = rendered_groups[0]
-            fallback_count = sum(
-                1
-                for result in rendered_groups
-                if result.render_kind == "structured_list"
-            )
-            layout_degraded_count = sum(1 for result in rendered_groups if result.lossy)
-            conversion_notes = list(
-                dict.fromkeys(
-                    result.note
-                    for result in rendered_groups
-                    if result.lossy and result.note
-                )
-            )
+        if fields:
             entry: dict[str, Any] = {
                 "key": table_key or f"table:{len(entries) + 1}",
                 "kind": "structured",
-                "table_render_kind": (
-                    "grouped" if len(rendered_groups) > 1 else primary_group.render_kind
-                ),
+                **fields,
                 "heading": label,
                 "caption": caption,
-                "headers": primary_group.headers,
-                "rows": primary_group.rows,
                 "footnotes": footnotes,
                 "link": link,
-                "_table_fallback_count": fallback_count,
-                "_table_layout_degraded_count": layout_degraded_count,
             }
-            if len(rendered_groups) > 1:
-                entry["_table_groups"] = [
-                    {
-                        "table_render_kind": result.render_kind,
-                        "headers": result.headers,
-                        "rows": result.rows,
-                        **(
-                            {"_table_prefix_rows": result.prefix_rows}
-                            if result.prefix_rows
-                            else {}
-                        ),
-                    }
-                    for result in rendered_groups
-                ]
-            elif primary_group.prefix_rows:
-                entry["_table_prefix_rows"] = primary_group.prefix_rows
-            if conversion_notes:
-                entry["lossy_message"] = conversion_notes[0]
-                entry["conversion_notes"] = conversion_notes
         elif link:
             entry = {
                 "key": table_key or link,

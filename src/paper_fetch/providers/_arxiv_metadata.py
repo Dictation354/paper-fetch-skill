@@ -25,7 +25,7 @@ from ..publication_dates import normalize_publication_dates, publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, NOT_SUPPORTED
 from ..utils import dedupe_authors, normalize_text
-from ._arxiv_authors import _AUTHOR_PIPELINE
+from ._arxiv_authors import extract_arxiv_authors
 from ._arxiv_html import (
     Tag,
     _arxiv_ar5iv_selectors,
@@ -370,7 +370,7 @@ def _extract_arxiv_html_frontmatter(
         )
     if title:
         html_metadata["title"] = title
-    authors = _AUTHOR_PIPELINE(str(article))
+    authors = extract_arxiv_authors(article)
     if authors:
         html_metadata["authors"] = authors
     if abstract:

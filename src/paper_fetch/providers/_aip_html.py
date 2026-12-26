@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict
-from functools import partial
 from typing import Any
 from urllib.parse import parse_qs, urljoin, urlparse
 
@@ -37,10 +36,7 @@ from ..quality.html_availability import (
 from ..reason_codes import OFFICIAL_FULL_SIZE_NOT_EXPOSED
 from ..utils import normalize_text
 from ._html_authors import (
-    AuthorExtractionPipeline,
-    AuthorStep,
-    extract_jsonld_authors,
-    extract_meta_authors,
+    meta_jsonld_author_pipeline,
 )
 from ._html_references import (
     _clean_reference_text,
@@ -77,20 +73,7 @@ AIP_CONTROLS = (
 ARTICLE_ROOTS = ".article-body, .widget-ArticleFulltext, #itemFullTextId, #html_fulltext, .hlFld-Fulltext, .article-fulltext, .article-content"
 
 
-def _extract_jsonld_authors(html_text: str) -> list[str]:
-    return extract_jsonld_authors(
-        html_text,
-        article_types=AIP_JSONLD_ARTICLE_TYPES,
-    )
-
-
-_AUTHOR_PIPELINE = AuthorExtractionPipeline(
-    AuthorStep(
-        "meta",
-        partial(extract_meta_authors, keys={"citation_author", "dc.creator"}),
-    ),
-    AuthorStep("jsonld", _extract_jsonld_authors),
-)
+_AUTHOR_PIPELINE = meta_jsonld_author_pipeline(AIP_JSONLD_ARTICLE_TYPES)
 
 
 def extract_authors(html_text: str) -> list[str]:

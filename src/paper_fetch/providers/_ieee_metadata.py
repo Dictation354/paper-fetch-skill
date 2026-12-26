@@ -21,9 +21,8 @@ from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import fulltext_event
-from ..utils import dedupe_authors, normalize_text
+from ..utils import canonical_author_key, dedupe_authors, normalize_text
 from ._errors import RawFulltextPayload
-from ._html_authors import AuthorExtractionPipeline, AuthorStep
 from ._ieee_url import (
     IEEE_REFERENCES_URL_TEMPLATE,
     _article_number_from_metadata,
@@ -109,90 +108,31 @@ def _first_metadata_text(metadata: Mapping[str, Any], *keys: str) -> str:
     return ""
 
 
-def _author_pipeline_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, default=str)
-
-
-def _load_author_pipeline_value(payload: str) -> Any:
-    try:
-        return json.loads(payload)
-    except (TypeError, json.JSONDecodeError):
-        return None
-
-
-def _load_author_pipeline_mapping(payload: str) -> Mapping[str, Any]:
-    value = _load_author_pipeline_value(payload)
-    return value if isinstance(value, Mapping) else {}
-
-
-def _extract_ieee_author_name_field(author_payload: str) -> list[str]:
-    author = _load_author_pipeline_value(author_payload)
+def _ieee_author_name(author: Any) -> str:
     if not isinstance(author, Mapping):
-        return []
+        return normalize_text(str(author or ""))
     for key in ("name", "preferredName", "fullName", "authorName"):
         text = normalize_text(str(author.get(key) or ""))
         if text:
-            return [text]
+            if canonical_author_key(text):
+                return text
+            break
+    return normalize_text(
+        f"{author.get('firstName') or ''} {author.get('lastName') or ''}"
+    )
+
+
+def _extract_ieee_authors(metadata: Mapping[str, Any]) -> list[str]:
+    for key in ("authors", "authorsList"):
+        items = metadata.get(key)
+        if isinstance(items, Mapping):
+            items = items.get("authors") or items.get("author")
+        if isinstance(items, list):
+            authors = dedupe_authors([_ieee_author_name(item) for item in items])
+            if authors:
+                return authors
     return []
 
-
-def _extract_ieee_author_first_last_name(author_payload: str) -> list[str]:
-    author = _load_author_pipeline_value(author_payload)
-    if not isinstance(author, Mapping):
-        return []
-    name = normalize_text(
-        f"{normalize_text(str(author.get('firstName') or ''))} {normalize_text(str(author.get('lastName') or ''))}"
-    )
-    return [name] if name else []
-
-
-def _extract_ieee_scalar_author_name(author_payload: str) -> list[str]:
-    author = _load_author_pipeline_value(author_payload)
-    if isinstance(author, Mapping):
-        return []
-    name = normalize_text(str(author or ""))
-    return [name] if name else []
-
-
-_AUTHOR_NAME_PIPELINE = AuthorExtractionPipeline(
-    AuthorStep("name-field", _extract_ieee_author_name_field),
-    AuthorStep("first-last", _extract_ieee_author_first_last_name),
-    AuthorStep("scalar", _extract_ieee_scalar_author_name),
-)
-
-
-def _ieee_author_items_from_metadata_key(metadata_payload: str, key: str) -> list[Any]:
-    metadata = _load_author_pipeline_mapping(metadata_payload)
-    authors = metadata.get(key)
-    if isinstance(authors, Mapping):
-        authors = authors.get("authors") or authors.get("author")
-    return list(authors) if isinstance(authors, list) else []
-
-
-def _extract_ieee_authors_from_items(items: list[Any]) -> list[str]:
-    return [
-        name
-        for item in items
-        for name in _AUTHOR_NAME_PIPELINE(_author_pipeline_json(item))
-    ]
-
-
-def _extract_ieee_authors(metadata_payload: str) -> list[str]:
-    return _extract_ieee_authors_from_items(
-        _ieee_author_items_from_metadata_key(metadata_payload, "authors")
-    )
-
-
-def _extract_ieee_authors_list(metadata_payload: str) -> list[str]:
-    return _extract_ieee_authors_from_items(
-        _ieee_author_items_from_metadata_key(metadata_payload, "authorsList")
-    )
-
-
-_AUTHOR_PIPELINE = AuthorExtractionPipeline(
-    AuthorStep("authors", _extract_ieee_authors),
-    AuthorStep("authorsList", _extract_ieee_authors_list),
-)
 
 _IEEE_METADATA_SCALAR_KEYS = (
     "provider",
@@ -404,7 +344,7 @@ def _merge_ieee_metadata(
     abstract = (
         _ieee_inline_metadata(raw_abstract) if "<" in raw_abstract else raw_abstract
     ) or normalize_text(str(base_layer.get("abstract") or ""))
-    landing_authors = _AUTHOR_PIPELINE(_author_pipeline_json(landing_metadata))
+    landing_authors = _extract_ieee_authors(landing_metadata)
     base_authors = [
         normalize_text(str(item))
         for item in (base_metadata or {}).get("authors") or []

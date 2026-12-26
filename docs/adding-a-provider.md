@@ -33,7 +33,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 有 `body_sections` 的非 PDF 正文由 `rewrite_markdown_asset_blocks` 统一处理章节中的图片链接。没有来源章节时，builder 默认使用通用匹配，也可调用 `ProviderRenderPolicy.rewrite_asset_links(markdown_text, assets, doi)`。在这条路径上，PLOS 以论文 DOI 和对象 ID 绑定本地路径或官方远程 URL，MDPI 在通用链接改写后标记正文内已有的图片。该回调不进入公开序列化结果。
 
-使用 Atypon 浏览器流程的 provider 在自己的 `PROVIDER_BUNDLE.browser_page_policy` 中声明 `extract_source_markdown`，也可在客户端实现 `extract_markdown`。容器修正、正文与附件区域选择、区域内资产提取分别用 `refine_selected_container`、`extract_asset_html_scopes` 和 `scoped_asset_extractor`。页面准备使用 `prepare_browser_page`。只注册本站需要的回调。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
+使用 Atypon 浏览器流程的 provider 在自己的 `PROVIDER_BUNDLE.browser_page_policy` 中声明 `extract_source_markdown`，也可在客户端实现 `extract_markdown`。容器修正、正文与附件区域选择、区域内资产提取分别用 `refine_selected_container`、`extract_asset_html_scopes` 和 `scoped_asset_extractor`。容器修正回调接收候选节点和实时评分函数 `score_key(node)`，后者按当前策略返回 `(completeness, score)`。页面准备使用 `prepare_browser_page`。只注册本站需要的回调。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
 
 在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
 

@@ -13,6 +13,10 @@ from paper_fetch.formula import convert as formula_conversion
 from tests.golden_criteria import golden_criteria_scenario_asset
 
 
+def _fake_mathml_command(_env, *, worker=False):
+    return "node", "/tmp/worker.mjs" if worker else "/tmp/cli.mjs", None, None
+
+
 class FormulaConversionTests(unittest.TestCase):
     def tearDown(self) -> None:
         formula_conversion.clear_conversion_cache()
@@ -273,48 +277,32 @@ class FormulaConversionTests(unittest.TestCase):
         raw_mathml = (
             '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
         )
-        original_command = formula_conversion._resolve_mathml_to_latex_command
-        original_worker_command = (
-            formula_conversion._resolve_mathml_to_latex_worker_command
-        )
-        original_worker_for = formula_conversion._mathml_worker_for
-        original_run_command = formula_conversion._run_command
 
         class FakeWorker:
             def convert(self, _raw_mathml, *, timeout_seconds):
                 return "x"
 
-        try:
-            formula_conversion._resolve_mathml_to_latex_command = lambda _env: (
-                "node",
-                "/tmp/cli.mjs",
-                None,
-                None,
-            )
-            formula_conversion._resolve_mathml_to_latex_worker_command = lambda _env: (
-                "node",
-                "/tmp/worker.mjs",
-                None,
-                None,
-            )
-            formula_conversion._mathml_worker_for = lambda **_kwargs: FakeWorker()
-            formula_conversion._run_command = lambda *args, **kwargs: (
-                _ for _ in ()
-            ).throw(AssertionError("CLI fallback should not run"))
-
+        with (
+            mock.patch.object(
+                formula_conversion,
+                "_resolve_mathml_to_latex_command",
+                _fake_mathml_command,
+            ),
+            mock.patch.object(
+                formula_conversion, "_mathml_worker_for", return_value=FakeWorker()
+            ),
+            mock.patch.object(
+                formula_conversion,
+                "_run_command",
+                side_effect=AssertionError("CLI fallback should not run"),
+            ) as cli,
+        ):
             result = formula_conversion.convert_with_mathml_to_latex(
                 raw_mathml,
                 display_mode=False,
                 env={},
             )
-        finally:
-            formula_conversion._resolve_mathml_to_latex_command = original_command
-            formula_conversion._resolve_mathml_to_latex_worker_command = (
-                original_worker_command
-            )
-            formula_conversion._mathml_worker_for = original_worker_for
-            formula_conversion._run_command = original_run_command
-
+        cli.assert_not_called()
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.latex, "x")
 
@@ -322,48 +310,32 @@ class FormulaConversionTests(unittest.TestCase):
         raw_mathml = (
             '<math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math>'
         )
-        original_command = formula_conversion._resolve_mathml_to_latex_command
-        original_worker_command = (
-            formula_conversion._resolve_mathml_to_latex_worker_command
-        )
-        original_worker_for = formula_conversion._mathml_worker_for
-        original_run_command = formula_conversion._run_command
 
         class FailingWorker:
             def convert(self, _raw_mathml, *, timeout_seconds):
                 raise RuntimeError("worker crashed")
 
-        try:
-            formula_conversion._resolve_mathml_to_latex_command = lambda _env: (
-                "node",
-                "/tmp/cli.mjs",
-                None,
-                None,
-            )
-            formula_conversion._resolve_mathml_to_latex_worker_command = lambda _env: (
-                "node",
-                "/tmp/worker.mjs",
-                None,
-                None,
-            )
-            formula_conversion._mathml_worker_for = lambda **_kwargs: FailingWorker()
-            formula_conversion._run_command = lambda *args, **kwargs: (
-                subprocess.CompletedProcess(args[0], 0, "x", "")
-            )
-
+        with (
+            mock.patch.object(
+                formula_conversion,
+                "_resolve_mathml_to_latex_command",
+                _fake_mathml_command,
+            ),
+            mock.patch.object(
+                formula_conversion, "_mathml_worker_for", return_value=FailingWorker()
+            ),
+            mock.patch.object(
+                formula_conversion,
+                "_run_command",
+                return_value=subprocess.CompletedProcess([], 0, "x", ""),
+            ) as cli,
+        ):
             result = formula_conversion.convert_with_mathml_to_latex(
                 raw_mathml,
                 display_mode=False,
                 env={},
             )
-        finally:
-            formula_conversion._resolve_mathml_to_latex_command = original_command
-            formula_conversion._resolve_mathml_to_latex_worker_command = (
-                original_worker_command
-            )
-            formula_conversion._mathml_worker_for = original_worker_for
-            formula_conversion._run_command = original_run_command
-
+        cli.assert_called_once()
         self.assertEqual(result.status, "ok")
         self.assertEqual(result.latex, "x")
 

@@ -90,15 +90,15 @@ def test_mutating_refiner_keeps_order_and_gets_uncached_callbacks(monkeypatch):
     articles = soup.select("article")
     order = []
 
-    def refine(node, *, score_container, container_completeness_score, **_):
+    def refine(node, score_key):
         order.append(node)
-        before = score_container(node), container_completeness_score(node)
+        before = score_key(node)
         node.append(soup.new_tag("h1"))
         node.h1.string = "Added title"
-        after = score_container(node), container_completeness_score(node)
-        assert after[0] > before[0]
-        if before[1] < 40:
-            assert after[1] == before[1] + 40
+        after = score_key(node)
+        assert after[1] > before[1]
+        if before[0] < 40:
+            assert after[0] == before[0] + 40
         return node
 
     monkeypatch.setattr(

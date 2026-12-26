@@ -6,7 +6,7 @@ import os
 import re
 import urllib.parse
 import xml.etree.ElementTree as ET
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from copy import deepcopy
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -19,7 +19,11 @@ from ..extraction.markdown_render.tables import (
     render_structured_table_block,
     render_table_block,
 )
-from ..extraction.table_grid import TableConversionStatus
+from ..extraction.table_grid import (
+    NormalizedTable,
+    TableConversionStatus,
+    normalize_table,
+)
 from ..extraction.xml_nodes import (
     child_text,
     first_child,
@@ -27,6 +31,7 @@ from ..extraction.xml_nodes import (
     normalize_compact_text,
     xml_local_name,
 )
+from ..extraction.xml_tables import ParsedXmlTable, parse_xml_table_groups
 from ..markdown.math import protect_markdown_math, restore_markdown_math
 from ..utils import normalize_text
 
@@ -54,6 +59,7 @@ __all__ = [
     "normalize_lines",
     "normalize_table_cell_text",
     "normalize_text",
+    "parse_table_groups",
     "path_relative_to",
     "render_figure_block",
     "render_image_table_block",
@@ -62,6 +68,7 @@ __all__ = [
     "render_structured_table_block",
     "render_table_block",
     "split_xml_inline_blocks",
+    "structured_table_fields",
     "table_conversion_note",
     "xml_conversion_diagnostics",
     "xml_local_name",
@@ -408,6 +415,66 @@ def fallback_table_heading(raw_value: str | None) -> str:
     if match:
         return f"Table {match.group(1)}"
     return normalized
+
+
+def parse_table_groups(table: ET.Element) -> tuple[ParsedXmlTable, ...]:
+    return parse_xml_table_groups(
+        table,
+        render_cell_text=lambda cell: normalize_table_cell_text(
+            render_inline_text(cell)
+        ),
+    )
+
+
+def _table_group_fields(group: NormalizedTable) -> dict[str, Any]:
+    fallback = group.status in {
+        TableConversionStatus.FALLBACK,
+        TableConversionStatus.SEMANTIC_LOSS,
+    }
+    fields: dict[str, Any] = {
+        "table_render_kind": "structured_list" if fallback else "structured",
+        "headers": list(group.headers),
+        "rows": [list(row) for row in group.rows],
+    }
+    if group.prefix_rows:
+        fields["_table_prefix_rows"] = list(group.prefix_rows)
+    return fields
+
+
+def structured_table_fields(parsed_groups: Iterable[ParsedXmlTable]) -> dict[str, Any]:
+    groups = []
+    notes: list[str] = []
+    degraded = 0
+    for parsed in parsed_groups:
+        group = normalize_table(
+            parsed.rows,
+            declared_width=parsed.declared_width,
+            header_row_indices=tuple(
+                i for i, row in enumerate(parsed.rows) if row.role == "header"
+            ),
+            reasons=parsed.reasons,
+        )
+        if not group.rows and not any(group.headers):
+            continue
+        groups.append(_table_group_fields(group))
+        if group.layout_degraded:
+            degraded += 1
+            note = table_conversion_note(group.status)
+            if note and note not in notes:
+                notes.append(note)
+    if not groups:
+        return {}
+    fields = groups[0].copy()
+    if len(groups) > 1:
+        fields.pop("_table_prefix_rows", None)
+        fields.update(table_render_kind="grouped", _table_groups=groups)
+    fields["_table_fallback_count"] = sum(
+        g["table_render_kind"] == "structured_list" for g in groups
+    )
+    fields["_table_layout_degraded_count"] = degraded
+    if notes:
+        fields.update(lossy_message=notes[0], conversion_notes=notes)
+    return fields
 
 
 def table_conversion_note(status: TableConversionStatus) -> str | None:

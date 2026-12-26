@@ -782,3 +782,29 @@ def test_browser_preflight_reports_missing_builtin_target() -> None:
     assert result.provider == "wiley"
     assert result.reason_code == "error"
     assert "No built-in browser preflight URL" in (result.message or "")
+
+
+@pytest.mark.parametrize(
+    "build", [browser_preflight._ready_result, browser_preflight._failure_result]
+)
+def test_result_redacts_same_url_once_and_keeps_existing_diagnostics(build):
+    url = "https://example.org/article?token=secret"
+    with mock.patch.object(
+        browser_preflight,
+        "diagnostic_url_payload",
+        wraps=browser_preflight.diagnostic_url_payload,
+    ) as summarize:
+        result = build(
+            "wiley",
+            target_url=url,
+            final_url=url,
+            title=None,
+            profile_dir=None,
+            diagnostics={"target_url": "existing"},
+        )
+    summarize.assert_called_once_with(url)
+    assert result.diagnostics["target_url"] == "existing"
+    assert (
+        result.target_url == result.final_url == result.diagnostics["final_url"]["url"]
+    )
+    assert "secret" not in result.target_url
