@@ -157,18 +157,15 @@ def _apply_provider_render_policy(
     source: SourceKind,
     doi: str | None,
 ) -> str:
+    if not assets or "![" not in markdown_text:
+        return markdown_text
+
     from ..provider_catalog import provider_render_policy_for_source
 
     policy = provider_render_policy_for_source(source)
-    rewrite = policy.rewrite_asset_links if policy is not None else None
-    markdown_text = (
-        rewrite(markdown_text, assets, doi)
-        if rewrite is not None
-        else rewrite_markdown_asset_links(markdown_text, assets)
-    )
-    if policy is not None and policy.mark_inline_assets is not None:
-        policy.mark_inline_assets(markdown_text, assets, source)
-    return markdown_text
+    if policy is not None and policy.rewrite_asset_links is not None:
+        return policy.rewrite_asset_links(markdown_text, assets, doi)
+    return rewrite_markdown_asset_links(markdown_text, assets)
 
 
 def _plain_metadata_abstract(value: Any) -> str:

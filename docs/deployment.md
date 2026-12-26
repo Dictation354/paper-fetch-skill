@@ -439,7 +439,7 @@ Codex 用户级 skill 安装到 `~/.agents/skills/paper-fetch-skill`，项目级
 
 源码安装或升级后可运行 `./scripts/install-codex-skill.sh --check` 检查 Codex user scope，或加 `--project --check` 检查仓库 `.agents/skills/paper-fetch-skill`。该模式严格只读，不安装包、不复制/建目录、不写配置/日志；`0` 表示精确同步，`1` 表示缺失或漂移，`2` 表示参数用法冲突。离线安装器会在复制前后及三个宿主目标上 fail closed 验证 Skill，完成后重启 Codex、Claude Code 和 Antigravity 使宿主重新扫描已验证的 skill。
 
-排查本地配置使用 `doctor` / `provider_status`；检查站点访问使用 CLI `browser-preflight`；需要登录或人工验证时运行 `paper-fetch auth <provider>`。live 步骤会访问网络，并复用[原生 profile](browser-backends.md)，与 auth、fetch 共用持久目录。preflight 入口共用 HTML 核心，均在实际启动前自动准备 managed runtime，不运行 PDF fallback 或自动 auth。静态 `ready` 只表示本地能力可用；站点访问由实际请求验收。
+运行 `paper-fetch doctor` 排查本地配置，运行 `paper-fetch browser-preflight` 检查站点访问。需要登录或人工验证时运行 `paper-fetch auth <provider>`。live 步骤会访问网络，并复用[原生 profile](browser-backends.md)，与 auth、fetch 共用持久目录。preflight 入口共用 HTML 核心，均在实际启动前自动准备 managed runtime，不运行 PDF fallback 或自动 auth。静态 `ready` 只表示本地能力可用。站点访问由实际请求验收。
 
 ### CI / GitHub Actions
 

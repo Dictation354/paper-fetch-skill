@@ -147,6 +147,24 @@ def test_single_provider_status_only_constructs_selected_client(
     assert [item["provider"] for item in payload["providers"]] == ["wiley"]
 
 
+def test_missing_configuration_points_to_provider_doctor_command(
+    tmp_path: Path,
+) -> None:
+    client = mock.Mock()
+    client.probe_status.return_value = ProviderStatusResult(
+        provider="elsevier",
+        status="not_configured",
+        available=False,
+        official_provider=True,
+        missing_env=["ELSEVIER_API_KEY"],
+    )
+    report = _payload(tmp_path, provider="elsevier", clients={"elsevier": client})
+    assert (
+        "paper-fetch doctor --provider elsevier"
+        in report["providers"][0]["suggested_action"]
+    )
+
+
 def test_browser_group_is_catalog_derived_and_filtered(tmp_path: Path) -> None:
     payload = _payload(tmp_path, group="browser", detail="compact")
 

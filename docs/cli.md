@@ -59,6 +59,8 @@ paper-fetch fetch --query "$doi" --format json --output article.json > receipt.j
 
 回执独立契约为 `paper-fetch/receipt`、`schema_version=2`，顶层保留便捷字段 index/query、identity/doi、status、target_satisfied、error、acceptance（七分面状态、has_fulltext/has_abstract、token_estimate 与 asset_summary）、content_kind、source/acquisition、body_path、section_index_path、manifest_path、diagnostic_paths、image_index_path、output_paths、truncated/truncation_reason 及 fallback_codes/warning_codes/failure_codes。请求资产时，`asset_summary` 包含 `requested`、`profile`、`discovered`、`local`、`full_size`、`accepted_preview`（合格预览）、`fallback_preview`（降级预览）、`failed`、`not_archived` 和 `issue_codes`。路径均为绝对路径。
 
+当主输出和 `--save-markdown` 指向同一份 Markdown 时，回执的 `output_paths` 只列一次该路径。manifest 保留 `primary_markdown` 和 `saved_markdown` 两项，供续跑校验。
+
 只有本次 Markdown 因 `--max-tokens` 省略内容时，回执才标记 `truncated=true` 和 `truncation_reason=max_tokens`。对应 manifest 记录截断警告，`lookup` 和全文复用会跳过这条记录。旧归档沿用写入时的标记，不追溯判断是否截断。
 
 Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保存到 `body.md` 同目录的 `eletters.md`。文件写入成功时，回执包含 `eletters_path`，manifest 记录 `eletters` 产物。没有可提取的来信时不生成空文件。来信不进入正文、章节索引或附件统计，不影响全文验收。写入失败时可查看 `diagnostics.json` 中的 `diagnostics.eletters_error`。
@@ -188,7 +190,7 @@ AMS 用 `fetch-assets --query` 时通过元数据定位官方 HTTPS 页面，在
 
 使用 `--manifest PATH --compact` 时，若成功项有 `body_positions`，其回执还提供 `kind` 和去重、升序的 `lines`。紧凑模式每次调用原子保存一份独立的脱敏明细，保留完整 `body_positions`、图注和逐项诊断。`details_path` 为明细的绝对路径，跟随 `--output-dir` 或本次保留的临时目录。明细写入失败时，`details_path` 为 `null`，stderr 给出简短提示，回执仍包含实际文件路径和下载结果。
 
-全部成功退出 0，部分成功或失败退出 1，参数错误退出 2。参数错误由命令行解析器报告。
+全部成功退出 0，部分成功或失败退出 1，参数错误退出 2。按 `--kind`、`--asset-id` 或 `--asset-url` 选择时，未命中的选择器会返回 `asset_not_found`。如果没有任何匹配项，整体状态为 `error`。
 
 ## 独立补充材料任务
 

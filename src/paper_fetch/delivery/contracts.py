@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cached_property
 from pathlib import Path
 from typing import Literal
 
@@ -51,7 +52,7 @@ class FetchOutputPlan:
     overwrite: bool = False
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class FetchExecutionOptions:
     """Resolved shared execution options for single and batch fetch commands."""
 
@@ -69,7 +70,8 @@ class FetchExecutionOptions:
     reuse_manifest: Path | None = None
     reuse_existing: bool = False
 
-    def fetch_strategy(self) -> FetchStrategy:
+    @cached_property
+    def strategy(self) -> FetchStrategy:
         return FetchStrategy(
             allow_metadata_only_fallback=True,
             asset_profile=self.asset_profile,
@@ -77,7 +79,8 @@ class FetchExecutionOptions:
             require_full_size_body_assets=self.require_full_size_body_assets,
         )
 
-    def render_options(self) -> RenderOptions:
+    @cached_property
+    def render(self) -> RenderOptions:
         return RenderOptions(
             include_refs=self.include_refs,
             asset_profile=self.asset_profile,

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import unittest
+from unittest.mock import patch
 
 from scripts import validate_macos_adaptation as validator
 
@@ -34,6 +35,19 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             "evidence.native.browser_lifecycle_workers",
             "\n".join(validator.validate_contract(contract)),
         )
+
+    def test_native_python_version_comes_from_setup_step(self) -> None:
+        workflow = validator._workflow("verify.yml", repo_root=validator.REPO_ROOT)
+        steps = workflow["jobs"]["macos-native"]["steps"]
+        setup = next(
+            s for s in steps if s.get("uses") == "./.github/actions/setup-python-deps"
+        )
+        setup["with"]["python-version"] = "3.11"
+        with patch.object(validator, "_workflow", return_value=workflow):
+            self.assertIn(
+                "evidence.native.python_version must match verify workflow",
+                validator.validate_repository(),
+            )
 
     def test_native_evidence_workflow_path_drift_is_rejected(self) -> None:
         contract = validator.load_contract()

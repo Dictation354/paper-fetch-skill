@@ -25,6 +25,8 @@ from paper_fetch.cli import commands, fetch_runner
 from paper_fetch.cli.progress import FetchProgress
 from paper_fetch.delivery import contracts
 from paper_fetch.delivery import manifest_io as delivery_io
+from paper_fetch.delivery.batch_resume import verify_record_outputs
+from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.manifest import (
     MANIFEST_RECORD_SCHEMA_VERSION,
     ManifestBuilderDependencies,
@@ -260,6 +262,44 @@ def test_single_manifest_hashes_primary_and_saved_markdown_outputs(
         assert artifact.size == len(body)
         assert artifact.sha256 == hashlib.sha256(body).hexdigest()
         assert artifact.verification_status == "verified"
+
+
+@pytest.mark.parametrize("explicit_relative_path", [False, True])
+def test_primary_and_saved_markdown_share_one_file_snapshot(
+    tmp_path, monkeypatch, capsys, explicit_relative_path
+):
+    deps = ManifestBuilderDependencies()
+    digest = mock.Mock(wraps=deps.sha256)
+    observed = replace(deps, sha256=digest)
+    monkeypatch.setattr(
+        fetch_runner,
+        "DEFAULT_MANIFEST_BUILDER_DEPENDENCIES",
+        observed,
+    )
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: _envelope())
+    monkeypatch.chdir(tmp_path)
+    args = ["fetch", "10.1000/acceptance", "--output-dir", ".", "--save-markdown"]
+    if explicit_relative_path:
+        args.extend(["--output", "unknown_unknown_Acceptance_Article.md"])
+    assert cli.main(args) == 0
+    receipt = json.loads(capsys.readouterr().out)
+    record = parse_manifest_record(
+        json.loads(Path(receipt["manifest_path"]).read_text("utf-8"))
+    )
+    primary, saved = record.output_artifacts[:2]
+    assert (primary.kind, saved.kind) == ("primary_markdown", "saved_markdown")
+    assert primary.path == saved.path
+    assert receipt["output_paths"] == [primary.path]
+    path = Path(primary.path)
+    assert primary.sha256 == saved.sha256 == deps.sha256(path)
+    assert digest.call_args_list.count(mock.call(path)) == 1
+
+    parameters = record.request.parameters
+    assert verify_record_outputs(tmp_path, record, parameters, observed) is record
+    assert digest.call_args_list.count(mock.call(path)) == 2
+    path.write_bytes(b"x" * primary.size)
+    assert verify_record_outputs(tmp_path, record, parameters, observed) is None
 
 
 def test_single_default_writes_an_independent_manifest(tmp_path: Path) -> None:
@@ -860,6 +900,39 @@ def test_batch_generic_exception_is_failed_and_does_not_drop_later_input(
     assert records[0].record_status == ManifestRecordStatus.FAILED
     assert records[0].error is not None
     assert records[0].error.reason == "worker exploded"
+
+
+@pytest.mark.parametrize("target", ["paper", "supplementary"])
+@pytest.mark.parametrize(
+    ("code", "retryable", "calls"),
+    [("no_result", None, 1), ("error", False, 1), ("error", True, 2)],
+)
+def test_batch_reuses_only_definitive_resolution_failures(
+    tmp_path, monkeypatch, target, code, retryable, calls
+):
+    results = tmp_path / "results.jsonl"
+    command = _batch_command(
+        ["Unresolved article title"],
+        batch_results=str(results),
+        options=replace(_options(), target=target),
+    )
+    failure = ProviderFailure(
+        code,
+        "Title lookup failed",
+        diagnostics=FailureDiagnostics(stage="identity", retryable=retryable),
+        trace=[trace_event("resolve", "resolver", "fail")],
+    )
+    resolve = mock.Mock(side_effect=failure)
+    monkeypatch.setattr(resolution, "resolve_paper", resolve)
+    assert (
+        fetch_runner.run_batch_fetch(command, output_dir=tmp_path, runtime_env={}) == 1
+    )
+    assert resolve.call_count == calls
+    record = parse_manifest_record(json.loads(results.read_text("utf-8")))
+    assert record.error.status == code
+    assert record.error.stage == "identity"
+    assert record.error.retryable is retryable
+    assert [event.stage for event in record.trace] == ["resolve"]
 
 
 def test_batch_resolution_and_queue_time_do_not_consume_fetch_deadline(

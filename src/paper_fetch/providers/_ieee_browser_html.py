@@ -15,12 +15,6 @@ from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
-from ._ieee_browser_payload import (
-    IeeeAssetExtractor,
-    IeeeBrowserPayloadRequest,
-    IeeeBrowserPayloadSource,
-    build_ieee_browser_payload,
-)
 from ._ieee_browser_readiness import (
     _BrowserFailureContext,
     _capture_rest_html,
@@ -33,6 +27,8 @@ from ._ieee_browser_readiness import (
     _RestHtmlSelection,
     _unready_browser_failure,
 )
+from ._ieee_html_payload import IeeeAssetExtractor, build_ieee_html_payload
+from ._payloads import provider_failure_diagnostics
 from .base import ProviderFailure, RawFulltextPayload
 from .browser_runtime.context import browser_context
 from .browser_runtime.navigation import navigate_page
@@ -104,17 +100,6 @@ def fetch_ieee_browser_html_payload(
     extraction_assets: IeeeAssetExtractor,
 ) -> RawFulltextPayload:
     PlaywrightTimeoutError = _playwright_timeout_error()
-    payload_request = IeeeBrowserPayloadRequest(
-        provider_name=provider_name,
-        landing_attempt=landing_attempt,
-        document_url=document_url,
-        rest_url=rest_url,
-        direct_html_failure=direct_html_failure,
-        context=context,
-        runtime_config=runtime_config,
-        extraction_assets=extraction_assets,
-    )
-
     article_number = landing_attempt.article_number
     browser_session_scope = None
     active_browser_context = None
@@ -327,38 +312,43 @@ def fetch_ieee_browser_html_payload(
                 fetcher=f"{runtime_config.backend}_ieee_html",
             ),
         )
-        payload = build_ieee_browser_payload(
-            payload_request,
-            IeeeBrowserPayloadSource(
-                html_text=html_text,
-                source_url=source_url,
-                requested_url=(
-                    rest_url if payload_source == "rest_response" else document_url
+        payload = build_ieee_html_payload(
+            provider_name=provider_name,
+            landing_attempt=landing_attempt,
+            context=context,
+            extraction_assets=extraction_assets,
+            html_text=html_text,
+            source_url=source_url,
+            requested_url=(
+                rest_url if payload_source == "rest_response" else document_url
+            ),
+            response_status=response_status,
+            response_headers=response_headers,
+            browser_context_seed=browser_context_seed,
+            browser_diagnostics={
+                "document_url": redact_url_for_diagnostics(document_url),
+                "rest_url": redact_url_for_diagnostics(rest_url),
+                "response_status": response_status,
+                "direct_html_failure": provider_failure_diagnostics(
+                    direct_html_failure
                 ),
-                response_status=response_status,
-                response_headers=response_headers,
-                browser_context_seed=browser_context_seed,
-                browser_diagnostics={
-                    "fetcher": f"{runtime_config.backend}_ieee_html",
-                    "backend": runtime_config.backend,
-                    "payload_source": payload_source,
-                    "final_url": redact_url_for_diagnostics(browser_final_url),
-                    "navigation_status": navigation_status,
-                    "rest_response_count": rest_selection.response_count,
-                    "invalid_rest_response_count": (
-                        rest_selection.invalid_response_count
-                    ),
-                    "timeout_budget_ms": runtime_config.timeout_ms,
-                    "elapsed_ms": round((time.monotonic() - request_started) * 1000, 3),
-                    "remaining_ms": max(
-                        0,
-                        _remaining_timeout_ms(context, runtime_config.timeout_ms),
-                    ),
-                },
-                reason=(
-                    "Downloaded full text from the IEEE Xplore "
-                    f"{runtime_config.backend} HTML fallback route."
+                "fetcher": f"{runtime_config.backend}_ieee_html",
+                "backend": runtime_config.backend,
+                "payload_source": payload_source,
+                "final_url": redact_url_for_diagnostics(browser_final_url),
+                "navigation_status": navigation_status,
+                "rest_response_count": rest_selection.response_count,
+                "invalid_rest_response_count": rest_selection.invalid_response_count,
+                "timeout_budget_ms": runtime_config.timeout_ms,
+                "elapsed_ms": round((time.monotonic() - request_started) * 1000, 3),
+                "remaining_ms": max(
+                    0,
+                    _remaining_timeout_ms(context, runtime_config.timeout_ms),
                 ),
+            },
+            reason=(
+                "Downloaded full text from the IEEE Xplore "
+                f"{runtime_config.backend} HTML fallback route."
             ),
         )
         if has_article_dom and context.asset_profile in {"body", "all"}:

@@ -32,6 +32,9 @@ PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
 `_scenarios` 最小场景，并使用转换 mock。具体拦截入口见
 [layer_policy.py](support/layer_policy.py)。
 
+验证分层和证据规则的集成测试会启动独立的 pytest 子会话。同一配置下的用例共享子会话，
+逐项核对 JUnit 结果。子会话最多使用两个 worker，外层仍按项目默认配置并行运行。
+
 原生 macOS Chromium 生命周期门禁设置 `PYTEST_XDIST_AUTO_NUM_WORKERS=1`，单个用例仍可并发启动多个浏览器进程。测试复用预置的 Patchright 缓存，出版社 profile 在隔离目录中。
 
 ## 证据台账

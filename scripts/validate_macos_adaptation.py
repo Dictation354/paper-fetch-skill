@@ -218,15 +218,13 @@ def validate_contract(
         errors.append(
             "evidence.native.browser_lifecycle_workers must match verify workflow"
         )
-    native_text = (repo_root / ".github" / "workflows" / "verify.yml").read_text(
-        encoding="utf-8"
-    )
-    native_job_text = native_text.split("\n  macos-native:", 1)[-1]
-    native_job_text = re.split(r"\n  [A-Za-z0-9_-]+:", native_job_text, maxsplit=1)[0]
-    if (
-        f'python-version: "{native_contract.get("python_version")}"'
-        not in native_job_text
-    ):
+    native_versions = [
+        step.get("with", {}).get("python-version")
+        for step in native.get("steps", [])
+        if step.get("uses") == "./.github/actions/setup-python-deps"
+    ]
+    expected_version = native_contract.get("python_version")
+    if not expected_version or native_versions != [expected_version]:
         errors.append("evidence.native.python_version must match verify workflow")
     release_workflow = native_contract.get("release_matrix_workflow")
     if (

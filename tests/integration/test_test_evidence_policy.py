@@ -1,20 +1,18 @@
 """Child pytest probes demonstrate that evidence policy fails closed."""
 
 import json
-import os
-import subprocess
-import sys
 
 import pytest
 
 from tests.fixture_catalog import fixture_catalog
 from tests.golden_criteria import golden_criteria_manifest
 from tests.paths import REPO_ROOT
+from tests.support.pytest_probe import assert_probe_cases, run_pytest_probe
+
+CONTENT = {"kind": "content", "scope": "original paragraph", "primary": ["source"]}
 
 
-def _probe(
-    tmp_path, source, entry, *, overrides=None, flags=(), conftest="", integrity=False
-):
+def _probe(tmp_path, source, *, overrides=None, conftest="", integrity=False):
     root = tmp_path / "probe"
     tests = root / "tests"
     layer = tests / "golden"
@@ -36,33 +34,20 @@ def pytest_sessionstart(session):
         "version": 2,
         "modules": {
             "tests/golden/test_probe.py": {
-                "default": entry,
+                "default": CONTENT,
                 "overrides": overrides or {},
             }
         },
     }
     path = tests / "test-evidence.json"
     path.write_text(json.dumps(ledger))
-    env = dict(
-        os.environ, PYTHONPATH=os.pathsep.join([str(REPO_ROOT), str(REPO_ROOT / "src")])
-    )
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "-c",
-            str(REPO_ROOT / "pyproject.toml"),
-            str(layer),
-            "--test-evidence-manifest",
-            str(path),
-            "-q",
-            *flags,
-        ],
-        cwd=root,
-        env=env,
-        capture_output=True,
-        text=True,
+    result = run_pytest_probe(
+        root,
+        layer,
+        "--test-evidence-manifest",
+        str(path),
+        "--junitxml",
+        str(tmp_path / "report.xml"),
         timeout=90,
     )
     return result.returncode, result.stdout + result.stderr
@@ -76,67 +61,94 @@ def _source_path(origin):
     )
 
 
-CONTENT = {"kind": "content", "scope": "original paragraph", "primary": ["source"]}
-
-
-@pytest.mark.parametrize(
-    "case",
-    ["synthetic", "contract_scenario", "missing", "no_input"],
-)
-def test_invalid_evidence_fails_in_child_pytest(tmp_path, case):
-    path = (
-        _source_path(case)
-        if case in {"synthetic", "contract_scenario"}
-        else REPO_ROOT / "tests/fixtures/unregistered.html"
+def _reviewed_entry(test_name):
+    return dict(
+        CONTENT,
+        template_gap="Historical source gap",
+        template_review={
+            "status": "covered",
+            "scope": "Same captured paragraph",
+            "evidence_tests": [f"tests/golden/test_probe.py::{test_name}"],
+            "remaining": [],
+        },
     )
-    source = f"from pathlib import Path\ndef test_probe():\n    Path({str(path)!r}).read_text()\n"
-    if case == "no_input":
-        source = 'def test_probe(): assert "fabricated"\n'
-    if case == "missing":
-        # Opening an absent, undeclared input still records the attempted read.
-        source = f"from pathlib import Path\ndef test_probe():\n    try: Path({str(path)!r}).read_text()\n    except FileNotFoundError: pass\n"
-    status, output = _probe(tmp_path, source, CONTENT)
-    assert status != 0, output
-    assert any(
-        token in output
-        for token in (
-            "content primary evidence",
-            "unclassified or stale",
-            "unregistered fixture input",
-            "did not read",
-        )
-    ), output
 
 
-@pytest.mark.parametrize(
-    "input_kind", ["synthetic_source", "synthetic_asset", "inline_asset"]
-)
-def test_real_html_does_not_promote_synthetic_primary_asset(tmp_path, input_kind):
+def test_evidence_rules_apply_independently_in_child_pytest(tmp_path):
     real = _source_path("real_replay")
     fake = _source_path("synthetic")
-    if input_kind == "synthetic_source":
-        statement = f"Path({str(fake)!r}).read_text()"
-        entry = CONTENT
-        message = "synthetic"
-    elif input_kind == "synthetic_asset":
-        fake = next(
-            r.absolute_path
-            for r in fixture_catalog().values()
-            if r.origin_kind == "synthetic" and r.absolute_path.suffix == ".png"
-        )
-        statement = f"Path({str(fake)!r}).read_bytes()"
-        entry = dict(CONTENT, primary=["source", "asset"])
-        message = "synthetic"
-    else:
-        statement = "image = b'placeholder image'; assert image"
-        entry = dict(CONTENT, primary=["source", "asset"])
-        message = "primary evidence: asset"
+    scenario = _source_path("contract_scenario")
+    missing = REPO_ROOT / "tests/fixtures/unregistered.html"
+    image = next(
+        r.absolute_path
+        for r in fixture_catalog().values()
+        if r.origin_kind == "synthetic" and r.absolute_path.suffix == ".png"
+    )
+    source = f"""
+from pathlib import Path
+
+def test_synthetic():
+    Path({str(fake)!r}).read_text()
+
+def test_contract_scenario():
+    Path({str(scenario)!r}).read_text()
+
+def test_missing():
+    try:
+        Path({str(missing)!r}).read_text()
+    except FileNotFoundError:
+        pass
+
+def test_no_input():
+    assert "fabricated"
+
+def test_mixed_sources():
+    Path({str(real)!r}).read_text()
+    Path({str(fake)!r}).read_text()
+
+def test_synthetic_asset():
+    Path({str(real)!r}).read_text()
+    Path({str(image)!r}).read_bytes()
+
+def test_inline_asset():
+    Path({str(real)!r}).read_text()
+    assert b"placeholder image"
+
+def test_reviewed_synthetic():
+    assert Path({str(fake)!r}).read_text()
+
+def test_reviewed_real():
+    assert Path({str(real)!r}).read_text()
+
+def test_new():
+    assert Path({str(real)!r}).read_text()
+"""
+    with_asset = dict(CONTENT, primary=["source", "asset"])
     status, output = _probe(
         tmp_path,
-        f"from pathlib import Path\ndef test_probe():\n    Path({str(real)!r}).read_text()\n    {statement}\n",
-        entry,
+        source,
+        overrides={
+            "test_synthetic_asset": with_asset,
+            "test_inline_asset": with_asset,
+            "test_reviewed_synthetic": _reviewed_entry("test_reviewed_synthetic"),
+            "test_reviewed_real": _reviewed_entry("test_reviewed_real"),
+        },
+        integrity=True,
     )
-    assert status == 1 and message in output, output
+    assert status == 1, output
+    expected = {
+        "test_synthetic": "content primary evidence is synthetic",
+        "test_contract_scenario": "content primary evidence is contract_scenario",
+        "test_missing": "unregistered fixture input",
+        "test_no_input": "did not read its declared primary evidence: source",
+        "test_mixed_sources": "content primary evidence is synthetic",
+        "test_synthetic_asset": "content primary evidence is synthetic",
+        "test_inline_asset": "did not read its declared primary evidence: asset",
+        "test_reviewed_synthetic": "content primary evidence is synthetic",
+        "test_reviewed_real": None,
+        "test_new": None,
+    }
+    assert_probe_cases(tmp_path / "report.xml", expected)
 
 
 @pytest.mark.parametrize("origin", ["real_replay", "synthetic"])
@@ -166,9 +178,12 @@ def setup(tmp_path_factory):
 def test_probe(value):
     assert replay.build_article_from_fixture(GoldenCorpusFixture('probe', {{'sample_id':'probe'}}))
 """
-    status, output = _probe(tmp_path, source, CONTENT)
+    status, output = _probe(tmp_path, source)
     assert status == (0 if origin == "real_replay" else 1), output
-    assert ("48 passed" if origin == "real_replay" else "synthetic") in output
+    error = None if origin == "real_replay" else "content primary evidence is synthetic"
+    assert_probe_cases(
+        tmp_path / "report.xml", {f"test_probe[{i}]": error for i in range(48)}
+    )
 
 
 def test_module_loading_and_shared_fixture_cache_keep_evidence(tmp_path):
@@ -193,7 +208,7 @@ def checked_records():
 
 catalog._iter_manifest_records = checked_records
 """
-    status, output = _probe(tmp_path, source, CONTENT, conftest=conftest)
+    status, output = _probe(tmp_path, source, conftest=conftest)
     assert status == 0, output
     assert (tmp_path / "probe/catalog-validated").is_file()
 
@@ -240,9 +255,7 @@ import tests.fixture_catalog as catalog
 catalog.golden_criteria_manifest = lambda: json.loads(Path({str(custom)!r}).read_text())
 catalog.CATALOG.clear()
 """
-    status, output = _probe(
-        tmp_path, "def test_probe(): pass\n", CONTENT, conftest=conftest
-    )
+    status, output = _probe(tmp_path, "def test_probe(): pass\n", conftest=conftest)
     assert status != 0 and message in output, output
 
 
@@ -254,20 +267,13 @@ catalog.CATALOG.clear()
         "stale",
         "mechanism_target",
         "empty_partial",
-        "synthetic",
-        "real",
     ],
 )
 def test_template_gap_review_cannot_invent_content_coverage(tmp_path, case):
-    target = "tests/golden/test_probe.py::test_probe"
-    entry = dict(CONTENT, template_gap="Historical source gap")
-    review = {
-        "status": "covered",
-        "scope": "Same captured paragraph",
-        "evidence_tests": [target],
-        "remaining": [],
-    }
-    entry["template_review"] = review
+    from tests.support.test_evidence import validate_ledger
+
+    entry = _reviewed_entry("test_probe")
+    review = entry["template_review"]
     if case == "unreviewed":
         del entry["template_review"]
     elif case == "no_evidence":
@@ -278,44 +284,22 @@ def test_template_gap_review_cannot_invent_content_coverage(tmp_path, case):
         entry.update(kind="mechanism", reason="Injected control")
     elif case == "empty_partial":
         review["status"] = "partial"
-    if case not in {"synthetic", "real"}:
-        from tests.support.test_evidence import validate_ledger
 
-        probe = tmp_path / "tests/golden/test_probe.py"
-        probe.parent.mkdir(parents=True)
-        probe.write_text("def test_probe(): pass\n")
-        ledger = {
-            "version": 2,
-            "modules": {"tests/golden/test_probe.py": {"default": entry}},
-        }
-        with pytest.raises(ValueError, match="template review"):
-            validate_ledger(ledger, tmp_path)
-        return
-
-    path = _source_path("synthetic" if case == "synthetic" else "real_replay")
-    status, output = _probe(
-        tmp_path,
-        f"from pathlib import Path\ndef test_probe():\n    assert Path({str(path)!r}).read_text()\n",
-        entry,
-        integrity=True,
-    )
-    if case == "real":
-        assert status == 0, output
-    else:
-        assert status == 1 and "content primary evidence is synthetic" in output, output
+    probe = tmp_path / "tests/golden/test_probe.py"
+    probe.parent.mkdir(parents=True)
+    probe.write_text("def test_probe(): pass\n")
+    ledger = {
+        "version": 2,
+        "modules": {"tests/golden/test_probe.py": {"default": entry}},
+    }
+    with pytest.raises(ValueError, match="template review"):
+        validate_ledger(ledger, tmp_path)
 
 
 def test_evidence_ledger_integrity():
     from tests.support.test_evidence import LEDGER, validate_ledger
 
     validate_ledger(json.loads(LEDGER.read_text()), REPO_ROOT)
-
-
-def test_new_test_uses_module_default_without_registration(tmp_path):
-    real = _source_path("real_replay")
-    source = f"from pathlib import Path\ndef test_new(): assert Path({str(real)!r}).read_text()\n"
-    status, output = _probe(tmp_path, source, CONTENT)
-    assert status == 0, output
 
 
 @pytest.mark.parametrize("case", ["override", "module", "reference"])

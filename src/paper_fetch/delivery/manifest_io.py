@@ -289,7 +289,7 @@ def _manifest_request_parameters(
     """Return the CLI request semantics covered by the shared fingerprint."""
 
     plan = options.output_plan
-    strategy = options.fetch_strategy()
+    strategy = options.strategy
     return {
         **({"target": options.target} if options.target != "paper" else {}),
         "modes": sorted(compute_output_modes(plan)),
@@ -300,11 +300,7 @@ def _manifest_request_parameters(
             "require_local_body_assets": strategy.require_local_body_assets,
             "require_full_size_body_assets": strategy.require_full_size_body_assets,
         },
-        "render": {
-            "include_refs": options.include_refs,
-            "asset_profile": options.asset_profile,
-            "max_tokens": options.max_tokens,
-        },
+        "render": asdict(options.render),
         "artifact_mode": options.artifact_mode,
         "save_markdown": plan.save_markdown_to_disk,
         "output": plan.output,
@@ -566,7 +562,7 @@ def _validate_single_manifest_target(path: str, result: SingleFetchResult) -> No
 
 
 def acceptance_request(options: FetchExecutionOptions, query: str) -> dict[str, Any]:
-    strategy = options.fetch_strategy()
+    strategy = options.strategy
     return dict(
         expected_doi=expected_doi_from_query(query),
         asset_profile=strategy.asset_profile,

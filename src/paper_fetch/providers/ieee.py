@@ -35,10 +35,6 @@ from ..metadata.types import ProviderMetadata
 from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
-from ..quality.html_availability import (
-    assess_html_fulltext_availability,
-    availability_failure_message,
-)
 from ..quality.html_signals import (
     IEEE_AVAILABILITY_OVERRIDES,
     IEEE_TEXT_MARKER_SIGNAL_SET,
@@ -64,6 +60,7 @@ from . import _ieee_url as ieee_url
 from ._definitions import PROVIDER_DEFINITIONS
 from ._ieee_asset_identity import IEEE_ASSET_RETRY_POLICY
 from ._ieee_asset_recovery import annotate_ieee_preview
+from ._ieee_html_payload import build_ieee_html_payload
 from ._ieee_metadata import _parse_landing_metadata
 from ._ieee_pdf import handle_stamp_pdf
 from ._ieee_routes import landing_route_name
@@ -321,63 +318,18 @@ class IeeeClient(ProviderClient):
             source_url=response_url,
             provider=self.name,
         )
-        extraction = ieee_html._extract_ieee_html(
-            html_text,
-            response_url,
-            metadata=landing_attempt.merged_metadata,
+        return build_ieee_html_payload(
+            provider_name=self.name,
+            landing_attempt=landing_attempt,
             context=context,
-        )
-        diagnostics = assess_html_fulltext_availability(
-            extraction.markdown_text,
-            landing_attempt.merged_metadata,
-            provider="ieee",
+            extraction_assets=self._html_extraction_assets_with_landing_payloads,
             html_text=html_text,
-            structure_html_text=extraction.html_text,
-            title=str(landing_attempt.merged_metadata.get("title") or ""),
-            requested_url=rest_url,
-            final_url=response_url,
-            response_status=int(response.get("status_code") or 0) or None,
-            section_hints=extraction.section_hints,
-            confirmed_body_sections=extraction.body_evidence,
-        )
-        if not diagnostics.accepted:
-            ieee_html.retain_ieee_partial_html(
-                extraction,
-                landing_attempt,
-                response_url,
-                "rest_html",
-                diagnostics.to_dict(),
-            )
-            raise ProviderFailure(NO_RESULT, availability_failure_message(diagnostics))
-        content_type = header_value(
-            response.get("headers"), "content-type", "text/html"
-        )
-        extracted_assets = self._html_extraction_assets_with_landing_payloads(
-            extraction, landing_attempt
-        )
-        return build_provider_payload(
-            provider=self.name,
-            route_kind="html",
-            route_name="rest_html",
             source_url=response_url,
-            content_type=content_type,
-            body=extraction.html_text.encode("utf-8"),
-            markdown_text=extraction.markdown_text,
-            body_sections=extraction.body_sections,
-            merged_metadata=landing_attempt.merged_metadata,
-            diagnostics={
-                "availability_diagnostics": diagnostics.to_dict(),
-                "extraction": {
-                    "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
-                    "marker_counts": extraction.marker_counts,
-                },
-                "landing": dict(landing_attempt.diagnostics),
-            },
-            reason="Downloaded full text from the IEEE Xplore dynamic HTML route.",
-            extracted_assets=extracted_assets,
+            requested_url=rest_url,
+            response_status=int(response.get("status_code") or 0) or None,
+            response_headers=response.get("headers"),
             browser_context_seed=landing_attempt.browser_context_seed,
-            trace_events=[fulltext_event("ieee", "ok", route="html")],
+            reason="Downloaded full text from the IEEE Xplore dynamic HTML route.",
         )
 
     def _fetch_browser_html_payload(

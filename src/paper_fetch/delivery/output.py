@@ -198,7 +198,7 @@ def deliver_output(
             if plan.output_format == "markdown" and _same_output_path(
                 saved_markdown_path, target
             ):
-                output_path = target
+                output_path = saved_markdown_path
             else:
                 output_path = save_formatted_output_copy(
                     envelope,
@@ -211,11 +211,13 @@ def deliver_output(
 
         if not plan.primary_output_to_output_dir:
             explicit_target = Path(plan.output)
-            if not (
+            if (
                 plan.output != "-"
                 and plan.output_format == "markdown"
                 and _same_output_path(saved_markdown_path, explicit_target)
             ):
+                output_path = saved_markdown_path
+            else:
                 markdown_override = (
                     rewrite_markdown_asset_links(
                         envelope.markdown or "",
@@ -237,8 +239,8 @@ def deliver_output(
                     overwrite=plan.overwrite,
                     commit_guard=context.commit_guard,
                 )
-            if plan.output != "-":
-                output_path = explicit_target
+                if plan.output != "-":
+                    output_path = explicit_target
     except FileExistsError as exc:
         conflict = FetchOutputConflict(
             f"{exc}; rerun with --overwrite after reviewing the existing output"

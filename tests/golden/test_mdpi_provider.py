@@ -5,17 +5,28 @@ from urllib.parse import urljoin
 
 import pytest
 
+from paper_fetch.delivery.receipts import save_reading_artifacts
+from paper_fetch.manifest import build_manifest_record
+from paper_fetch.manifest_writer import write_manifest_record
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.markdown import iter_markdown_images
+from paper_fetch.models.schema import RenderOptions
 from paper_fetch.providers import _mdpi_assets, _mdpi_markdown
 from paper_fetch.providers.mdpi import MdpiClient
+from paper_fetch.runtime import RuntimeContext
+from paper_fetch.targeted_assets import context_from_manifest, fetch_selected_assets
 from paper_fetch.tracing import trace_event
+from paper_fetch.version import __version__
+from paper_fetch.workflow.rendering import build_fetch_envelope
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_sample_for_doi
 from tests.support._atypon_browser_workflow_provider_support import (
+    AssetTransport,
     AtyponBrowserWorkflowProviderTestCase,
     _typed_raw_payload,
+    png_header,
 )
+from tests.support._paper_fetch_support import http_response
 from tests.support.canonical_content import (
     mdpi_external_table_sources,
     source_caption_runs,
@@ -92,6 +103,79 @@ def _extract_fixture_markdown(doi: str) -> tuple[str, dict[str, object]]:
         _fixture_source_url(doi),
         metadata=_fixture_metadata(doi),
     )
+
+
+@pytest.mark.parametrize(
+    "doi, historical", [(MDPI_STRUCTURE_DOI, True), (MDPI_FIGURE_DOI, False)]
+)
+def test_mdpi_manifest_indexes_body_figures_before_download(
+    doi, historical, tmp_path, monkeypatch
+):
+    fixture = golden_corpus_fixture_for_doi(doi, historical=historical)
+    # Exclude copies in the separate media gallery in both archived templates.
+    expected = [
+        (
+            "#" + image.find_parent(class_="html-fig-wrap")["id"],
+            urljoin(fixture.source_url, image["data-original"]),
+        )
+        for image in source_soup(fixture).select(
+            ".html-fig-wrap[id]:not([id^=media_]) img[data-original]"
+        )
+    ]
+    raw = _typed_raw_payload(
+        provider="mdpi",
+        source_url=fixture.source_url,
+        content_type="text/html",
+        body=fixture.raw_path.read_bytes(),
+        route="html",
+    )
+    client = MdpiClient(None, {})
+    monkeypatch.setattr(client, "fetch_raw_fulltext", lambda *args, **kwargs: raw)
+    article = client.fetch_result(doi, _fixture_metadata(doi), None).article
+    envelope = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="none"),
+    )
+    record = build_manifest_record(
+        tool_version=__version__,
+        index=1,
+        attempt=1,
+        query=doi,
+        request_parameters={},
+        asset_profile="none",
+        envelope=envelope,
+        output_artifacts=save_reading_artifacts(tmp_path, envelope=envelope),
+    )
+    state = context_from_manifest(
+        write_manifest_record(tmp_path / "manifest.json", record)
+    )
+    assert state.discovery_complete
+    assert [(asset["anchor_key"], asset["url"]) for asset in state.assets] == expected
+    lines = (tmp_path / "body.md").read_text().splitlines()
+    for asset in state.assets:
+        (pos,) = asset["body_positions"]
+        line = lines[pos["line"] - 1][pos["column"] - 1 :]
+        assert next(iter_markdown_images(line)).url == asset["url"]
+
+    second = state.assets[1]
+    target = second.get("download_url") or second["url"]
+    transport = AssetTransport(
+        {("GET", target): http_response(target, png_header(640, 480), "image/png")}
+    )
+    with RuntimeContext(
+        env={}, transport=transport, clients={"mdpi": MdpiClient(transport, {})}
+    ) as runtime:
+        result = fetch_selected_assets(
+            state,
+            asset_ids=[second["asset_id"]],
+            output_dir=str(tmp_path / "selected"),
+            runtime=runtime,
+        )
+    (selected,) = result["results"]
+    assert selected["asset_id"] == second["asset_id"] and selected["status"] == "ok"
+    assert selected["body_positions"] == second["body_positions"]
+    assert [call["url"] for call in transport.calls] == [target]
 
 
 @pytest.mark.parametrize(

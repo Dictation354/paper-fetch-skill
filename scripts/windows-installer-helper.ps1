@@ -148,12 +148,6 @@ function Quote-DotenvString {
     return "'$escaped'"
 }
 
-function ConvertTo-TomlString {
-    param([string]$Value)
-    $escaped = $Value.Replace("\", "\\").Replace('"', '\"')
-    return '"' + $escaped + '"'
-}
-
 function Get-RuntimeEnv {
     $offlineEnv = Join-Path $InstallRoot "offline.env"
     $downloads = Join-Path $InstallRoot "downloads"

@@ -109,11 +109,8 @@ def test_removed_fallback_is_never_requested(tmp_path, provider, serial_browser)
         assert result["asset_failures"] == []
 
 
-@pytest.mark.parametrize("state_mode", ["json", "native"])
 @pytest.mark.parametrize("direct_status", [200, 403])
-def test_pnas_direct_download_precedes_browser_in_both_state_modes(
-    tmp_path, state_mode, direct_status
-):
+def test_pnas_direct_download_precedes_browser(tmp_path, direct_status):
     url = "https://www.pnas.org/cms/asset/full.png"
     body = png_header(640, 480)
     transport = AssetTransport(
@@ -128,14 +125,7 @@ def test_pnas_direct_download_precedes_browser_in_both_state_modes(
             }
         }
     )
-    client = PnasClient(
-        transport,
-        {
-            "PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"
-            if state_mode == "json"
-            else "scrapling"
-        },
-    )
+    client = PnasClient(transport, {"PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"})
     raw = _typed_raw_payload(
         provider="pnas",
         source_url="https://www.pnas.org/doi/full/10.1073/test",

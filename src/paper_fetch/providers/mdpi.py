@@ -158,6 +158,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
     ),
     render_policy=ProviderRenderPolicy(
-        mark_inline_assets=_mdpi_assets.mark_inline_assets,
+        rewrite_asset_links=_mdpi_assets.rewrite_asset_links,
     ),
 )

@@ -32,7 +32,6 @@ class ProviderClientFactory(Protocol):
 
 @dataclass(frozen=True)
 class ProviderRenderPolicy:
-    mark_inline_assets: Callable[[str, list[Any], str], None] | None = None
     rewrite_asset_links: Callable[[str, list[Any], str | None], str] | None = None
     finalize_markdown: Callable[[str], str] | None = None
 
@@ -46,12 +45,6 @@ class ProviderRenderPolicy:
         ):
             raise TypeError(
                 "Provider render policy rewrite_asset_links must be callable."
-            )
-        if self.mark_inline_assets is not None and not callable(
-            self.mark_inline_assets
-        ):
-            raise TypeError(
-                "Provider render policy mark_inline_assets must be callable."
             )
 
 

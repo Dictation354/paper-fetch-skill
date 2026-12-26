@@ -582,7 +582,7 @@ def _asset_link_field(asset: Asset | Mapping[str, Any], field: str) -> str | Non
     return safe_text(asset.get(field)) or None
 
 
-def _asset_markdown_reference_candidates(asset: Asset | Mapping[str, Any]) -> set[str]:
+def asset_markdown_reference_candidates(asset: Asset | Mapping[str, Any]) -> set[str]:
     from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
 
     candidates: set[str] = set()
@@ -630,7 +630,7 @@ def rewrite_markdown_asset_blocks(
         replacement_path = safe_text(_asset_link_field(asset, "path"))
         if not replacement_path:
             continue
-        candidates = _asset_markdown_reference_candidates(asset)
+        candidates = asset_markdown_reference_candidates(asset)
         if candidates:
             entry = (asset, replacement_path, candidates)
             indexed_assets.append(entry)
@@ -743,7 +743,7 @@ def filter_inline_body_assets(
         ):
             remaining.append(asset)
             continue
-        asset_candidates = _asset_markdown_reference_candidates(asset)
+        asset_candidates = asset_markdown_reference_candidates(asset)
         if (
             not asset_link(asset)
             and asset.caption

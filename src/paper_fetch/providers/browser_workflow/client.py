@@ -499,14 +499,6 @@ class BrowserWorkflowClient(ProviderClient):
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
-        if assets is None and self.page_asset_extractor is not None:
-            assets = self.page_asset_extractor(
-                content.body.decode("utf-8", errors="replace"),
-                content.source_url,
-                asset_profile=asset_profile,
-            )
-            if not assets:
-                return empty_asset_results()
         html_text = (
             decode_html(content.body, content_type=content.content_type)
             if assets is None

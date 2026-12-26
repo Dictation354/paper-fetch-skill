@@ -35,7 +35,6 @@ from .providers.browser_runtime.types import (
 )
 from .providers.browser_workflow.bootstrap import bootstrap_browser_workflow
 from .providers.browser_workflow.client import BrowserWorkflowClient
-from .providers.registry import build_clients
 from .publisher_identity import extract_doi, extract_doi_from_url
 from .reason_codes import (
     BROWSER_CONTEXT_CREATE_FAILED,
@@ -192,7 +191,7 @@ def browser_preflight_next_action(provider: str, status: BrowserPreflightStatus)
         return f"inspect page diagnostics and selectors for {provider}"
     if status == "cancelled":
         return f"rerun browser-preflight for {provider}"
-    return f"inspect provider_status for {provider} and fix the local runtime"
+    return f"paper-fetch doctor --provider {provider}"
 
 
 def _runtime_with_preflight_profile(
@@ -491,126 +490,44 @@ def _ready_result(
     )
 
 
-def _provider_client(
-    provider_key: str,
-    *,
-    env: Mapping[str, str],
-) -> BrowserWorkflowClient:
-    client = build_clients(env=env).get(provider_key)
-    if isinstance(client, BrowserWorkflowClient):
-        return client
-    raise ProviderFailure(
-        ERROR,
-        f"{provider_display_name(provider_key)} does not expose a browser workflow client.",
-    )
-
-
 def _preflight_generic_browser_route(
     provider_key: str,
     target: AuthTarget,
     *,
-    env: Mapping[str, str],
-    profile_dir: Path | None,
-    cancel_check: Callable[[], bool] | None,
-    download_dir: Path | None,
-    artifact_mode: ArtifactMode,
+    runtime: BrowserRuntimeConfig,
+    context: RuntimeContext,
 ) -> BrowserPreflightResult:
-    """Preflight an optional browser recovery route without requiring its client
-    to inherit the browser-workflow provider base class.
-    """
+    """Check the sample page for providers with their own browser workflow."""
 
-    context = RuntimeContext(
-        env=dict(env),
-        cancel_check=cancel_check,
-        download_dir=download_dir,
-        artifact_mode=artifact_mode,
+    browser_api.ensure_runtime_ready(runtime)
+    if provider_key == "ieee":
+        match = re.search(r"/document/([^/?#]+)", target.url)
+        readiness = BrowserHtmlReadiness(
+            wait_for_article_body=False,
+            selector="#article",
+            selector_text=normalize_text(match.group(1)) if match else None,
+            require_selector=True,
+        )
+        wait_seconds = IEEE_PREFLIGHT_READINESS_WAIT_SECONDS
+    else:
+        readiness = BrowserHtmlReadiness(wait_for_article_body=False)
+        wait_seconds = 2
+    html_result = browser_api.fetch_html_with_browser(
+        [target.url],
+        publisher=provider_key,
+        config=runtime,
+        readiness=readiness,
+        wait_seconds=wait_seconds,
+        runtime_context=context,
     )
-    runtime: BrowserRuntimeConfig | None = None
-    try:
-        runtime = load_runtime_config(env, provider=provider_key, doi=target.doi)
-        runtime = _runtime_with_preflight_profile(
-            runtime,
-            env=env,
-            provider=provider_key,
-            profile_dir=profile_dir,
-        )
-        browser_api.ensure_runtime_ready(runtime)
-        ieee_article_match = (
-            re.search(r"/document/([^/?#]+)", target.url)
-            if provider_key == "ieee"
-            else None
-        )
-        ieee_article_number = normalize_text(
-            ieee_article_match.group(1) if ieee_article_match else ""
-        )
-        html_result = browser_api.fetch_html_with_browser(
-            [target.url],
-            publisher=provider_key,
-            config=runtime,
-            readiness=BrowserHtmlReadiness(
-                wait_for_article_body=False,
-                selector="#article" if provider_key == "ieee" else None,
-                selector_text=ieee_article_number or None,
-                require_selector=provider_key == "ieee",
-            ),
-            wait_seconds=(
-                IEEE_PREFLIGHT_READINESS_WAIT_SECONDS if provider_key == "ieee" else 2
-            ),
-            runtime_context=context,
-        )
-        diagnostics = dict(html_result.diagnostics or {})
-        return _ready_result(
-            provider_key,
-            target_url=target.url,
-            final_url=html_result.final_url,
-            title=html_result.title,
-            profile_dir=_profile_dir(runtime),
-            diagnostics=diagnostics,
-        )
-    except RequestCancelledError:
-        raise
-    except BrowserRuntimeFailure as exc:
-        final_url_value = exc.details.get("final_url")
-        final_url = (
-            normalize_text(str(final_url_value.get("url") or ""))
-            if isinstance(final_url_value, Mapping)
-            else normalize_text(str(final_url_value or ""))
-        )
-        return _failure_result(
-            provider_key,
-            target_url=target.url,
-            final_url=final_url or None,
-            title=normalize_text(str(exc.details.get("title_summary") or "")) or None,
-            profile_dir=(_profile_dir(runtime) if runtime is not None else profile_dir),
-            reason_code=exc.kind,
-            stage=normalize_text(str(exc.details.get("stage") or "")) or None,
-            message=exc.message,
-            diagnostics=exc.details,
-            diagnostic_context=context,
-        )
-    except ProviderFailure as exc:
-        return _failure_result(
-            provider_key,
-            target_url=target.url,
-            profile_dir=(_profile_dir(runtime) if runtime is not None else profile_dir),
-            reason_code=exc.code,
-            stage=exc.diagnostics.stage,
-            message=exc.message,
-            diagnostics=exc.diagnostics.details,
-            diagnostic_context=context,
-        )
-    except Exception as exc:  # noqa: BLE001 - preserve one provider result.
-        return _failure_result(
-            provider_key,
-            target_url=target.url,
-            profile_dir=(_profile_dir(runtime) if runtime is not None else profile_dir),
-            reason_code=ERROR,
-            stage="preflight",
-            message=normalize_text(str(exc)) or exc.__class__.__name__,
-            diagnostic_context=context,
-        )
-    finally:
-        context.close()
+    return _ready_result(
+        provider_key,
+        target_url=target.url,
+        final_url=html_result.final_url,
+        title=html_result.title,
+        profile_dir=_profile_dir(runtime),
+        diagnostics=html_result.diagnostics,
+    )
 
 
 def _preflight_metadata(target: AuthTarget) -> dict[str, Any]:
@@ -670,22 +587,9 @@ def preflight_browser_provider(
             ),
         )
 
-    # Native profiles always persist; this flag controls JSON export only.
-
-    storage_path: Path | None = None
+    storage_path = profile_dir
     context: RuntimeContext | None = None
     try:
-        if provider_key == "ieee":
-            return _preflight_generic_browser_route(
-                provider_key,
-                target,
-                env=env,
-                profile_dir=profile_dir,
-                cancel_check=cancel_check,
-                download_dir=download_dir,
-                artifact_mode=artifact_mode,
-            )
-        client = _provider_client(provider_key, env=env)
         runtime = _runtime_with_preflight_profile(
             load_runtime_config(env, provider=provider_key, doi=target.doi),
             env=env,
@@ -699,6 +603,16 @@ def preflight_browser_provider(
             download_dir=download_dir,
             artifact_mode=artifact_mode,
         )
+        if provider_key in {"ieee", "arxiv"}:
+            return _preflight_generic_browser_route(
+                provider_key, target, runtime=runtime, context=context
+            )
+        client = context.get_clients()[provider_key]
+        if not isinstance(client, BrowserWorkflowClient):
+            raise ProviderFailure(
+                ERROR,
+                f"{provider_display_name(provider_key)} does not expose a browser workflow client.",
+            )
         bootstrap = bootstrap_browser_workflow(
             client,
             target.doi,
@@ -740,14 +654,19 @@ def preflight_browser_provider(
     except RequestCancelledError:
         raise
     except BrowserRuntimeFailure as exc:
+        final_url = exc.details.get("final_url")
+        if isinstance(final_url, Mapping):
+            final_url = final_url.get("url")
         return _failure_result(
             provider_key,
             target_url=target.url,
+            final_url=normalize_text(str(final_url or "")) or None,
+            title=normalize_text(str(exc.details.get("title_summary") or "")) or None,
             profile_dir=storage_path,
             reason_code=exc.kind,
             stage=normalize_text(str(exc.details.get("stage") or "")) or None,
             message=exc.message,
-            diagnostics=getattr(exc, "details", None),
+            diagnostics=exc.details,
             diagnostic_context=context,
         )
     except ProviderFailure as exc:

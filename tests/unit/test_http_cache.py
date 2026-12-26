@@ -967,7 +967,7 @@ class HttpTransportCacheTests(unittest.TestCase):
         self.assertEqual(third_first["body"], b"abc")
         self.assertEqual(call_count, 3)
         self.assertEqual(len(transport._response_cache.entries), 1)
-        self.assertLessEqual(transport._response_cache.body_bytes, 4)
+        self.assertEqual(transport._response_cache.entries.currsize, 3)
 
     def test_oversized_response_body_raises_and_is_not_cached(self) -> None:
         transport = http_module.HttpTransport(

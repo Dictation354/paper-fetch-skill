@@ -268,6 +268,7 @@ class CliTests(unittest.TestCase):
                 "usage: paper-fetch fetch",
                 "--format {markdown,json,both}",
                 "default: markdown",
+                "Reference rendering mode for Markdown output (default: all).",
                 "--artifact-mode {markdown-assets,all,none}",
                 "preset default: none",
                 "--asset-profile {none,body,all}",
@@ -744,6 +745,7 @@ class CliTests(unittest.TestCase):
             stderr.getvalue(),
         )
         self.assertNotIn("paper-fetch auth", stderr.getvalue())
+        self.assertIn("paper-fetch doctor --provider wiley", stderr.getvalue())
 
     def test_main_writes_markdown_json_and_both_to_stdout(self) -> None:
         article = sample_article()
@@ -2926,6 +2928,10 @@ class CliTests(unittest.TestCase):
     def test_parse_max_tokens_accepts_full_text_and_integers(self) -> None:
         self.assertEqual(parser.parse_max_tokens("full_text"), "full_text")
         self.assertEqual(parser.parse_max_tokens("16000"), 16000)
+        command = parser.parse_cli_command(
+            ["fetch", "10.1000/test", "--max-tokens", "16000"]
+        )
+        self.assertEqual(command.options.include_refs, "all")
 
     def test_compute_modes_covers_stdout_file_both_and_save_markdown(self) -> None:
         self.assertEqual(

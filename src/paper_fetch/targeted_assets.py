@@ -734,19 +734,16 @@ def _select_assets(
     urls: list[str] | None,
     kind: str | None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    if kind:
-        selected = {
-            asset["asset_id"]: asset for asset in state.assets if asset["kind"] == kind
-        }
-        return list(selected.values()), []
     lookup = defaultdict(list)
+    field = "kind" if kind is not None else "asset_id"
     for asset in state.assets:
-        keys = (asset["asset_id"],) if asset_ids is not None else asset_urls(asset)
+        keys = asset_urls(asset) if urls is not None else (asset[field],)
         for key in keys:
             lookup[key].append(asset)
     selected = {}
     missing: list[dict[str, Any]] = []
-    for selector in dict.fromkeys(asset_ids if asset_ids is not None else urls or []):
+    selectors = [kind] if kind is not None else asset_ids or urls or []
+    for selector in dict.fromkeys(selectors):
         match = lookup.get(selector)
         if match is None:
             missing.append(

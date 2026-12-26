@@ -48,6 +48,10 @@ def _cached_browser_workflow_assets(
     )
 
     def extract_assets() -> list[dict[str, Any]]:
+        if client.page_asset_extractor is not None:
+            return client.page_asset_extractor(
+                html_text, source_url, asset_profile=asset_profile
+            )
         body_asset_html, supplementary_asset_html = client.extract_asset_html_scopes(
             html_text, source_url
         )

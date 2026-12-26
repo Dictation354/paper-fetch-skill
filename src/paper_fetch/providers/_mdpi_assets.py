@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import re
 import urllib.parse
-from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
@@ -22,6 +21,12 @@ from ..models.markdown import (
     image_references_match,
     iter_markdown_images,
 )
+from ..models.render import (
+    asset_in_body,
+    asset_markdown_reference_candidates,
+    rewrite_markdown_asset_links,
+)
+from ..models.schema import Asset
 from ..utils import normalize_text
 from ._mdpi_dom import (
     MDPI_NOISE_PROFILE,
@@ -33,42 +38,35 @@ from ._mdpi_dom import (
 from ._mdpi_math import _restore_mdpi_lazy_math
 
 
-def mark_inline_assets(markdown_text: str, assets: list[Any], source: str) -> None:
-    if source != "mdpi_html" or not markdown_text or not assets:
-        return
+def rewrite_asset_links(
+    markdown_text: str, assets: list[Asset], _doi: str | None
+) -> str:
+    markdown_text = rewrite_markdown_asset_links(markdown_text, assets)
+    # The final Markdown can contain both local paths and undownloaded images.
     inline_candidates = [
         image_reference_candidates(image.url)
         for image in iter_markdown_images(markdown_text)
-        if image_reference_candidates(image.url)
     ]
     if not inline_candidates:
-        return
+        return markdown_text
 
     for asset in assets:
-        kind = normalize_text(getattr(asset, "kind", None)).lower()
-        if kind not in {"figure", "table", "formula", "equation"}:
-            continue
-        if normalize_text(getattr(asset, "section", None)).lower() in {
-            "appendix",
-            "supplementary",
+        if normalize_text(asset.kind).lower() not in {
+            "figure",
+            "table",
+            "formula",
+            "equation",
         }:
             continue
-        asset_candidates: set[str] = set()
-        for field in (
-            "path",
-            "url",
-            "original_url",
-            "download_url",
-            "source_url",
-            "source_path",
-            "source_href",
-        ):
-            asset_candidates |= image_reference_candidates(getattr(asset, field, None))
+        if not asset_in_body(asset):
+            continue
+        asset_candidates = asset_markdown_reference_candidates(asset)
         if asset_candidates and any(
             image_references_match(asset_candidates, inline_candidate)
             for inline_candidate in inline_candidates
         ):
             asset.render_state = "inline"
+    return markdown_text
 
 
 def mdpi_pdf_url_from_landing_url(url: str | None) -> str | None:
@@ -246,6 +244,6 @@ def _bind_explicit_cdn_download_urls(
 
 __all__ = [
     "extract_scoped_html_assets",
-    "mark_inline_assets",
     "mdpi_pdf_url_from_landing_url",
+    "rewrite_asset_links",
 ]

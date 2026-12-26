@@ -173,7 +173,7 @@ CLI 和 Python API 入口只建立准备作用域，首次使用后端才准备�
 
 ## 诊断边界
 
-`doctor`/`provider_status`、解析和帮助命令保持静态、只读；`fetch`、`auth` 和
+`paper-fetch doctor`、解析和帮助命令保持静态、只读。`fetch`、`auth` 和
 `browser-preflight` 在首次实际启动前准备 runtime。预检随后执行 live 页面访问与可选
 原生 profile 更新。Chromium 沿用其现有 Cloudflare interstitial 处理。Byparr 返回页面或下载的原始阻塞结果，由 `auth ams` 人工处理。登录、
 付费、entitlement 与不支持的 challenge 仍遵守访问边界，详见

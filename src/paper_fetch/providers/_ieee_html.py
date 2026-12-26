@@ -31,7 +31,6 @@ from ._ieee_asset_identity import (
     _dedupe_ieee_assets_by_priority,
 )
 from ._ieee_block_page import _looks_like_ieee_block_page
-from ._ieee_metadata import IeeeLandingAttempt
 from ._ieee_supplementary import (
     IEEE_SUPPLEMENTARY_SCOPE,
     _extract_ieee_supplementary_assets,
@@ -43,7 +42,6 @@ from ._ieee_url import (
     _ieee_asset_url_path,
     _is_ignored_ieee_asset_url,
 )
-from ._payloads import build_provider_payload
 from .base import ProviderFailure
 
 IEEE_SECTION_MARKER_PATTERN = re.compile(
@@ -61,42 +59,6 @@ class IeeeHtmlExtraction:
     marker_counts: dict[str, int]
     body_sections: list[Section]
     body_evidence: list[Section]
-
-
-def retain_ieee_partial_html(
-    extraction: IeeeHtmlExtraction,
-    attempt: IeeeLandingAttempt,
-    source_url: str,
-    route_name: str,
-    diagnostics: Mapping[str, Any],
-) -> None:
-    if diagnostics.get("reason") not in {
-        "abstract_only",
-        "insufficient_body",
-    } or diagnostics.get("blocking_fallback_signals"):
-        return
-    attempt.partial_html.append(
-        build_provider_payload(
-            provider="ieee",
-            route_kind="abstract_only",
-            route_name=route_name,
-            source_url=source_url,
-            content_type="text/html",
-            body=extraction.html_text.encode(),
-            markdown_text=extraction.markdown_text,
-            body_sections=extraction.body_sections,
-            merged_metadata=attempt.merged_metadata,
-            extracted_assets=extraction.extracted_assets,
-            diagnostics={
-                "availability_diagnostics": dict(diagnostics),
-                "extraction": {
-                    "abstract_sections": extraction.abstract_sections,
-                    "section_hints": extraction.section_hints,
-                },
-            },
-            reason="Retained source sections after insufficient IEEE main text.",
-        )
-    )
 
 
 def _find_ieee_article(html_text: str) -> Tag | None:

@@ -11,9 +11,12 @@ from paper_fetch.provider_catalog import PROVIDER_CATALOG, SOURCE_PROVIDER_MAP
 from paper_fetch.providers import _annualreviews_html
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.annualreviews import AnnualreviewsClient
+from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.browser_workflow.profile import (
     BrowserWorkflowBootstrapResult,
 )
+from paper_fetch.runtime import RuntimeContext
+from paper_fetch.targeted_assets import discover_content_images
 from tests.support._atypon_browser_workflow_provider_support import (
     AssetTransport,
     _typed_raw_payload,
@@ -166,13 +169,21 @@ def test_annualreviews_asset_extraction_promotes_largest_srcset_rendition() -> N
     </div></body></html>
     """
 
-    assets = _annualreviews_html.extract_scoped_html_assets(
-        html,
-        HTML_SOURCE_URL,
-        asset_profile="body",
+    client = AnnualreviewsClient(None, {})
+    content = ProviderContent(
+        route_kind="html",
+        source_url=HTML_SOURCE_URL,
+        content_type="text/html",
+        body=html.encode(),
     )
+    with RuntimeContext(env={}) as context:
+        assets = discover_content_images(
+            content, provider=client.name, client=client, context=context
+        )
 
-    figure = next(asset for asset in assets if asset["kind"] == "figure")
+    (figure,) = assets
+    assert figure["kind"] == "figure"
+    assert figure["anchor_key"] == "#fig1:image-1"
     assert figure["full_size_url"] == original_url
 
 

@@ -5,9 +5,10 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from enum import StrEnum
+from functools import cache
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, Literal, Protocol
@@ -102,6 +103,10 @@ class ManifestBuilderDependencies:
     uuid_factory: UuidFactory = _uuid4
     stat: ArtifactStatReader = _stat_artifact
     sha256: ArtifactHasher = _sha256_artifact
+
+    def for_snapshot(self) -> ManifestBuilderDependencies:
+        """Share file reads across roles for one record build or verification."""
+        return replace(self, stat=cache(self.stat), sha256=cache(self.sha256))
 
 
 DEFAULT_MANIFEST_BUILDER_DEPENDENCIES = ManifestBuilderDependencies()
@@ -514,11 +519,12 @@ def build_manifest_record(
     )
     effective_started_at = started_at or deps.clock()
     effective_completed_at = completed_at or deps.clock()
+    snapshot_deps = deps.for_snapshot()
     artifacts = tuple(
         snapshot_output_artifact(
             ManifestOutputArtifactSpec.model_validate(spec),
             completed_at=effective_completed_at,
-            deps=deps,
+            deps=snapshot_deps,
         )
         for spec in output_artifacts
     )

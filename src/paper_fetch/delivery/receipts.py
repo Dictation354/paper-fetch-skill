@@ -534,11 +534,13 @@ def _failure_details(record: ManifestRecord) -> list[dict[str, Any]]:
 
 def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any]:
     def paths(*kinds: str) -> list[str]:
-        return [
-            str(Path(a.path).expanduser().resolve())
-            for a in record.output_artifacts
-            if a.kind in kinds
-        ]
+        return list(
+            dict.fromkeys(
+                str(Path(a.path).expanduser().resolve())
+                for a in record.output_artifacts
+                if a.kind in kinds
+            )
+        )
 
     body = reading_body_artifact(record)
     sections = section_index_artifact(record)
@@ -601,7 +603,7 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         ),
         **(
             {"supplementary_index_path": material_paths[0]}
-            if (material_paths := list(paths("supplementary_index")))
+            if (material_paths := paths("supplementary_index"))
             else {}
         ),
         "section_index_path": (

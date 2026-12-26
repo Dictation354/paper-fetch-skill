@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_doi
+from ..errors import ProviderFailure
 from ..provider_catalog import provider_batch_concurrency, provider_names
 from ..publisher_identity import (
     extract_doi,
@@ -13,6 +14,7 @@ from ..publisher_identity import (
     infer_provider_from_url,
     normalize_doi,
 )
+from ..reason_codes import NO_RESULT, NOT_SUPPORTED
 from ..resolve.query import ResolvedQuery, direct_url_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
@@ -30,6 +32,7 @@ class CliBatchItem:
     lane_key: str
     attempt: int = 1
     canonical_doi: str | None = None
+    resolution_failure: ProviderFailure | None = None
 
 
 def expected_doi_from_query(query: str) -> str | None:
@@ -68,6 +71,15 @@ def resolve_batch_item_routing(
         return item
     try:
         resolved = resolve_query_with_session_cache(item.query, context=context)
+    except ProviderFailure as exc:
+        # Carry a final answer into this attempt's normal error delivery. Keep
+        # transient failures eligible for resolution at fetch time.
+        retryable = exc.diagnostics.retryable
+        if retryable is False or (
+            retryable is None and exc.code in {NO_RESULT, NOT_SUPPORTED}
+        ):
+            return replace(item, resolution_failure=exc.with_updates())
+        return item
     except Exception:
         # The fetch attempt remains the owner of resolution errors and diagnostics.
         return item

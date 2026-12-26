@@ -179,8 +179,6 @@ def _normalize_header_value_for_cache(key: str, value: str) -> str:
     if normalized_key in _sensitive_cache_header_names():
         digest = _secret_cache_digest(normalized_key, value)[:16]
         return f"{REDACTED_CACHE_HEADER_DIGEST_PREFIX}{digest}"
-    if normalized_key in UNSTABLE_CACHE_HEADER_NAMES:
-        return "<volatile>"
     return value
 
 
@@ -223,7 +221,6 @@ class ResponseMemoryCache:
             timer=time.monotonic,
             getsizeof=_cache_body_size,
         )
-        self.body_bytes = 0
         self._lock = threading.RLock()
 
     def build_key(
@@ -254,9 +251,7 @@ class ResponseMemoryCache:
             try:
                 response = self.entries[cache_key]
             except KeyError:
-                self._sync_body_bytes()
                 return None
-            self._sync_body_bytes()
             return self._clone_response(response)
 
     def store(
@@ -276,11 +271,9 @@ class ResponseMemoryCache:
             try:
                 self.entries[cache_key] = cloned_response
             except ValueError:
-                self._sync_body_bytes()
                 return False
             while len(self.entries) > self.capacity:
                 self.entries.popitem()
-            self._sync_body_bytes()
         return True
 
     def _clone_response(self, response: Mapping[str, Any]) -> dict[str, Any]:
@@ -321,9 +314,6 @@ class ResponseMemoryCache:
             return False
         content_type = headers.get("content-type", "")
         return is_textual_content_type(content_type)
-
-    def _sync_body_bytes(self) -> None:
-        self.body_bytes = int(self.entries.currsize)
 
 
 __all__ = [

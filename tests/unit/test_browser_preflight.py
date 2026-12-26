@@ -13,6 +13,7 @@ from paper_fetch.config import (
     BROWSER_USER_AGENT_ENV_VAR,
     XDG_DATA_HOME_ENV_VAR,
 )
+from paper_fetch.providers import registry
 from paper_fetch.providers.base import ProviderStatusResult, build_provider_status_check
 from paper_fetch.providers.browser_runtime import html_fetcher, html_page
 from paper_fetch.providers.browser_runtime import (
@@ -25,6 +26,7 @@ from paper_fetch.providers.browser_runtime.types import (
 )
 from paper_fetch.providers.browser_workflow import html_extraction
 from tests.support.browser_preflight import _runtime_config
+from tests.support.chromium_backend import _Context
 
 
 @pytest.mark.parametrize(
@@ -137,6 +139,9 @@ def test_browser_preflight_adds_provider_storage_path_for_chromium(
 
     with (
         mock.patch.object(
+            registry, "provider_bundle", wraps=registry.provider_bundle
+        ) as bundle,
+        mock.patch.object(
             browser_preflight, "load_runtime_config", side_effect=load_runtime_config
         ),
         mock.patch.object(
@@ -164,6 +169,7 @@ def test_browser_preflight_adds_provider_storage_path_for_chromium(
         )
 
     assert len(results) == 1
+    bundle.assert_called_once_with("wiley")
     result = results[0]
     assert result.ready is True
     assert result.provider == "wiley"
@@ -379,6 +385,29 @@ def test_browser_preflight_uses_custom_target_and_disables_storage_write(
     assert runtime.user_data_dir is None
 
 
+def test_arxiv_preflight_visits_sample_html_without_a_workflow_client(
+    tmp_path: Path,
+) -> None:
+    context = _Context()
+    with (
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
+        mock.patch.object(
+            html_page, "open_browser_context", return_value=(None, context)
+        ),
+    ):
+        result = browser_preflight.preflight_browser_provider(
+            "arxiv", env={XDG_DATA_HOME_ENV_VAR: str(tmp_path)}
+        )
+
+    assert result.ready, result.message
+    assert (
+        context.page.url
+        == result.final_url
+        == browser_preflight.AUTH_TARGETS["arxiv"].url
+    )
+    assert not context.page.wait_for_selector.called
+
+
 def test_ieee_preflight_requires_matching_article_with_full_readiness_window(
     tmp_path: Path,
 ) -> None:
@@ -438,31 +467,37 @@ def test_preflight_preserves_captured_page_diagnostic_without_artifact_file(
         "html_shape": {"tag_counts": {"script": 3, "noscript": 1}},
         "diagnostic_path": None,
     }
-    runtime = browser_preflight.RuntimeContext(
-        env={},
-        download_dir=tmp_path,
-        artifact_mode="none",
+    url = browser_preflight.AUTH_TARGETS["ieee"].url
+    failure = BrowserRuntimeFailure(
+        "aws_waf_challenge",
+        "Challenge on the sample page",
+        details={
+            "challenge_provider": "aws_waf",
+            "failure_diagnostic": captured_page,
+            "stage": "selector_readiness",
+            "final_url": {"url": url},
+            "title_summary": "Verification",
+        },
     )
-    try:
-        with mock.patch.object(
+    with (
+        mock.patch.object(browser_preflight.browser_api, "ensure_runtime_ready"),
+        mock.patch.object(
+            browser_preflight.browser_api,
+            "fetch_html_with_browser",
+            side_effect=failure,
+        ),
+        mock.patch.object(
             browser_preflight,
             "capture_page_diagnostic",
             side_effect=AssertionError("must not replace the captured page"),
-        ):
-            result = browser_preflight._failure_result(
-                "ieee",
-                target_url="https://ieeexplore.ieee.org/document/10772041/",
-                reason_code="aws_waf_challenge",
-                stage="selector_readiness",
-                diagnostics={
-                    "challenge_provider": "aws_waf",
-                    "failure_diagnostic": captured_page,
-                },
-                diagnostic_context=runtime,
-            )
-    finally:
-        runtime.close()
+        ),
+    ):
+        result = browser_preflight.preflight_browser_provider(
+            "ieee", env={XDG_DATA_HOME_ENV_VAR: str(tmp_path)}, download_dir=tmp_path
+        )
 
+    assert result.final_url == url and result.title == "Verification"
+    assert result.stage == "selector_readiness"
     assert result.status == "challenge"
     assert result.diagnostics is not None
     assert result.diagnostics["failure_diagnostic"] == captured_page

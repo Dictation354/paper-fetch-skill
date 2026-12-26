@@ -141,21 +141,32 @@ def test_compact_partial_receipt_keeps_per_image_failure_in_details(tmp_path):
     assert read_details(receipt)["results"][2]["failures"]
 
 
-def test_compact_unknown_url_reports_redacted_selector(tmp_path):
+@pytest.mark.parametrize(
+    "flag,value,expected",
+    [
+        (
+            "--asset-url",
+            "https://user:password-value@example.test/unknown.gif?token=signed-value",
+            "https://example.test/unknown.gif?[redacted]",
+        ),
+        ("--kind", "table", "table"),
+    ],
+)
+def test_compact_unmatched_selector_reports_failure(tmp_path, flag, value, expected):
     process = run_cli(
         tmp_path,
         "fetch-assets",
         "--query",
         "10.1000/example",
-        "--asset-url",
-        "https://user:password-value@example.test/unknown.gif?token=signed-value",
+        flag,
+        value,
         "--compact",
     )
     receipt = compact_receipt(process, 1)
     assert receipt["status"] == "error"
     assert receipt["results"] == [
         {
-            "selector": "https://example.test/unknown.gif?[redacted]",
+            "selector": expected,
             "status": "failed",
             "reason": "asset_not_found",
         }

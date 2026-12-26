@@ -200,7 +200,8 @@ def _provider_summary(
         reason_code = "provider_configuration_missing"
         reason = "Required provider configuration is missing."
         suggested_action = (
-            "configure the reported environment keys and rerun provider_status"
+            "configure the reported environment keys and run "
+            f"paper-fetch doctor --provider {spec.name}"
         )
     elif status == PARTIAL:
         reason_code = "static_requirements_partial"

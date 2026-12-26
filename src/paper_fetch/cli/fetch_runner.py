@@ -235,16 +235,14 @@ def run_single_fetch(
             ),
             copy_value=False,
         )
-    strategy = options.fetch_strategy()
-    render = options.render_options()
 
     def fetch() -> FetchEnvelope:
         return fetch_paper(
             query,
             target=options.target,
             modes={"article", "markdown"},
-            strategy=strategy,
-            render=render,
+            strategy=options.strategy,
+            render=options.render,
             context=context,
         )
 
@@ -292,6 +290,9 @@ def _run_batch_item(
     started_at = deps.clock()
     token = request_cancel_check.set(context.cancel_check)
     try:
+        if item.resolution_failure is not None:
+            context.raise_if_cancelled()
+            raise item.resolution_failure
         if item.lane_key == "ams" and options.target == "supplementary":
             context.raise_if_cancelled()
             path = ams_profile_path(context.env or {})

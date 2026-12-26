@@ -288,10 +288,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--include-refs",
         choices=("none", "top10", "all"),
         default=None,
-        help=(
-            "Reference rendering mode for Markdown output. Defaults to all for full_text "
-            "and top10 for numeric --max-tokens."
-        ),
+        help="Reference rendering mode for Markdown output (default: all).",
     )
     parser.add_argument(
         "--target",

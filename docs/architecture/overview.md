@@ -360,15 +360,15 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 - `assets[*].download_tier` / `download_url` / `content_type` / `downloaded_bytes` / `width` / `height` 是下载诊断，不应被下游丢弃。
 - `quality.semantic_losses.table_layout_degraded_count` 表示源表 span/列定义异常导致布局无法可靠验证；合法合并单元格成功展开只记录规范化 reason，`table_semantic_loss_count` 才表示语义内容丢失。
 
-### `provider_status`
+### `paper-fetch doctor`
 
 在抓取前报告本地环境是否就绪。本地检查边界与各 provider check 名称以 [`../providers.md`](../providers.md#provider-status-local-boundary) 为准；IEEE 的 direct 路线与可选 `browser_fallback` 分开报告。
 
-`paper_fetch.diagnostics` 是 CLI `doctor` 与 内部 `provider_status_payload` 的共享 owner：provider/group/detail 筛选先由 catalog-backed schema 校验，随后只构建目标 provider 的静态状态。full 报告复用 `config.resolve_runtime_env()` 的来源元数据、`browser_preflight.static_browser_capabilities()` 的非 live 浏览器能力和 `image_tools.probe_image_conversion_backends()` 的本地可执行文件探测；compact 只保留路由字段。该层可以构造 transport 供 provider client 保持原接口，但禁止调用 transport、启动/连接浏览器或检查远端页面。
+CLI `doctor` 通过 `paper_fetch.diagnostics.provider_status_payload()` 生成 JSON 报告中的 `provider_status` 字段。该函数根据 catalog 校验 provider/group/detail 筛选条件，随后只构建目标 provider 的静态状态。full 报告复用 `config.resolve_runtime_env()` 的来源元数据、`browser_preflight.static_browser_capabilities()` 的非 live 浏览器能力和 `image_tools.probe_image_conversion_backends()` 的本地可执行文件探测。compact 只保留路由字段。该层可以构造 transport 供 provider client 保持原接口，但禁止调用 transport、启动/连接浏览器或检查远端页面。
 
 CLI live 预检入口复用 `paper_fetch.browser_preflight.run_browser_provider_preflight()`。抓取、认证和补图共享实际 profile 租约。
 
-诊断语义分三层：`provider_status` / `doctor` 只证明静态配置与本地依赖；CLI `browser-preflight` 才证明一次真实样例页面链路并可更新原生 profile；auth 是明确的人工副作用入口。三层结果不得相互冒充。
+`doctor` 只检查静态配置与本地依赖。`browser-preflight` 实际访问样例页面并可更新原生 profile。`auth` 用于人工认证。
 
 ### `has_fulltext`
 

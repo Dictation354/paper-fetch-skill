@@ -801,107 +801,15 @@ class IeeeProviderRouteTests(unittest.TestCase):
         article_number = "10772041"
         document_url = f"https://ieeexplore.ieee.org/document/{article_number}/"
         rest_url = f"https://ieeexplore.ieee.org/rest/document/{article_number}/?logAccess=true"
-        landing_attempt = _ieee_metadata.IeeeLandingAttempt(
-            normalized_doi=doi,
-            landing_url=document_url,
-            response_url=document_url,
-            html_text=_landing_html(doi=doi, article_number=article_number).decode(
-                "utf-8"
-            ),
-            merged_metadata={
-                "doi": doi,
-                "title": "IEEE Dynamic Article",
-                "abstract": "IEEE abstract text.",
-                "article_number": article_number,
-                "articleNumber": article_number,
-                "landing_page_url": document_url,
-            },
-            article_number=article_number,
-            landing_metadata={},
-        )
-
-        class FakeResponse:
-            url = rest_url
-            status = 200
-            headers = {"content-type": "text/html;charset=utf-8"}
-
-            def body(self):
-                raise AssertionError("IEEE REST browser body must not be read")
-
-            def all_headers(self):
-                return dict(self.headers)
-
-        class FakeRequest:
-            resource_type = "xhr"
-
-        class FakeRoute:
-            request = FakeRequest()
-
-            def continue_(self):
-                return None
-
-        class FakePage:
-            url = document_url
-
-            def __init__(self):
-                self._response_handler = None
-                self.closed = False
-
-            def on(self, event_name, handler):
-                assert event_name == "response"
-                self._response_handler = handler
-
-            def goto(self, url, **kwargs):
-                assert url == document_url
-                del kwargs
-                if self._response_handler is not None:
-                    self._response_handler(FakeResponse())
-                return None
-
-            def wait_for_timeout(self, timeout):
-                raise AssertionError(f"ready DOM must not poll: {timeout}")
-
-            def locator(self, selector):
-                assert selector == "#article"
-                return SimpleNamespace(count=lambda: 1)
-
-            def content(self):
-                return _dynamic_html(article_number).decode("utf-8")
-
-            def title(self):
-                return "IEEE Dynamic Article"
-
-            def evaluate(self, expression):
-                assert expression == "() => navigator.userAgent"
-                return "Mozilla/5.0 Fake IEEE Browser"
-
-            def close(self):
-                self.closed = True
-
-        class FakeBrowserContext:
-            def __init__(self):
-                self.page = FakePage()
-                self.closed = False
-                self.route_pattern = ""
-
-            def route(self, pattern, handler):
-                self.route_pattern = pattern
-                handler(FakeRoute())
-
-            def new_page(self):
-                return self.page
-
-            def close(self):
-                self.closed = True
+        landing_attempt = _browser_landing_attempt(doi, article_number)
+        response = _FakeIeeeBrowserResponse(rest_url, _dynamic_html(article_number))
 
         # The response listener sees REST metadata, while the page DOM
         # is the only full-text body source.
         fake_browser_context = _FakeIeeeBrowserContext(
             _FakeIeeeBrowserPage(
                 document_url,
-                initial_responses=[
-                    _FakeIeeeBrowserResponse(rest_url, _dynamic_html(article_number))
-                ],
+                initial_responses=[response],
                 html_text=_dynamic_html(article_number).decode("utf-8"),
             )
         )
@@ -920,6 +828,8 @@ class IeeeProviderRouteTests(unittest.TestCase):
             context=fake_runtime,
         )
 
+        self.assertEqual(response.body_calls, 0)
+        self.assertEqual(raw_payload.content.route_name, "browser_html")
         self.assertEqual(raw_payload.content.route_kind, "html")
         self.assertEqual(raw_payload.content.fetcher, "scrapling_ieee_html")
         self.assertEqual(
@@ -936,6 +846,52 @@ class IeeeProviderRouteTests(unittest.TestCase):
         self.assertEqual(fake_browser_context.page.route_pattern, "**/*")
         self.assertFalse(fake_browser_context.closed)
         self.assertTrue(fake_browser_context.page.closed)
+
+    def test_html_routes_retain_the_same_abstract_with_route_specific_failures(self):
+        attempt = _browser_landing_attempt("10.1109/TIM.2024.3509573", "10772041")
+        rest_url = "https://ieeexplore.ieee.org/rest/document/10772041/?logAccess=true"
+        html = (
+            '<div id="article" data-docid="10772041"><section id="abstract">'
+            "<h2>Abstract</h2><p>IEEE abstract text.</p></section></div>"
+        )
+        client = IeeeClient(
+            RecordingTransport(
+                {
+                    ("GET", rest_url): {
+                        "status_code": 200,
+                        "headers": {"content-type": "text/html"},
+                        "body": html.encode(),
+                        "url": rest_url,
+                    }
+                }
+            ),
+            {},
+        )
+        with self.assertRaises(ieee_provider.ProviderFailure) as direct:
+            client._fetch_dynamic_html_payload(attempt)
+        runtime = mock.Mock(env={})
+        runtime.new_browser_context_for_runtime_config.return_value = (
+            _FakeIeeeBrowserContext(
+                _FakeIeeeBrowserPage(attempt.landing_url, html_text=html)
+            )
+        )
+        with self.assertRaises(ieee_provider.ProviderFailure) as browser:
+            client._fetch_browser_html_payload(
+                attempt, direct_html_failure=direct.exception, context=runtime
+            )
+        self.assertEqual(direct.exception.code, "no_result")
+        self.assertEqual(
+            browser.exception.diagnostics.error_category, "browser_html_quality_failed"
+        )
+        self.assertEqual(
+            [p.content.route_name for p in attempt.partial_html],
+            ["rest_html", "browser_html"],
+        )
+        for partial in attempt.partial_html:
+            self.assertEqual(partial.content.route_kind, "abstract_only")
+            self.assertEqual(
+                partial.content.markdown_text, "## Abstract\n\nIEEE abstract text."
+            )
 
     def test_browser_rest_selection_keeps_metadata_without_reading_body(self) -> None:
         article_number = "10772041"

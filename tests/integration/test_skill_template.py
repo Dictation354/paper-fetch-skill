@@ -461,6 +461,8 @@ def test_codex_scope_migration_upgrade_and_uninstall(
             [*args, *options], cwd=repo, env=env, capture_output=True, text=True
         )
 
+    assert run("--check", "--uninstall").returncode == 2
+    assert (target / "SKILL.md").read_text() == "old\n"
     result = run()
     if verification_fails:
         assert result.returncode != 0
@@ -474,7 +476,7 @@ def test_codex_scope_migration_upgrade_and_uninstall(
         assert run().returncode == 0
         assert not (target / "stale.md").exists()
         assert run("--check").returncode == 0
-    # Coexisting new and legacy entries are all removed in this scope only.
+    # Uninstall removes only the current entry in the selected scope.
     for path in legacy:
         path.mkdir(parents=True, exist_ok=True)
         (path / "SKILL.md").write_text("legacy\n")

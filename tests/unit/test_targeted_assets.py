@@ -286,6 +286,14 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete)
                 restored, runtime=context, output_dir=str(tmp_path), **selector
             )
             assert result["discovery_complete"] is complete
+            assert result["status"] == "error"
+            assert result["results"] == [
+                {
+                    "selector": selector.get("kind", "unknown"),
+                    "status": "failed",
+                    "reason": "asset_not_found",
+                }
+            ]
     assert not transport.requests
 
 

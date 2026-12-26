@@ -1091,52 +1091,23 @@ class ModelsRenderTests(unittest.TestCase):
         )
         self.assertNotIn("Development![Figure", rendered_sections)
 
-    def test_article_from_markdown_applies_provider_render_policy_by_source(
+    def test_mdpi_flat_markdown_marks_only_body_images_without_local_paths(
         self,
     ) -> None:
-        seen: dict[str, object] = {}
-
-        def mark_inline_assets(markdown_text, assets, source):
-            seen["markdown_text"] = markdown_text
-            seen["source"] = source
-            assets[0].render_state = "inline"
-
-        bundle = SimpleNamespace(
-            render_policy=SimpleNamespace(
-                mark_inline_assets=mark_inline_assets, rewrite_asset_links=None
-            )
+        url = "https://www.mdpi.com/images/figure-4.png"
+        article = article_from_markdown(
+            source="mdpi_html",
+            metadata={"title": "Inline Figure"},
+            doi="10.3390/example",
+            markdown_text=f"## Results\n\n![Figure 4]({url})",
+            assets=[
+                {"kind": "figure", "url": url, "section": section}
+                for section in ("body", "appendix", "supplementary")
+            ],
         )
-        with (
-            mock.patch(
-                "paper_fetch.provider_catalog.provider_render_policy_for_source",
-                return_value=bundle.render_policy,
-            ),
-        ):
-            article = article_from_markdown(
-                source="springer_html",
-                metadata={"title": "Hooked Article"},
-                doi="10.1000/render-hook",
-                markdown_text=(
-                    "## Results\n\n"
-                    "Body text lives here.\n\n"
-                    "![Figure 1](https://media.example.test/Fig1_HTML.png)"
-                ),
-                assets=[
-                    {
-                        "kind": "figure",
-                        "heading": "Figure 1",
-                        "url": "https://media.example.test/Fig1_HTML.png",
-                        "path": "/tmp/downloads/Fig1_HTML.png",
-                        "section": "body",
-                    }
-                ],
-            )
-
-        self.assertEqual(seen["source"], "springer_html")
-        self.assertIn(
-            "![Figure 1](/tmp/downloads/Fig1_HTML.png)", seen["markdown_text"]
+        self.assertEqual(
+            [asset.render_state for asset in article.assets], ["inline", None, None]
         )
-        self.assertEqual(article.assets[0].render_state, "inline")
 
     def test_metadata_only_article_populates_token_breakdown(self) -> None:
         article = metadata_only_article(

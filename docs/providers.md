@@ -807,14 +807,16 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 
 Springer direct HTML / direct HTTP PDF 路线没有额外必填 publisher env：
 
-- `provider_status()` 中会稳定表现为本地 `html_route` 已就绪
+- `paper-fetch doctor --provider springer --json` 会显示本地 `html_route` 已就绪
 - 不需要任何 Springer publisher 凭证
 - `nature.com`、`link.springer.com` 与 BMC landing 在内部使用独立 route profile；该分类只影响 selector/diagnostics/fixture coverage，不改变对外 provider 或 source。
 
 <a id="arxiv"></a>
 ### arXiv
 
-arXiv 通过平台浏览器读取摘要页、HTML、PDF、附件目录与附件文件。同版本 e-print 源码包先经 HTTP 流式下载，需要浏览器恢复时先清理部分文件并释放预算。独立 HTML 图片共享最多 4 路 HTTP 和串行浏览器恢复；两种传输遵守 `source_assets` 每秒一次的请求间隔。`provider_status()` 返回实际运行时状态及 `browser_abstract`、`browser_html`、`browser_pdf`、`source_assets` 路由能力。
+arXiv 通过平台浏览器读取摘要页、HTML、PDF、附件目录与附件文件。同版本 e-print 源码包先经 HTTP 流式下载，需要浏览器恢复时先清理部分文件并释放预算。独立 HTML 图片共享最多 4 路 HTTP 和串行浏览器恢复。两种传输遵守 `source_assets` 每秒一次的请求间隔。
+
+`paper-fetch doctor --provider arxiv --json` 报告本地浏览器运行时状态及 `browser_abstract`、`browser_html`、`browser_pdf`、`source_assets` 路由能力。`paper-fetch browser-preflight --provider arxiv` 通过浏览器访问内置样例的官方 HTML 页面。
 
 - 资产默认为 `body`。仅在选择 `all` 且允许落盘时，复用本次读取的摘要页发现附件。
 - 从摘要页 Ancillary files 区域进入 `/src/{版本化ID}/anc`，按详情页完整列表下载同论文、同版本的官方 `a.anc-file-name` 链接；支持 `.nb`、`.m`、PDF 和嵌套路径，按规范化 URL 去重并保留来源路径。本地文件沿用安全文件名与重名处理，不按远端目录建树。
@@ -825,7 +827,7 @@ arXiv 通过平台浏览器读取摘要页、HTML、PDF、附件目录与附件�
 
 IEEE direct landing/REST HTML/PDF/资产与 selected-browser recovery 路线当前没有额外必填 publisher env：
 
-- `provider_status()` 中会稳定表现为本地 `html_route` 与 `pdf_fallback` 已就绪
+- `paper-fetch doctor --provider ieee --json` 会显示本地 `html_route` 与 `pdf_fallback` 已就绪
 - 不需要 IEEE API key
 - 是否能拿到全文仍取决于 IEEE Xplore 当前对操作者运行环境的合法访问上下文，以及 endpoint/browser route 是否返回真实 full-text HTML 或 PDF
 - IEEE selected-browser landing 最长等待 15 秒，确认页面已出现 `xplGlobal.document.metadata` 后解析论文元数据；landing 可以没有 `#article`；确认同篇正文付费墙时保留当前摘要并停止，其他无正文页面继续既有 REST HTML、浏览器正文和 PDF 回退。preflight 与正式 selected-browser HTML recovery 继续要求匹配文章号的 `#article` 正文。导航最初返回 HTTP 202 或先出现 `/rest/document/` 请求都不会提前判定全文成功；超时后按最终页面证据分类。
@@ -964,17 +966,16 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 - Retry policy 使用 `urllib3.util.Retry` 表达；本地 wrapper 继续保留 public request options、structured logs、cancel checks、最大等待时间和 `RequestFailure` 形状
 
 <a id="provider-status-local-boundary"></a>
-### `provider_status()`
+### `paper-fetch doctor`
 
-`provider_status()` 只检查本地配置与依赖，不访问出版社、启动浏览器或自动安装。
-CLI 同一汇总入口为 `paper-fetch doctor`。真实页面预检与人工认证的命令、参数、状态
+`paper-fetch doctor` 只检查本地配置与依赖，不访问出版社、启动浏览器或自动安装。
+真实页面预检与人工认证的命令、参数、状态
 及落盘语义见 [CLI 诊断与登录态](cli.md#静态诊断真实预检与人工认证)。静态 `ready`
 只表示本地路线具备条件，不证明远端可访问或已授权。
 
-静态状态使用 `paper-fetch doctor`。
-
-结果显式带有 `diagnostic_scope="static_configuration_and_local_dependencies"`、
-`live_network_checked=false`、`remote_publisher_health="not_checked"`：
+`paper-fetch doctor --json` 的 `provider_status` 字段包含
+`diagnostic_scope="static_configuration_and_local_dependencies"`、
+`live_network_checked=false`、`remote_publisher_health="not_checked"`。
 
 - 配置来源优先级为 process env > 显式 `env_file` > `PAPER_FETCH_ENV_FILE` > platformdirs 用户配置 > default；报告变量名、source、present、uses_default、sensitive，不输出值或配置路径。
 - 浏览器能力按平台引擎检查本地包和 runtime，配置见[浏览器后端](browser-backends.md)。
@@ -998,6 +999,6 @@ CLI 同一汇总入口为 `paper-fetch doctor`。真实页面预检与人工认�
   - browser runtime 未配置但 `WILEY_TDM_CLIENT_TOKEN` 已配置时，通常表现为 `partial`，仍可尝试官方 TDM API PDF lane；如果 browser 检查本身报 `error`，provider 状态仍会反映该错误。
 - `science` / `pnas` / `ams` / `mdpi` / `annualreviews` / `royalsocietypublishing` / `acs` / `iop` / `aip` / `tandf`
   - 这些 provider 以 `capabilities.browser_available=true`（由 provider routes 派生） 为准，统一检查 selected backend 的 `runtime_env`、Playwright 与对应 Python 包。
-  - 本地 runtime 未就绪时，HTML 主路径、图片资产恢复和 seeded-browser PDF/ePDF fallback 会表现为 `not_configured` 或 `error`；远端 access gate、paywall 或 challenge 仍由实际抓取路线判定，不属于 `provider_status()` 的本地探测范围。
+  - 本地 runtime 未就绪时，HTML 主路径、图片资产恢复和 seeded-browser PDF/ePDF fallback 会表现为 `not_configured` 或 `error`。远端 access gate、paywall 或 challenge 由实际抓取路线判定，超出 `paper-fetch doctor` 的本地探测范围。
 
 PDF 成功取得字节时 diagnostics 记录 bytes_transport=http|browser_response|browser_download 和实际 final_url，未知为空。它表达实际字节来源；route 和 acquisition.transport 继续表达 catalog 路线。原始 provider diagnostics 贯通 envelope/cache 并由 CLI diagnostics 视图按需交付。

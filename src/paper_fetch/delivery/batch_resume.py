@@ -145,7 +145,7 @@ def verify_artifact(
         path = _scoped_file(root, artifact.path)
         if (
             path is not None
-            and path.stat().st_size == artifact.size
+            and deps.stat(path).st_size == artifact.size
             and deps.sha256(path) == artifact.sha256
         ):
             return path
@@ -220,8 +220,9 @@ def verify_record_outputs(
                 ):
                     return None
         kinds = {artifact.kind for artifact in record.output_artifacts}
+        snapshot_deps = deps.for_snapshot()
         if not required <= kinds or any(
-            verify_artifact(root, artifact, deps) is None
+            verify_artifact(root, artifact, snapshot_deps) is None
             for artifact in record.output_artifacts
             if artifact.kind in required | {"local_asset"}
         ):

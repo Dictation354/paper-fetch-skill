@@ -13,30 +13,8 @@ from tests.support.offline_dependencies import _fragment, _merge, _record
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
-def _compare(
-    tmp_path: Path,
-    candidate: Path,
-    baseline: Path,
-    *,
-    force: bool = False,
-) -> dict:
-    tmp_path.mkdir(parents=True, exist_ok=True)
-    github_output = tmp_path / "github-output.txt"
-    assert (
-        module.compare_snapshots(
-            argparse.Namespace(
-                candidate=candidate,
-                baseline=baseline,
-                github_output=github_output,
-                force=force,
-            )
-        )
-        == 0
-    )
-    return dict(
-        line.split("=", 1)
-        for line in github_output.read_text(encoding="utf-8").splitlines()
-    )
+def _manifest_digest(path: Path) -> str:
+    return json.loads(path.read_text(encoding="utf-8"))["dependency_set_sha256"]
 
 
 def test_manifest_digest_is_stable_across_generation_and_support_wheel_changes(
@@ -48,66 +26,24 @@ def test_manifest_digest_is_stable_across_generation_and_support_wheel_changes(
     changed_fragment["support_wheels"] = [_record("pip", "26.2", "c" * 64)]
     second = _merge(tmp_path / "second", changed_fragment)
 
-    result = _compare(tmp_path, second, first)
-
-    assert result["changed"] == "false"
-    assert result["reason"] == "unchanged"
+    assert _manifest_digest(first) == _manifest_digest(second)
 
 
 @pytest.mark.parametrize(
-    ("fragment", "expected_reason"),
+    "fragment",
     [
-        (_fragment("linux-x86_64-cp311", version="1.1"), "dependency_set_changed"),
-        (_fragment("linux-x86_64-cp311", digest="d" * 64), "dependency_set_changed"),
-        (
-            _fragment("linux-x86_64-cp311", source_sha="2" * 40),
-            "dependency_set_changed",
-        ),
+        _fragment("linux-x86_64-cp311", version="1.1"),
+        _fragment("linux-x86_64-cp311", digest="d" * 64),
+        _fragment("linux-x86_64-cp311", source_sha="2" * 40),
     ],
 )
-def test_compare_detects_runtime_or_source_changes(
-    tmp_path: Path, fragment: dict, expected_reason: str
+def test_manifest_digest_changes_with_runtime_or_source(
+    tmp_path: Path, fragment: dict
 ) -> None:
     baseline = _merge(tmp_path / "baseline", _fragment("linux-x86_64-cp311"))
     candidate = _merge(tmp_path / "candidate", fragment)
 
-    result = _compare(tmp_path, candidate, baseline)
-
-    assert result["changed"] == "true"
-    assert result["reason"] == expected_reason
-
-
-def test_compare_treats_missing_baseline_as_changed(tmp_path: Path) -> None:
-    candidate = _merge(tmp_path / "candidate", _fragment("linux-x86_64-cp311"))
-
-    result = _compare(tmp_path, candidate, tmp_path / "missing.json")
-
-    assert result["changed"] == "true"
-    assert result["reason"] == "baseline_missing"
-
-
-def test_compare_force_refresh_overrides_unchanged_baseline(tmp_path: Path) -> None:
-    baseline = _merge(tmp_path / "baseline", _fragment("linux-x86_64-cp311"))
-    candidate = _merge(tmp_path / "candidate", _fragment("linux-x86_64-cp311"))
-
-    result = _compare(tmp_path, candidate, baseline, force=True)
-
-    assert result["changed"] == "true"
-    assert result["reason"] == "forced_refresh"
-
-
-def test_compare_repairs_invalid_baseline_and_force_bypasses_it(tmp_path: Path) -> None:
-    candidate = _merge(tmp_path / "candidate", _fragment("linux-x86_64-cp311"))
-    baseline = tmp_path / "corrupted.json"
-    baseline.write_text("not json", encoding="utf-8")
-
-    automatic = _compare(tmp_path / "automatic", candidate, baseline)
-    forced = _compare(tmp_path / "forced", candidate, baseline, force=True)
-
-    assert automatic["changed"] == "true"
-    assert automatic["reason"] == "baseline_invalid"
-    assert forced["changed"] == "true"
-    assert forced["reason"] == "forced_refresh"
+    assert _manifest_digest(candidate) != _manifest_digest(baseline)
 
 
 def test_merge_rejects_incomplete_target_matrix(tmp_path: Path) -> None:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve, inventory, merge, compare, and verify offline wheel snapshots."""
+"""Resolve, inventory, merge, and verify offline wheel snapshots."""
 
 from __future__ import annotations
 
@@ -372,49 +372,6 @@ def _validate_manifest(value: dict[str, Any], *, source: Path) -> None:
         )
 
 
-def compare_snapshots(args: argparse.Namespace) -> int:
-    candidate_path = args.candidate.expanduser().resolve()
-    candidate = _load_json(candidate_path)
-    _validate_manifest(candidate, source=candidate_path)
-
-    baseline_path = args.baseline.expanduser().resolve()
-    if args.force:
-        changed = True
-        reason = "forced_refresh"
-    elif not baseline_path.is_file():
-        changed = True
-        reason = "baseline_missing"
-    else:
-        try:
-            baseline = _load_json(baseline_path)
-            _validate_manifest(baseline, source=baseline_path)
-        except SnapshotError as exc:
-            print(f"Ignoring invalid dependency baseline: {exc}", file=sys.stderr)
-            changed = True
-            reason = "baseline_invalid"
-        else:
-            changed = (
-                candidate["dependency_set_sha256"] != baseline["dependency_set_sha256"]
-            )
-            reason = "dependency_set_changed" if changed else "unchanged"
-
-    result = {
-        "changed": changed,
-        "reason": reason,
-        "dependency_set_sha256": candidate["dependency_set_sha256"],
-        "source_tag": candidate["source"]["tag"],
-        "source_sha": candidate["source"]["commit"],
-        "project_version": candidate["source"]["project_version"],
-    }
-    if args.github_output is not None:
-        with args.github_output.open("a", encoding="utf-8") as handle:
-            for key, value in result.items():
-                rendered = str(value).lower() if isinstance(value, bool) else str(value)
-                handle.write(f"{key}={rendered}\n")
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
-    return 0
-
-
 def _records_by_filename(records: object, *, label: str) -> dict[str, dict[str, str]]:
     if not isinstance(records, list):
         raise SnapshotError(f"Manifest {label} must be a list")
@@ -488,13 +445,6 @@ def _parser() -> argparse.ArgumentParser:
     merge.add_argument("--expected-target", nargs="+", required=True)
     merge.add_argument("--output", type=Path, required=True)
     merge.set_defaults(handler=merge_snapshots)
-
-    compare = subparsers.add_parser("compare", help="Compare candidate and baseline")
-    compare.add_argument("--candidate", type=Path, required=True)
-    compare.add_argument("--baseline", type=Path, required=True)
-    compare.add_argument("--github-output", type=Path)
-    compare.add_argument("--force", action="store_true")
-    compare.set_defaults(handler=compare_snapshots)
 
     verify = subparsers.add_parser("verify", help="Verify a frozen target wheelhouse")
     verify.add_argument("--manifest", type=Path, required=True)

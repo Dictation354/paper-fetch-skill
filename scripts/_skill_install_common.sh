@@ -6,22 +6,10 @@ PF_SKILL_NAME="${PF_SKILL_NAME:-paper-fetch-skill}"
 PF_SCOPE="user"
 PF_UNINSTALL=0
 PF_CHECK=0
-PF_CHECK_CONFLICT=0
 
 pf_skill_log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
-pf_skill_warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
 pf_skill_die() { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 pf_skill_usage_error() { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 2; }
-
-pf_skill_abspath() {
-    local path="$1"
-    case "$path" in
-        "~") printf '%s\n' "$HOME" ;;
-        "~/"*) printf '%s\n' "$HOME/${path#~/}" ;;
-        /*) printf '%s\n' "$path" ;;
-        *) printf '%s\n' "$PF_REPO_DIR/$path" ;;
-    esac
-}
 
 pf_skill_user_base() {
     case "$PF_HOST" in
@@ -54,7 +42,6 @@ pf_skill_parse_args() {
                 ;;
             --uninstall)
                 PF_UNINSTALL=1
-                PF_CHECK_CONFLICT=1
                 ;;
             --check)
                 PF_CHECK=1
@@ -76,11 +63,9 @@ pf_skill_validate_args() {
     PF_SKILL_DIR="$(pf_skill_compute_dir)"
     PF_SOURCE_SKILL_DIR="$PF_REPO_DIR/skills/$PF_SKILL_NAME"
 
-    if [ "$PF_CHECK" = "1" ] && [ "$PF_CHECK_CONFLICT" = "1" ]; then
+    if [ "$PF_CHECK" = "1" ] && [ "$PF_UNINSTALL" = "1" ]; then
         pf_skill_usage_error "--check is read-only and cannot be combined with uninstall"
     fi
-
-
 }
 
 pf_skill_install_package() {
@@ -118,12 +103,6 @@ pf_skill_verify_installed_bundle() {
     pf_skill_log "Verified synchronized skill bundle at $PF_SKILL_DIR"
 }
 
-pf_skill_unregister_if_requested() {
-    rm -rf "$PF_SKILL_DIR"
-    pf_skill_log "Removed $PF_SKILL_DIR"
-
-}
-
 pf_skill_print_next_steps() {
     local check_scope=""
     if [ "$PF_SCOPE" = "project" ]; then
@@ -148,15 +127,13 @@ pf_skill_main() {
     fi
 
     if [ "$PF_UNINSTALL" = "1" ]; then
-        pf_skill_unregister_if_requested
+        rm -rf "$PF_SKILL_DIR"
+        pf_skill_log "Removed $PF_SKILL_DIR"
         exit 0
     fi
 
     pf_skill_install_package
     pf_skill_copy_static_skill
     pf_skill_verify_installed_bundle
-
-
-
     pf_skill_print_next_steps
 }
