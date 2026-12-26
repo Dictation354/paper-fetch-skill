@@ -5,6 +5,7 @@ from ._kind import (
     SUPPLEMENTARY_KIND,
     AssetDownloadKind,
 )
+from .assembly import extract_html_assets, extract_scoped_html_assets
 from .dom import (
     ACCEPTABLE_PREVIEW_MIN_AREA,
     ACCEPTABLE_PREVIEW_MIN_HEIGHT,
@@ -58,8 +59,6 @@ from .identity import (
 from .supplementary import (
     GENERIC_SUPPLEMENTARY_FILE_SUFFIXES,
     GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-    extract_html_assets,
-    extract_scoped_html_assets,
     extract_supplementary_assets,
     has_supplementary_file_suffix,
     supplementary_file_suffixes,

@@ -35,6 +35,9 @@ from ..extraction.html.assets import (
 from ..extraction.html.assets import (
     extract_supplementary_assets as extract_generic_supplementary_assets,
 )
+from ..extraction.html.assets.assembly import (
+    extract_scoped_html_assets as assemble_assets,
+)
 from ..extraction.html.assets.figures import (
     _direct_image_link,
     extract_full_size_figure_image_url,
@@ -47,10 +50,6 @@ from ..http.headers import header_value
 from ..http.ranges import RangeDownloads
 from ..http.transport import HttpTransport
 from ..utils import normalize_text
-from ._html_asset_engine import (
-    HtmlAssetExtractionPolicy,
-    extract_scoped_assets_with_policy,
-)
 from ._springer_dom import (
     SPRINGER_EXTENDED_DATA_SECTION_TITLES,
     SPRINGER_PEER_REVIEW_TOKENS,
@@ -555,20 +554,18 @@ def extract_scoped_html_assets(
     supplementary_html_text: str | None = None,
     source_data_html_text: str | None = None,
 ) -> list[dict[str, str]]:
-    return extract_scoped_assets_with_policy(
+    assets = assemble_assets(
         ordered_image_scope(body_html_text),
         source_url,
         asset_profile=asset_profile,
         supplementary_html_text=supplementary_html_text,
-        source_data_html_text=source_data_html_text,
-        policy=HtmlAssetExtractionPolicy(
-            figure_extractor=extract_figure_assets,
-            formula_extractor=extract_formula_assets,
-            supplementary_extractor=extract_supplementary_assets,
-            source_data_extractor=extract_source_data_assets,
-            finalizer=_dedupe_springer_supplementary_assets,
-        ),
+        figure_extractor=extract_figure_assets,
+        formula_extractor=extract_formula_assets,
+        supplementary_extractor=extract_supplementary_assets,
     )
+    if asset_profile == "all" and source_data_html_text:
+        assets.extend(extract_source_data_assets(source_data_html_text, source_url))
+    return _dedupe_springer_supplementary_assets(assets)
 
 
 def _known_figure_candidates(asset: Mapping[str, Any]) -> list[str]:

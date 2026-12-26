@@ -20,6 +20,7 @@ from ..provider_catalog import (
     provider_metadata_probe_short_circuit,
     provider_supports_metadata_api_probe,
 )
+from ..provider_contracts import MetadataProbeShortCircuit
 from ..providers.base import ProviderFailure, map_request_failure
 from ..providers.protocols import LandingProbeProvider, MetadataProvider
 from ..publisher_identity import (
@@ -180,11 +181,20 @@ def _landing_page_citation_pdf_probe(
     )
 
 
+def metadata_client(
+    clients: Mapping[str, object], name: str
+) -> MetadataProvider | None:
+    client = clients.get(name)
+    return client if isinstance(client, MetadataProvider) else None
+
+
 def fetch_crossref_metadata_with_session_cache(
-    doi: str | None, *, context: RuntimeContext
+    doi: str | None,
+    *,
+    crossref_client: MetadataProvider | None,
+    context: RuntimeContext,
 ) -> ProviderMetadata | None:
-    crossref_client = context.get_clients().get("crossref")
-    if not doi or not isinstance(crossref_client, MetadataProvider):
+    if not doi or crossref_client is None:
         return None
     normalized_doi = normalize_doi(doi) or doi
 
@@ -208,12 +218,10 @@ def fetch_provider_metadata_probe_with_session_cache(
     provider_name: str,
     doi: str | None,
     *,
+    client: MetadataProvider | None,
     context: RuntimeContext,
 ) -> ProviderMetadata | None:
-    if not doi:
-        return None
-    client = context.get_clients().get(provider_name)
-    if not isinstance(client, MetadataProvider):
+    if not doi or client is None:
         return None
     normalized_doi = normalize_doi(doi) or doi
 
@@ -254,6 +262,7 @@ def landing_page_citation_pdf_probe_with_session_cache(
                 fetch_provider_metadata_probe_with_session_cache(
                     "arxiv",
                     canonical_arxiv_doi(version),
+                    client=metadata_client(context.get_clients(), "arxiv"),
                     context=context,
                 )
                 or {}
@@ -291,39 +300,34 @@ def get_cached_landing_page_citation_pdf_probe(
     )
 
 
+def metadata_probe_inputs(
+    clients: Mapping[str, object], name: str
+) -> tuple[MetadataProvider | None, MetadataProbeShortCircuit | None]:
+    if not provider_supports_metadata_api_probe(name):
+        return None, None
+    short = provider_metadata_probe_short_circuit(name)
+    if short is not None:
+        return None, short
+    return metadata_client(clients, name), None
+
+
 def probe_official_provider(
     provider_name: str,
+    client: MetadataProvider | None,
+    short_circuit: MetadataProbeShortCircuit | None,
     *,
     doi: str,
     context: RuntimeContext,
 ) -> RouteProbeResult:
-    if not provider_supports_metadata_api_probe(provider_name):
-        return RouteProbeResult(provider=provider_name, state="unknown")
-    short_circuit = provider_metadata_probe_short_circuit(provider_name)
-    if short_circuit is not None:
-        try:
-            metadata = short_circuit(doi)
-        except (ProviderFailure, RequestFailure) as exc:
-            failure = _probe_failure(exc, provider=provider_name)
-            return RouteProbeResult(
-                provider=provider_name,
-                state=classify_probe_state(failure),
-                failure=failure,
-            )
-        if metadata:
-            return RouteProbeResult(
-                provider=provider_name,
-                state="positive",
-                metadata=cast(ProviderMetadata, dict(metadata)),
-            )
-        return RouteProbeResult(provider=provider_name, state="negative")
-    if not isinstance(context.get_clients().get(provider_name), MetadataProvider):
+    if client is None and short_circuit is None:
         return RouteProbeResult(provider=provider_name, state="unknown")
     try:
-        probe_metadata = fetch_provider_metadata_probe_with_session_cache(
-            provider_name,
-            doi,
-            context=context,
+        probe_metadata = (
+            short_circuit(doi)
+            if short_circuit is not None
+            else fetch_provider_metadata_probe_with_session_cache(
+                provider_name, doi, client=client, context=context
+            )
         )
     except (ProviderFailure, RequestFailure) as exc:
         failure = _probe_failure(exc, provider=provider_name)
@@ -392,7 +396,7 @@ def probe_has_fulltext(
             warnings=[access_failure.message],
         )
     crossref_metadata: ProviderMetadata | None = None
-    crossref_client = client_registry.get("crossref")
+    crossref_client = metadata_client(client_registry, "crossref")
 
     strategy = FetchStrategy()
     initial_metadata_probe_providers = (
@@ -404,11 +408,16 @@ def probe_has_fulltext(
     )
 
     def fetch_crossref_metadata() -> ProviderMetadata | None:
-        return fetch_crossref_metadata_with_session_cache(doi, context=runtime)
+        return fetch_crossref_metadata_with_session_cache(
+            doi, crossref_client=crossref_client, context=runtime
+        )
 
     def fetch_provider_probe_metadata(provider_name: str) -> ProviderMetadata | None:
         return fetch_provider_metadata_probe_with_session_cache(
-            provider_name, doi, context=runtime
+            provider_name,
+            doi,
+            client=metadata_client(client_registry, provider_name),
+            context=runtime,
         )
 
     def fetch_landing_probe(landing_url: str) -> LandingPageCitationPdfProbeResult:
@@ -429,7 +438,7 @@ def probe_has_fulltext(
     ) as executor:
         crossref_future = (
             executor.submit(copy_context().run, fetch_crossref_metadata)
-            if doi and isinstance(crossref_client, MetadataProvider)
+            if doi and crossref_client is not None
             else None
         )
         provider_probe_futures = {

@@ -8,10 +8,8 @@ from paper_fetch.extraction.html.provider_rules import availability_rules_for_pr
 from paper_fetch.provider_catalog import PROVIDER_CATALOG
 from paper_fetch.providers import (
     _ams_assets,
-    _ams_dom,
     _ams_markdown,
     _pnas_html,
-    _science_html,
 )
 from paper_fetch.providers._pdf_candidates import (
     extract_pdf_candidate_urls_from_html,
@@ -21,6 +19,9 @@ from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.aip import AipClient
 from paper_fetch.providers.ams import AmsClient
+from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
+    extract_scoped_html_assets,
+)
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.browser_workflow.profile import ProviderBrowserProfile
@@ -120,10 +121,6 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         self.assertIsNone(browser_page_policy("springer").scoped_asset_extractor)
         ams_profile = browser_page_policy("ams")
         self.assertIs(
-            ams_profile.refine_selected_container,
-            _ams_dom.refine_selected_container,
-        )
-        self.assertIs(
             ams_profile.extract_source_markdown,
             _ams_markdown.extract_source_markdown,
         )
@@ -137,24 +134,12 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         science_profile = browser_page_policy("science")
 
         self.assertIs(
-            pnas_profile.extract_asset_html_scopes,
-            _pnas_html.extract_asset_html_scopes,
-        )
-        self.assertIs(
-            science_profile.extract_asset_html_scopes,
-            _science_html.extract_asset_html_scopes,
-        )
-        self.assertIs(
             pnas_profile.scoped_asset_extractor,
             _pnas_html.scoped_asset_extractor,
         )
         self.assertIs(
             science_profile.scoped_asset_extractor,
-            _science_html.scoped_asset_extractor,
-        )
-        self.assertIsNot(
-            pnas_profile.extract_asset_html_scopes,
-            science_profile.extract_asset_html_scopes,
+            extract_scoped_html_assets,
         )
         self.assertIsNot(
             pnas_profile.scoped_asset_extractor,

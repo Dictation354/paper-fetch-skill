@@ -12,9 +12,6 @@ from paper_fetch.providers import (
     _ams_authors,
 )
 from paper_fetch.providers.ams import AmsClient
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -561,10 +558,8 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         </html>
         """
 
-        body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-            html,
-            AMS_LANDING_URL,
-            "ams",
+        body_html, supplementary_html = AmsClient.extract_asset_html_scopes(
+            html, AMS_LANDING_URL
         )
         assets = _ams_assets.scoped_asset_extractor(
             body_html,
@@ -938,7 +933,7 @@ def test_ams_caption_formula_ownership(scope, tmp_path):
     markdown, _ = extract_atypon_browser_workflow_markdown(
         html, AMS_LANDING_URL, "ams", metadata={"title": AMS_TITLE, "doi": AMS_DOI}
     )
-    body, _ = extract_browser_workflow_asset_html_scopes(html, AMS_LANDING_URL, "ams")
+    body, _ = AmsClient.extract_asset_html_scopes(html, AMS_LANDING_URL)
     assets = image_index(
         _ams_assets.scoped_asset_extractor(body, AMS_LANDING_URL, asset_profile="body"),
         article_identity=AMS_DOI,

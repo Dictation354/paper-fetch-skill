@@ -20,9 +20,6 @@ from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
 )
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 
@@ -271,10 +268,8 @@ def test_acs_silverchair_supplementary_widget_is_scoped_to_all_assets() -> None:
     </div>
     """
 
-    body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-        html,
-        ACS_SAMPLE_LANDING,
-        "acs",
+    body_html, supplementary_html = AcsClient.extract_asset_html_scopes(
+        html, ACS_SAMPLE_LANDING
     )
     body_assets = _acs_html.scoped_asset_extractor(
         body_html,
@@ -312,10 +307,8 @@ def test_acs_silverchair_missing_original_retains_preview_and_viewer_reference()
     </div>
     """
 
-    body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-        html,
-        ACS_SAMPLE_LANDING,
-        "acs",
+    body_html, supplementary_html = AcsClient.extract_asset_html_scopes(
+        html, ACS_SAMPLE_LANDING
     )
     figures = [
         asset

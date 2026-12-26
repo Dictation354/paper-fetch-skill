@@ -15,6 +15,9 @@ from paper_fetch.providers import _springer_markdown
 from paper_fetch.providers.atypon_browser_workflow import (
     asset_scopes as atypon_browser_workflow_asset_scopes,
 )
+from paper_fetch.providers.pnas import PnasClient
+from paper_fetch.providers.science import ScienceClient
+from paper_fetch.providers.wiley import WileyClient
 from tests.block_fixtures import block_asset
 from tests.golden_criteria import golden_criteria_asset
 
@@ -28,12 +31,8 @@ class SharedHtmlHelperTests(unittest.TestCase):
             "10.1111/gcb.16414", "original.html"
         ).read_text(encoding="utf-8")
 
-        body_html, supplementary_html = (
-            atypon_browser_workflow_asset_scopes.extract_browser_workflow_asset_html_scopes(
-                html_text,
-                source_url,
-                "wiley",
-            )
+        body_html, supplementary_html = WileyClient.extract_asset_html_scopes(
+            html_text, source_url
         )
         assets = wiley_html.extract_scoped_html_assets(
             body_html,
@@ -85,12 +84,8 @@ class SharedHtmlHelperTests(unittest.TestCase):
             errors="ignore",
         )
 
-        body_html, supplementary_html = (
-            atypon_browser_workflow_asset_scopes.extract_browser_workflow_asset_html_scopes(
-                html_text,
-                source_url,
-                "science",
-            )
+        body_html, supplementary_html = ScienceClient.extract_asset_html_scopes(
+            html_text, source_url
         )
         assets = atypon_browser_workflow_asset_scopes.extract_scoped_html_assets(
             body_html,
@@ -158,12 +153,8 @@ class SharedHtmlHelperTests(unittest.TestCase):
             errors="ignore",
         )
 
-        body_html, supplementary_html = (
-            atypon_browser_workflow_asset_scopes.extract_browser_workflow_asset_html_scopes(
-                html_text,
-                source_url,
-                "pnas",
-            )
+        body_html, supplementary_html = PnasClient.extract_asset_html_scopes(
+            html_text, source_url
         )
         assets = atypon_browser_workflow_asset_scopes.extract_scoped_html_assets(
             body_html,

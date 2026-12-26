@@ -19,10 +19,12 @@ from ..workflow.acceptance import OverallAcceptanceStatus
 from ._scoped_fs import _scoped_file, read_scoped_file
 from .receipts import run_receipt_directory, target_satisfied
 
+_ASSET_JSON_KINDS = {"primary_json", "primary_both", "image_index"}
+
 
 def _verified_json(root: Path, artifact: ManifestOutputArtifact) -> dict:
     if artifact.verification_status != ArtifactVerificationStatus.VERIFIED:
-        return {}
+        raise ValueError("Unverified JSON artifact")
     opened = read_scoped_file(
         root,
         artifact.path,
@@ -30,7 +32,7 @@ def _verified_json(root: Path, artifact: ManifestOutputArtifact) -> dict:
         expected_sha256=artifact.sha256,
     )
     if opened is None:
-        return {}
+        raise ValueError("Unverified JSON artifact")
     payload = json.loads(opened[1])
     return payload if isinstance(payload, dict) else {}
 
@@ -219,15 +221,28 @@ def verify_record_outputs(
                     for f in files
                 ):
                     return None
+        # Older manifests can list paths only in their JSON outputs, even
+        # when the aggregate local count is zero.
+        recover = not local_assets and (
+            asset.requested
+            or asset.profile != "none"
+            or asset.local > 0
+            or asset.supplementary is not None
+            or record.acceptance.target == "supplementary"
+        )
         kinds = {artifact.kind for artifact in record.output_artifacts}
         snapshot_deps = deps.for_snapshot()
+        verify_kinds = required | {"local_asset"}
+        if recover:
+            # read_scoped_file verifies these during recovery.
+            verify_kinds -= _ASSET_JSON_KINDS
         if not required <= kinds or any(
             verify_artifact(root, artifact, snapshot_deps) is None
             for artifact in record.output_artifacts
-            if artifact.kind in required | {"local_asset"}
+            if artifact.kind in verify_kinds
         ):
             return None
-        if not local_assets:
+        if recover:
             snapshots = _legacy_asset_snapshots(root, record, deps)
             if snapshots is None:
                 return None

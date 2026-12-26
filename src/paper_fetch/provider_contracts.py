@@ -48,7 +48,6 @@ class ProviderRouteSpec:
     name: str
     kind: ProviderRouteKind
     source: str | None = None
-    order: int | None = None
     browser_required: bool = False
     browser_optional: bool = False
     browser_preflight: bool = False
@@ -97,8 +96,6 @@ class ProviderRouteSpec:
             raise ValueError("Route timeout_seconds must be positive.")
         if self.concurrency is not None and not (1 <= self.concurrency <= 8):
             raise ValueError("Route concurrency must be from 1 to 8.")
-        if self.order is not None and self.order < 0:
-            raise ValueError("Route order must be non-negative.")
         if self.qps is not None and self.qps <= 0:
             raise ValueError("Route qps must be positive.")
         if self.transient_retries is not None and self.transient_retries < 0:
@@ -161,7 +158,6 @@ class ProviderSpec:
                 replace(
                     route,
                     source=route.source or self._default_route_source(route),
-                    order=index if route.order is None else route.order,
                     hosts=route.hosts or self.domains,
                     asset_scope=route.asset_scope or self.asset_default,
                     timeout_seconds=route.timeout_seconds
@@ -176,14 +172,9 @@ class ProviderSpec:
                     acceptance_policy=route.acceptance_policy
                     or _default_route_acceptance(route.kind),
                 )
-                for index, route in enumerate(self.routes)
+                for route in self.routes
             ),
         )
-        route_orders = [route.order for route in self.routes]
-        if route_orders != list(range(len(self.routes))):
-            raise ValueError(
-                "Provider route order must be unique and contiguous from zero."
-            )
         if self.asset_default != "none" and not any(
             route.kind == "assets" for route in self.routes
         ):

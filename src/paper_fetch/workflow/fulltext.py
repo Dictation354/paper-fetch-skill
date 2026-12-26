@@ -126,25 +126,6 @@ def _apply_article_acquisition(
         article.acquisition = acquisition
 
 
-def _provider_fetch_result(
-    provider_client: FulltextProvider,
-    *,
-    doi: str,
-    metadata: Mapping[str, Any],
-    artifact_store: ArtifactStore,
-    asset_profile: AssetProfile,
-    context: RuntimeContext,
-) -> ProviderFetchResult:
-    return provider_client.fetch_result(
-        doi,
-        metadata,
-        artifact_store.asset_download_dir,
-        asset_profile=asset_profile,
-        artifact_store=artifact_store,
-        context=context,
-    )
-
-
 @dataclass
 class _ProviderAttemptOutputs:
     warnings: list[str] = field(default_factory=list)
@@ -190,10 +171,10 @@ def _try_official_provider(
         attempt=1,
     )
     try:
-        provider_result = _provider_fetch_result(
-            provider_client,
-            doi=doi,
-            metadata=metadata,
+        provider_result = provider_client.fetch_result(
+            doi,
+            metadata,
+            artifact_store.asset_download_dir,
             artifact_store=artifact_store,
             asset_profile=resolved_asset_profile,
             context=context,

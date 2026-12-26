@@ -203,7 +203,6 @@ def discover_content_images(
                 asset_profile="body",
                 noise_profile=provider,
             )
-            assets.sort(key=lambda item: int(item.get("source_order", len(html))))
     indexed = image_index(
         assets,
         article_identity=article_identity or content.source_url,

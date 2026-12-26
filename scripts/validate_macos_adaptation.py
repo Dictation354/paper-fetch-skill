@@ -53,29 +53,9 @@ def _offline_matrix_is_connected(workflow: dict[str, Any]) -> bool:
         ),
         "",
     )
-    commands = []
-    for line in script.splitlines():
-        line = re.sub(r"\s+#.*$", "", line.strip())
-        if not line or line.startswith("#"):
-            continue
-        if (
-            re.fullmatch(r"(?:echo|printf)\s+[^<>;&|`(){}]+", line)
-            and not re.match(r"printf\s+-v", line)
-            and not (commands and commands[-1].endswith("|"))
-            and "GITHUB_OUTPUT" not in line
-        ):
-            continue
-        if commands or re.search(
-            r"matrix\s*=|prepare_release_assets|GITHUB_OUTPUT", line
-        ):
-            commands.append(" ".join(line.split()))
-    matrix_command = """matrix="$(python3 scripts/prepare_release_assets.py matrix --version "$RELEASE_VERSION" |
-        jq -c '{include: [.include[] | select(.os != "windows-latest")]}')"
-        """
-    output = 'echo "posix_matrix=$matrix" >> "$GITHUB_OUTPUT"'
     return (
-        " ".join(commands[:-1]) == " ".join(matrix_command.split())
-        and commands[-1] == output
+        script.strip()
+        == 'matrix="$(python3 scripts/prepare_release_assets.py matrix --posix)"\necho "posix_matrix=$matrix" >> "$GITHUB_OUTPUT"'
         and plan.get("outputs", {}).get("posix_matrix")
         == "${{ steps.matrix.outputs.posix_matrix }}"
         and posix.get("needs") == "plan"
@@ -156,11 +136,15 @@ def validate_contract(
             "offline.yml must pass the release matrix excluding only Windows to the POSIX job"
         )
     owner = runpy.run_path(str(repo_root / "scripts" / "prepare_release_assets.py"))
-    matrix = [
-        item
-        for item in owner["release_matrix"]()["include"]
-        if item["target"].startswith("macos-")
-    ]
+    full = owner["release_matrix"]()["include"]
+    posix = owner["release_matrix"](posix=True)["include"]
+    if [row["target"] for row in full] != [
+        target for target, _, _ in owner["TARGET_ARTIFACTS"]
+    ] or posix != [row for row in full if not row["target"].startswith("windows-")]:
+        errors.append(
+            "release matrix must include all targets, excluding only Windows for POSIX"
+        )
+    matrix = [item for item in posix if item["target"].startswith("macos-")]
     matrix_versions = [item["python-version"] for item in matrix]
     matrix_runners = sorted({item["os"] for item in matrix})
     owner_architectures = sorted({item["target"].split("-")[1] for item in matrix})

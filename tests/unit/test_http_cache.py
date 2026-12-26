@@ -30,6 +30,34 @@ def lower_header_map(headers: dict[str, str]) -> dict[str, str]:
 
 
 class HttpTransportCacheTests(unittest.TestCase):
+    def test_explicit_overrides_and_independent_retry_budgets(self):
+        transport = http_transport.HttpTransport()
+        policy = http_transport.HttpRequestPolicy(
+            timeout_seconds=1.25,
+            retry_on_rate_limit=True,
+            rate_limit_retries=2,
+            retry_on_transient=True,
+            transient_retries=3,
+        )
+        for overrides, expected in [
+            ({}, (1.25, 2, 3)),
+            (dict(timeout=0.125, retry_on_rate_limit=False), (0.125, 0, 3)),
+            (dict(rate_limit_retries=0, retry_on_transient=False), (1.25, 0, 0)),
+            (dict(transient_retries=0), (1.25, 2, 0)),
+        ]:
+            config = transport._normalize_request_config(
+                method="get",
+                url="https://example.test",
+                headers=None,
+                request_policy=policy,
+                **overrides,
+            )
+            state = config.retry_state
+            self.assertEqual(
+                (config.timeout, state.rate_limit_remaining, state.transient_remaining),
+                expected,
+            )
+
     def test_midstream_incomplete_read_retries_and_reports_exhaustion(self):
         transport = http_module.HttpTransport()
         self.addCleanup(transport.close)

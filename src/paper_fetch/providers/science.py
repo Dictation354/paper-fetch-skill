@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import partial
+
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     SCIENCE_FRONT_MATTER_EXACT_TEXTS,
@@ -19,6 +21,10 @@ from ..reason_codes import BROWSER_PROFILE_EXTERNAL_OCCUPANCY
 from . import _science_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
+from .atypon_browser_workflow.asset_scopes import (
+    extract_browser_workflow_asset_html_scopes,
+    extract_scoped_html_assets,
+)
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import verified_supplement_filename
 from .browser_workflow.profile import ProviderBrowserProfile
@@ -36,6 +42,13 @@ SCIENCE_BROWSER_PROFILE = ProviderBrowserProfile(
 
 
 class ScienceClient(BrowserWorkflowClient):
+    extract_asset_html_scopes = staticmethod(
+        partial(
+            extract_browser_workflow_asset_html_scopes,
+            publisher=_PROVIDER_SPEC.name,
+            select_scopes=_science_html.extract_asset_html_scopes,
+        )
+    )
     name = _PROVIDER_SPEC.name
     profile = SCIENCE_BROWSER_PROFILE
     asset_rescan = "html"
@@ -63,8 +76,7 @@ PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_science_html.extract_source_markdown,
         prepare_browser_page=_science_html.prepare_browser_page,
-        extract_asset_html_scopes=_science_html.extract_asset_html_scopes,
-        scoped_asset_extractor=_science_html.scoped_asset_extractor,
+        scoped_asset_extractor=extract_scoped_html_assets,
         body_selectors=(
             "[data-extent='bodymatter']",
             "[property='articleBody']",

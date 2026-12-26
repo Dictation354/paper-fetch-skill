@@ -6,11 +6,9 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
 from paper_fetch.providers import _acs_html
+from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.atypon_browser_workflow import (
     extract_atypon_browser_workflow_markdown,
-)
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
 )
 from paper_fetch.providers.browser_workflow.assets import (
     _discover_browser_workflow_figure_original_url,
@@ -96,10 +94,8 @@ def test_acs_silverchair_structure_fixture_extracts_complete_current_article() -
             ),
         },
     )
-    body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-        html,
-        ACS_SAMPLE_LANDING,
-        "acs",
+    body_html, supplementary_html = AcsClient.extract_asset_html_scopes(
+        html, ACS_SAMPLE_LANDING
     )
     assets = _acs_html.scoped_asset_extractor(
         body_html,

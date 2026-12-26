@@ -43,10 +43,10 @@ PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
 使用 `overrides`，新增普通测试无需逐函数登记。收集时直接应用分类；独立的
 `test_evidence_ledger_integrity` 检查失效模块、例外和跨模块模板引用。
 每次 pytest 调用由主进程校验 fixture 目录、来源和摘要，将已验证的目录与资产角色传给各 worker。每个 worker 继续审计收集期读取、共享 fixture、进程内缓存和跨 worker 构建缓存。
-台账中“仅验证局部机制。”表示测试使用最小片段、边界 mock 或流程契约。证据仅覆盖各项 `scope` 声明的机制，不能证明出版社原文完整性。
+台账中模块默认的 `mechanism` 条目可省略 `reason`，表示仅验证最小片段、边界 mock 或流程契约。具体机制覆盖项必须写明理由，显式空理由无效。证据仅覆盖各项 `scope` 声明的机制，不能证明出版社原文完整性。
 来源读取只证明使用了什么证据，不替代数值、对象归属、顺序和位置断言。
 
-`template_gap` 使用 `template_review={status,scope,evidence_tests,remaining}`：
+`template_gap: true` 标记曾登记的模板缺口，具体审阅、证据和剩余缺口使用 `template_review={status,scope,evidence_tests,remaining}`：
 `mechanism` 证明局部机制，`covered` 关联该范围的离线内容测试，`partial` 列出具体缺口。
 仅 `partial` 可有非空 `remaining`；引用必须指向已登记的内容测试，不能由机制或 live 代替。
 review 不改变测试 kind 或资产来源。`evidence_cache` 与跨 worker golden cache 必须传播

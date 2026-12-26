@@ -61,10 +61,22 @@ def _source_path(origin):
     )
 
 
+def test_only_module_mechanisms_may_omit_the_reason():
+    from tests.support.test_evidence import validate_entry
+
+    entry = {"kind": "mechanism", "scope": "Injected failure"}
+    validate_entry(entry, "module", module_default=True)
+    with pytest.raises(ValueError, match="missing mechanism reason"):
+        validate_entry(entry, "override")
+    for default in (True, False):
+        with pytest.raises(ValueError, match="missing mechanism reason"):
+            validate_entry(dict(entry, reason=""), "empty", module_default=default)
+
+
 def _reviewed_entry(test_name):
     return dict(
         CONTENT,
-        template_gap="Historical source gap",
+        template_gap=True,
         template_review={
             "status": "covered",
             "scope": "Same captured paragraph",

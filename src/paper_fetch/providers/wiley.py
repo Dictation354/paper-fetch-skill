@@ -72,6 +72,9 @@ from ._wiley_http_review import (
 )
 from ._wiley_page_assets import WileyPageAssetFetcher
 from ._wiley_readiness import WILEY_ABSTRACT_PROBE, wiley_abstract_fingerprint
+from .atypon_browser_workflow.asset_scopes import (
+    extract_browser_workflow_asset_html_scopes,
+)
 from .base import (
     ProviderContent,
     ProviderFailure,
@@ -213,6 +216,14 @@ def _fetch_wiley_tdm_pdf_result(
 
 
 class WileyClient(BrowserWorkflowClient):
+    extract_asset_html_scopes = staticmethod(
+        partial(
+            extract_browser_workflow_asset_html_scopes,
+            publisher=_PROVIDER_SPEC.name,
+            select_scopes=_wiley_html.extract_asset_html_scopes,
+            refine=_wiley_html.refine_selected_container,
+        )
+    )
     name = _PROVIDER_SPEC.name
     profile = WILEY_BROWSER_PROFILE
     asset_rescan = "html"
@@ -695,8 +706,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_wiley_html.extract_source_markdown,
         prepare_browser_page=mathjax.prepare_browser_page,
-        refine_selected_container=_wiley_html.refine_selected_container,
-        extract_asset_html_scopes=_wiley_html.extract_asset_html_scopes,
         scoped_asset_extractor=_wiley_html.extract_scoped_html_assets,
         body_selectors=(
             ".article-section__content.en.main",

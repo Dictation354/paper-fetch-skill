@@ -6,6 +6,7 @@ from paper_fetch.extraction.html.signals import HtmlExtractionFailure
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
 )
+from paper_fetch.providers.pnas import PnasClient
 
 
 def extract(body):
@@ -73,10 +74,6 @@ def test_supplement_and_notes_cannot_supply_main_body():
 def test_asset_discovery_uses_raw_content_and_attachment_regions():
     from bs4 import BeautifulSoup
 
-    from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-        extract_browser_workflow_asset_html_scopes,
-    )
-
     html = """
     <article><section id="bodymatter"><p>Text.</p>
     <figure id="panel"><img src="/plot.jpg"></figure>
@@ -85,8 +82,8 @@ def test_asset_discovery_uses_raw_content_and_attachment_regions():
     <div class="core-link"><a href="/appendix.pdf" download>Download</a></div></section></section>
     <aside><a href="/unrelated.pdf">Similar article</a></aside></article>
     """
-    body, supplements = extract_browser_workflow_asset_html_scopes(
-        html, "https://www.pnas.org/doi/full/example", "pnas"
+    body, supplements = PnasClient.extract_asset_html_scopes(
+        html, "https://www.pnas.org/doi/full/example"
     )
     assert [i["src"] for i in BeautifulSoup(body, "lxml").select("img")] == [
         "/plot.jpg"
@@ -139,9 +136,6 @@ def test_legacy_abstract_section_is_retained_for_fallback():
 @pytest.mark.parametrize("body_scope", [True, False])
 def test_table_asset_requires_an_owned_table_and_keeps_real_images(body_scope):
     from paper_fetch.providers._pnas_html import scoped_asset_extractor
-    from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-        extract_browser_workflow_asset_html_scopes,
-    )
 
     url = "https://www.pnas.org/doi/full/example"
     figures = """
@@ -153,9 +147,7 @@ def test_table_asset_requires_an_owned_table_and_keeps_real_images(body_scope):
     <figure class="table" id="caption"><figcaption>Caption only</figcaption></figure>
     """
     body = f'<section id="bodymatter">{figures}</section>' if body_scope else figures
-    scope, _ = extract_browser_workflow_asset_html_scopes(
-        f"<article>{body}</article>", url, "pnas"
-    )
+    scope, _ = PnasClient.extract_asset_html_scopes(f"<article>{body}</article>", url)
     assets = scoped_asset_extractor(scope, url, asset_profile="body")
     assert [(a["dom_id"], a["url"]) for a in assets] == [
         ("tab2", "https://www.pnas.org/cell.png"),
@@ -180,14 +172,9 @@ _PAGE = "https://www.pnas.org/doi/full/10.1073/pnas.1222477110"
 
 def _body_images(fragment, page=_PAGE):
     from paper_fetch.providers import _pnas_html
-    from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-        extract_browser_workflow_asset_html_scopes,
-    )
 
-    body, _ = extract_browser_workflow_asset_html_scopes(
-        f'<article><section id="bodymatter">{fragment}</section></article>',
-        page,
-        "pnas",
+    body, _ = PnasClient.extract_asset_html_scopes(
+        f'<article><section id="bodymatter">{fragment}</section></article>', page
     )
     return _pnas_html.scoped_asset_extractor(body, page, asset_profile="body")
 

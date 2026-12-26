@@ -280,9 +280,8 @@ def scoped_asset_extractor(
     asset_profile,
     supplementary_html_text: str | None = None,
 ) -> list[dict[str, str]]:
-    from ._html_asset_engine import (
-        HtmlAssetExtractionPolicy,
-        extract_scoped_assets_with_policy,
+    from ..extraction.html.assets.assembly import (
+        extract_scoped_html_assets as assemble_assets,
     )
 
     # This entry also accepts a full saved landing. Gallery tabs contain
@@ -308,7 +307,7 @@ def scoped_asset_extractor(
     for table in body.select(".tableWrap"):
         for image in table.select("img"):
             image.decompose()
-    assets = extract_scoped_assets_with_policy(
+    assets = assemble_assets(
         str(body),
         source_url,
         asset_profile=asset_profile,
@@ -317,11 +316,9 @@ def scoped_asset_extractor(
             if supplementary_html_text is not None
             else None
         ),
-        policy=HtmlAssetExtractionPolicy(
-            figure_extractor=_extract_ams_figure_assets,
-            formula_extractor=lambda *_: formulas,
-            supplementary_extractor=_extract_ams_supplementary_assets,
-        ),
+        figure_extractor=_extract_ams_figure_assets,
+        formula_extractor=lambda *_: formulas,
+        supplementary_extractor=_extract_ams_supplementary_assets,
     )
     assets.extend(table_assets)
     return assets

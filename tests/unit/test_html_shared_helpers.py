@@ -60,9 +60,7 @@ from paper_fetch.markdown.inline_tokens import (
     render_inline_tokens,
 )
 from paper_fetch.providers import _springer_assets
-from paper_fetch.providers.atypon_browser_workflow import (
-    asset_scopes as atypon_browser_workflow_asset_scopes,
-)
+from paper_fetch.providers.wiley import WileyClient
 from tests.golden_criteria import golden_criteria_asset, golden_criteria_scenario_asset
 from tests.support._atypon_browser_workflow_provider_support import (
     science_section_payload,
@@ -795,12 +793,8 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        body_html, supplementary_html = (
-            atypon_browser_workflow_asset_scopes.extract_browser_workflow_asset_html_scopes(
-                html_text,
-                source_url,
-                "wiley",
-            )
+        body_html, supplementary_html = WileyClient.extract_asset_html_scopes(
+            html_text, source_url
         )
         assets = wiley_html.extract_scoped_html_assets(
             body_html,

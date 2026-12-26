@@ -9,6 +9,9 @@ from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
+from ..extraction.html.assets.assembly import (
+    extract_scoped_html_assets as assemble_assets,
+)
 from ..extraction.html.formula_rules import (
     FORMULA_IMAGE_ATTRS,
     FORMULA_IMAGE_SRCSET_ATTRS,
@@ -31,10 +34,6 @@ from ..publisher_identity import extract_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
     require_source_html_fulltext,
-)
-from ._html_asset_engine import (
-    HtmlAssetExtractionPolicy,
-    extract_scoped_assets_with_policy,
 )
 from ._html_authors import (
     ATYPON_AUTHOR_COLLAPSE_UI_TEXT,
@@ -475,15 +474,13 @@ def _register_legacy_graphics(body_html_text, source_url, assets):
 def scoped_asset_extractor(
     body_html_text, source_url, *, asset_profile, supplementary_html_text=None
 ):
-    assets = extract_scoped_assets_with_policy(
+    assets = assemble_assets(
         body_html_text,
         source_url,
         asset_profile=asset_profile,
         supplementary_html_text=supplementary_html_text,
-        policy=HtmlAssetExtractionPolicy(
-            figure_extractor=_figure_assets,
-            supplementary_extractor=_supplementary_files,
-        ),
+        figure_extractor=_figure_assets,
+        supplementary_extractor=_supplementary_files,
     )
     _register_legacy_graphics(body_html_text, source_url, assets)
     return assets

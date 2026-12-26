@@ -12,12 +12,7 @@ from typing import Any, cast
 
 from ..http import PDF_MIME_TYPE, RequestFailure
 from ..metadata.types import ProviderMetadata, merge_primary_secondary_metadata
-from ..provider_catalog import (
-    provider_metadata_probe_short_circuit,
-    provider_supports_metadata_api_probe,
-)
 from ..providers.base import ProviderFailure, map_request_failure
-from ..providers.protocols import MetadataProvider
 from ..rsc_url import is_rsc_journal_url
 from ..runtime import RuntimeContext
 from ..tracing import TraceEvent, extend_trace, metadata_event, route_event
@@ -29,10 +24,11 @@ from ..utils import (
 )
 from .routing import (
     build_official_provider_candidate_evidence,
-    classify_probe_state,
     crossref_allowed_as_source,
     fetch_crossref_metadata_with_session_cache,
     get_cached_landing_page_citation_pdf_probe,
+    metadata_client,
+    metadata_probe_inputs,
     probe_official_provider,
     provider_allowed,
     route_signal_events,
@@ -132,7 +128,7 @@ def fetch_metadata_for_resolved_query(
     routing_metadata: ProviderMetadata | None = None
     crossref_is_public_source = crossref_allowed_as_source(strategy)
     clients = context.get_clients()
-    crossref_client = clients.get("crossref")
+    crossref_client = metadata_client(clients, "crossref")
 
     initial_probe_candidates = (
         build_official_provider_candidate_evidence(
@@ -152,6 +148,7 @@ def fetch_metadata_for_resolved_query(
         try:
             return fetch_crossref_metadata_with_session_cache(
                 resolved.doi,
+                crossref_client=crossref_client,
                 context=context,
             )
         except RequestFailure as exc:
@@ -161,41 +158,30 @@ def fetch_metadata_for_resolved_query(
         finally:
             crossref_duration_ms = round((perf_counter() - started) * 1000, 3)
 
+    inputs = {
+        c.provider: metadata_probe_inputs(clients, c.provider)
+        for c in initial_probe_candidates
+    }
+
     def run_probe(
         candidate_provider: str,
     ) -> tuple[RouteProbeResult, TraceEvent | None]:
         assert resolved.doi is not None
-        try:
-            probe = probe_official_provider(
-                candidate_provider, doi=resolved.doi, context=context
-            )
-            return probe, (
-                events_for_failure("metadata", candidate_provider, probe.failure)
-                if probe.failure is not None
-                else None
-            )
-        except (ProviderFailure, RequestFailure) as exc:
-            failure = (
-                map_request_failure(exc, provider=candidate_provider, stage="metadata")
-                if isinstance(exc, RequestFailure)
-                else exc
-            )
-            return (
-                RouteProbeResult(
-                    provider=candidate_provider, state=classify_probe_state(failure)
-                ),
-                events_for_failure("metadata", candidate_provider, failure),
-            )
+        client, short_circuit = inputs.get(candidate_provider) or metadata_probe_inputs(
+            clients, candidate_provider
+        )
+        probe = probe_official_provider(
+            candidate_provider, client, short_circuit, doi=resolved.doi, context=context
+        )
+        return probe, (
+            events_for_failure("metadata", candidate_provider, probe.failure)
+            if probe.failure is not None
+            else None
+        )
 
     if resolved.doi:
-        use_crossref = isinstance(crossref_client, MetadataProvider)
-        blocking = [
-            c.provider
-            for c in initial_probe_candidates
-            if provider_supports_metadata_api_probe(c.provider)
-            and provider_metadata_probe_short_circuit(c.provider) is None
-            and isinstance(clients.get(c.provider), MetadataProvider)
-        ]
+        use_crossref = crossref_client is not None
+        blocking = [name for name, (client, _) in inputs.items() if client is not None]
         workers = len(blocking) + int(use_crossref)
         with (
             ThreadPoolExecutor(max_workers=workers)
@@ -219,16 +205,8 @@ def fetch_metadata_for_resolved_query(
                 name = candidate.provider
                 if name in futures:
                     probe, failure_event = futures[name].result()
-                elif (
-                    name in blocking
-                    or provider_metadata_probe_short_circuit(name) is not None
-                ):
-                    probe, failure_event = run_probe(name)
                 else:
-                    probe, failure_event = (
-                        RouteProbeResult(provider=name, state="unknown"),
-                        None,
-                    )
+                    probe, failure_event = run_probe(name)
                 initial_probe_results[name] = probe
                 if failure_event is not None:
                     events.append(failure_event)
@@ -272,7 +250,9 @@ def fetch_metadata_for_resolved_query(
                 if failure_event is not None:
                     events.append(failure_event)
             probes.append(probe_result)
-            events.append(route_event(f"probe_{candidate_provider}", probe_result.state))
+            events.append(
+                route_event(f"probe_{candidate_provider}", probe_result.state)
+            )
             if probe_result.state == "positive":
                 break
 
@@ -288,14 +268,14 @@ def fetch_metadata_for_resolved_query(
         events.append(route_event(f"provider_selected_{provider_name}"))
 
     provider_identifiers = getattr(resolved, "provider_identifiers", {}) or {}
-    provider_metadata_client = clients.get(provider_name) if provider_name else None
     if (
         official_metadata is None
         and crossref_metadata is None
         and not resolved.doi
         and provider_name
         and provider_identifiers
-        and isinstance(provider_metadata_client, MetadataProvider)
+        and (provider_metadata_client := metadata_client(clients, provider_name))
+        is not None
     ):
         try:
             official_metadata = cast(

@@ -466,7 +466,7 @@ class RuntimeContext:
             stored = copy.deepcopy(value) if copy_value else value
             with self._parse_cache_lock:
                 self.parse_cache[key] = stored
-            return copy.deepcopy(stored) if copy_value else stored
+            return value
         finally:
             with self._parse_cache_lock:
                 completed = self._parse_cache_inflight.pop(key, None)

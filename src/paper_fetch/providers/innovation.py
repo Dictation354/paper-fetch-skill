@@ -14,6 +14,9 @@ from ..extraction.html.assets import (
     download_assets,
     merge_extracted_and_downloaded_assets,
 )
+from ..extraction.html.assets.assembly import (
+    extract_scoped_html_assets as assemble_assets,
+)
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.object_links import prepare_retained_object_links
 from ..extraction.html.parsing import choose_parser
@@ -43,10 +46,6 @@ from ..quality.html_availability import assess_html_fulltext_availability
 from ..reason_codes import IDENTITY_MISMATCH, NO_RESULT, OK, READY
 from ..tracing import fulltext_event
 from ._definitions import PROVIDER_DEFINITIONS
-from ._html_asset_engine import (
-    HtmlAssetExtractionPolicy,
-    extract_scoped_assets_with_policy,
-)
 from ._payloads import build_provider_payload
 from ._reference_doi import reference_doi
 from ._registry import ProviderBundle
@@ -145,11 +144,10 @@ def _extract_body(fragment, url, metadata, page):
             link.unwrap()
     for image in body.select("img[src]"):
         image["src"] = urljoin(url, str(image["src"]))
-    assets = extract_scoped_assets_with_policy(
+    assets = assemble_assets(
         ordered_image_scope(str(body)),
         url,
         asset_profile="body",
-        policy=HtmlAssetExtractionPolicy(),
     )
     evidence: list[Section] = []
     sections = render_source_sections(

@@ -395,6 +395,7 @@ class ProviderCatalogTests(unittest.TestCase):
         )
         result = routing.probe_official_provider(
             "arxiv",
+            *routing.metadata_probe_inputs({}, "arxiv"),
             doi="10.48550/arxiv.2605.06663",
             context=RuntimeContext(clients={}),
         )

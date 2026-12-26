@@ -214,9 +214,6 @@ class _PreparedRequest:
     max_redirects: int = DEFAULT_MAX_REDIRECTS
     allowed_hosts: tuple[str, ...] | None = None
     sensitive_headers: tuple[str, ...] = ()
-    request_headers_provider: (
-        Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
-    ) = None
 
 
 @dataclass(frozen=True)
@@ -245,7 +242,7 @@ class HttpRequestPolicy:
     cooldown_scope: str | None = None
     body_access_provider: str | None = None
     sensitive_headers: tuple[str, ...] = ()
-    timeout_seconds: int | None = None
+    timeout_seconds: float | None = None
     retry_on_rate_limit: bool | None = None
     rate_limit_retries: int | None = None
     max_rate_limit_wait_seconds: float | None = None
@@ -258,7 +255,7 @@ class HttpRequestPolicy:
 class HttpStreamOptions:
     """Streaming-only controls and observers for ``stream_to_file``."""
 
-    timeout: int | None = None
+    timeout: float | None = None
     retry_on_rate_limit: bool | None = None
     rate_limit_retries: int | None = None
     max_rate_limit_wait_seconds: int | None = None
@@ -270,31 +267,21 @@ class HttpStreamOptions:
     validate_response: Callable[[int, Mapping[str, str]], None] | None = None
     claim_rate_retry: Callable[[], bool] | None = None
     on_retry: Callable[[RetryDecision], None] | None = None
-    request_headers_provider: (
-        Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
-    ) = None
     unlimited_stream_bytes: bool = False
 
 
 @dataclass(frozen=True)
 class _EffectiveRequestConfig:
-    """Normalized immutable execution settings shared by buffered and stream paths."""
+    """Normalized per-request execution settings shared by buffered and stream paths."""
 
-    method: str
-    url: str
-    headers: dict[str, str]
     prepared: _PreparedRequest
-    policy: HttpRequestPolicy
+    minimum_interval_seconds: float
+    retry_state: RetryState
     timeout: float
     response_limit: int
     compressed_response_limit: int | None
     host_semaphore: HostSlot | None
     cooldown_key: str
-    retry_on_rate_limit: bool
-    rate_limit_retries: int
-    max_rate_limit_wait_seconds: int
-    retry_on_transient: bool
-    transient_retries: int
 
     @property
     def stream_compressed_limit(self) -> int:
@@ -302,21 +289,6 @@ class _EffectiveRequestConfig:
             self.response_limit
             if self.compressed_response_limit is None
             else self.compressed_response_limit
-        )
-
-    def build_retry_state(self) -> RetryState:
-        return RetryState(
-            rate_limit_remaining=max(0, self.rate_limit_retries)
-            if self.retry_on_rate_limit
-            else 0,
-            transient_remaining=max(0, self.transient_retries)
-            if self.retry_on_transient
-            else 0,
-            transient_backoff_base_seconds=max(
-                0.0, float(self.policy.transient_backoff_base_seconds)
-            ),
-            max_rate_limit_wait_seconds=self.max_rate_limit_wait_seconds,
-            body_access_provider=self.policy.body_access_provider,
         )
 
 
@@ -498,9 +470,6 @@ class HttpTransport:
         retry_on_transient: bool | None = None,
         transient_retries: int | None = None,
         request_policy: HttpRequestPolicy | None = None,
-        request_headers_provider: (
-            Callable[[str, Mapping[str, str]], Mapping[str, str]] | None
-        ) = None,
     ) -> _EffectiveRequestConfig:
         policy = request_policy or HttpRequestPolicy()
         resolved_url = url
@@ -528,60 +497,64 @@ class HttpTransport:
         prepared = _PreparedRequest(
             method=method.upper(),
             full_url=resolved_url,
-            headers=dict(request_headers),
+            headers=request_headers,
             follow_redirects=policy.follow_redirects,
             max_redirects=max(0, int(policy.max_redirects)),
             allowed_hosts=policy.allowed_hosts,
             sensitive_headers=policy.sensitive_headers,
-            request_headers_provider=request_headers_provider,
         )
+        if timeout is None:
+            timeout = policy.timeout_seconds
+        if retry_on_rate_limit is None:
+            retry_on_rate_limit = policy.retry_on_rate_limit
+        if retry_on_transient is None:
+            retry_on_transient = policy.retry_on_transient
+        if rate_limit_retries is None:
+            rate_limit_retries = policy.rate_limit_retries
+        if transient_retries is None:
+            transient_retries = policy.transient_retries
+        if max_rate_limit_wait_seconds is None:
+            max_rate_limit_wait_seconds = policy.max_rate_limit_wait_seconds
         return _EffectiveRequestConfig(
-            method=method,
-            url=resolved_url,
-            headers=request_headers,
             prepared=prepared,
-            policy=policy,
-            timeout=(
-                timeout
-                if timeout is not None
-                else policy.timeout_seconds or DEFAULT_TIMEOUT_SECONDS
-            ),
+            minimum_interval_seconds=policy.minimum_interval_seconds,
+            timeout=timeout if timeout is not None else DEFAULT_TIMEOUT_SECONDS,
             response_limit=response_limit,
             compressed_response_limit=compressed_limit,
             host_semaphore=self._host_slot(resolved_url),
             cooldown_key=self._rate_gate.cooldown_key_for_url(
                 resolved_url, policy.cooldown_scope
             ),
-            retry_on_rate_limit=(
-                retry_on_rate_limit
-                if retry_on_rate_limit is not None
-                else bool(policy.retry_on_rate_limit)
-            ),
-            rate_limit_retries=int(
-                rate_limit_retries
-                if rate_limit_retries is not None
-                else policy.rate_limit_retries
-                if policy.rate_limit_retries is not None
-                else DEFAULT_RATE_LIMIT_RETRIES
-            ),
-            max_rate_limit_wait_seconds=int(
-                max_rate_limit_wait_seconds
-                if max_rate_limit_wait_seconds is not None
-                else policy.max_rate_limit_wait_seconds
-                if policy.max_rate_limit_wait_seconds is not None
-                else DEFAULT_MAX_RATE_LIMIT_WAIT_SECONDS
-            ),
-            retry_on_transient=(
-                retry_on_transient
-                if retry_on_transient is not None
-                else bool(policy.retry_on_transient)
-            ),
-            transient_retries=int(
-                transient_retries
-                if transient_retries is not None
-                else policy.transient_retries
-                if policy.transient_retries is not None
-                else DEFAULT_TRANSIENT_RETRIES
+            retry_state=RetryState(
+                transient_backoff_base_seconds=max(
+                    0.0, float(policy.transient_backoff_base_seconds)
+                ),
+                body_access_provider=policy.body_access_provider,
+                rate_limit_remaining=max(
+                    0,
+                    int(
+                        DEFAULT_RATE_LIMIT_RETRIES
+                        if rate_limit_retries is None
+                        else rate_limit_retries
+                    ),
+                )
+                if retry_on_rate_limit
+                else 0,
+                transient_remaining=max(
+                    0,
+                    int(
+                        DEFAULT_TRANSIENT_RETRIES
+                        if transient_retries is None
+                        else transient_retries
+                    ),
+                )
+                if retry_on_transient
+                else 0,
+                max_rate_limit_wait_seconds=int(
+                    DEFAULT_MAX_RATE_LIMIT_WAIT_SECONDS
+                    if max_rate_limit_wait_seconds is None
+                    else max_rate_limit_wait_seconds
+                ),
             ),
         )
 
@@ -616,10 +589,6 @@ class HttpTransport:
                     error_category=RequestErrorCategory.UNSAFE_REDIRECT,
                 )
             visited.add(current_url)
-            if request.request_headers_provider is not None:
-                current_headers = dict(
-                    request.request_headers_provider(current_url, current_headers)
-                )
             timeout_limit = request_timeout_limit.get()
             hop_timeout = min(timeout, self._remaining_request_time())
             socket_timeout = urllib3.Timeout(
@@ -837,8 +806,8 @@ class HttpTransport:
             exc, urllib3.exceptions.HTTPError | urllib.error.URLError
         )
         decision = retry_state.decide_network_error(
-            method=config.method,
-            request_url=config.url,
+            method=config.prepared.method,
+            request_url=config.prepared.full_url,
             exc=exc,
             started_at=started_at,
             attempt=attempt,
@@ -862,10 +831,10 @@ class HttpTransport:
         claim_rate_retry: Callable[[], bool] | None = None,
         on_retry: Callable[[RetryDecision], None] | None = None,
     ) -> _T:
-        retry_state = config.build_retry_state()
+        retry_state = config.retry_state
         retry_state.claim_rate_retry = claim_rate_retry
         attempt = 0
-        redacted_url = redact_url_for_cache(config.url)
+        redacted_url = redact_url_for_cache(config.prepared.full_url)
 
         with contextlib.ExitStack() as lease:
             if config.host_semaphore is not None:
@@ -875,7 +844,7 @@ class HttpTransport:
                 rate_wait_started = time.monotonic()
                 self._wait_for_rate_slot(
                     config.cooldown_key,
-                    config.policy.minimum_interval_seconds,
+                    config.minimum_interval_seconds,
                     config.host_semaphore,
                 )
                 self._check_cancelled()
@@ -885,7 +854,7 @@ class HttpTransport:
                     logger,
                     logging.DEBUG,
                     "http_request_start",
-                    method=config.method.upper(),
+                    method=config.prepared.method,
                     url=redacted_url,
                     status="attempt",
                     elapsed_ms=0.0,
@@ -960,8 +929,8 @@ class HttpTransport:
                             self._close_response(response)
                         response = None
                         decision = retry_state.decide_http_failure(
-                            method=config.method,
-                            request_url=config.url,
+                            method=config.prepared.method,
+                            request_url=config.prepared.full_url,
                             error_url=response_url,
                             status_code=status_code,
                             body=error_body,
@@ -1003,7 +972,7 @@ class HttpTransport:
                                 f"Network error for {redacted_url}: {build_network_error_detail(exc)}",
                                 url=redacted_url,
                                 error_category=classify_network_error(exc),
-                                retryable=config.method.upper() in RETRYABLE_METHODS
+                                retryable=config.prepared.method in RETRYABLE_METHODS
                                 and is_retryable_network_error(exc),
                             ) from exc
                         self._close_response(response)
@@ -1053,14 +1022,14 @@ class HttpTransport:
             request_policy=request_policy,
         )
         cache_key = self._response_cache.build_key(
-            config.method, config.url, config.headers
+            config.prepared.method, config.prepared.full_url, config.prepared.headers
         )
         cached_response = self._response_cache.load(cache_key)
         if cached_response is not None:
             self._enforce_response_limit(
                 cached_response,
                 max_response_bytes=config.response_limit,
-                url=str(cached_response.get("url") or config.url),
+                url=str(cached_response.get("url") or config.prepared.full_url),
             )
             if (progress := buffered_read_progress.get()) is not None:
                 progress[0](cached_response["headers"])
@@ -1098,7 +1067,7 @@ class HttpTransport:
                 logger,
                 logging.DEBUG,
                 "http_request_success",
-                method=config.method.upper(),
+                method=config.prepared.method,
                 url=response_payload["url"],
                 status=ctx.status_code,
                 elapsed_ms=round((time.monotonic() - ctx.started_at) * 1000, 3),
@@ -1143,7 +1112,6 @@ class HttpTransport:
             retry_on_transient=options.retry_on_transient,
             transient_retries=options.transient_retries,
             request_policy=options.request_policy,
-            request_headers_provider=options.request_headers_provider,
         )
 
         def consume_stream(ctx: _AttemptSuccessContext) -> dict[str, Any]:
@@ -1152,7 +1120,7 @@ class HttpTransport:
                 options.validate_response(ctx.status_code, ctx.headers_map)
             stats = stream_bounded_response_to_file(
                 destination,
-                request_url=config.url,
+                request_url=config.prepared.full_url,
                 response_url=ctx.pool_result.final_url,
                 status_code=ctx.status_code,
                 headers_map=ctx.headers_map,

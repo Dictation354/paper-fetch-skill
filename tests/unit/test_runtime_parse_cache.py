@@ -21,6 +21,21 @@ def _parse_cache_key(context: RuntimeContext, role: str) -> tuple[Any, ...]:
 
 
 class RuntimeParseCacheTests(unittest.TestCase):
+    def test_miss_returns_factory_result_and_stores_one_copy(self):
+        import copy
+        from unittest.mock import patch
+
+        context = RuntimeContext(env={})
+        key = _parse_cache_key(context, "miss")
+        value = {"authors": ["Alice"]}
+        with patch("paper_fetch.runtime.copy.deepcopy", wraps=copy.deepcopy) as clone:
+            self.assertIs(context.get_or_set_parse_cache(key, lambda: value), value)
+            clone.assert_called_once_with(value)
+        value["authors"].clear()
+        self.assertEqual(
+            context.get_or_set_parse_cache(key, dict), {"authors": ["Alice"]}
+        )
+
     def test_get_or_set_parse_cache_is_atomic_and_returns_copies(self) -> None:
         context = RuntimeContext(env={})
         key = _parse_cache_key(context, "atomic-copy")

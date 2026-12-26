@@ -302,6 +302,62 @@ def test_primary_and_saved_markdown_share_one_file_snapshot(
     assert verify_record_outputs(tmp_path, record, parameters, observed) is None
 
 
+@pytest.mark.parametrize("profile", ["none", "body"])
+def test_resume_reads_each_asset_json_once(tmp_path, monkeypatch, capsys, profile):
+    from paper_fetch.delivery import batch_resume
+
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
+    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: _envelope())
+    assert (
+        cli.main(
+            [
+                "fetch",
+                "10.1000/acceptance",
+                "--format",
+                "json",
+                "--asset-profile",
+                profile,
+                "--output-dir",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    record = parse_manifest_record(
+        json.loads(Path(receipt["manifest_path"]).read_text())
+    )
+    deps = ManifestBuilderDependencies()
+    digest = mock.Mock(wraps=deps.sha256)
+    observed = replace(deps, sha256=digest)
+    with mock.patch.object(
+        batch_resume, "read_scoped_file", wraps=batch_resume.read_scoped_file
+    ) as read:
+        assert (
+            verify_record_outputs(tmp_path, record, record.request.parameters, observed)
+            is record
+        )
+    paths = [
+        Path(a.path)
+        for a in record.output_artifacts
+        if a.kind in {"primary_json", "image_index"}
+    ]
+    assert len(paths) == 2
+    for path in paths:
+        assert (
+            digest.call_args_list.count(mock.call(path))
+            + sum(Path(c.args[1]) == path for c in read.call_args_list)
+            == 1
+        )
+        original = path.read_bytes()
+        path.write_bytes(b" " * len(original))
+        assert (
+            verify_record_outputs(tmp_path, record, record.request.parameters, observed)
+            is None
+        )
+        path.write_bytes(original)
+
+
 def test_single_default_writes_an_independent_manifest(tmp_path: Path) -> None:
     with (
         mock.patch.object(fetch_runner, "build_runtime_env", return_value={}),

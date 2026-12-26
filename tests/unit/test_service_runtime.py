@@ -6,7 +6,7 @@ from paper_fetch.providers.base import ProviderContent
 from paper_fetch.providers.protocols import FulltextProvider
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
-from paper_fetch.workflow import resolution
+from paper_fetch.workflow import fulltext, resolution
 from paper_fetch.workflow.types import FetchStrategy
 from tests.support._service_support import *
 from tests.support.trace import trace_facts
@@ -289,24 +289,27 @@ class ServiceRuntimeTests(unittest.TestCase):
         self.assertEqual(captured["env"], runtime_env)
         self.assertEqual(asset_output_dirs, [context.download_dir])
 
-    def test_provider_fetch_result_passes_artifact_store_to_fulltext_provider(
+    def test_official_provider_passes_artifact_store_to_fulltext_provider(
         self,
     ) -> None:
         provider = mock.Mock(spec=FulltextProvider)
-        provider.name = "recording"
+        provider.name = "science"
         provider.fetch_result.return_value = ProviderFetchResult(
-            provider="recording", article=sample_article()
+            provider="science", article=sample_article(doi="10.1126/recording")
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             artifact_store = ArtifactStore.from_download_dir(Path(tmpdir))
-            context = RuntimeContext(env={}, download_dir=Path(tmpdir))
-            _provider_fetch_result(
-                provider,
-                doi="10.1000/recording",
+            context = RuntimeContext(
+                env={}, clients={"science": provider}, download_dir=Path(tmpdir)
+            )
+            fulltext._try_official_provider(
+                provider_name="science",
+                outputs=fulltext._ProviderAttemptOutputs(),
+                doi="10.1126/recording",
                 metadata={"title": "Recording"},
                 artifact_store=artifact_store,
-                asset_profile="body",
+                strategy=FetchStrategy(asset_profile="body"),
                 context=context,
             )
 

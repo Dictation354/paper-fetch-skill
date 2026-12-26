@@ -275,7 +275,7 @@ Windows 覆盖凭据输入及实际 DACL、Ghostscript 安装/卸载与 UAC 取�
 
 Unix 和 Windows 安装器从 `installer/manifest.json` 读取技能名称、受管标记和 `runtime.env_keys`。Unix 的 shell 配置、激活脚本和运行时共用这份变量清单。两端写入 `offline.env` 时排除指向配置文件自身的 `PAPER_FETCH_ENV_FILE`。Unix 卸载时若缺少 Python 或安装清单，仍可通过内置标记清理用户集成。
 
-当前发布脚本统一使用 `TARGET_ARTIFACTS` 中的九个目标。`matrix --version` 保留工作流调用方式，历史标签使用各自的发布脚本。
+当前发布脚本统一使用 `TARGET_ARTIFACTS` 中的九个目标。`matrix --posix` 只输出 Linux 和 macOS 的八个目标，工作流先校验源码版本。Python 3.11 运行完整 unit，3.14 另跑六个边界测试文件，两者均验证 core/full wheel 安装。`matrix --version` 保留工作流调用方式，历史标签使用各自的发布脚本。
 
 验证离线包：
 
@@ -595,7 +595,7 @@ macOS 使用统一的 Scrapling Chromium。准备阶段可能下载 Chromium，�
 Codex skill 的 `.agents/skills` 当前路径安装与卸载同样适用于 macOS；Linux portable 验证不替代原生 macOS 安装证据。
 
 macOS 出版社状态使用原生持久目录；升级保留状态与现有路径覆盖。备份应在浏览器
-关闭后执行，外部 Firefox 占用时先正常关闭，不删除原生锁。状态导入、认证重放和
+关闭后执行，若 Chromium 占用目录，先正常关闭浏览器，不删除原生锁。状态导入、认证重放和
 缓存摘要见[浏览器生命周期](browser-backends.md#生命周期)，机器合同仍由
 `macos-adaptation-contract.toml` 维护。
 

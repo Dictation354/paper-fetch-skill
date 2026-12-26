@@ -43,9 +43,6 @@ from ._html_references import (
 )
 from ._science_sections import extract_source_markdown as extract_source_markdown
 from ._script_json import extract_assignment_json
-from .atypon_browser_workflow.asset_scopes import (
-    extract_scoped_html_assets,
-)
 
 SCIENCE_AUTHOR_COUNT_PATTERN = ATYPON_AUTHOR_COUNT_PATTERN
 SCIENCE_IGNORED_AUTHOR_TEXT = {
@@ -572,7 +569,3 @@ def finalize_extraction(
         markdown_text, source_url, reference_targets
     )
     return markdown_text, finalized
-
-
-def scoped_asset_extractor(*args: Any, **kwargs: Any) -> list[dict[str, str]]:
-    return extract_scoped_html_assets(*args, **kwargs)

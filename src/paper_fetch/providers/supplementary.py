@@ -23,6 +23,7 @@ from ..extraction.html.assets import (
     html_asset_identity_key,
     split_body_and_supplementary_assets,
 )
+from ..extraction.html.assets.identity import merge_assets_by_identity
 from ..extraction.html.assets.supplementary import extract_supplementary_assets
 from ..extraction.html.landing import build_landing_html_result, fetch_landing_html
 from ..extraction.html.parsing import choose_parser
@@ -50,7 +51,6 @@ from ._errors import (
     RawFulltextPayload,
     map_request_failure,
 )
-from ._html_asset_engine import merge_assets_by_identity
 
 
 def _verify_identity(metadata, observed, *, verified=False):

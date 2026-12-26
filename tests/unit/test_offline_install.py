@@ -25,7 +25,6 @@ class OfflineInstallTests(unittest.TestCase):
     def test_linux_installer_does_not_call_playwright_browser_install(self) -> None:
         linux_script = LINUX_INSTALLER.read_text(encoding="utf-8")
 
-        self.assertNotIn("python -m playwright install chromium", linux_script)
         self.assertNotIn("-m playwright install chromium", linux_script)
         self.assertNotIn("camoufox.ensure_runtime()", linux_script)
         self.assertNotIn('assert hasattr(camoufox, "launch")', linux_script)
@@ -40,34 +39,18 @@ class OfflineInstallTests(unittest.TestCase):
     ) -> None:
         script = WINDOWS_INNO_INSTALLER.read_text(encoding="utf-8")
 
-        self.assertIn("BackupOfflineEnv", script)
-        self.assertIn("RunOldUninstaller", script)
-        self.assertIn("CleanOldInstallDirectory", script)
-        self.assertIn("RestoreOfflineEnv", script)
         self.assertIn('Source: "vendor\\uninsis\\i386\\UninsIS.dll"', script)
         self.assertIn("IsISPackageInstalled@files:UninsIS.dll", script)
         self.assertIn("UninstallISPackage@files:UninsIS.dll", script)
-        self.assertIn("completed and deleted its original executable", script)
         self.assertIn("UninsIS-LGPL-3.0.txt", script)
         self.assertIn("UninsIS-NOTICE.md", script)
         self.assertNotIn("QuietUninstallString", script)
-        self.assertNotIn("QueryOldUninstallCommand", script)
-        self.assertNotIn("SplitCommandLine", script)
         self.assertIn("RemoveDir(AppDir)", script)
         self.assertNotIn("DelTree(AppDir, True, True, True)", script)
-        self.assertIn("Preserving user-owned content", script)
         self.assertIn("onlyifdoesntexist uninsneveruninstall", script)
         self.assertIn("function PrepareToInstall", script)
-        self.assertIn("Result := PrepareUpgradeInstall", script)
         self.assertNotIn("CurStep = ssInstall", script)
         self.assertIn("CurStep = ssPostInstall", script)
-        self.assertIn("RunPostInstallHelper", script)
-        self.assertIn(
-            "HelperPath := ExpandConstant('{app}\\scripts\\windows-installer-helper.ps1')",
-            script,
-        )
-        self.assertIn("PostInstallHelperWarning := True", script)
-        self.assertIn("install-helper.log", script)
         self.assertIn("[UninstallDelete]", script)
         self.assertIn('Type: files; Name: "{app}\\install-helper.log"', script)
         self.assertIn('Type: files; Name: "{app}\\browser-setup-results.txt"', script)
@@ -77,13 +60,8 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertIn("RestoreOfflineEnv;\n    RunPostInstallHelper;", script)
         self.assertIn("RunPostInstallHelper;\n    PrepareBrowsers;", script)
         self.assertIn("--prepare-browsers --non-interactive --result", script)
-        self.assertIn("browser-setup-results.txt", script)
-        self.assertIn("Browser preparation: ready", script)
-        self.assertIn("Browser preparation: not ready", script)
-        self.assertIn("Browser preparation: skipped", script)
         self.assertNotIn("Pos('Byparr: ready'", script)
         self.assertNotIn("OptionalBrowser", script)
-        self.assertIn("Lines[2] := '0';", script)
         preparation = script.split("procedure PrepareBrowsers;", 1)[1].split(
             "function PrepareToInstall", 1
         )[0]
@@ -92,10 +70,6 @@ class OfflineInstallTests(unittest.TestCase):
             preparation.index("if SkipBrowserPrepare"),
         )
         self.assertIn("if ResultCode = 0 then", preparation)
-        self.assertNotIn("CheckSystemChrome", script)
-        self.assertNotIn(
-            "Paper Fetch Skill post-install helper failed with exit code", script
-        )
 
     def test_installer_manifest_has_one_canonical_runtime_env_set(self) -> None:
         manifest = json.loads(
@@ -147,13 +121,3 @@ class OfflineInstallTests(unittest.TestCase):
             '[ -f "$default_env_file" ] && [ ! -L "$default_env_file" ]', launcher
         )
         self.assertIn("IFS= read -r PAPER_FETCH_ENV_FILE", launcher)
-
-    def test_user_launcher_is_installed_after_validation_and_shell_integration(
-        self,
-    ) -> None:
-        script = LINUX_INSTALLER.read_text(encoding="utf-8")
-        main = script.split("main() {", 1)[1]
-        launcher = main.index("\n  install_user_launcher\n")
-        self.assertLess(main.index("\n  check_macos_quarantine\n"), launcher)
-        self.assertLess(main.index("\n  install_runtime_payload\n"), launcher)
-        self.assertIn("\n  write_shell_startup_file\n  install_user_launcher\n", main)

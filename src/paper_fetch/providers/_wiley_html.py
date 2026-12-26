@@ -18,6 +18,9 @@ from ..common_patterns import HEADING_TAG_PATTERN
 from ..extraction.html.assets import (
     extract_formula_assets as extract_generic_formula_assets,
 )
+from ..extraction.html.assets.assembly import (
+    extract_scoped_html_assets as assemble_assets,
+)
 from ..extraction.html.formula_rules import (
     FORMULA_IMAGE_ATTRS,
     looks_like_formula_image,
@@ -31,10 +34,6 @@ from ..extraction.html.shared import (
     source_selector,
 )
 from ..utils import normalize_text
-from ._html_asset_engine import (
-    HtmlAssetExtractionPolicy,
-    extract_scoped_assets_with_policy,
-)
 from ._html_authors import (
     ATYPON_AUTHOR_NOISE_TEXT,
     AuthorExtractionPipeline,
@@ -878,14 +877,11 @@ def extract_scoped_html_assets(
     asset_profile,
     supplementary_html_text: str | None = None,
 ) -> list[dict[str, str]]:
-    return extract_scoped_assets_with_policy(
+    return assemble_assets(
         body_html_text,
         source_url,
         asset_profile=asset_profile,
-        supplementary_html_text=supplementary_html_text,
-        policy=HtmlAssetExtractionPolicy(
-            formula_extractor=extract_formula_assets,
-            supplementary_extractor=extract_supplementary_assets,
-            supplementary_scope_fallback="empty",
-        ),
+        supplementary_html_text=supplementary_html_text or "",
+        formula_extractor=extract_formula_assets,
+        supplementary_extractor=extract_supplementary_assets,
     )

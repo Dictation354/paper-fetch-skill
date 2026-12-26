@@ -66,7 +66,9 @@ TARGET_ARTIFACTS = (
 )
 
 
-def release_matrix(version: str | None = None) -> dict[str, list[dict[str, str]]]:
+def release_matrix(
+    version: str | None = None, *, posix: bool = False
+) -> dict[str, list[dict[str, str]]]:
     runners = {
         "linux": "ubuntu-latest",
         "macos": "macos-15",
@@ -75,6 +77,8 @@ def release_matrix(version: str | None = None) -> dict[str, list[dict[str, str]]
     rows = []
     for target, _artifact, _installer in TARGET_ARTIFACTS:
         platform, _, abi = target.split("-")
+        if posix and platform == "windows":
+            continue
         runner = runners[platform]
         if platform == "linux" and abi in {"cp311", "cp312", "cp313"}:
             runner = "ubuntu-24.04"
@@ -305,6 +309,9 @@ def _parser() -> argparse.ArgumentParser:
         help="emit the native build matrix as JSON",
     )
     matrix.add_argument(
+        "--posix", action="store_true", help="include only Linux and macOS targets"
+    )
+    matrix.add_argument(
         "--version", help="accepted for compatibility with the release workflow"
     )
     stable = subparsers.add_parser(
@@ -321,7 +328,7 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = _parser().parse_args()
     if args.command == "matrix":
-        print(json.dumps(release_matrix(args.version)))
+        print(json.dumps(release_matrix(args.version, posix=args.posix)))
         return 0
     expected = prepare_stable_release(
         input_root=args.input_root,

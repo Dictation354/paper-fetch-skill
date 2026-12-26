@@ -164,6 +164,10 @@ def test_supported_python_and_native_macos_matrix_remains_explicit() -> None:
         str(item["python-version"]) for item in includes if item.get("os") == "macos-15"
     }
     assert macos_versions == {"3.11", "3.12", "3.13", "3.14"}
+    assert len(includes) == 9
+    posix = release_matrix(posix=True)["include"]
+    assert len(posix) == 8
+    assert posix == [row for row in includes if row["os"] != "windows-latest"]
     assert release_matrix("8.0.0")["include"] == includes
 
     verify = _workflow("verify.yml")
@@ -193,6 +197,10 @@ def test_python_boundaries_build_once_then_smoke_core_and_full() -> None:
     job = _workflow("verify.yml")["jobs"]["python-boundaries"]
     matrix = job["strategy"]["matrix"]
     assert set(matrix) == {"python-version"}
+    boundary = next(s for s in _steps(job) if "pytest" in s.get("run", ""))
+    assert boundary["if"] == "matrix.python-version == '3.14'"
+    assert boundary["run"].count("tests/unit/") == 6
+    assert all("if" not in s for s in _steps(job) if "wheel" in s.get("run", ""))
 
     commands = [str(step.get("run") or "") for step in _steps(job)]
     assert sum("uv build --wheel" in command for command in commands) == 1

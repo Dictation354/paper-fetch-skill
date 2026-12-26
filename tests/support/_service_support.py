@@ -22,7 +22,6 @@ from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import TraceEvent, merge_trace
 from paper_fetch.utils import choose_public_landing_page_url
-from paper_fetch.workflow.fulltext import _provider_fetch_result
 from tests.support._logging_support import RecordCaptureHandler
 from tests.support._paper_fetch_support import (
     FixtureHtmlTransport,

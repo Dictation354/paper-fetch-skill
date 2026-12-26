@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.models.builders import article_from_markdown
 from paper_fetch.models.schema import Quality
+from paper_fetch.providers.acs import AcsClient
 from tests.golden_corpus import golden_corpus_fixture_for_doi
 from tests.golden_criteria import golden_criteria_asset
 from tests.support.replay import build_article_from_fixture
@@ -203,7 +204,6 @@ def test_multiline_publisher_title_forms_one_complete_h1(doi):
 def test_acs_original_multiline_section_is_one_final_heading(doi, prefix):
     from markdown_it import MarkdownIt
 
-    from paper_fetch.providers.acs import AcsClient
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from tests.support._paper_fetch_support import FixtureHtmlTransport
 
@@ -477,9 +477,6 @@ def test_acs_table_graphic_counts_toward_strict_local_acceptance(
 
     fixture = golden_corpus_fixture_for_doi("10.1021/acsomega.4c03987")
     from paper_fetch.providers._acs_html import scoped_asset_extractor
-    from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-        extract_browser_workflow_asset_html_scopes,
-    )
     from paper_fetch.providers.atypon_browser_workflow.markdown import (
         extract_browser_workflow_markdown,
     )
@@ -489,12 +486,11 @@ def test_acs_table_graphic_counts_toward_strict_local_acceptance(
         / "10.1021_acsomega.4c03987/acquisition/template-browser-2026-09-16/000-browser_rendered_dom.html"
     ).read_text()
     url = "https://pubs.acs.org/doi/10.1021/acsomega.4c03987"
-    body, _ = extract_browser_workflow_asset_html_scopes(source, url, "acs")
+    body, _ = AcsClient.extract_asset_html_scopes(source, url)
     assets = scoped_asset_extractor(body, url, asset_profile="body")
     markdown, extraction = extract_browser_workflow_markdown(
         source, url, "acs", metadata={"doi": fixture.doi, "title": fixture.title}
     )
-    from paper_fetch.providers.acs import AcsClient
     from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
     from paper_fetch.providers.browser_workflow.assets import (
         _merge_download_attempt_results,

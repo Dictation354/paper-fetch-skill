@@ -19,9 +19,6 @@ from paper_fetch.provider_catalog import (
 )
 from paper_fetch.providers import _tandf_html, _tandf_page, _tandf_tables
 from paper_fetch.providers._registry import browser_page_policy, provider_bundle
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.tandf import TandfClient
@@ -148,7 +145,6 @@ def test_tandf_browser_profile_and_provider_owned_hooks() -> None:
         "Grace Hopper",
     ]
     assert profile.prepare_browser_page is _tandf_page.prepare_browser_page
-    assert profile.extract_asset_html_scopes is not None
     assert profile.scoped_asset_extractor is not None
     assert profile.extract_source_markdown is _tandf_html.extract_source_markdown
 
@@ -481,9 +477,7 @@ def test_tandf_viewer_original_survives_body_scope_cleanup(
       <button data-popup-event-type="fig" data-id="F0002">Display full size</button>
       </div></div><script>tandf.tfviewerdata={json.dumps(payload)};</script>'''
     source = "https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254"
-    body, supplementary = extract_browser_workflow_asset_html_scopes(
-        html, source, "tandf"
-    )
+    body, supplementary = TandfClient.extract_asset_html_scopes(html, source)
     assert "<script" not in body
     assets = _tandf_html.scoped_asset_extractor(
         body, source, asset_profile="body", supplementary_html_text=supplementary

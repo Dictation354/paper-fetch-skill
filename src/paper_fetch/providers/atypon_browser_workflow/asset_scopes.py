@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from bs4 import BeautifulSoup
 
 from ...extraction.html import assets as _html_asset_impl
+from ...extraction.html.assets.assembly import (
+    extract_scoped_html_assets as assemble_assets,
+)
 from ...extraction.html.parsing import choose_parser
+from ...extraction.html.shared import ContainerRefiner
 from ...extraction.html.signals import HtmlExtractionFailure
 from ...quality._container_cleanup import select_container
 from ...quality.html_availability import (
@@ -17,11 +21,6 @@ from ...quality.html_availability import (
     clean_container,
 )
 from ...utils import normalize_text
-from .._html_asset_engine import (
-    HtmlAssetExtractionPolicy,
-    extract_scoped_assets_with_policy,
-)
-from .._registry import browser_page_policy
 from .normalization import _normalize_abstract_blocks
 from .profile import (
     _container_selection_policy,
@@ -57,14 +56,12 @@ def extract_scoped_html_assets(
     asset_profile,
     supplementary_html_text: str | None = None,
 ) -> list[dict[str, str]]:
-    return extract_scoped_assets_with_policy(
+    return assemble_assets(
         body_html_text,
         source_url,
         asset_profile=asset_profile,
         supplementary_html_text=supplementary_html_text,
-        policy=HtmlAssetExtractionPolicy(
-            supplementary_extractor=extract_supplementary_assets
-        ),
+        supplementary_extractor=extract_supplementary_assets,
     )
 
 
@@ -72,10 +69,13 @@ def extract_browser_workflow_asset_html_scopes(
     html_text: str,
     source_url: str,
     publisher: str,
+    *,
+    select_scopes: Callable[..., tuple[str, str]] | None = None,
+    refine: ContainerRefiner | None = None,
 ) -> tuple[str, str]:
     soup = BeautifulSoup(html_text, choose_parser())
     container = select_container(
-        soup, publisher, policy=_container_selection_policy(publisher)
+        soup, publisher, policy=_container_selection_policy(refine)
     )
     if container is None:
         raise HtmlExtractionFailure(
@@ -83,9 +83,8 @@ def extract_browser_workflow_asset_html_scopes(
             "Could not identify the main article container in publisher HTML.",
         )
 
-    profile = browser_page_policy(publisher)
-    if profile.extract_asset_html_scopes is not None:
-        return profile.extract_asset_html_scopes(container, source_url=source_url)
+    if select_scopes is not None:
+        return select_scopes(container, source_url=source_url)
 
     clean_container(
         container, publisher, drop_profile=HTML_CONTAINER_DROP_BROWSER_WORKFLOW

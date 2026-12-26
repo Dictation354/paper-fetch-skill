@@ -8,9 +8,7 @@ from bs4 import BeautifulSoup
 
 from paper_fetch.models.markdown import iter_markdown_images
 from paper_fetch.providers._registry import browser_page_policy
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
+from paper_fetch.providers.tandf import TandfClient
 from tests.golden_criteria import source_selections
 from tests.paths import REPO_ROOT
 from tests.support.canonical_content import source_prose_blocks
@@ -89,8 +87,8 @@ def test_all_captured_formula_pairs_keep_source_identity_order_and_position():
     assert "//:0" not in markdown and "[Formula unavailable]" not in markdown
     assert article.quality.semantic_losses.formula_fallback_count == 232
     assert article.quality.semantic_losses.formula_missing_count == 0
-    body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-        str(soup), source_url, "tandf"
+    body_html, supplementary_html = TandfClient.extract_asset_html_scopes(
+        str(soup), source_url
     )
     assets = browser_page_policy("tandf").scoped_asset_extractor(
         body_html,

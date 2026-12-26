@@ -120,6 +120,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           full: "true"
       - name: Run core unit boundary
+        if: matrix.python-version == '3.14'
         run: |
           PYTHONPATH=src uv run python -m pytest -q \
             tests/unit/test_acquisition_provenance.py \

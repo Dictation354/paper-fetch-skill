@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import urllib.parse
 from collections.abc import Mapping
+from functools import partial
 from typing import Any
 
 from ..browser_runtime_policy import selected_backend
@@ -32,6 +33,9 @@ from . import _ams_assets, _ams_authors, _ams_dom, _ams_markdown
 from ._definitions import PROVIDER_DEFINITIONS
 from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
+from .atypon_browser_workflow.asset_scopes import (
+    extract_browser_workflow_asset_html_scopes,
+)
 from .base import ProviderFailure
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import ProviderBrowserProfile
@@ -94,6 +98,14 @@ def _ams_pdf_candidate_urls_from_landing_url(
 
 
 class AmsClient(BrowserWorkflowClient):
+    extract_asset_html_scopes = staticmethod(
+        partial(
+            extract_browser_workflow_asset_html_scopes,
+            publisher=_PROVIDER_SPEC.name,
+            select_scopes=_ams_assets.extract_asset_html_scopes,
+            refine=_ams_dom.refine_selected_container,
+        )
+    )
     name = _PROVIDER_SPEC.name
     supplementary_extractor = staticmethod(
         _ams_assets._extract_ams_supplementary_assets
@@ -214,8 +226,6 @@ def _propagate_failure(exc: ProviderFailure) -> bool:
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_ams_markdown.extract_source_markdown,
-        refine_selected_container=_ams_dom.refine_selected_container,
-        extract_asset_html_scopes=_ams_assets.extract_asset_html_scopes,
         scoped_asset_extractor=_ams_assets.scoped_asset_extractor,
         body_selectors=(
             "#articleBody",

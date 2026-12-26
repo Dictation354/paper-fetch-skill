@@ -19,8 +19,8 @@ def _expected_routes(
     spec: ProviderSpec,
 ) -> list[dict[str, object]]:
     expected: list[dict[str, object]] = []
-    for route in spec.routes:
-        route_payload = json.loads(json.dumps(asdict(route)))
+    for index, route in enumerate(spec.routes):
+        route_payload = json.loads(json.dumps(dict(asdict(route), order=index)))
         route_payload["execution_policy"] = json.loads(
             json.dumps(
                 asdict(

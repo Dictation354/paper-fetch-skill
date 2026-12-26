@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import partial
+
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ATYPON_FRONT_MATTER_EXACT_TEXTS,
@@ -11,6 +13,9 @@ from ..extraction.html.provider_rules import (
 from . import _acs_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
+from .atypon_browser_workflow.asset_scopes import (
+    extract_browser_workflow_asset_html_scopes,
+)
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import ProviderBrowserProfile
 
@@ -54,6 +59,14 @@ ACS_BROWSER_PROFILE = ProviderBrowserProfile(
 
 
 class AcsClient(BrowserWorkflowClient):
+    extract_asset_html_scopes = staticmethod(
+        partial(
+            extract_browser_workflow_asset_html_scopes,
+            publisher=_PROVIDER_SPEC.name,
+            select_scopes=_acs_html.extract_asset_html_scopes,
+            refine=_acs_html.refine_selected_container,
+        )
+    )
     name = _PROVIDER_SPEC.name
     profile = ACS_BROWSER_PROFILE
 
@@ -61,8 +74,6 @@ class AcsClient(BrowserWorkflowClient):
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_acs_html.extract_source_markdown,
-        refine_selected_container=_acs_html.refine_selected_container,
-        extract_asset_html_scopes=_acs_html.extract_asset_html_scopes,
         scoped_asset_extractor=_acs_html.scoped_asset_extractor,
         body_selectors=(".article-body", ".widget-ArticleFulltext"),
     ),

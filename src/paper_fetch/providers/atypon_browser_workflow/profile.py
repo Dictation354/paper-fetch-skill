@@ -17,6 +17,7 @@ from ...extraction.html.semantics import (
     heading_category,
 )
 from ...extraction.html.shared import (
+    ContainerRefiner,
     attr_text,
 )
 from ...extraction.html.shared import (
@@ -31,7 +32,6 @@ from ...quality.html_availability import (
     HtmlContainerSelectionPolicy,
 )
 from ...utils import normalize_text
-from .._registry import browser_page_policy
 
 CONTENT_ABSTRACT_SELECTORS = (
     "#abstracts",
@@ -65,8 +65,9 @@ CONTENT_AVAILABILITY_SELECTORS = (
 )
 
 
-def _container_selection_policy(publisher: str) -> HtmlContainerSelectionPolicy:
-    profile = browser_page_policy(publisher)
+def _container_selection_policy(
+    refine: ContainerRefiner | None,
+) -> HtmlContainerSelectionPolicy:
     return HtmlContainerSelectionPolicy(
         score_profile=HTML_CONTAINER_SCORE_BROWSER_WORKFLOW,
         fallback_tags=HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS,
@@ -74,7 +75,7 @@ def _container_selection_policy(publisher: str) -> HtmlContainerSelectionPolicy:
         avoid_page_level_container=True,
         body_selectors=CONTENT_BODY_SELECTORS,
         abstract_node_finder=_abstract_nodes,
-        refine_selected_container=profile.refine_selected_container,
+        refine_selected_container=refine,
     )
 
 

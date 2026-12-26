@@ -193,8 +193,6 @@ def merge_browser_context_seeds(*seeds: Mapping[str, Any] | None) -> dict[str, A
 
     for seed in seeds:
         typed_seed = browser_context_seed_from_mapping(seed)
-        if not typed_seed:
-            continue
 
         cookies = typed_seed.get("browser_cookies") or []
         for cookie in cookies:

@@ -8,7 +8,7 @@
 
 ## Provider 实现
 
-在 `providers._definitions.BUILTIN_PROVIDER_DEFINITIONS` 添加不可变的 `ProviderDefinition`，声明 `catalog`、HTML 规则名与别名和 noise profile。`catalog.name` 必须是小写 Python 标识符，加载器按名称导入 `providers/<name>.py`。将来源元组 `sources` 和有序路由 `routes` 写入 `ProviderSpec`。优先复用适用的路由元组，特殊来源、主机和执行策略在对应路由显式声明。静态定义只依赖配置和契约类型。
+在 `providers._definitions.BUILTIN_PROVIDER_DEFINITIONS` 添加不可变的 `ProviderDefinition`，声明 `catalog`、HTML 规则名与别名和 noise profile。`catalog.name` 必须是小写 Python 标识符，加载器按名称导入 `providers/<name>.py`。将来源元组 `sources` 和有序路由 `routes` 写入 `ProviderSpec`。catalog 按元组下标生成从零开始的 `order`。优先复用适用的路由元组，特殊来源、主机和执行策略在对应路由显式声明。静态定义只依赖配置和契约类型。
 
 provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.catalog`。加载时会检查实例身份和 HTML 规则是否与定义一致。`client_factory` 直接引用原 client 类或 typed callable，具体 HTML hooks、render policy 与浏览器行为留在实现中。
 
@@ -33,7 +33,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 有 `body_sections` 的非 PDF 正文由 `rewrite_markdown_asset_blocks` 统一处理章节中的图片链接。没有来源章节时，builder 默认使用通用匹配，也可调用 `ProviderRenderPolicy.rewrite_asset_links(markdown_text, assets, doi)`。在这条路径上，PLOS 以论文 DOI 和对象 ID 绑定本地路径或官方远程 URL，MDPI 在通用链接改写后标记正文内已有的图片。该回调不进入公开序列化结果。
 
-使用 Atypon 浏览器流程的 provider 在自己的 `PROVIDER_BUNDLE.browser_page_policy` 中声明 `extract_source_markdown`，也可在客户端实现 `extract_markdown`。容器修正、正文与附件区域选择、区域内资产提取分别用 `refine_selected_container`、`extract_asset_html_scopes` 和 `scoped_asset_extractor`。容器修正回调接收候选节点和实时评分函数 `score_key(node)`，后者按当前策略返回 `(completeness, score)`。页面准备使用 `prepare_browser_page`。只注册本站需要的回调。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
+使用 Atypon 浏览器流程的 provider 在自己的 `PROVIDER_BUNDLE.browser_page_policy` 中声明 `extract_source_markdown`，也可在客户端实现 `extract_markdown`。客户端的 `extract_asset_html_scopes` 绑定共享选区函数，显式传入本站的 `select_scopes` 和可选的 `refine`。区域内资产提取仍由 `BrowserPagePolicy.scoped_asset_extractor` 负责。容器修正回调接收候选节点和实时评分函数 `score_key(node)`，后者按当前策略返回 `(completeness, score)`。页面准备使用 `prepare_browser_page`。只注册本站需要的回调。来源对象链接统一由 `extraction.html.object_links` 在原 DOM 清理前核验 ID 和别名，不伪造 Markdown 本地锚点。调用阶段及 owner 见 [提取架构](architecture/overview.md)。
 
 在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
 
@@ -41,7 +41,7 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 - `BrowserPagePolicy.body_selectors` 声明正文容器。可选的 `body_probe` 在同一轮 DOM 求值中运行。页面准备回调接收 `page`、`timeout_ms` 与可选的 `cancel_check`。HTTP 状态复核与正文验收后的处理分别使用 `review_http_status` 和 `finish_http_review`。
 - `BrowserAssetPolicy` 声明图片加载、预览标记和附件调度。附件回调按阶段匹配。IEEE 的 `control_matches` 只校验现有控件，AIP 的 `request_matches` 只校验点击后的请求。Science 和 PNAS 用 `download_filename` 同时验证 DOI 与文件名。浏览器操作留在页面所属线程。
 - 只需 HTML 和来源 URL 的附件提取器使用 `AssetExtractor` 签名，作为静态方法挂在 client 的 `supplementary_extractor` 上。需要额外页面、XML 身份或特定 DOM 输入的来源保留独立发现步骤。Elsevier 附件索引优先读取 `coredata`，也接受根直属 DOI。参考文献 DOI 不参与验证。缺少身份时沿用落地页回退，明确冲突时立即停止。
-- 需要整页提取资产时，客户端提供 `page_asset_extractor`。生成图片索引和下载资产都优先使用它，未配置时按区域提取。显式传入的下载清单优先，包括空清单。文章组装的 `asset_rescan` 默认是 `never`。`sections` 仅在有来源章节结构时允许重扫，`html` 也覆盖缺少章节的 HTML。
+- 需要整页提取资产时，客户端提供 `page_asset_extractor`。生成图片索引和下载资产都优先使用它，未配置时按区域提取。显式传入的下载清单优先，包括空清单。通用组装调用 `extraction.html.assets.extract_scoped_html_assets`，带 `source_order` 的图片和公式按来源顺序合并。附件选区传入空字符串表示无附件，省略时使用正文范围。文章组装的 `asset_rescan` 默认是 `never`。`sections` 仅在有来源章节结构时允许重扫，`html` 也覆盖缺少章节的 HTML。
 - 直接 HTTP 获取 PDF 时用 `PdfRequestContext.for_http` 传递身份和运行时预算。浏览器路线的 `browser_pdf_mode` 默认是 `auto`。`browser` 跳过预热和引导页，`seeded_browser` 在没有 Cookie 时保留引导页。两种模式均禁用 HTTP 回退。站点特有的候选解析、导航、下载和失败字段由客户端或 bundle 回调实现。
 
 `ProviderClient.fetch_result()` 委托唯一组装函数，扩展现有 hooks 即可。在 `fetch_raw_fulltext()` 中组织具体路线。多路线通过 `run_provider_waterfall()` 按顺序执行 `WaterfallStep.run(state)`。需要逐路线校验身份时传入 client、DOI 与 metadata。HTML 正文可用性直接调用 `assess_html_fulltext_availability()`。下载中间状态使用 `AssetFetchResponse` / `AssetBinaryPayload`，只有公开资产和诊断扩展保持字典。

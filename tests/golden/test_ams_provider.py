@@ -14,9 +14,7 @@ from paper_fetch.providers import (
     _ams_assets,
     _ams_markdown,
 )
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
+from paper_fetch.providers.ams import AmsClient
 from paper_fetch.providers.atypon_browser_workflow.markdown import (
     extract_atypon_browser_workflow_markdown,
 )
@@ -633,8 +631,8 @@ if __name__ == "__main__":
 
 
 def test_ams_inline_supplements_are_scoped_to_parent_and_deduplicated() -> None:
-    body, supplements = extract_browser_workflow_asset_html_scopes(
-        _fixture_html(AMS_DOI), AMS_LANDING_URL, "ams"
+    body, supplements = AmsClient.extract_asset_html_scopes(
+        _fixture_html(AMS_DOI), AMS_LANDING_URL
     )
     assets = _ams_assets.scoped_asset_extractor(
         body, AMS_LANDING_URL, asset_profile="all", supplementary_html_text=supplements

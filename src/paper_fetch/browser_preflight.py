@@ -103,10 +103,7 @@ _RUNTIME_REASON_CODES = frozenset(
     {
         BROWSER_CONTEXT_CREATE_FAILED,
         BROWSER_PAGE_CREATE_FAILED,
-        "browser_backend_invalid",
         "browser_dependency_missing",
-        "browser_runtime_configuration_error",
-        "state_save_failed",
         "scrapling_preparation_failed",
     }
 )
@@ -322,7 +319,6 @@ def static_browser_capabilities(
             "runtime_version",
             "runtime_path",
             "runtime_installed",
-            "component_installed",
         }
     }
     runtime_status = (

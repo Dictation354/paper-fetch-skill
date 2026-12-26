@@ -124,12 +124,13 @@ def validate_ledger(ledger, root):
         module = modules[name]
         if set(module.get("overrides", {})) - actual[name]:
             raise ValueError(f"stale evidence override: {name}")
-        for entry in [module["default"], *module.get("overrides", {}).values()]:
+        validate_entry(module["default"], name, module_default=True)
+        for entry in module.get("overrides", {}).values():
             validate_entry(entry, name)
     validate_template_reviews(modules, actual)
 
 
-def validate_entry(entry, name):
+def validate_entry(entry, name, *, module_default=False):
     kind = entry.get("kind")
     if kind not in {"content", "mechanism", "infrastructure"}:
         raise ValueError(f"unclassified test: {name}")
@@ -143,7 +144,11 @@ def validate_entry(entry, name):
         raise ValueError(f"missing primary evidence: {name}")
     if set(entry.get("primary", [])) & set(entry.get("auxiliary", [])):
         raise ValueError(f"conflicting evidence roles: {name}")
-    if kind == "mechanism" and not entry.get("reason"):
+    if (
+        kind == "mechanism"
+        and not (module_default and "reason" not in entry)
+        and not (isinstance(entry.get("reason"), str) and entry["reason"].strip())
+    ):
         raise ValueError(f"missing mechanism reason: {name}")
 
 
@@ -330,7 +335,11 @@ def pytest_collection_modifyitems(config, items):
             raise pytest.UsageError(f"unclassified collected test: {item.nodeid}")
         entry = module.get("overrides", {}).get(name, module["default"])
         try:
-            validate_entry(entry, item.nodeid)
+            validate_entry(
+                entry,
+                item.nodeid,
+                module_default=name not in module.get("overrides", {}),
+            )
         except ValueError as exc:
             raise pytest.UsageError(str(exc)) from exc
         item._test_evidence_entry = entry

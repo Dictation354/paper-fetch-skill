@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from functools import partial
 from urllib.parse import parse_qsl, urlsplit
 
 from ..extraction.html.availability_policy import AvailabilityPolicy
@@ -13,6 +14,9 @@ from ..quality.html_signals import AvailabilityOverrides, SelectorBlockingRule
 from . import _aip_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
+from .atypon_browser_workflow.asset_scopes import (
+    extract_browser_workflow_asset_html_scopes,
+)
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.profile import ProviderBrowserProfile
 
@@ -58,6 +62,13 @@ AIP_BROWSER_PROFILE = ProviderBrowserProfile(
 
 
 class AipClient(BrowserWorkflowClient):
+    extract_asset_html_scopes = staticmethod(
+        partial(
+            extract_browser_workflow_asset_html_scopes,
+            publisher=_PROVIDER_SPEC.name,
+            select_scopes=_aip_html.extract_asset_html_scopes,
+        )
+    )
     name = _PROVIDER_SPEC.name
     supplementary_extractor = staticmethod(_aip_html.extract_supplementary_index)
     profile = AIP_BROWSER_PROFILE
@@ -80,7 +91,6 @@ def _clicked_request_matches(url: str, target: str) -> bool:
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_aip_html.extract_source_markdown,
-        extract_asset_html_scopes=_aip_html.extract_asset_html_scopes,
         scoped_asset_extractor=_aip_html.scoped_asset_extractor,
         body_selectors=(
             ".article-body .widget-ArticleFulltext",

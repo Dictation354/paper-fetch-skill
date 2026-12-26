@@ -69,6 +69,11 @@
 
 | 原调用或配置 | 迁移方式 |
 | --- | --- |
+| `ProviderRouteSpec.order` | 直接按优先级排列 `ProviderSpec.routes`，catalog 仍输出从零开始的序号。 |
+| `request_headers_provider` | 请求头通过 `headers` 传入。HTTP 请求与流式下载共享参数合并逻辑，显式值优先于 policy 和默认值，限流与瞬时错误各有独立重试预算。 |
+| `_provider_fetch_result`、Science 的 `scoped_asset_extractor` 包装 | 分别调用客户端的 `fetch_result` 和 Atypon 的 `extract_scoped_html_assets`。 |
+| `BrowserPagePolicy.refine_selected_container`、`BrowserPagePolicy.extract_asset_html_scopes` | 通过客户端的 `extract_asset_html_scopes` 绑定选区与实时容器修正回调。 |
+| `providers._html_asset_engine`、`HtmlAssetExtractionPolicy` | 向 `extraction.html.assets.extract_scoped_html_assets` 直接传入提取函数。资产去重使用 `extraction.html.assets.identity.merge_assets_by_identity`。 |
 | `BrowserWorkflowPolicy`、`ProviderBrowserProfile.policy` | 资源阻断和附件索引等待时间直接配置在 `ProviderBrowserProfile`。图页发现、预览回退和原图预解析使用 `BrowserAssetPolicy`。候选续试由站点的 `BrowserPagePolicy.finish_http_review` 决定。 |
 | `BrowserWorkflowBootstrapResult.warnings`、HTML 获取函数参数 | 引导结果不再传递空警告列表。回退警告由实际执行的路线生成。HTML 获取统一使用 `client.deps.fetch_html_with_browser`。 |
 | 浏览器文件和图片获取器工厂 | 在 `BrowserWorkflowDeps` 中通过 `file_fetcher_factory` 和 `image_fetcher_factory` 注入。默认值直接使用 `fetchers` 中对应的 `_SharedBrowserFileDocumentFetcher` 和 `_SharedBrowserImageDocumentFetcher` 类。 |
@@ -209,7 +214,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | `availability-quality` | `paper_fetch.extraction.html.availability_policy.AvailabilityPolicy`、`paper_fetch.quality.html_availability`、`html_signals` | fulltext / abstract-only 判定、availability container cleanup、正文充分性度量。 |
 | `section-classification` | `paper_fetch.extraction.section_hints`、`paper_fetch.extraction.html.semantics` | section kind、frontmatter、back matter、availability 与 section hints。 |
 | `article-assembly` | `models.builders`、`models.schema` | 中间结构合并成 `ArticleModel`。 |
-| `asset-discovery` | `paper_fetch.extraction.html.assets`、`providers._html_asset_engine`、`extraction.html.figure_links`、`provider_rules`、provider asset policies | figure、table、formula、supplementary 资产候选识别。 |
+| `asset-discovery` | `paper_fetch.extraction.html.assets`、`extraction.html.figure_links`、`provider_rules`、provider asset policies | figure、table、formula、supplementary 资产候选识别。 |
 | `asset-download` | `paper_fetch.extraction.html.assets.{download,state,streaming,recovery,conversion,requester}`、`providers.browser_workflow.fetchers`、provider asset clients | 两阶段 HTTP/browser 资产调度、每主机恢复断路器、流式读取、格式转换、cookie-aware opener 和 provider-owned 下载链路。 |
 | `asset-validation` | `paper_fetch.extraction.image_payloads`、`extraction.html.assets`、`models.schema.Quality` | 真实图片校验、尺寸阈值、preview acceptance 和失败诊断。 |
 | `asset-link-rewrite` | `paper_fetch.extraction.html.figure_links`、`extraction.html.object_links`、`workflow.rendering.rewrite_markdown_asset_links`、model asset link rewrite helpers | 远程 / 绝对资产链接改写为本地 Markdown 链接；按原 DOM 核验来源页对象链接。 |
@@ -255,7 +260,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 `RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 在复用和续跑过滤后按需创建子上下文。按规范 DOI 分组后释放重复项的解析上下文，代表项保留解析缓存。同组输入只读共享本批次的获取结果，各自生成终态记录和回执。
 
-- `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context。默认写入时 `set_session_cache()` 深拷贝一次并返回 `None`，`cached_call()` 未命中时返回新建的原对象，命中时返回独立副本。`copy_value=False` 允许共享对象。
+- `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同键工厂原子执行一次。未命中时深拷贝一次存入缓存并返回新建对象，命中时返回独立副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context。默认写入时 `set_session_cache()` 深拷贝一次并返回 `None`，`cached_call()` 未命中时返回新建的原对象，命中时返回独立副本。`copy_value=False` 允许共享对象。
 - browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用平台对应的后端。Linux x86_64 和 Windows x86_64 上的 AMS 使用 Byparr，其他组合使用 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
 - 异步取消先设置 cooperative event 与 commit fence，再等待有界 grace；重复取消不会跳过等待。未调度、重复输入及已运行 child 都会幂等关闭。
 - `RuntimeContext.asset_budget` 是同篇所有二进制资产的共享边界；默认单文件与累计字节数均无上限，每图最多 64,000,000 像素，worker 还受 route cap 限制。HTTP 和浏览器响应在获取边界转换为提供只读映射的 `AssetFetchResponse`，诊断字段通过 `diagnostics` 写入，其 `AssetBinaryPayload` 显式持有内存字节或暂存路径、字节数和 reservation；原始转换资源与 timing 通过类型字段传递。attempt/resolution 共用资源所有权，失败回滚原始与转换资源，发布成功才 commit；对外资产字典保持原格式。具体资产候选与调度见 [provider 指南](../providers.md#资产调度与资源边界)。

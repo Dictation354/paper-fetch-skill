@@ -163,3 +163,29 @@ __all__ = [
     "merge_extracted_and_downloaded_assets",
     "split_body_and_supplementary_assets",
 ]
+
+
+def merge_assets_by_identity(
+    assets: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    merged: list[dict[str, str]] = []
+    by_key: dict[str | tuple[Any, str], int] = {}
+    for asset in assets:
+        key = (
+            (asset.get("kind"), asset["anchor_key"])
+            if asset.get("anchor_key")
+            else html_asset_identity_key(asset)
+        )
+        if not key:
+            merged.append(dict(asset))
+            continue
+        existing_index = by_key.get(key)
+        if existing_index is None:
+            by_key[key] = len(merged)
+            merged.append(dict(asset))
+            continue
+        existing = merged[existing_index]
+        for field, value in asset.items():
+            if value and not existing.get(field):
+                existing[field] = value
+    return merged

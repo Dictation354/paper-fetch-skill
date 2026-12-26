@@ -36,10 +36,10 @@ from ._errors import (
 
 if TYPE_CHECKING:
     from ..artifacts import ArtifactStore
+    from ..extraction.html.assets.assembly import AssetExtractor
     from ..metadata.types import ProviderMetadata
     from ..models.schema import ArticleModel, AssetProfile
     from ..runtime import RuntimeContext
-    from ._html_asset_engine import AssetExtractor
 
 
 def restricted_provider_result(

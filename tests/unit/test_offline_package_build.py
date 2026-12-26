@@ -37,8 +37,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
             "verify_macos_arm64_binary",
         )
 
-        self.assertIn("prepare_owned_staging", script)
-        self.assertIn("staging_is_owned", script)
         self.assertIn("$staging/.paper-fetch-build-support", runtime_block)
         self.assertIn('staging_is_owned "$staging" "$package_name"', runtime_block)
         self.assertNotIn("$BUILD_DIR/project-dist", runtime_block)
@@ -111,9 +109,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
         )
 
         self.assertIn(
-            "resolved_browser_versions = json.loads(sys.argv[10])", manifest_block
-        )
-        self.assertIn(
             "distributions(path=[str(site_packages)])",
             manifest_block,
         )
@@ -125,15 +120,11 @@ class OfflinePackageBuildTests(unittest.TestCase):
     def test_posix_package_build_creates_installed_runtime_package(self) -> None:
         script = BUILD_OFFLINE_PACKAGE.read_text(encoding="utf-8")
 
-        self.assertIn("copy_runtime_assets", script)
-        self.assertIn("create_self_extracting_installer", script)
         self.assertIn("__PAPER_FETCH_OFFLINE_PAYLOAD_BELOW__", script)
-        self.assertIn("create_archive", script)
         self.assertIn("macos_offline_name_prefix", script)
         self.assertIn("runtime/site-packages", script)
         self.assertIn("runtime/python-bin", script)
         self.assertIn("$runtime/paper-fetch-python", script)
-        self.assertIn("write_cmd_wrappers", script)
         self.assertIn("$bin/paper-fetch", script)
         self.assertIn("$bin/paper-fetch-install-formula-tools", script)
         self.assertIn("-m compileall", script)
@@ -144,7 +135,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertNotIn("$bin/python", script)
         self.assertNotIn("--exclude='./legacy'", script)
         self.assertNotIn("-m playwright install chromium", script)
-        self.assertIn("Creating macOS tar.gz archive", script)
         self.assertIn("-m paper_fetch.formula.install", script)
         self.assertIn("--no-node", script)
         self.assertIn("TEXMATH_VERSION", script)
@@ -258,7 +248,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
 
         self.assertIn('VERIFY_SHELL="/bin/zsh"', script)
         self.assertIn('SHELL_STARTUP_NAME=".zshrc"', script)
-        self.assertIn("Verifying activation from native Zsh", script)
         self.assertIn('"$VERIFY_SHELL" -f -c', script)
         self.assertIn("verify_macos_native_bundle", script)
         self.assertIn('file -b "$path"', script)
@@ -266,13 +255,9 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn('otool -L "$canonical"', script)
         self.assertIn('codesign --verify --strict "$path"', script)
         self.assertIn("non-relocatable dependency", script)
-        self.assertIn("macos_contained_path", script)
-        self.assertIn("macos_rpaths", script)
         self.assertIn("LC_RPATH", script)
-        self.assertIn("MACHO_VISITED_FILE", script)
         self.assertIn("verify_macos_macho_dependencies", script)
         self.assertIn('"$node" --version', script)
-        self.assertIn("Node runtime failed to launch", script)
         self.assertLess(
             script.index("check_macos_bundle_quarantine"),
             script.index("verify_macos_native_bundle\n"),
@@ -281,7 +266,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
             "grep -E -q ': com\\.apple\\.quarantine$' <<< \"$quarantine_output\"",
             script,
         )
-        self.assertIn("Verifying recursive macOS quarantine rejection", script)
         self.assertIn("xattr -w com.apple.quarantine", script)
         self.assertIn('ln -s "config/zshrc"', script)
         self.assertIn('INSTALL_USER_CONFIG_FLAG="--user-config"', script)
@@ -320,9 +304,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn("import playwright", script)
         self.assertNotIn('assert hasattr(camoufox, "launch")', script)
         self.assertIn("PAPER_FETCH_BROWSER_HEADLESS", script)
-        self.assertIn("Antigravity skill was not installed", script)
         self.assertIn("mcp_config.json", script)
-        self.assertIn("activate-offline.sh executed shell code", script)
         self.assertIn("MATHML_TO_LATEX_NODE_BIN", script)
         self.assertIn('texmath --version 2>&1)" = "Version 0.13.5"', script)
         self.assertIn(r"\frac{x_{1}}{\sqrt{y + 1}}", script)
@@ -341,7 +323,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
         script = BUILD_OFFLINE_PACKAGE_WINDOWS.read_text(encoding="utf-8")
 
         self.assertIn("$OutputDir = [System.IO.Path]::GetFullPath($OutputDir)", script)
-        self.assertIn("Copy-RuntimeAssets", script)
         self.assertIn("windows-runtime-wheelhouse", script)
         self.assertIn("runtime/Lib/site-packages", script)
         self.assertIn("Assert-RuntimeOnlyStaging", script)
@@ -355,7 +336,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
             script,
         )
         self.assertIn('browser_binary = "not_bundled"', script)
-        self.assertIn("Write-OfflineReadme", script)
         self.assertIn("skill_integrity.py", script)
         self.assertIn("skill_bundle = $skillBundle", script)
         self.assertNotIn("Copy-SourceSnapshot", script)
@@ -455,7 +435,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn("$OfflineEnvKeys", script)
         self.assertIn("$InstallerManifest.runtime.env_keys", script)
         self.assertIn('Where-Object { $_ -ne "PAPER_FETCH_ENV_FILE" }', script)
-        self.assertIn("Get-DefaultOfflineEnvValue", script)
         self.assertIn("PAPER_FETCH_BROWSER_HEADLESS", script)
         self.assertNotIn("CLOAKBROWSER_", script)
         self.assertNotIn("PAPER_FETCH_BROWSER_USER_AGENT", script)

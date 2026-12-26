@@ -17,9 +17,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         step = next(
             s for s in workflow["jobs"]["plan"]["steps"] if s.get("id") == "matrix"
         )
-        step["run"] = step["run"].replace(
-            'select(.os != "windows-latest")', 'select(.os != "macos-15")'
-        )
+        step["run"] = step["run"].replace("--posix", "")
         with patch.object(
             validator,
             "_workflow",
@@ -31,16 +29,38 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
                 "excluding only Windows", " ".join(validator.validate_repository())
             )
 
-    def test_matrix_logs_and_drift(self) -> None:
+    def test_generated_posix_matrix_cannot_drop_a_platform(self):
+        from scripts import prepare_release_assets as assets
+
+        def matrix(*, posix=False):
+            result = assets.release_matrix(posix=posix)
+            if posix:
+                result["include"] = [
+                    row
+                    for row in result["include"]
+                    if row["target"].startswith("macos-")
+                ]
+            return result
+
+        original = validator.runpy.run_path
+
+        def load(path):
+            owner = original(path)
+            if "release_matrix" in owner:
+                owner["release_matrix"] = matrix
+            return owner
+
+        with patch.object(validator.runpy, "run_path", side_effect=load):
+            self.assertIn(
+                "excluding only Windows", " ".join(validator.validate_repository())
+            )
+
+    def test_matrix_output_and_wiring_drift(self) -> None:
         workflow = validator._workflow("offline.yml", repo_root=validator.REPO_ROOT)
         step = next(
             s for s in workflow["jobs"]["plan"]["steps"] if s.get("id") == "matrix"
         )
         script = step["run"]
-        step["run"] = (
-            script.replace('echo "posix_matrix', '# publish\n  echo "posix_matrix')
-            + '\n echo "matrix ready"\n'
-        )
         self.assertTrue(validator._offline_matrix_is_connected(workflow))
         for modified in (
             script.replace("prepare_release_assets.py", "other.py"),
@@ -49,9 +69,7 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             ),
             script + '\necho "posix_matrix={}" >> "$GITHUB_OUTPUT"',
             script.replace('echo "posix_matrix', 'matrix="{}"\necho "posix_matrix'),
-            script.replace(
-                'select(.os != "windows-latest")', 'select(.os == "ubuntu-latest")'
-            ),
+            script.replace("--posix", "--posix | head -1"),
         ):
             step["run"] = modified
             self.assertFalse(validator._offline_matrix_is_connected(workflow))

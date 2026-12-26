@@ -37,8 +37,11 @@ def _route_payload(route: ProviderRouteSpec | RouteExecutionPolicy) -> dict[str,
     }
 
 
-def _compiled_route_payload(provider: str, route: ProviderRouteSpec) -> dict[str, Any]:
+def _compiled_route_payload(
+    provider: str, route: ProviderRouteSpec, order: int
+) -> dict[str, Any]:
     payload = _route_payload(route)
+    payload["order"] = order
     payload["execution_policy"] = _route_payload(
         runtime_catalog.compile_route_execution_policy(provider, route.name)
     )
@@ -61,7 +64,8 @@ def provider_catalog_payload() -> dict[str, Any]:
             "sources": sorted(grouped_sources.get(spec.name, ())),
             "asset_default": spec.asset_default,
             "routes": [
-                _compiled_route_payload(spec.name, route) for route in spec.routes
+                _compiled_route_payload(spec.name, route, index)
+                for index, route in enumerate(spec.routes)
             ],
             "capabilities": {
                 "html": spec.html_capable,

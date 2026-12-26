@@ -16,9 +16,6 @@ from paper_fetch.models.schema import FetchEnvelope
 from paper_fetch.providers import _tandf_dom, _tandf_html
 from paper_fetch.providers._pdf_common import pdf_fetch_result_from_bytes
 from paper_fetch.providers._registry import browser_page_policy
-from paper_fetch.providers.atypon_browser_workflow.asset_scopes import (
-    extract_browser_workflow_asset_html_scopes,
-)
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.tandf import TandfClient
 from paper_fetch.runtime import RuntimeContext
@@ -100,10 +97,8 @@ def _render_article_markdown(doi: str) -> str:
 def test_tandf_article_assets_keep_body_figures_and_scope_supplement() -> None:
     html_text = _fixture_path(STRUCTURE_DOI).read_text(encoding="utf-8")
     source_url = f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}"
-    body_html, supplementary_html = extract_browser_workflow_asset_html_scopes(
-        html_text,
-        source_url,
-        "tandf",
+    body_html, supplementary_html = TandfClient.extract_asset_html_scopes(
+        html_text, source_url
     )
     extractor = browser_page_policy("tandf").scoped_asset_extractor
     assert extractor is not None

@@ -8,13 +8,10 @@ from typing import Any
 
 from bs4 import BeautifulSoup, Tag
 
-from ....models.schema import AssetProfile
 from ....utils import normalize_text
 from ..parsing import choose_parser
 from ..provider_rules import provider_supplementary_text_tokens
 from ..shared import source_selector
-from .figures import extract_figure_assets
-from .formulas import extract_formula_assets
 
 GENERIC_SUPPLEMENTARY_TEXT_TOKENS = (
     "supplementary",
@@ -148,58 +145,9 @@ def extract_supplementary_assets(
     return list(assets.values())
 
 
-def extract_html_assets(
-    html_text: str,
-    source_url: str,
-    *,
-    asset_profile: AssetProfile,
-    noise_profile: str | None = None,
-) -> list[dict[str, str]]:
-    return extract_scoped_html_assets(
-        html_text,
-        source_url,
-        asset_profile=asset_profile,
-        supplementary_html_text=html_text,
-        noise_profile=noise_profile,
-    )
-
-
-def extract_scoped_html_assets(
-    body_html_text: str,
-    source_url: str,
-    *,
-    asset_profile: AssetProfile,
-    supplementary_html_text: str | None = None,
-    noise_profile: str | None = None,
-) -> list[dict[str, str]]:
-    formula_assets = extract_formula_assets(
-        body_html_text,
-        source_url,
-        noise_profile=noise_profile,
-    )
-    assets = extract_figure_assets(body_html_text, source_url)
-    assets.extend(formula_assets)
-    if asset_profile == "all":
-        supplementary_scope = (
-            body_html_text
-            if supplementary_html_text is None
-            else supplementary_html_text
-        )
-        assets.extend(
-            extract_supplementary_assets(
-                supplementary_scope,
-                source_url,
-                noise_profile=noise_profile,
-            )
-        )
-    return assets
-
-
 __all__ = [
     "GENERIC_SUPPLEMENTARY_FILE_SUFFIXES",
     "GENERIC_SUPPLEMENTARY_TEXT_TOKENS",
-    "extract_html_assets",
-    "extract_scoped_html_assets",
     "extract_supplementary_assets",
     "has_supplementary_file_suffix",
     "supplementary_file_suffixes",

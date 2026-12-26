@@ -25,6 +25,25 @@ def runtime(transport):
     return RuntimeContext(env={}, transport=transport, clients={}, artifact_mode="none")
 
 
+def test_interleaved_formulas_and_figures_follow_marked_order():
+    from paper_fetch.extraction.html.assets import extract_scoped_html_assets
+    from paper_fetch.targeted_assets import ordered_image_scope
+
+    html = HTML.decode()
+    figure = html[html.index("<figure") : html.index("</figure>") + 9]
+    html = html.replace(figure, "").replace("</span>", "</span>" + figure, 1)
+    assert [
+        a["kind"]
+        for a in extract_scoped_html_assets(
+            ordered_image_scope(html), SOURCE, asset_profile="body"
+        )
+    ] == ["formula", "figure", "formula", "formula"]
+    assert [
+        a["kind"]
+        for a in extract_scoped_html_assets(html, SOURCE, asset_profile="body")
+    ] == ["figure", "formula", "formula", "formula"]
+
+
 def test_repeated_formula_nodes_have_stable_distinct_ids():
     state = asset_state()
     assert sorted(a["kind"] for a in state.assets) == [
