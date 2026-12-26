@@ -8,6 +8,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.8 - 2026-12-26
+
+- Add Cambridge Core journal support with browser HTML extraction and same-session PDF fallback. Preserve article sections, appendices, figures, image tables, and references. Recover TeX from the original navigation response when the page removes it. Use `--asset-profile all` to include attached supplementary files.
+- Preserve balanced trailing parentheses in reference DOIs. Advance the extraction revision to 45.
+- Fix truncation reporting, asset indexing, and arXiv browser preflight. Update the AMS browser backend on Linux and Windows x86_64 to `invisible-playwright` 79.67.0 and `invisible-core` 79.93.0.
+
 ## 8.5.7 - 2026-12-23
 
 - Save eLetters and author replies already loaded on Science article pages in page order to `eletters.md` alongside `body.md`. The CLI receipt includes `eletters_path` when the file is saved. Letters and replies stay separate from the article text and do not affect full-text acceptance. Advance the extraction revision to 44.

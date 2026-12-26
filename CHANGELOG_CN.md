@@ -8,6 +8,12 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 8.5.8 - 2026-12-26
+
+- 新增 Cambridge Core 期刊论文支持。优先提取浏览器中的 HTML，必要时在同一会话获取 PDF。保留章节、附录、插图、图片表格和参考文献。页面脚本移除 TeX 时，从同次导航的原始响应恢复公式。使用 `--asset-profile all` 可同时获取补充附件。
+- 保留参考文献 DOI 末尾的配对圆括号。提取修订号升至 45。
+- 修复截断状态报告、资产索引和 arXiv 浏览器预检问题。Linux 和 Windows x86_64 的 AMS 浏览器后端依赖升级至 `invisible-playwright` 79.67.0 和 `invisible-core` 79.93.0。
+
 ## 8.5.7 - 2026-12-23
 
 - Science 论文页已加载的读者来信（eLetters）和作者回复按页面顺序单独保存到 `body.md` 同目录的 `eletters.md`。保存成功后，CLI 回执提供 `eletters_path`。来信和回复不计入论文正文或全文验收。提取修订号升至 44。
