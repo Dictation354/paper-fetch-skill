@@ -17,6 +17,19 @@ class FormulaConversionTests(unittest.TestCase):
     def tearDown(self) -> None:
         formula_conversion.clear_conversion_cache()
 
+    def test_empty_env_overrides_context_and_process(self):
+        from paper_fetch.formula.paths import default_user_formula_tools_dir
+
+        key = "PAPER_FETCH_FORMULA_TOOLS_DIR"
+        with mock.patch.dict(os.environ, {key: "/process"}):
+            with formula_conversion.formula_runtime_env({key: "/context"}):
+                self.assertEqual(default_user_formula_tools_dir(), Path("/context"))
+                self.assertNotEqual(
+                    default_user_formula_tools_dir({}), Path("/process")
+                )
+            with formula_conversion.formula_runtime_env({}):
+                self.assertNotEqual(default_user_formula_tools_dir(), Path("/process"))
+
     def test_stringify_mathml_omits_tail_text(self) -> None:
         root = ET.fromstring(
             '<root><math xmlns="http://www.w3.org/1998/Math/MathML"><mi>x</mi></math> trailing</root>'

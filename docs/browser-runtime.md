@@ -17,6 +17,8 @@ PublisherProfileManager → ScraplingManager → AsyncStealthySession (Chromium)
 
 浏览器 HTML 导航与原子 DOM 快照、就绪探测和页面遥测分别归位在 `providers.browser_runtime.{html_fetcher,readiness,telemetry}`。`RuntimeContext` 仅保留委托给 `BrowserSessions` 的会话方法。provider 只读取显式 `BrowserRuntimeConfig`，不探测 backend、不持有全局 browser，也不直接导入引擎私有实现。缺少 `browser` extra 时，静态状态返回结构化缺失依赖；core import 和非 browser provider 仍可正常工作。
 
+HTML 导航从 `BrowserRuntimeConfig` 读取后端和显式设置的 User-Agent。未指定时读取页面的实际 User-Agent。会话种子按名称、域、路径和 URL 合并 Cookie，同键保留最新值。定向补图沿用出版社专用恢复路径，通用下载直接使用 HTTP，失败时保留 HTTP 诊断。
+
 ## 生命周期与线程边界
 
 `RuntimeContext.fetch_browser_preparation()` 只建立请求或批次的准备范围。启动浏览器时才检查组件，同一范围内的并发请求共享进行中的准备和仍有效的结果。失败后可重试，取消会传递给等待者。离线安装仍通过 `browser_runtime.api.prepare_runtime()` 显式准备。

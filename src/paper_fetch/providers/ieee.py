@@ -389,7 +389,7 @@ class IeeeClient(ProviderClient):
     ) -> _RawFulltextPayload:
         article_number = landing_attempt.article_number
         runtime_config = browser_api.load_runtime_config(
-            context.env or self.env,
+            context.env if context.env is not None else self.env,
             provider=self.name,
             doi=landing_attempt.normalized_doi,
         )
@@ -456,7 +456,7 @@ class IeeeClient(ProviderClient):
             if not _ieee_pdf_browser_recovery_allowed(exc):
                 raise
             runtime_config = browser_api.load_runtime_config(
-                context.env or self.env,
+                context.env if context.env is not None else self.env,
                 provider=self.name,
                 doi=landing_attempt.normalized_doi,
             )
@@ -816,7 +816,7 @@ class IeeeClient(ProviderClient):
         ):
             return empty_asset_results()
         browser_runtime_config = browser_api.load_runtime_config(
-            context.env or self.env,
+            context.env if context.env is not None else self.env,
             provider=self.name,
             doi=normalize_doi(doi) or doi,
         )
@@ -827,7 +827,7 @@ class IeeeClient(ProviderClient):
             raw_payload,
             output_dir,
             user_agent=self.user_agent,
-            env=context.env or self.env,
+            env=context.env if context.env is not None else self.env,
             asset_profile=asset_profile,
             browser_runtime_config=browser_runtime_config,
             runtime_context=context,

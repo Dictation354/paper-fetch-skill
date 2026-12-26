@@ -84,7 +84,7 @@ class ModelsRenderTests(unittest.TestCase):
                 Reference("1. " + "A long citation " * 50, doi="10.1234/full_doi")
             ],
             total_references=1,
-            context=RenderContext(remaining_budget=48, warnings=[]),
+            context=RenderContext(remaining_budget=48),
         )
         self.assertIn("... https://doi.org/10.1234/full_doi", "\n".join(lines))
 
@@ -220,9 +220,18 @@ class ModelsRenderTests(unittest.TestCase):
         self.assertIn("**Abstract.**", markdown)
         self.assertIn("## Introduction", markdown)
         self.assertNotIn("## Discussion", markdown)
-        self.assertNotIn(
-            "Output truncated to satisfy token budget.", article.quality.warnings
+        self.assertNotIn(tokens.TRUNCATION_WARNING, article.quality.warnings)
+        limited = build_fetch_envelope(
+            article, modes={"article", "markdown"}, render=RenderOptions(max_tokens=450)
         )
+        self.assertEqual(limited.markdown, markdown)
+        complete = build_fetch_envelope(
+            limited.article, modes={"article", "markdown"}, render=RenderOptions()
+        )
+        self.assertIn("## Discussion", complete.markdown)
+        self.assertNotIn(tokens.TRUNCATION_WARNING, complete.quality.warnings)
+        self.assertNotIn(tokens.TRUNCATION_WARNING, article.quality.warnings)
+        self.assertEqual(limited.quality.warnings.count(tokens.TRUNCATION_WARNING), 1)
 
     def test_to_ai_markdown_omits_blank_frontmatter_and_does_not_mutate_warnings(
         self,
@@ -292,6 +301,11 @@ class ModelsRenderTests(unittest.TestCase):
                 "build_token_estimate_breakdown",
                 wraps=tokens.build_token_estimate_breakdown,
             ) as estimate,
+            mock.patch.object(
+                quality,
+                "_article_body_quality_metrics",
+                wraps=quality._article_body_quality_metrics,
+            ) as metrics,
         ):
             metadata_only_article(
                 source="crossref_meta", metadata={"abstract": "Summary"}
@@ -314,6 +328,7 @@ class ModelsRenderTests(unittest.TestCase):
                 markdown_text="Markdown body.",
             )
         self.assertEqual(estimate.call_count, 3)
+        self.assertEqual(metrics.call_count, 3)
         self.assertEqual(
             strip.call_args_list,
             [mock.call("Structured body."), mock.call("Markdown body.")],

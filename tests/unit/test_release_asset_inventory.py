@@ -31,11 +31,10 @@ def _read_checksum_manifest(path: Path) -> dict[str, str]:
     return checksums
 
 
-@pytest.mark.parametrize(("version", "asset_count"), [(VERSION, 9), ("8.0.0", 5)])
+@pytest.mark.parametrize("version", [VERSION, "8.0.0"])
 def test_stable_assets_are_exactly_flattened_and_checksums_use_basenames(
     tmp_path: Path,
     version: str,
-    asset_count: int,
 ) -> None:
     input_root = tmp_path / "inputs"
     output_dir = tmp_path / "release-assets"
@@ -48,8 +47,8 @@ def test_stable_assets_are_exactly_flattened_and_checksums_use_basenames(
     )
 
     assert expected == stable_asset_names(version)
-    assert len(expected) == asset_count
-    assert any("macos" in name for name in expected) == (asset_count == 9)
+    assert len(expected) == 9
+    assert sum("macos" in name for name in expected) == 4
     assert {path.name for path in output_dir.iterdir()} == {
         *expected,
         "SHA256SUMS",

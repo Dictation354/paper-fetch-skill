@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 from ...acquisition import AcquisitionProvenance
-from ...models.quality import QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION
 from ...models.schema import Quality
 from ...provider_catalog import (
     acquisition_matches_provider_route,
@@ -39,7 +38,7 @@ _TRACE_WARNING_OUTCOMES = frozenset(
     {"partial", "unavailable", "not_usable", "abstract_only"}
 )
 _TRACE_FALLBACK_CODES = frozenset({ABSTRACT_ONLY, METADATA_ONLY, PDF_FALLBACK})
-_NON_DEGRADING_QUALITY_FLAGS = frozenset({QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION})
+_NON_DEGRADING_QUALITY_FLAGS = frozenset({"cached_with_current_revision"})
 
 
 def _normalized_codes(values: Sequence[str | None]) -> tuple[str, ...]:

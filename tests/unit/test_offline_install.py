@@ -108,10 +108,8 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertNotIn("env_sets", manifest)
         self.assertIn("MATHML_TO_LATEX_NODE_BIN", runtime_env_keys)
         self.assertIn("PAPER_FETCH_IMAGE_TOOLS_DIR", runtime_env_keys)
-        installer = LINUX_INSTALLER.read_text(encoding="utf-8")
-        self.assertIn('SHELL_ENV_KEYS=("${RUNTIME_ENV_KEYS[@]}")', installer)
-        self.assertIn('ACTIVATE_ENV_KEYS=("${RUNTIME_ENV_KEYS[@]}")', installer)
-        self.assertIn('[ "$key" != "PAPER_FETCH_ENV_FILE" ]', installer)
+        self.assertIn("PAPER_FETCH_BROWSER_HEADLESS", runtime_env_keys)
+        self.assertNotIn("PLAYWRIGHT_BROWSERS_PATH", runtime_env_keys)
 
     def test_windows_offline_build_writes_default_mathml_node_env(self) -> None:
         script = WINDOWS_OFFLINE_BUILD.read_text(encoding="utf-8")

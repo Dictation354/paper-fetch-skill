@@ -16,6 +16,7 @@ runner = "macos-15"
 python_default = "python3 on PATH"
 python_override_option = "--python"
 python_override_env = "PAPER_FETCH_OFFLINE_PYTHON_BIN"
+# The installer reads runtime.env_keys from the installer manifest. Only uninstall can use built-in markers.
 
 [node_runtime]
 installer_manifest_key = "macos_node_arm64"
@@ -28,7 +29,7 @@ environment = ["MATHML_TO_LATEX_NODE_BIN", "PLAYWRIGHT_NODEJS_PATH"]
 [evidence.native]
 runner = "macos-15"
 python_version = "3.14"
-# The native matrix applies to releases that ship macOS installers.
+browser_lifecycle_workers = 1
 release_matrix_workflow = ".github/workflows/offline.yml"
 
 [safety]

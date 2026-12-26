@@ -24,27 +24,13 @@ HOST_ARCH=""
 MANAGED_BEGIN="# BEGIN paper-fetch offline managed"
 MANAGED_END="# END paper-fetch offline managed"
 SKILL_NAME="paper-fetch-skill"
-RUNTIME_ENV_KEYS=(
-  PYTHONUTF8
-  PYTHONIOENCODING
-  PAPER_FETCH_ENV_FILE
-  PAPER_FETCH_DOWNLOAD_DIR
-  PAPER_FETCH_FORMULA_TOOLS_DIR
-  PAPER_FETCH_IMAGE_TOOLS_DIR
-  MATHML_TO_LATEX_NODE_BIN
-  PLAYWRIGHT_NODEJS_PATH
-  PAPER_FETCH_BROWSER_HEADLESS
-)
-OFFLINE_ENV_KEYS=()
-SHELL_ENV_KEYS=()
-ACTIVATE_ENV_KEYS=()
+RUNTIME_ENV_KEYS=()
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; exit 1; }
 
 load_installer_manifest() {
-  derive_env_key_sets
   INSTALLER_MANIFEST_FILE="$BUNDLE_ROOT/installer/manifest.json"
   if [ ! -f "$INSTALLER_MANIFEST_FILE" ] && [ -n "$INSTALL_ROOT" ]; then
     INSTALLER_MANIFEST_FILE="$INSTALL_ROOT/installer/manifest.json"
@@ -75,7 +61,6 @@ print("installer_manifest_values")
 print(manifest["managed_blocks"]["offline"]["begin"])
 print(manifest["managed_blocks"]["offline"]["end"])
 print(manifest["skill"]["name"])
-print("[runtime.env_keys]")
 for key in manifest["runtime"]["env_keys"]:
     print(key)
 ' "$INSTALLER_MANIFEST_FILE")
@@ -84,30 +69,12 @@ for key in manifest["runtime"]["env_keys"]:
   MANAGED_BEGIN="${values[1]:-}"
   MANAGED_END="${values[2]:-}"
   SKILL_NAME="${values[3]:-}"
-  local section=""
-  local loaded_runtime_env_keys=()
-  for value in "${values[@]:4}"; do
-    case "$value" in
-      "[runtime.env_keys]")
-        section="$value"
-        continue
-        ;;
-    esac
-    case "$section" in
-      "[runtime.env_keys]") loaded_runtime_env_keys+=("$value") ;;
-    esac
-  done
-  if [ "${#loaded_runtime_env_keys[@]}" -gt 0 ]; then
-    RUNTIME_ENV_KEYS=("${loaded_runtime_env_keys[@]}")
-  fi
-  normalize_runtime_env_keys
-  derive_env_key_sets
+  RUNTIME_ENV_KEYS=("${values[@]:4}")
 
   [ -n "$MANAGED_BEGIN" ] || die "installer manifest is missing managed_blocks.offline.begin"
   [ -n "$MANAGED_END" ] || die "installer manifest is missing managed_blocks.offline.end"
   [ -n "$SKILL_NAME" ] || die "installer manifest is missing skill.name"
   [ "${#RUNTIME_ENV_KEYS[@]}" -gt 0 ] || die "installer manifest is missing runtime.env_keys"
-  [ "${#OFFLINE_ENV_KEYS[@]}" -gt 0 ] || die "installer manifest runtime.env_keys does not provide offline environment keys"
 }
 
 usage() {
@@ -142,38 +109,6 @@ Environment:
 Browser preparation runs by default and may download the pinned browser engines.
 Optional Ghostscript/libvips installs default to No.
 EOF
-}
-
-normalize_runtime_env_keys() {
-  local key seen_headless=0
-  local filtered=()
-  for key in "${RUNTIME_ENV_KEYS[@]}"; do
-    case "$key" in
-      PLAYWRIGHT_BROWSERS_PATH)
-        continue
-        ;;
-      PAPER_FETCH_BROWSER_HEADLESS)
-        seen_headless=1
-        ;;
-    esac
-    filtered+=("$key")
-  done
-  if [ "$seen_headless" != "1" ]; then
-    filtered+=(PAPER_FETCH_BROWSER_HEADLESS)
-  fi
-  RUNTIME_ENV_KEYS=("${filtered[@]}")
-}
-
-derive_env_key_sets() {
-  local key
-  SHELL_ENV_KEYS=("${RUNTIME_ENV_KEYS[@]}")
-  ACTIVATE_ENV_KEYS=("${RUNTIME_ENV_KEYS[@]}")
-  OFFLINE_ENV_KEYS=()
-  for key in "${RUNTIME_ENV_KEYS[@]}"; do
-    if [ "$key" != "PAPER_FETCH_ENV_FILE" ]; then
-      OFFLINE_ENV_KEYS+=("$key")
-    fi
-  done
 }
 
 normalize_path() {
@@ -749,10 +684,6 @@ installer_env_value() {
   esac
 }
 
-runtime_env_value() {
-  installer_env_value "$1"
-}
-
 copy_installed_skill() {
   local destination="$1"
   local source="$INSTALL_ROOT/skills/$SKILL_NAME"
@@ -824,7 +755,7 @@ write_posix_shell_block() {
   local key
   printf '%s\n' "$MANAGED_BEGIN"
   printf 'export PATH=%s:%s:%s:$PATH\n' "$(quote_env_value "$INSTALL_ROOT/bin")" "$(quote_env_value "$INSTALL_ROOT/formula-tools/bin")" "$(quote_env_value "$INSTALL_ROOT/image-tools/bin")"
-  for key in "${SHELL_ENV_KEYS[@]}"; do
+  for key in "${RUNTIME_ENV_KEYS[@]}"; do
     printf 'export %s=%s\n' "$key" "$(quote_env_value "$(installer_env_value "$key")")"
   done
   printf '%s\n' "$MANAGED_END"
@@ -834,7 +765,7 @@ write_fish_shell_block() {
   local key
   printf '%s\n' "$MANAGED_BEGIN"
   printf 'set -gx PATH %s %s %s $PATH\n' "$(quote_env_value "$INSTALL_ROOT/bin")" "$(quote_env_value "$INSTALL_ROOT/formula-tools/bin")" "$(quote_env_value "$INSTALL_ROOT/image-tools/bin")"
-  for key in "${SHELL_ENV_KEYS[@]}"; do
+  for key in "${RUNTIME_ENV_KEYS[@]}"; do
     printf 'set -gx %s %s\n' "$key" "$(quote_env_value "$(installer_env_value "$key")")"
   done
   printf '%s\n' "$MANAGED_END"
@@ -1096,7 +1027,8 @@ write_managed_env_file() {
 
   {
     printf '\n%s\n' "$MANAGED_BEGIN"
-    for key in "${OFFLINE_ENV_KEYS[@]}"; do
+    for key in "${RUNTIME_ENV_KEYS[@]}"; do
+      [ "$key" != "PAPER_FETCH_ENV_FILE" ] || continue
       printf '%s=%s\n' "$key" "$(quote_env_value "$(installer_env_value "$key")")"
     done
     printf '%s\n' "$MANAGED_END"
@@ -1239,7 +1171,7 @@ paper_fetch_load_env_file "\$PAPER_FETCH_ENV_FILE"
 export PAPER_FETCH_ENV_FILE="\$PAPER_FETCH_DEFAULT_ENV_FILE"
 EOF
   printf 'for PAPER_FETCH_ACTIVATE_ENV_KEY in' >> "$target"
-  for key in "${ACTIVATE_ENV_KEYS[@]}"; do
+  for key in "${RUNTIME_ENV_KEYS[@]}"; do
     printf ' \\\n  %s' "$key" >> "$target"
   done
   cat >> "$target" <<'EOF'
@@ -1277,7 +1209,7 @@ run_smoke_checks() {
   fi
   check_browser_runtime_package
   for key in "${RUNTIME_ENV_KEYS[@]}"; do
-    env_args+=("$key=$(runtime_env_value "$key")")
+    env_args+=("$key=$(installer_env_value "$key")")
   done
   env "${env_args[@]}" "$(runtime_python_bin)" -c 'from paper_fetch.diagnostics import provider_status_payload; payload = provider_status_payload(); assert "providers" in payload'
 }

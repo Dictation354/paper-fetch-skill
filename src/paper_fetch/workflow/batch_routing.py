@@ -9,12 +9,11 @@ from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_doi
 from ..provider_catalog import provider_batch_concurrency, provider_names
 from ..publisher_identity import (
     extract_doi,
-    extract_doi_from_url,
     infer_provider_from_doi,
     infer_provider_from_url,
     normalize_doi,
 )
-from ..resolve.query import ResolvedQuery
+from ..resolve.query import ResolvedQuery, direct_url_doi
 from ..runtime import RuntimeContext
 from ..utils import normalize_text
 from .resolution import resolve_query_with_session_cache
@@ -37,7 +36,7 @@ def expected_doi_from_query(query: str) -> str | None:
     """Return the normalized DOI for a DOI-bearing query or arXiv identifier."""
 
     return canonical_arxiv_doi(arxiv_id_from_query(query)) or (
-        normalize_doi(extract_doi_from_url(query) or extract_doi(query) or "") or None
+        normalize_doi(direct_url_doi(query) or extract_doi(query) or "") or None
     )
 
 

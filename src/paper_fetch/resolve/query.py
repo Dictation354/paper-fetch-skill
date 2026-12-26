@@ -1,10 +1,7 @@
-#!/usr/bin/env python3
 """Resolve DOI, URL, or title queries into a single normalized lookup object."""
 
 from __future__ import annotations
 
-import argparse
-import json
 import re
 import urllib.parse
 from collections.abc import Mapping
@@ -230,6 +227,15 @@ def _ncbi_doi(
                 if doi := canonical(item.get("value")):
                     return doi
     return None
+
+
+def direct_url_doi(value: str) -> str | None:
+    """Resolve a publisher URL without making a landing-page request."""
+    return (
+        mdpi_doi_from_landing_url(value)
+        or extract_doi_from_url(value)
+        or _ams_sici_doi_from_url(value)
+    )
 
 
 def _ams_sici_doi_from_url(value: str) -> str | None:
@@ -762,20 +768,7 @@ def _resolve_url(
             confidence=1.0,
         )
 
-    mdpi_doi = mdpi_doi_from_landing_url(normalized_query)
-    if mdpi_doi:
-        return ResolvedQuery(
-            query=normalized_query,
-            query_kind="url",
-            doi=mdpi_doi,
-            landing_url=normalized_query,
-            provider_hint="mdpi",
-            confidence=1.0,
-        )
-
-    direct_doi = extract_doi_from_url(normalized_query) or _ams_sici_doi_from_url(
-        normalized_query
-    )
+    direct_doi = direct_url_doi(normalized_query)
     if direct_doi:
         direct_provider_hint = infer_provider_from_signals(
             landing_urls=[normalized_query],
@@ -898,7 +891,9 @@ def resolve_query(
         or (context.transport if context is not None else None)
         or HttpTransport()
     )
-    active_env = env or build_runtime_env()
+    if env is None and context is not None:
+        env = context.env
+    active_env = build_runtime_env() if env is None else env
     crossref = CrossrefLookupClient(active_transport, active_env)
 
     if is_url(normalized_query):
@@ -908,14 +903,3 @@ def resolve_query(
     if doi := extract_doi(normalized_query):
         return _resolve_doi(normalized_query, doi, crossref)
     return _resolve_title(request, crossref, context)
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(description="Resolve DOI, URL, or title queries.")
-    parser.add_argument("--query", required=True, help="DOI, paper URL, or title query")
-    args = parser.parse_args()
-    print(json.dumps(resolve_query(args.query).to_dict(), indent=2, ensure_ascii=False))
-
-
-if __name__ == "__main__":
-    main()

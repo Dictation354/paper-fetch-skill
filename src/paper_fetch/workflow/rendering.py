@@ -6,6 +6,7 @@ import os
 import re
 import urllib.parse
 from collections.abc import Callable, Mapping
+from copy import copy
 from html import escape, unescape
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ from ..models.markdown import (
     replace_markdown_images,
 )
 from ..models.schema import (
+    TRUNCATION_WARNING,
     ArticleModel,
     Asset,
     FetchEnvelope,
@@ -36,7 +38,6 @@ from ..tracing import (
     download_event,
     extend_trace,
     fallback_event,
-    merge_trace,
 )
 from ..utils import (
     _extract_year,
@@ -50,11 +51,11 @@ from ..utils import (
 def finalize_article(
     article: ArticleModel,
     *,
-    warnings: list[str] | None = None,
-    trace: list[TraceEvent] | None = None,
+    warnings: list[str],
+    trace: list[TraceEvent],
 ) -> ArticleModel:
-    extend_unique(article.quality.warnings, list(warnings or []))
-    article.trace = merge_trace(article.trace, trace)
+    extend_unique(article.quality.warnings, warnings)
+    article.trace = trace
     return article
 
 
@@ -364,15 +365,22 @@ def build_fetch_envelope(
     resolved_asset_profile = render.asset_profile or default_asset_profile_for_source(
         article.source
     )
-    markdown = (
-        article.to_ai_markdown(
+    markdown = None
+    truncated = False
+    if "markdown" in modes:
+        markdown, truncated = article._render_markdown(
             include_refs=render.include_refs,
             asset_profile=resolved_asset_profile,
             max_tokens=render.max_tokens,
         )
-        if "markdown" in modes
-        else None
-    )
+    if truncated or TRUNCATION_WARNING in article.quality.warnings:
+        # The envelope and its article share quality, but the budget belongs to this output.
+        warnings = [w for w in article.quality.warnings if w != TRUNCATION_WARNING]
+        if truncated:
+            warnings.append(TRUNCATION_WARNING)
+        article = copy(article)
+        article.quality = copy(article.quality)
+        article.quality.warnings = warnings
     metadata = article.metadata if "metadata" in modes else None
     diagnostics = dict(article.diagnostics)
     inventory = diagnostics.pop("attached_supplementary", None)

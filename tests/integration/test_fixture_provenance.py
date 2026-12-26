@@ -9,7 +9,7 @@ from unittest import mock
 from jsonschema import Draft202012Validator
 
 from tests.block_fixtures import BLOCK_FIXTURE_ROOT
-from tests.fixture_catalog import fixture_catalog
+from tests.fixture_catalog import build_fixture_catalog, fixture_catalog
 from tests.golden_criteria import GOLDEN_CRITERIA_ROOT, golden_criteria_manifest
 from tests.paths import REPO_ROOT
 
@@ -47,7 +47,7 @@ class FixtureProvenanceTests(unittest.TestCase):
                     return_value=[replace(record, origin_kind="real_replay")],
                 ):
                     with self.assertRaisesRegex(ValueError, "Disproven real source"):
-                        fixture_catalog.__wrapped__()
+                        build_fixture_catalog()
 
     def test_real_declaration_and_checksum_do_not_establish_network_origin(
         self,

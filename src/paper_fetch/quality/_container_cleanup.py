@@ -36,7 +36,6 @@ HTML_CONTAINER_SCORE_BROWSER_WORKFLOW = "browser_workflow"
 HTML_CONTAINER_DROP_AVAILABILITY = "availability"
 HTML_CONTAINER_DROP_BROWSER_WORKFLOW = "browser_workflow"
 HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS = ("article", "main", "body")
-HTML_CONTAINER_BODY_SELECTORS = ARTICLE_BODY_SELECTORS
 HtmlContainerScope = Literal["explicit_body", "article", "page"]
 HTML_CONTAINER_SCOPE_EXPLICIT_BODY: HtmlContainerScope = "explicit_body"
 HTML_CONTAINER_SCOPE_ARTICLE: HtmlContainerScope = "article"
@@ -68,7 +67,7 @@ class HtmlContainerSelectionPolicy:
     fallback_tags: tuple[str, ...] = ()
     prefer_complete_ancestor: bool = False
     avoid_page_level_container: bool = False
-    body_selectors: tuple[str, ...] = HTML_CONTAINER_BODY_SELECTORS
+    body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS
     abstract_node_finder: Callable[[Tag], list[Tag]] | None = None
     refine_selected_container: Callable[..., Any] | None = None
 
@@ -133,8 +132,7 @@ def html_container_evidence(node: Tag) -> HtmlContainerEvidence:
     node_name = normalize_text(node.name or "").lower() or None
     scope: HtmlContainerScope
     if looks_like_explicit_body_container(node) or any(
-        _matches_selector(node, candidate)
-        for candidate in HTML_CONTAINER_BODY_SELECTORS
+        _matches_selector(node, candidate) for candidate in ARTICLE_BODY_SELECTORS
     ):
         scope = HTML_CONTAINER_SCOPE_EXPLICIT_BODY
     elif node_name == "article" or _ARTICLE_TOKEN_RE.search(node_identity_text(node)):
@@ -213,7 +211,7 @@ def container_completeness_score(
     node: Tag,
     *,
     abstract_node_finder: Callable[[Tag], list[Tag]] | None = None,
-    body_selectors: tuple[str, ...] = HTML_CONTAINER_BODY_SELECTORS,
+    body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS,
 ) -> int:
     score = 0
     node_name = normalize_text(node.name or "").lower()
@@ -260,7 +258,7 @@ def prefer_complete_ancestor(
     *,
     score_profile: str = HTML_CONTAINER_SCORE_BROWSER_WORKFLOW,
     abstract_node_finder: Callable[[Tag], list[Tag]] | None = None,
-    body_selectors: tuple[str, ...] = HTML_CONTAINER_BODY_SELECTORS,
+    body_selectors: tuple[str, ...] = ARTICLE_BODY_SELECTORS,
 ) -> Tag:
     return _prefer_complete_ancestor(
         node,

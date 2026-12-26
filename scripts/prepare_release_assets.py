@@ -66,16 +66,6 @@ TARGET_ARTIFACTS = (
 )
 
 
-def stable_target_artifacts(version: str | None) -> tuple[tuple[str, str, str], ...]:
-    if version == "8.0.0":
-        return tuple(
-            artifact
-            for artifact in TARGET_ARTIFACTS
-            if not artifact[0].startswith("macos-")
-        )
-    return TARGET_ARTIFACTS
-
-
 def release_matrix(version: str | None = None) -> dict[str, list[dict[str, str]]]:
     runners = {
         "linux": "ubuntu-latest",
@@ -83,7 +73,7 @@ def release_matrix(version: str | None = None) -> dict[str, list[dict[str, str]]
         "windows": "windows-latest",
     }
     rows = []
-    for target, _artifact, _installer in stable_target_artifacts(version):
+    for target, _artifact, _installer in TARGET_ARTIFACTS:
         platform, _, abi = target.split("-")
         runner = runners[platform]
         if platform == "linux" and abi in {"cp311", "cp312", "cp313"}:
@@ -98,17 +88,15 @@ def release_matrix(version: str | None = None) -> dict[str, list[dict[str, str]]
     return {"include": rows}
 
 
-def installer_asset_names(version: str | None = None) -> frozenset[str]:
-    return frozenset(
-        installer for _target, _artifact, installer in stable_target_artifacts(version)
-    )
+def installer_asset_names() -> frozenset[str]:
+    return frozenset(installer for _target, _artifact, installer in TARGET_ARTIFACTS)
 
 
-def target_evidence_names(version: str | None = None) -> frozenset[str]:
+def target_evidence_names() -> frozenset[str]:
     return frozenset(
         {
             f"paper-fetch-evidence-{target}.{suffix}"
-            for target, _artifact, _installer in stable_target_artifacts(version)
+            for target, _artifact, _installer in TARGET_ARTIFACTS
             for suffix in ("dependency-manifest.json", "sbom.cdx.json")
         }
     )
@@ -122,7 +110,7 @@ def stable_asset_names(version: str) -> frozenset[str]:
         or "\\" in normalized_version
     ):
         raise ValueError(f"Invalid project version: {version!r}")
-    return installer_asset_names(normalized_version)
+    return installer_asset_names()
 
 
 def stable_input_names(version: str) -> frozenset[str]:
@@ -134,8 +122,8 @@ def stable_input_names(version: str) -> frozenset[str]:
     return frozenset(
         {
             "dependency-manifest.json",
-            *installer_asset_names(normalized_version),
-            *target_evidence_names(normalized_version),
+            *installer_asset_names(),
+            *target_evidence_names(),
             *python_assets,
         }
     )
@@ -152,7 +140,7 @@ def stable_input_mapping(version: str) -> dict[Path, str]:
         ),
         Path("dependencies", "dependency-manifest.json"): ("dependency-manifest.json"),
     }
-    for target, artifact, installer in stable_target_artifacts(normalized_version):
+    for target, artifact, installer in TARGET_ARTIFACTS:
         mapping[Path("offline", artifact, installer)] = installer
         for suffix in ("dependency-manifest.json", "sbom.cdx.json"):
             evidence = f"paper-fetch-evidence-{target}.{suffix}"
@@ -317,7 +305,7 @@ def _parser() -> argparse.ArgumentParser:
         help="emit the native build matrix as JSON",
     )
     matrix.add_argument(
-        "--version", help="apply the stable release scope for this version"
+        "--version", help="accepted for compatibility with the release workflow"
     )
     stable = subparsers.add_parser(
         "prepare-stable",

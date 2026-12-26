@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import InitVar, dataclass, field
 from typing import Any, Literal
 
 from ..acquisition import (
@@ -100,7 +100,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
-# Increment when extraction changes invalidate previously cached articles.
+# Identifies the extraction rules used for recorded quality evidence.
 EXTRACTION_REVISION = 44
 
 
@@ -395,7 +395,6 @@ class _MarkdownRenderPlan:
 @dataclass
 class RenderContext:
     remaining_budget: float
-    warnings: list[str] = field(default_factory=list)
     truncated_any: bool = False
 
     def append_if_fits(self, lines: list[str], block: RenderedBlock) -> bool:
@@ -407,10 +406,6 @@ class RenderContext:
 
     def mark_truncated(self) -> None:
         self.truncated_any = True
-
-    def finalize_warnings(self) -> None:
-        if self.truncated_any and TRUNCATION_WARNING not in self.warnings:
-            self.warnings.append(TRUNCATION_WARNING)
 
 
 @dataclass
@@ -506,6 +501,8 @@ class ArticleModel:
     trace: list[TraceEvent] = field(default_factory=list)
     acquisition: AcquisitionProvenance | None = None
     diagnostics: dict[str, Any] = field(default_factory=dict)
+    # Builders supply provider evidence later. Decoding keeps the recorded evidence.
+    _assess_quality: InitVar[bool] = True
 
     def to_dict(self) -> dict[str, Any]:
         from .codec import model_to_payload
@@ -515,11 +512,13 @@ class ArticleModel:
     def to_json(self) -> str:
         return json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
 
-    def __post_init__(self) -> None:
+    def __post_init__(self, _assess_quality: bool) -> None:
         from .quality import _refresh_article_quality, apply_quality_assessment
 
         self.acquisition = coerce_acquisition_provenance(self.acquisition)
         _refresh_article_quality(self, recompute_tokens=False)
+        if not _assess_quality:
+            return
         apply_quality_assessment(
             self,
             semantic_losses=self.quality.semantic_losses,
@@ -534,6 +533,20 @@ class ArticleModel:
         asset_profile: AssetProfile = "none",
         max_tokens: MaxTokensMode = "full_text",
     ) -> str:
+        markdown, _ = self._render_markdown(
+            include_refs=include_refs,
+            asset_profile=asset_profile,
+            max_tokens=max_tokens,
+        )
+        return markdown
+
+    def _render_markdown(
+        self,
+        *,
+        include_refs: str | None,
+        asset_profile: AssetProfile,
+        max_tokens: MaxTokensMode,
+    ) -> tuple[str, bool]:
         from ..provider_catalog import provider_render_policy_for_source
         from .render import (
             _append_abstract_with_budget,
@@ -549,7 +562,6 @@ class ArticleModel:
         )
 
         preserve_pdf = is_pdf_article(self)
-        warnings = list(self.quality.warnings)
         render_plan = _build_markdown_render_plan(
             self,
             include_refs=include_refs,
@@ -561,12 +573,11 @@ class ArticleModel:
         context = RenderContext(
             remaining_budget=render_plan.token_budget
             - front_matter_block.token_estimate,
-            warnings=warnings,
         )
-        if context.remaining_budget <= 0:
-            context.mark_truncated()
-            context.finalize_warnings()
-            return "\n".join(lines).strip() + "\n"
+        if context.remaining_budget <= 0 and (
+            render_plan.lead_sections or render_plan.body_sections
+        ):
+            return "\n".join(lines).strip() + "\n", True
 
         _append_sections_with_budget(
             lines,
@@ -631,14 +642,13 @@ class ArticleModel:
             context=context,
         )
 
-        context.finalize_warnings()
         if preserve_pdf:
-            return "\n".join(lines) + "\n"
+            return "\n".join(lines) + "\n", context.truncated_any
         markdown = "\n".join(lines).strip() + "\n"
         policy = provider_render_policy_for_source(self.source)
         if policy is not None and policy.finalize_markdown is not None:
             markdown = policy.finalize_markdown(markdown)
-        return markdown
+        return markdown, context.truncated_any
 
 
 __all__ = [

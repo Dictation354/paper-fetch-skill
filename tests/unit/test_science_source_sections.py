@@ -53,7 +53,10 @@ def test_mixed_controls_repeated_sections_notes_and_asset_identity():
     <div class="external-links"><a href="https://doi.org/10.1234/record">Crossref</a></div></div><p>Entry note.</p></div></div>
     <p>A paper note beside the bibliography.</p><div class="truncation-wrapper"><button aria-controls="bibliography-collapsible-text">Show all references</button></div></section>"""
     art = _article(body, back)
+    art.quality.extraction_revision -= 1
     restored = article_from_payload(model_to_payload(art))
+    assert restored.quality == art.quality
+    assert restored.to_ai_markdown() == art.to_ai_markdown()
     assert restored and restored.sections == art.sections
     assert [(s.heading, s.language) for s in art.sections if s.kind == "abstract"] == [
         ("Abstract", "en"),

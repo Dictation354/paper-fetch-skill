@@ -107,6 +107,7 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
     )
 
     return ArticleModel(
+        _assess_quality=False,
         doi=normalize_text(value.get("doi")) or None,
         source=cast(SourceKind, normalize_text(value.get("source")) or "crossref_meta"),
         metadata=metadata,
@@ -167,9 +168,6 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         payload.get("quality"), Mapping
     ):
         raise ValueError("Unsupported fetch-envelope structure.")
-    quality = quality_from_payload(payload["quality"])
-    acquisition = coerce_acquisition_provenance(payload["acquisition"])
-    trace = trace_from_payload(payload["trace"])
     article_payload = payload.get("article")
     if isinstance(article_payload, Mapping):
         if {"quality", "acquisition", "trace", "diagnostics"}.intersection(
@@ -187,6 +185,16 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         )
     else:
         article = None
+    if article is not None:
+        quality, acquisition, trace = (
+            article.quality,
+            article.acquisition,
+            article.trace,
+        )
+    else:
+        quality = quality_from_payload(payload["quality"])
+        acquisition = coerce_acquisition_provenance(payload["acquisition"])
+        trace = trace_from_payload(payload["trace"])
     supplementary = payload.get("supplementary")
     return FetchEnvelope(
         doi=payload["doi"],

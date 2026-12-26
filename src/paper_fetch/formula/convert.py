@@ -16,7 +16,6 @@ import time
 import xml.etree.ElementTree as ET
 from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager, suppress
-from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, replace
 from functools import lru_cache
@@ -26,6 +25,8 @@ from cachetools import LRUCache
 
 from ..xml_security import XmlParseFailure
 from .paths import (
+    _FORMULA_RUNTIME_ENV,
+    formula_env,
     formula_tools_subpaths,
     mathml_to_latex_script_candidates,
     mathml_to_latex_worker_script_candidates,
@@ -49,9 +50,6 @@ _CONVERSION_CACHE_LOCK = threading.RLock()
 _MATHML_WORKERS: dict[tuple[str, str], MathMLToLatexWorker] = {}
 _MATHML_WORKERS_LOCK = threading.Lock()
 _PERSISTENT_MATHML_WORKER_SUPPORTED = os.name != "nt"
-_FORMULA_RUNTIME_ENV: ContextVar[Mapping[str, str] | None] = ContextVar(
-    "paper_fetch_formula_runtime_env", default=None
-)
 
 
 def _stop_mathml_workers() -> None:
@@ -188,6 +186,7 @@ def _formula_cache_key(
     env: Mapping[str, str],
 ) -> tuple[object, ...]:
     config_names = (
+        "PATH",
         "PAPER_FETCH_FORMULA_TOOLS_DIR",
         "TEXMATH_BIN",
         "MATHML_TO_LATEX_NODE_BIN",
@@ -300,14 +299,6 @@ def backend_order(backend: str | None) -> tuple[str, ...]:
     return (backend,)
 
 
-def subprocess_env(overrides: Mapping[str, str] | None = None) -> Mapping[str, str]:
-    if not overrides:
-        return os.environ
-    merged = dict(os.environ)
-    merged.update({key: str(value) for key, value in overrides.items()})
-    return merged
-
-
 def first_existing_path(candidates: Iterable[str | Path | None]) -> str:
     for candidate in candidates:
         if not candidate:
@@ -356,7 +347,7 @@ def _resolve_mathml_to_latex_command(
     if not script_path and script_candidates:
         script_path = str(script_candidates[0])
 
-    resolved_node = shutil.which(node_bin)
+    resolved_node = shutil.which(node_bin, path=runtime_env.get("PATH", os.defpath))
     if resolved_node is None and not Path(node_bin).exists():
         return node_bin, script_path, None, f"node executable not found: {node_bin}"
     if not Path(script_path).exists():
@@ -384,7 +375,7 @@ def _resolve_mathml_to_latex_worker_command(
     if not script_path and script_candidates:
         script_path = str(script_candidates[0])
 
-    resolved_node = shutil.which(node_bin)
+    resolved_node = shutil.which(node_bin, path=runtime_env.get("PATH", os.defpath))
     if resolved_node is None and not Path(node_bin).exists():
         return node_bin, script_path, None, f"node executable not found: {node_bin}"
     if not Path(script_path).exists():
@@ -437,7 +428,7 @@ class MathMLToLatexWorker:
             encoding=SUBPROCESS_TEXT_ENCODING,
             errors=SUBPROCESS_TEXT_ERRORS,
             cwd=str(self.cwd) if self.cwd else None,
-            env=subprocess_env(self.env),
+            env=self.env,
         )
         return self._process
 
@@ -573,7 +564,7 @@ def _run_command(
         encoding=SUBPROCESS_TEXT_ENCODING,
         errors=SUBPROCESS_TEXT_ERRORS,
         timeout=timeout_seconds,
-        env=subprocess_env(env),
+        env=formula_env(env),
         cwd=str(cwd) if cwd else None,
         check=False,
     )
@@ -589,14 +580,19 @@ def convert_with_texmath(
     display_mode: bool,
     env: Mapping[str, str] | None = None,
 ) -> FormulaConversionResult:
-    runtime_env = dict(env or os.environ)
+    runtime_env = dict(formula_env(env))
+    # The native texmath process decodes stdin according to its locale.
+    runtime_env.setdefault("LANG", "C.UTF-8")
     texmath_bin = (
         runtime_env.get("TEXMATH_BIN", "").strip()
         or first_existing_path_cached(texmath_binary_candidates(runtime_env))
         or "texmath"
     )
     started_at = time.monotonic()
-    if shutil.which(texmath_bin) is None and not Path(texmath_bin).exists():
+    if (
+        shutil.which(texmath_bin, path=runtime_env.get("PATH", os.defpath)) is None
+        and not Path(texmath_bin).exists()
+    ):
         return _completed_result(
             backend=BACKEND_TEXMATH,
             raw_mathml=raw_mathml,
@@ -672,7 +668,7 @@ def convert_with_mathml_to_latex(
     display_mode: bool,
     env: Mapping[str, str] | None = None,
 ) -> FormulaConversionResult:
-    runtime_env = dict(env or os.environ)
+    runtime_env = dict(formula_env(env))
     started_at = time.monotonic()
     node_bin, script_path, script_cwd, command_error = _resolve_mathml_to_latex_command(
         runtime_env
@@ -792,7 +788,7 @@ def convert_with_mml2tex(
     display_mode: bool,
     env: Mapping[str, str] | None = None,
 ) -> FormulaConversionResult:
-    runtime_env = dict(env or os.environ)
+    runtime_env = dict(formula_env(env))
     java_bin = (
         runtime_env.get("MML2TEX_JAVA_BIN", "").strip()
         or first_existing_path_cached(
@@ -832,7 +828,10 @@ def convert_with_mml2tex(
     started_at = time.monotonic()
 
     missing = []
-    if shutil.which(java_bin) is None and not Path(java_bin).exists():
+    if (
+        shutil.which(java_bin, path=runtime_env.get("PATH", os.defpath)) is None
+        and not Path(java_bin).exists()
+    ):
         missing.append(f"java executable not found: {java_bin}")
     if classpath:
         if not classpath_entries_exist(classpath):
@@ -942,7 +941,7 @@ def convert_mathml_string(
     env: Mapping[str, str] | None = None,
     backend: str | None = None,
 ) -> FormulaConversionResult:
-    runtime_env = dict(env or _FORMULA_RUNTIME_ENV.get() or os.environ)
+    runtime_env = dict(formula_env(env))
     selection = configured_backend(runtime_env, backend)
     backends = backend_order(selection)
     selected_backend = selection or DEFAULT_BACKEND
@@ -1035,9 +1034,7 @@ def convert_mathml_element_to_latex(
 ) -> FormulaConversionResult:
     raw_mathml = stringify_mathml(element)
     if not raw_mathml:
-        selection = configured_backend(
-            env or _FORMULA_RUNTIME_ENV.get() or os.environ, backend
-        )
+        selection = configured_backend(formula_env(env), backend)
         backend_order(selection)
         return FormulaConversionResult(
             backend=selection or DEFAULT_BACKEND,

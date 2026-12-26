@@ -217,10 +217,12 @@ def metadata_only_article(
     doi: str | None = None,
     warnings: list[str] | None = None,
     trace: list[TraceEvent] | None = None,
+    availability_diagnostics: Mapping[str, Any] | None = None,
 ) -> ArticleModel:
     article_metadata = build_metadata(metadata)
     references = build_references(metadata.get("references"))
-    return ArticleModel(
+    article = ArticleModel(
+        _assess_quality=False,
         doi=doi or safe_text(metadata.get("doi")) or None,
         source=source,
         metadata=article_metadata,
@@ -229,6 +231,11 @@ def metadata_only_article(
         assets=[],
         trace=list(trace or []),
         quality=Quality(warnings=list(warnings or [])),
+    )
+    return apply_quality_assessment(
+        article,
+        availability_diagnostics=availability_diagnostics,
+        recompute_tokens=False,
     )
 
 
@@ -422,6 +429,7 @@ def article_from_structure(
         references or build_references(metadata.get("references"))
     )
     article = ArticleModel(
+        _assess_quality=False,
         doi=doi or safe_text(metadata.get("doi")) or None,
         source=source,
         metadata=article_metadata,
@@ -586,6 +594,7 @@ def article_from_markdown(
         )
     references = build_references(metadata.get("references"))
     article = ArticleModel(
+        _assess_quality=False,
         doi=doi or safe_text(metadata.get("doi")) or None,
         source=source,
         metadata=article_metadata,

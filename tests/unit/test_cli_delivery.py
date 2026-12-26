@@ -467,17 +467,79 @@ def test_compact_assets_return_actual_files_when_details_write_fails(
     assert captured.err == "Warning: could not save fetch-assets details.\n"
 
 
-def test_truncation_reports_actual_render_warning(isolated, monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "budget,truncated", [("100", True), ("4000", False), ("full_text", False)]
+)
+def test_truncation_reports_actual_render_warning(
+    isolated, monkeypatch, capsys, tmp_path, budget, truncated
+):
+    from paper_fetch.delivery.lookup import lookup_receipts
     from paper_fetch.models.tokens import TRUNCATION_WARNING
+    from paper_fetch.workflow.rendering import build_fetch_envelope
 
-    envelope = _envelope()
-    envelope.quality.warnings.append(TRUNCATION_WARNING)
-    monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: envelope)
-    assert (
-        cli.main(["fetch", "--query", "10.1000/acceptance", "--max-tokens", "7"]) == 0
-    )
+    article = _envelope().article
+    calls = []
+
+    def fetch(query, *, modes, render, **kwargs):
+        calls.append(query)
+        return build_fetch_envelope(article, modes=modes, render=render)
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    args = [
+        "fetch",
+        "--query",
+        article.doi,
+        "--output-dir",
+        str(tmp_path),
+        "--max-tokens",
+        budget,
+    ]
+    assert cli.main(args) == 0
     receipt = json.loads(capsys.readouterr().out)
-    assert receipt["truncated"] is True and receipt["truncation_reason"] == "max_tokens"
+    assert receipt["truncated"] is truncated
+    assert receipt["truncation_reason"] == ("max_tokens" if truncated else None)
+    manifest = json.loads(Path(receipt["manifest_path"]).read_text())
+    assert (TRUNCATION_WARNING in manifest["warnings"]) is truncated
+    assert TRUNCATION_WARNING not in article.quality.warnings
+    assert (article.doi in lookup_receipts([article.doi], [tmp_path])) is not truncated
+    assert cli.main([*args, "--reuse-existing"]) == 0
+    assert len(calls) == (2 if truncated else 1)
+
+
+@pytest.mark.parametrize(
+    "url,doi",
+    [
+        ("https://www.mdpi.com/2072-4292/18/10/1673", "10.3390/rs18101673"),
+        (
+            "https://journals.ametsoc.org/view/journals/atsc/24/3/1520-0469_1967_024_0241_teotaw_2_0_co_2.xml",
+            "10.1175/1520-0469(1967)024<0241:teotaw>2.0.co;2",
+        ),
+    ],
+)
+def test_publisher_url_and_doi_share_fetch_and_reuse(
+    isolated, monkeypatch, capsys, tmp_path, url, doi
+):
+    from tests.support.fetch_fixtures import sample_envelope
+
+    calls = []
+
+    def fetch(query, *, modes, **kwargs):
+        calls.append(query)
+        return sample_envelope(modes=modes, doi=doi)
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    queries = tmp_path / "queries.txt"
+    queries.write_text(f"{url}\n{doi}\n")
+    args = ["fetch", "--output-dir", str(tmp_path)]
+    assert cli.main([*args, "--query-file", str(queries)]) == 0
+    receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert [r["query"] for r in receipts] == [url, doi]
+    assert len({r["manifest_path"] for r in receipts}) == 2
+    for receipt in receipts:
+        manifest = json.loads(Path(receipt["manifest_path"]).read_text())
+        assert manifest["acceptance"]["identity"]["expected_doi"] == doi
+    assert cli.main([*args, "--query", url, "--reuse-existing"]) == 0
+    assert calls == [url]
 
 
 def test_receipt_error_projects_diagnostics_and_redacts_secrets(

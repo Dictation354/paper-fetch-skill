@@ -27,6 +27,14 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         for key in keys:
             self.assertIn(f"support.offline.{key} must be", diagnostics)
 
+    def test_browser_lifecycle_worker_count_matches_native_workflow(self) -> None:
+        contract = validator.load_contract()
+        contract["evidence"]["native"]["browser_lifecycle_workers"] = 2
+        self.assertIn(
+            "evidence.native.browser_lifecycle_workers",
+            "\n".join(validator.validate_contract(contract)),
+        )
+
     def test_native_evidence_workflow_path_drift_is_rejected(self) -> None:
         contract = validator.load_contract()
         contract["evidence"]["native"]["release_matrix_workflow"] = (

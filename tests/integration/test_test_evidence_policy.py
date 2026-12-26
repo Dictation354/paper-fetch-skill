@@ -182,8 +182,20 @@ def shared(): return RAW
 @pytest.mark.parametrize('value', range(4))
 def test_probe(value, shared): assert shared
 """
-    status, output = _probe(tmp_path, source, CONTENT)
+    conftest = """
+from pathlib import Path
+import tests.fixture_catalog as catalog
+original = catalog._iter_manifest_records
+
+def checked_records():
+    Path("catalog-validated").touch(exist_ok=False)
+    return original()
+
+catalog._iter_manifest_records = checked_records
+"""
+    status, output = _probe(tmp_path, source, CONTENT, conftest=conftest)
     assert status == 0, output
+    assert (tmp_path / "probe/catalog-validated").is_file()
 
 
 @pytest.mark.parametrize(
@@ -226,7 +238,7 @@ import json
 from pathlib import Path
 import tests.fixture_catalog as catalog
 catalog.golden_criteria_manifest = lambda: json.loads(Path({str(custom)!r}).read_text())
-catalog.fixture_catalog.cache_clear()
+catalog.CATALOG.clear()
 """
     status, output = _probe(
         tmp_path, "def test_probe(): pass\n", CONTENT, conftest=conftest
@@ -266,6 +278,20 @@ def test_template_gap_review_cannot_invent_content_coverage(tmp_path, case):
         entry.update(kind="mechanism", reason="Injected control")
     elif case == "empty_partial":
         review["status"] = "partial"
+    if case not in {"synthetic", "real"}:
+        from tests.support.test_evidence import validate_ledger
+
+        probe = tmp_path / "tests/golden/test_probe.py"
+        probe.parent.mkdir(parents=True)
+        probe.write_text("def test_probe(): pass\n")
+        ledger = {
+            "version": 2,
+            "modules": {"tests/golden/test_probe.py": {"default": entry}},
+        }
+        with pytest.raises(ValueError, match="template review"):
+            validate_ledger(ledger, tmp_path)
+        return
+
     path = _source_path("synthetic" if case == "synthetic" else "real_replay")
     status, output = _probe(
         tmp_path,
@@ -276,11 +302,7 @@ def test_template_gap_review_cannot_invent_content_coverage(tmp_path, case):
     if case == "real":
         assert status == 0, output
     else:
-        assert status != 0, output
-        assert (
-            "template review" in output
-            or "content primary evidence is synthetic" in output
-        ), output
+        assert status == 1 and "content primary evidence is synthetic" in output, output
 
 
 def test_evidence_ledger_integrity():

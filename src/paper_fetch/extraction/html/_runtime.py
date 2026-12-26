@@ -54,9 +54,6 @@ from .provider_rules import (
     should_drop_html_element as should_drop_html_element,
 )
 
-_TRAFILATURA_UNSET = object()
-trafilatura: Any = _TRAFILATURA_UNSET
-
 
 @functools.lru_cache(maxsize=1)
 def _import_trafilatura() -> Any:
@@ -64,12 +61,6 @@ def _import_trafilatura() -> Any:
         return importlib.import_module("trafilatura")
     except ImportError:  # pragma: no cover - exercised by degraded installs
         return None
-
-
-def _module_trafilatura_backend() -> Any:
-    if trafilatura is _TRAFILATURA_UNSET:
-        return _import_trafilatura()
-    return trafilatura
 
 
 _charset_normalizer_from_bytes: Any
@@ -313,7 +304,7 @@ def extract_article_markdown_from_cleaned_html(
 ) -> str:
     active_noise_profile = normalize_noise_profile(noise_profile)
     active_trafilatura = (
-        _module_trafilatura_backend()
+        _import_trafilatura()
         if trafilatura_backend is _USE_MODULE_TRAFILATURA
         else trafilatura_backend
     )

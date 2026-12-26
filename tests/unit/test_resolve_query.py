@@ -1297,5 +1297,25 @@ class ResolveQueryTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "no_result")
 
 
+@pytest.mark.parametrize(
+    "explicit,context_env,expected",
+    [
+        ({}, {"key": "context"}, {}),
+        (None, {}, {}),
+        (None, {"key": "context"}, {"key": "context"}),
+    ],
+)
+def test_resolver_environment_precedence(monkeypatch, explicit, context_env, expected):
+    captured = []
+    monkeypatch.setattr(
+        resolve_query,
+        "CrossrefLookupClient",
+        lambda transport, env: captured.append(env),
+    )
+    with RuntimeContext(env=context_env) as context:
+        resolve_query.resolve_query("10.3390/rs18101673", env=explicit, context=context)
+    assert captured == [expected]
+
+
 if __name__ == "__main__":
     unittest.main()

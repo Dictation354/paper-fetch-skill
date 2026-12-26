@@ -273,7 +273,9 @@ Windows 覆盖凭据输入及实际 DACL、Ghostscript 安装/卸载与 UAC 取�
 **Release 终验。** 操作顺序见 [发布前检查](#release-checklist)。构建、安装、证据与发布
 必须对应同一不可变 source SHA，平台和验证器限制如下。
 
-安装器共享配置来自 installer/manifest.json：skill.name、runtime.env_keys、受管标记和离线包命名。
+Unix 和 Windows 安装器从 `installer/manifest.json` 读取技能名称、受管标记和 `runtime.env_keys`。Unix 的 shell 配置、激活脚本和运行时共用这份变量清单。两端写入 `offline.env` 时排除指向配置文件自身的 `PAPER_FETCH_ENV_FILE`。Unix 卸载时若缺少 Python 或安装清单，仍可通过内置标记清理用户集成。
+
+当前发布脚本统一使用 `TARGET_ARTIFACTS` 中的九个目标。`matrix --version` 保留工作流调用方式，历史标签使用各自的发布脚本。
 
 验证离线包：
 

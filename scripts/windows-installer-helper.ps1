@@ -9,21 +9,6 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$SkillName = "paper-fetch-skill"
-$OfflineManagedBegin = "# BEGIN paper-fetch offline managed"
-$OfflineManagedEnd = "# END paper-fetch offline managed"
-$RuntimeEnvKeys = @(
-    "PYTHONUTF8",
-    "PYTHONIOENCODING",
-    "PAPER_FETCH_ENV_FILE",
-    "PAPER_FETCH_DOWNLOAD_DIR",
-    "PAPER_FETCH_FORMULA_TOOLS_DIR",
-    "PAPER_FETCH_IMAGE_TOOLS_DIR",
-    "MATHML_TO_LATEX_NODE_BIN",
-    "PLAYWRIGHT_NODEJS_PATH",
-    "PAPER_FETCH_BROWSER_HEADLESS"
-)
-$OfflineEnvKeys = @($RuntimeEnvKeys | Where-Object { $_ -ne "PAPER_FETCH_ENV_FILE" })
 $InstallerWarnings = New-Object System.Collections.Generic.List[string]
 
 if ([string]::IsNullOrWhiteSpace($InstallRoot)) {
@@ -42,7 +27,6 @@ function Import-InstallerManifest {
     $script:OfflineManagedBegin = [string]$manifest.managed_blocks.offline.begin
     $script:OfflineManagedEnd = [string]$manifest.managed_blocks.offline.end
     $script:RuntimeEnvKeys = @($manifest.runtime.env_keys | ForEach-Object { [string]$_ })
-    Normalize-RuntimeEnvKeys
     $script:OfflineEnvKeys = @(
         $script:RuntimeEnvKeys | Where-Object { $_ -ne "PAPER_FETCH_ENV_FILE" }
     )
@@ -54,26 +38,6 @@ function Import-InstallerManifest {
         $script:OfflineEnvKeys.Count -eq 0) {
         throw "installer manifest is missing required installer constants."
     }
-}
-
-function Normalize-RuntimeEnvKeys {
-    $filtered = New-Object System.Collections.Generic.List[string]
-    $seenHeadless = $false
-    foreach ($key in $script:RuntimeEnvKeys) {
-        if ($key -in @(
-            "PLAYWRIGHT_BROWSERS_PATH"
-        )) {
-            continue
-        }
-        if ($key -eq "PAPER_FETCH_BROWSER_HEADLESS") {
-            $seenHeadless = $true
-        }
-        $filtered.Add($key)
-    }
-    if (-not $seenHeadless) {
-        $filtered.Add("PAPER_FETCH_BROWSER_HEADLESS")
-    }
-    $script:RuntimeEnvKeys = $filtered.ToArray()
 }
 
 Import-InstallerManifest

@@ -6,7 +6,6 @@ from unittest.mock import patch
 
 import paper_fetch.providers as providers_package
 from paper_fetch import reason_codes as canonical_reason_codes
-from paper_fetch import reason_codes as quality_reason_codes
 from paper_fetch.extraction.html._runtime import body_metrics
 from paper_fetch.quality.html_availability import (
     HTML_CONTAINER_SCOPE_PAGE,
@@ -28,16 +27,11 @@ from paper_fetch.reason_codes import (
 )
 
 
-def test_quality_reason_codes_remain_public_compatibility_aliases() -> None:
+def test_reason_codes_export_all_constants() -> None:
     canonical_constants = {
         name for name in vars(canonical_reason_codes) if name.isupper()
     }
     assert set(canonical_reason_codes.__all__) == canonical_constants
-    assert set(quality_reason_codes.__all__) <= set(canonical_reason_codes.__all__)
-    for name in quality_reason_codes.__all__:
-        assert getattr(quality_reason_codes, name) is getattr(
-            canonical_reason_codes, name
-        )
 
 
 class HtmlAvailabilityTests(unittest.TestCase):

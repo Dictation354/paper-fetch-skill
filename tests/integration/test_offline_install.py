@@ -499,37 +499,65 @@ class OfflineInstallTests(unittest.TestCase):
                 result.stdout,
             )
 
-    def test_schema_v1_legacy_env_sets_do_not_override_canonical_mcp_keys(
-        self,
-    ) -> None:
+    def test_installer_uses_manifest_runtime_keys_for_all_outputs(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             bundle, fake_bin, home = self._create_bundle(Path(tmpdir))
             manifest_path = bundle / "installer" / "manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            manifest["env_sets"] = {
-                "offline_env_keys": ["LEGACY_UNUSED_ENV"],
-                "shell_env_keys": ["LEGACY_UNUSED_ENV"],
-                "activate_env_keys": ["LEGACY_UNUSED_ENV"],
-            }
-            manifest_path.write_text(
-                json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-            )
+            keys = manifest["runtime"]["env_keys"]
+            keys.remove("PYTHONIOENCODING")
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             _write_checksums(bundle)
-
             result = self._run_installer(bundle, fake_bin, home)
-
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertNotIn(
-                "LEGACY_UNUSED_ENV",
-                (bundle / "offline.env").read_text(encoding="utf-8"),
+
+            marker = manifest["managed_blocks"]["offline"]
+
+            def managed_lines(path):
+                return (
+                    path.read_text()
+                    .split(marker["begin"])[1]
+                    .split(marker["end"])[0]
+                    .splitlines()
+                )
+
+            self.assertEqual(
+                [
+                    line.split("=")[0]
+                    for line in managed_lines(bundle / "offline.env")
+                    if line
+                ],
+                [key for key in keys if key != "PAPER_FETCH_ENV_FILE"],
             )
-            self.assertNotIn(
-                "LEGACY_UNUSED_ENV",
-                (bundle / "activate-offline.sh").read_text(encoding="utf-8"),
+            shell = managed_lines(home / ".bashrc")
+            self.assertEqual(
+                [
+                    line.split("=")[0].removeprefix("export ")
+                    for line in shell
+                    if line.startswith("export ")
+                ],
+                ["PATH", *keys],
             )
-            self.assertNotIn(
-                "LEGACY_UNUSED_ENV", (home / ".bashrc").read_text(encoding="utf-8")
+            activated = subprocess.run(
+                [
+                    "bash",
+                    "-c",
+                    'source "$1" && env',
+                    "test",
+                    str(bundle / "activate-offline.sh"),
+                ],
+                env={"HOME": str(home), "PATH": os.environ["PATH"]},
+                capture_output=True,
+                text=True,
+                check=True,
             )
+            exported = dict(
+                line.split("=", 1)
+                for line in activated.stdout.splitlines()
+                if "=" in line
+            )
+            self.assertTrue(set(keys) <= exported.keys())
+            self.assertNotIn("PYTHONIOENCODING", exported)
 
     def test_default_install_copies_runtime_to_user_data_dir(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

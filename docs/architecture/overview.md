@@ -48,13 +48,20 @@
 | 用途 | 定义模块 |
 | --- | --- |
 | `FetchStrategy`、`PaperFetchFailure`、`HasFulltextProbeResult` | `workflow.types` |
-| `RuntimeContext`、`ResolvedQuery` | `runtime`、`resolve.query` |
+| `RuntimeContext` | `runtime` |
+| `ResolvedQuery`、`StructuredResolveRequest`、`resolve_query` | `resolve.query` |
+| `CrossrefLookupClient` | `metadata.crossref` |
+| `build_asset_quality_summary`、`logical_asset_kind` | `quality.assets` |
+| `FormulaConversionResult`、MathML 转换函数、`formula_runtime_env` | `formula.convert` |
+| `render_markdown_image`、`short_image_alt` | `markdown.images` |
 | 模型、获取来源、出版日期 | `models.schema`、`acquisition`、`publication_dates` |
 | 客户端工厂、元数据合并、结果组装 | `providers.registry`、`metadata.types`、`workflow.rendering` |
 | 路由声明与执行策略类型 | `provider_contracts` |
 | 按状态顺序列出全部来源 | `provider_catalog.provider_names()` |
 | 浏览器客户端与配置 | `providers.browser_workflow.client`、`providers.browser_workflow.profile` |
 | 浏览器运行时函数、类型、会话种子 | `providers.browser_runtime.api`、`providers.browser_runtime.types`、`providers.browser_runtime.seed` |
+
+命令行解析使用 `paper-fetch resolve`。期刊名规范化直接调用 `normalize_journal_name.normalize_journal_name()`。解析和公式转换优先使用显式传入的环境，其次使用当前请求环境，最后才读取默认配置。`env={}` 表示使用空配置。
 
 通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。`providers._definitions` 将规则名称、别名和非通用噪声配置名规范化到同一索引，查询时只加载命中的 provider。`AvailabilityContainerRules` 在初始化时按默认顺序合并站点选择器并去重。选区和清理直接复用这些规则。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
 
@@ -209,12 +216,12 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | `formula-rendering` | `paper_fetch.extraction.markdown_render.formulas`、`paper_fetch.extraction.html.formula_rules`、`provider_rules`、`extraction.xml_formulas`、`extraction.mathml`、`markdown.math`、`paper_fetch.formula.convert` | MathML / LaTeX / 公式图片 fallback 渲染。 |
 | `markdown-normalization` | `paper_fetch.models.markdown`、provider postprocess、`extraction.html._runtime` / `renderer` | Markdown 块边界、空白、行内语义和去重。 |
 | `references-rendering` | `providers._html_references`、`_article_markdown_elsevier_document`、`paper_fetch.markdown.citations` | 参考文献抽取与渲染。 |
-| `final-rendering` | `paper_fetch.models.render`、`ArticleModel.to_ai_markdown`、`paper_fetch.delivery.requests` | 最终 Markdown / CLI payload 输出。 |
+| `final-rendering` | `paper_fetch.models.render`、`ArticleModel.to_ai_markdown`、`workflow.rendering.build_fetch_envelope`、`delivery.receipts` | 最终 Markdown / CLI payload 输出。 |
 | `artifact-storage` | `paper_fetch.artifacts.ArtifactStore`、`paper_fetch.delivery` | 保存 provider payload、HTML、下载资产和逐篇交付文件。 |
 
 核心约束：
 
-- `resolve/query.py` 不 import `providers.*`；HTML parsing / markdown extraction 不通过 provider 模块向上泄漏。
+- `resolve.query` 和 `metadata.crossref` 通过 `providers.base.map_request_failure` 转换请求异常。解析 RSC 文章页时，`resolve.query` 按需导入 `providers.rsc.resolve_article_page`。通用 HTML 解析与 Markdown 渲染由提取层负责。
 - 共享章节遍历将子节点渲染回调传给 figure 渲染器。XML 遍历位于 `extraction.xml_nodes`，行内 token 和纯文本渲染位于 `markdown.inline_tokens`。共享渲染器不得反向导入 Provider 实现。
 - `paper_fetch.extraction.html.renderer` 通过 `extract_article_markdown` 处理原始 HTML。传入 `cleaned_html=True` 时直接渲染已选区的 DOM。两条路径共用对象链接解析和 Markdown 规范化。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `extraction.markdown_render.sections` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
 - 已确认的文章 DOM 通过 provider 的结构化入口按源序生成章节。浏览器路线沿用 `ProviderContent.body_sections` 或同一 extraction payload 的 `body_sections`。JATS 直接从 front、body、back 生成同一模型。摘要块用 `order` 表达在全篇中的位置，`language` 传递到序列化模型。相同的 `source_selector` 可出现在嵌套子节前后的父节续段。正文证据单独传入充分性检查。分组书目的可选 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
@@ -250,7 +257,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 - `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同 key supplier 原子执行一次，可变结果返回副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context，不共享可变 DOM。
 - browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用平台对应的后端。Linux x86_64 和 Windows x86_64 上的 AMS 使用 Byparr，其他组合使用 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
 - 异步取消先设置 cooperative event 与 commit fence，再等待有界 grace；重复取消不会跳过等待。未调度、重复输入及已运行 child 都会幂等关闭。
-- `RuntimeContext.asset_budget` 是同篇所有二进制资产的共享边界；默认单文件与累计字节数均无上限，每图最多 64,000,000 像素，worker 还受 route cap 限制。HTTP/browser mapping 在获取边界转换为 `AssetFetchResponse`，其 `AssetBinaryPayload` 显式持有内存字节或暂存路径、字节数和 reservation；原始转换资源与 timing 通过类型字段传递。attempt/resolution 共用资源所有权，失败回滚原始与转换资源，发布成功才 commit；对外资产字典保持原格式。具体资产候选与调度见 [provider 指南](../providers.md#资产调度与资源边界)。
+- `RuntimeContext.asset_budget` 是同篇所有二进制资产的共享边界；默认单文件与累计字节数均无上限，每图最多 64,000,000 像素，worker 还受 route cap 限制。HTTP 和浏览器响应在获取边界转换为提供只读映射的 `AssetFetchResponse`，诊断字段通过 `diagnostics` 写入，其 `AssetBinaryPayload` 显式持有内存字节或暂存路径、字节数和 reservation；原始转换资源与 timing 通过类型字段传递。attempt/resolution 共用资源所有权，失败回滚原始与转换资源，发布成功才 commit；对外资产字典保持原格式。具体资产候选与调度见 [provider 指南](../providers.md#资产调度与资源边界)。
 - `ArtifactStore` / `DownloadPolicy` 管理 provider payload、Markdown、资产和诊断。所有 writer 使用目标 path lock、同目录唯一 staging、flush/fsync 与原子 replace。取消 fence 与最终 replace 在同一临界区线性化。`overwrite=false` 时相同字节幂等，不同字节冲突。显式 overwrite 允许原子替换。
 - `artifact_mode=all` 下失败页面保留隐私清洗后的 HTML 与诊断 JSON，manifest 对其记录 size/hash；不自动保存原始失败 HTML 或截图。逐资产 timing 属于资产结果，请求墙钟由调用方观察。
 
@@ -326,6 +333,8 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 
 `paper_fetch.models.schema` 定义核心数据模型与类型。构造、质量判断、Markdown 处理、章节、token 估算与渲染分别从 `models.builders`、`models.quality`、`models.markdown`、`models.sections`、`models.tokens` 和 `models.render` 导入。最终公式诊断在抓取结束后采集，`models.quality` 仅更新新增 fallback 对应的标记、警告和置信度。
 
+直接构造文章时计算质量指标。使用构造器时，正文指标和来源诊断一起评估。读回文章时依据章节和文章级 `retained_source_sections_insufficient_body` 标记重判全文状态，保留记录中的置信度、正文指标、语义损失和提取版本。旧记录缺少该标记时按章节判断。
+
 ### `ResolvedQuery`
 
 表达「输入被解析成什么论文候选」，为 routing 与 metadata 拉取提供标准化入口。不决定输出格式或正文抓取成功与否。
@@ -344,6 +353,7 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 
 表达 provider 已转换好的正文、资产、references 和质量诊断，并统一负责最终 Markdown 渲染的 token budget、资产附录、references 输出和质量 warnings。重要边界：
 
+- `to_ai_markdown()` 返回字符串。交付层在同一次渲染中取得截断状态，按当前预算生成警告，原文章可继续用其他预算渲染。
 - `assets[*].render_state` 决定资产是否追加到尾部附录（`inline`/`suppressed` 不追加，`appendix` 可追加）；已确认来源的独立对象通过 `anchor_key` 关联下载与渲染，分别保留复用同一 URL 的来源对象。旧数据仍可按既有的路径等价关系识别内联图片。
 - HTML/XML 文章组装先改写已下载资产链接，再规范图片块边界和短 alt；caption 不进入 `![alt]`。PDF 正文只允许改写实际导出资产路径，保留转换器原始 alt、顺序与文本，见 [PDF 转换边界](../extraction-rules.md#rule-pdf-conversion-boundary)。
 - structured metadata 进 front matter 前解开 HTML entity，避免 `&amp;` 泄漏。

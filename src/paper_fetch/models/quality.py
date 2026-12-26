@@ -74,9 +74,6 @@ FORMULA_FALLBACK_WARNING = "Some formulas required degraded fallback rendering."
 QUALITY_FLAG_FORMULA_MISSING_PRESENT = "formula_missing_present"
 
 
-QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION = "cached_with_current_revision"
-
-
 _ASSET_LOGICAL_KINDS: tuple[AssetLogicalKind, ...] = (
     "figure",
     "formula",
@@ -892,7 +889,6 @@ def apply_quality_assessment(
 
 __all__ = [
     "QUALITY_FLAG_ACCESS_GATE_DETECTED",
-    "QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION",
     "QUALITY_FLAG_FORMULA_FALLBACK_PRESENT",
     "QUALITY_FLAG_FORMULA_MISSING_PRESENT",
     "QUALITY_FLAG_INSUFFICIENT_BODY",

@@ -139,7 +139,7 @@ def _convert_staged_figure_response(
     converted = response.copy()
     converted_headers = dict(response.get("headers") or {})
     converted_headers["content-type"] = path_conversion.content_type
-    converted["headers"] = converted_headers
+    converted.diagnostics["headers"] = converted_headers
     converted.payload = AssetBinaryPayload(
         body=preview,
         staging_path=converted_path,
@@ -150,9 +150,9 @@ def _convert_staged_figure_response(
     converted.original_content_type = content_type
     converted.source_format = path_conversion.source_format
     converted.conversion_tool = path_conversion.tool
-    converted["body_preview"] = preview
+    converted.diagnostics["body_preview"] = preview
     if dimensions is not None:
-        converted["dimensions"] = {
+        converted.diagnostics["dimensions"] = {
             "width": dimensions[0],
             "height": dimensions[1],
         }

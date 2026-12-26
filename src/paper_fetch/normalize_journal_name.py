@@ -1,9 +1,7 @@
-#!/usr/bin/env python3
 """Normalize journal titles for deterministic list matching."""
 
 from __future__ import annotations
 
-import argparse
 import re
 import unicodedata
 
@@ -44,16 +42,3 @@ def normalize_journal_name(value: str | None) -> str:
     normalized = re.sub(r"[^a-z0-9\s]+", " ", normalized)
     normalized = re.sub(r"\s+", " ", normalized)
     return normalized.strip()
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Normalize a journal title for list matching.",
-    )
-    parser.add_argument("journal_name", help="Journal title to normalize")
-    args = parser.parse_args()
-    print(normalize_journal_name(args.journal_name))
-
-
-if __name__ == "__main__":
-    main()

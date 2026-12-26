@@ -140,3 +140,44 @@ def test_download_updates_the_matching_source_attachment_when_urls_are_shared():
     )
     assert [item["anchor_key"] for item in merged] == ["s1", "s2"]
     assert [item.get("path") for item in merged] == ["assets/first.tif", None]
+
+
+def test_plos_xml_sections_bind_only_downloaded_formula(tmp_path):
+    from tests.support._paper_fetch_support import http_response
+
+    endpoint = "https://journals.plos.org/ploscompbiol/article/file"
+    source = f"{endpoint}?id={DOI}&type=manuscript"
+    xml = f"""<article xmlns:xlink="http://www.w3.org/1999/xlink"><front><article-meta>
+    <article-id pub-id-type="doi">{DOI}</article-id></article-meta></front>
+    <body><sec><title>Results</title><p>{"An observed equilibrium. " * 32}
+    Before <inline-formula><inline-graphic xlink:href="info:doi/{DOI}.e001"/></inline-formula>
+    middle <inline-formula><inline-graphic xlink:href="info:doi/{DOI}.e002"/></inline-formula> after.</p></sec>
+    </body></article>""".encode()
+    client = PlosClient(
+        FixtureHtmlTransport({source: http_response(source, xml, "application/xml")}),
+        {},
+    )
+    payload = client.fetch_raw_fulltext(DOI, {"doi": DOI})
+    assert payload.content.body_sections
+    first, second = payload.content.extracted_assets
+    local = tmp_path / "second.png"
+    local.write_bytes(b"local asset boundary")
+    article = client.to_article_model(
+        {"doi": DOI},
+        payload,
+        downloaded_assets=[
+            {**second, "path": str(local), "download_url": second["link"]}
+        ],
+    )
+    remote = f"{endpoint}?id={DOI}.e001&type=thumbnail"
+    assert first["link"] == remote
+    section = next(s for s in article.sections if s.heading == "Results")
+    markdown = article.to_ai_markdown(asset_profile="body")
+    for text in (section.text, markdown):
+        assert [i.url for i in iter_markdown_images(text)] == [remote, str(local)]
+    saved = rewrite_markdown_asset_links(
+        markdown,
+        FetchEnvelope(doi=DOI, source=article.source, article=article),
+        target_path=tmp_path / "article.md",
+    )
+    assert [i.url for i in iter_markdown_images(saved)] == [remote, "second.png"]

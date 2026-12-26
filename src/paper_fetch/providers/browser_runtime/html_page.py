@@ -9,7 +9,6 @@ import urllib.parse
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING, Any
 
-from ...browser_runtime_policy import engine_name
 from ...http import RequestCancelledError, diagnostic_url_payload
 from ...page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ...provider_catalog import compile_route_execution_policy_for_kind
@@ -140,27 +139,17 @@ def _build_session_context_seed(
     *,
     page: Any,
     final_url: str,
-    configured_user_agent: str,
-    backend_name: str,
+    config: BrowserRuntimeConfig,
     deadline: float = float("inf"),
 ) -> dict[str, Any]:
     seed = browser_context_seed_from_session(
         browser_context,
         final_url=final_url,
-        user_agent=configured_user_agent
+        user_agent=normalize_text(config.user_agent)
         or browser_page_user_agent(page, deadline=deadline),
-        backend=backend_name,
+        backend=config.backend,
     )
-    return merge_browser_context_seeds(
-        seed,
-        {
-            "paper_fetch_html_fetcher": backend_name,
-            "diagnostics": {
-                "browser_backend": backend_name,
-                "browser_engine": engine_name(backend_name),
-            },
-        },
-    )
+    return merge_browser_context_seeds(seed)
 
 
 def _navigate_browser_page(page: Any, *, url: str, timeout_ms: int) -> Any:

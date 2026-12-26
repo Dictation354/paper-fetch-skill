@@ -467,7 +467,10 @@ def _attempt_candidate(
                     for key, value in (response.get("headers") or {}).items()
                     if key.lower() != "content-type"
                 }
-                response["headers"] = {**headers, "content-type": image_type}
+                response.diagnostics["headers"] = {
+                    **headers,
+                    "content-type": image_type,
+                }
         elif not block_reason:
             block_reason = (
                 "Wiley image has no measurable dimensions or image signature."

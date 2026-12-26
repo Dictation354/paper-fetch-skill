@@ -5,7 +5,7 @@ from __future__ import annotations
 import base64
 import time
 from collections.abc import Callable, Mapping
-from typing import Any, cast
+from typing import Any
 
 from ....browser_runtime_policy import selected_backend
 from ....extraction.html.assets.state import AssetFetchResponse
@@ -107,7 +107,7 @@ def _payload_from_browser_image_payload(
     }
 
 
-def _copy_image_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
+def _copy_image_payload(payload: Mapping[str, Any]) -> Mapping[str, Any]:
     if isinstance(payload, AssetFetchResponse):
         copied_response = payload.copy()
         headers = copied_response.diagnostics.get("headers")
@@ -116,7 +116,7 @@ def _copy_image_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
         dimensions = copied_response.diagnostics.get("dimensions")
         if isinstance(dimensions, Mapping):
             copied_response.diagnostics["dimensions"] = dict(dimensions)
-        return cast(dict[str, Any], copied_response)
+        return copied_response
     copied = dict(payload)
     body = payload.get("body")
     if isinstance(body, bytes | bytearray):

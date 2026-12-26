@@ -32,14 +32,14 @@ PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
 `_scenarios` 最小场景，并使用转换 mock。具体拦截入口见
 [layer_policy.py](support/layer_policy.py)。
 
-原生 macOS Chromium 门禁通过 `PYTEST_XDIST_AUTO_NUM_WORKERS=2` 限制同时启动的浏览器数。测试复用预置的 Patchright 缓存，出版社 profile 在隔离目录中。
+原生 macOS Chromium 生命周期门禁设置 `PYTEST_XDIST_AUTO_NUM_WORKERS=1`，单个用例仍可并发启动多个浏览器进程。测试复用预置的 Patchright 缓存，出版社 profile 在隔离目录中。
 
 ## 证据台账
 
 `test-evidence.json` 是内部 v2 台账：每个模块声明默认分类，仅不同契约的测试
 使用 `overrides`，新增普通测试无需逐函数登记。收集时直接应用分类；独立的
 `test_evidence_ledger_integrity` 检查失效模块、例外和跨模块模板引用。
-运行时审计仍覆盖收集期读取、共享 fixture、进程内缓存和跨 worker 构建缓存。
+每次 pytest 调用由主进程校验 fixture 目录、来源和摘要，将已验证的目录与资产角色传给各 worker。每个 worker 继续审计收集期读取、共享 fixture、进程内缓存和跨 worker 构建缓存。
 来源读取只证明使用了什么证据，不替代数值、对象归属、顺序和位置断言。
 
 `template_gap` 使用 `template_review={status,scope,evidence_tests,remaining}`：

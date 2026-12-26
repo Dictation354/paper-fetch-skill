@@ -66,8 +66,6 @@ class _HtmlCandidate:
     response: Any
     normalized_url: str
     publisher: str
-    configured_user_agent: str
-    backend_name: str
     started_at: float
     diagnostics: dict[str, Any]
     trace: dict[str, Any]
@@ -129,8 +127,7 @@ def _complete_lightweight_seed_candidate(
         candidate.browser_context,
         page=candidate.page,
         final_url=final_url,
-        configured_user_agent=candidate.configured_user_agent,
-        backend_name=candidate.backend_name,
+        config=candidate.config,
     )
     candidate.diagnostics["duration_seconds"] = round(
         time.monotonic() - candidate.started_at, 3
@@ -385,8 +382,7 @@ def _complete_full_html_candidate(
         candidate.browser_context,
         page=candidate.page,
         final_url=final_url,
-        configured_user_agent=candidate.configured_user_agent,
-        backend_name=candidate.backend_name,
+        config=candidate.config,
         deadline=deadline,
     )
     if context_seed.get("browser_cookies") or context_seed.get("browser_user_agent"):
@@ -470,7 +466,7 @@ def _complete_full_html_candidate(
     if not normalize_text(html):
         return reject(
             "empty_html_response",
-            f"{candidate.backend_name} returned empty publisher HTML.",
+            f"{candidate.config.backend} returned empty publisher HTML.",
         )
 
     restore = candidate.page_policy.restore_document

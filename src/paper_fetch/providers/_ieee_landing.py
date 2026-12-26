@@ -167,7 +167,7 @@ def fetch_ieee_landing_attempt(
 
     runtime_context = client._runtime_context(context)
     runtime_config = browser_api.load_runtime_config(
-        runtime_context.env or client.env,
+        runtime_context.env if runtime_context.env is not None else client.env,
         provider=client.name,
         doi=normalized_doi,
     )

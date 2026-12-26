@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from time import perf_counter
 
-from ..config import build_runtime_env
 from ..errors import ProviderFailure
 from ..http import RequestFailure
 from ..providers.base import map_request_failure
@@ -25,7 +24,7 @@ def resolve_paper(
         resolved = resolve_query(
             query,
             transport=context.transport,
-            env=context.env or build_runtime_env(),
+            env=context.env,
             context=context,
         )
     except (ProviderFailure, RequestFailure) as error:

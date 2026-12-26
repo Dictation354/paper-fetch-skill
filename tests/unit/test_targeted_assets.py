@@ -163,11 +163,28 @@ def test_unknown_url_does_not_download_and_partial_failure_keeps_successes():
         )
     assert result["status"] == "partial"
     assert [item["status"] for item in result["results"]] == ["ok", "ok", "failed"]
-    assert result["results"][2]["failures"]
+    assert result["results"][2]["failures"][0]["status"] == 404
     assert unknown["results"][0]["reason"] == "asset_not_found"
     assert all(
         "unrelated" not in url and "fig1" not in url for url in transport.requests
     )
+
+
+def test_generic_image_denial_keeps_http_diagnostics():
+    from tests.support._paper_fetch_support import FixtureHtmlTransport, http_response
+
+    url = "https://example.test/fig1.png"
+    transport = FixtureHtmlTransport(
+        {url: http_response(url, b"Denied", "text/html", status_code=403)}
+    )
+    with runtime(transport) as context:
+        result = assets.fetch_selected_assets(
+            asset_state(), kind="figure", runtime=context
+        )
+    (failure,) = result["results"][0]["failures"]
+    assert failure["status"] == 403
+    assert failure["final_fetcher"] == "direct_http"
+    assert [a["stage"] for a in failure["recovery_attempts"]] == ["direct"]
 
 
 def test_missing_index_reads_source_only_and_never_fetches_body(monkeypatch):
@@ -229,7 +246,8 @@ def test_archive_survives_handle_cleanup_and_overwrite_is_explicit(tmp_path):
     assert replaced["results"][0]["path"] == str(path)
 
 
-def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path):
+@pytest.mark.parametrize("complete", [True, False])
+def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete):
     from paper_fetch.delivery.receipts import save_reading_artifacts
     from paper_fetch.manifest import build_manifest_record
     from paper_fetch.manifest_writer import write_manifest_record
@@ -251,6 +269,7 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path):
     manifest_path = write_manifest_record(delivery_dir / "manifest.json", record)
     index_path = delivery_dir / "images.json"
     index = json.loads(index_path.read_text())
+    index["discovery_complete"] = complete
     index["assets"][0]["asset_id"] = "img_original"
     # Historical descriptors may acquire a new URL while retaining their ID.
     index["assets"][0]["source_url"] = index["assets"][1]["url"]
@@ -260,6 +279,14 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path):
     assert restored.doi == "10.1000/example"
     assert restored.source_url == SOURCE
     assert len(restored.assets) == 4
+    transport = ImageTransport()
+    with runtime(transport) as context:
+        for selector in ({"asset_ids": ["unknown"]}, {"kind": "table"}):
+            result = assets.fetch_selected_assets(
+                restored, runtime=context, output_dir=str(tmp_path), **selector
+            )
+            assert result["discovery_complete"] is complete
+    assert not transport.requests
 
 
 def test_default_none_captures_index_without_download(monkeypatch):

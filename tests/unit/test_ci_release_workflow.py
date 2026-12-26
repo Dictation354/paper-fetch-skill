@@ -34,17 +34,28 @@ def test_all_workflow_yaml_loads() -> None:
         _load(path)
 
 
+def _action_references(value):
+    if isinstance(value, Mapping):
+        for key, child in value.items():
+            if key == "uses":
+                yield child
+            else:
+                yield from _action_references(child)
+    elif isinstance(value, list):
+        for child in value:
+            yield from _action_references(child)
+
+
 def test_external_actions_are_pinned_to_full_commit_shas() -> None:
-    paths = [*WORKFLOWS.glob("*.yml"), SETUP_ACTION]
-    for path in paths:
-        payload = path.read_text(encoding="utf-8")
-        for line in payload.splitlines():
-            stripped = line.strip()
-            if not stripped.startswith("uses: ") or stripped.startswith("uses: ./"):
-                continue
-            reference = stripped.split("#", 1)[0].strip().rsplit("@", 1)[-1]
-            assert len(reference) == 40, (path, stripped)
-            assert all(character in "0123456789abcdef" for character in reference)
+    import re
+
+    for path in [
+        *WORKFLOWS.glob("*.y*ml"),
+        *(WORKFLOWS.parent / "actions").rglob("action.y*ml"),
+    ]:
+        for action in _action_references(_load(path)):
+            if not action.startswith("./"):
+                assert re.fullmatch(r"[^@]+@[0-9a-f]{40}", action), (path, action)
 
 
 def test_workflow_checkouts_do_not_persist_credentials() -> None:
@@ -153,13 +164,7 @@ def test_supported_python_and_native_macos_matrix_remains_explicit() -> None:
         str(item["python-version"]) for item in includes if item.get("os") == "macos-15"
     }
     assert macos_versions == {"3.11", "3.12", "3.13", "3.14"}
-    assert {row["target"] for row in release_matrix("8.0.0")["include"]} == {
-        "linux-x86_64-cp311",
-        "linux-x86_64-cp312",
-        "linux-x86_64-cp313",
-        "linux-x86_64-cp314",
-        "windows-x86_64-cp314",
-    }
+    assert release_matrix("8.0.0")["include"] == includes
 
     verify = _workflow("verify.yml")
     python_versions = verify["jobs"]["python-boundaries"]["strategy"]["matrix"][

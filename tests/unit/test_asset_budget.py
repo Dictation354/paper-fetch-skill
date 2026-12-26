@@ -1670,3 +1670,23 @@ def test_unstaged_conversion_and_save_require_staged_payload(tmp_path):
     )
     assert isinstance(saved, AssetDownloadFailure)
     assert saved.diagnostic["reason"] == "empty_response_body"
+
+
+def test_response_mapping_is_read_only_and_memo_preserves_payload():
+    from collections.abc import MutableMapping
+
+    from paper_fetch.extraction.html.assets.state import AssetFetchResponse
+    from paper_fetch.providers.browser_workflow.fetchers.memo import (
+        _MemoizedImageDocumentFetcher,
+    )
+
+    response = AssetFetchResponse.from_mapping(
+        {"body": b"data", "headers": {"x": "value"}}
+    )
+    fetch = _MemoizedImageDocumentFetcher(lambda url, asset: response)
+    first = fetch("https://example.test/a", {})
+    assert not isinstance(first, MutableMapping)
+    first["headers"]["x"] = "changed"
+    second = fetch("https://example.test/a", {})
+    assert second["headers"]["x"] == "value"
+    assert second.payload is response.payload

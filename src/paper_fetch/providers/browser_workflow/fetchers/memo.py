@@ -28,13 +28,13 @@ class _MemoizedImageDocumentFetcher:
             getattr(fetcher, "requires_caller_thread", False)
         )
         self._lock = threading.Lock()
-        self._payload_by_url: dict[str, dict[str, Any]] = {}
+        self._payload_by_url: dict[str, Mapping[str, Any]] = {}
         self._failure_by_url: dict[str, dict[str, Any]] = {}
-        self._inflight_by_url: dict[str, Future[dict[str, Any] | None]] = {}
+        self._inflight_by_url: dict[str, Future[Mapping[str, Any] | None]] = {}
 
     def __call__(
         self, image_url: str, asset: Mapping[str, Any]
-    ) -> dict[str, Any] | None:
+    ) -> Mapping[str, Any] | None:
         raw_url = normalize_text(image_url)
         normalized_url = normalize_browser_url(raw_url) or raw_url
         if not normalized_url:

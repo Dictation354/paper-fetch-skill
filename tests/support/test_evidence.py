@@ -19,13 +19,13 @@ from pathlib import Path
 
 import pytest
 
+from tests.fixture_catalog import CATALOG, FixtureRecord, fixture_catalog
 from tests.paths import REPO_ROOT
 
 LEDGER = REPO_ROOT / "tests/test-evidence.json"
 ACTIVE: set[str] | None = None
 CAPTURES: list[set[str]] = []
 COLLECTED: dict[str, set[str]] = defaultdict(set)
-CATALOG = {}
 ASSET_ROLES: dict[str, str] = {}
 ENABLED = False
 
@@ -258,12 +258,9 @@ def pytest_addoption(parser):
     )
 
 
-def pytest_configure(config):
-    global CATALOG, ENABLED
-    from tests.fixture_catalog import fixture_catalog
-
+def _load_verified_catalog():
     try:
-        CATALOG = fixture_catalog()
+        fixture_catalog()
     except ValueError as exc:
         raise pytest.UsageError(str(exc)) from exc
     # Captured entities deliberately use .bin; use the provenance's media
@@ -289,6 +286,25 @@ def pytest_configure(config):
                 "supplementary",
             }:
                 ASSET_ROLES[body_path] = "asset"
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_configure_node(node):
+    # Only the controller reads every source. Workers still audit their own reads.
+    node.workerinput["fixture_catalog"] = [vars(record) for record in CATALOG.values()]
+    node.workerinput["asset_roles"] = ASSET_ROLES
+
+
+def pytest_configure(config):
+    global ENABLED
+    if hasattr(config, "workerinput"):
+        for fields in config.workerinput["fixture_catalog"]:
+            record = FixtureRecord(**fields)
+            CATALOG[record.fixture_path] = record
+        ASSET_ROLES.update(config.workerinput["asset_roles"])
+    else:
+        _load_verified_catalog()
+
     ledger_path = Path(config.getoption("--test-evidence-manifest") or LEDGER)
     ledger = json.loads(ledger_path.read_text())
     root = ledger_path.parent.parent

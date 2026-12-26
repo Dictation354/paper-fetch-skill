@@ -13,7 +13,6 @@ from paper_fetch.artifacts import ArtifactStore
 from paper_fetch.delivery.receipts import receipt_from_record
 from paper_fetch.manifest import build_manifest_record, parse_manifest_record
 from paper_fetch.models.codec import article_from_payload, envelope_from_payload
-from paper_fetch.models.quality import QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION
 from paper_fetch.models.schema import (
     Asset,
     AssetDiagnostic,
@@ -766,13 +765,11 @@ def test_warning_message_text_is_never_used_as_a_classifier() -> None:
 
 def test_current_revision_cache_flag_is_provenance_not_degradation() -> None:
     report = evaluate_fetch_acceptance(
-        _envelope(flags=[QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION]),
+        _envelope(flags=["cached_with_current_revision"]),
         asset_profile="none",
     )
 
-    assert QUALITY_FLAG_CACHED_WITH_CURRENT_REVISION not in (
-        report.provenance.warning_codes
-    )
+    assert "cached_with_current_revision" not in report.provenance.warning_codes
     assert report.overall == OverallAcceptanceStatus.COMPLETE
 
 

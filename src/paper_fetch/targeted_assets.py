@@ -119,7 +119,7 @@ class AssetContext:
     # A serializable seed only: no browser/page/client or credentials in public views.
     browser_context_seed: dict[str, Any] = field(default_factory=dict, repr=False)
     route_kind: str = "html"
-    results: list[dict[str, Any]] = field(default_factory=list)
+    index_only: bool = False
     lock: Any = field(default_factory=threading.RLock, repr=False)
     cleanup_temporary: bool = True
     _temporary: Path | None = field(default=None, repr=False)
@@ -131,6 +131,7 @@ class AssetContext:
             source_url=self.source_url,
             assets=copy.deepcopy(self.assets),
             discovery_complete=self.discovery_complete,
+            index_only=self.index_only,
             metadata=copy.deepcopy(self.metadata),
             browser_context_seed=copy.deepcopy(self.browser_context_seed),
             route_kind=self.route_kind,
@@ -708,40 +709,23 @@ def _download_selected(
             ],
         )
 
-    from .providers.browser_workflow.fetchers.image import (
-        _SharedBrowserImageDocumentFetcher,
+    assert runtime.transport is not None
+    return download_assets(
+        FIGURE_KIND,
+        runtime.transport,
+        article_id=state.doi or state.source_url,
+        assets=selected,
+        output_dir=output,
+        user_agent=getattr(client, "user_agent", "paper-fetch"),
+        asset_profile="body",
+        options=AssetDownloadOptions(
+            browser_context_seed=state.browser_context_seed,
+            asset_download_concurrency=resolve_asset_download_concurrency(runtime.env),
+            provider_name=state.provider or None,
+            runtime_context=runtime,
+            fetch_policy="direct_then_browser",
+        ),
     )
-
-    browser_fetcher = _SharedBrowserImageDocumentFetcher(
-        browser_context_seed_getter=lambda: state.browser_context_seed,
-        seed_urls_getter=lambda: [state.source_url],
-        min_width=1,
-        min_height=1,
-        runtime_context=runtime,
-    )
-    try:
-        assert runtime.transport is not None
-        return download_assets(
-            FIGURE_KIND,
-            runtime.transport,
-            article_id=state.doi or state.source_url,
-            assets=selected,
-            output_dir=output,
-            user_agent=getattr(client, "user_agent", "paper-fetch"),
-            asset_profile="body",
-            options=AssetDownloadOptions(
-                browser_context_seed=state.browser_context_seed,
-                asset_download_concurrency=resolve_asset_download_concurrency(
-                    runtime.env
-                ),
-                document_fetcher=browser_fetcher,
-                provider_name=state.provider or None,
-                runtime_context=runtime,
-                fetch_policy="direct_then_browser",
-            ),
-        )
-    finally:
-        browser_fetcher.close()
 
 
 def _select_assets(
@@ -928,7 +912,11 @@ def fetch_selected_assets(
     try:
         with state.lock:
             selected, missing = _select_assets(state, asset_ids, urls, kind)
-            if not state.discovery_complete and (kind or missing):
+            if (
+                not state.index_only
+                and not state.discovery_complete
+                and (kind or missing)
+            ):
                 if before_network is not None:
                     before_network()
                     before_network = None
@@ -963,7 +951,7 @@ def fetch_selected_assets(
                     )
             results = [*missing, *(by_id[asset["asset_id"]] for asset in selected)]
             successes = sum(result["status"] == "ok" for result in results)
-            payload = {
+            return {
                 "status": "ok"
                 if successes == len(results)
                 else "partial"
@@ -976,8 +964,6 @@ def fetch_selected_assets(
                 "results": results,
                 "temporary": output_dir is None,
             }
-            state.results.append(payload)
-            return payload
     finally:
         if owns_runtime:
             runtime.close()
@@ -1019,6 +1005,7 @@ def context_from_manifest(path: Path) -> AssetContext:
         assets=indexed,
         metadata=data.get("metadata", {}),
         route_kind=data.get("route_kind", "html"),
-        discovery_complete=True,
+        discovery_complete=bool(data.get("discovery_complete")),
+        index_only=True,
         cleanup_temporary=False,
     )

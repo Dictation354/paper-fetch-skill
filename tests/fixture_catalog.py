@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
-from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
@@ -148,8 +147,16 @@ def _iter_manifest_records() -> list[FixtureRecord]:
     return records
 
 
-@lru_cache(maxsize=1)
+CATALOG: dict[str, FixtureRecord] = {}
+
+
 def fixture_catalog() -> dict[str, FixtureRecord]:
+    if not CATALOG:
+        CATALOG.update(build_fixture_catalog())
+    return CATALOG
+
+
+def build_fixture_catalog() -> dict[str, FixtureRecord]:
     from tests.support.fixture_provenance import rejected_source_hashes
 
     rejected = rejected_source_hashes()

@@ -323,7 +323,7 @@ def test_chromium_html_retry_applies_provider_seed_before_page_creation(
         doi="10.1063/example",
         artifact_dir=tmp_path,
         headless=True,
-        user_agent=None,
+        user_agent="Custom UA",
     )
     monkeypatch.setattr(
         html_page,
@@ -360,6 +360,7 @@ def test_chromium_html_retry_applies_provider_seed_before_page_creation(
         },
     )
 
+    assert result.browser_context_seed["browser_user_agent"] == "Custom UA"
     assert context.events[:2] == ["add_cookies", "new_page"]
     assert [cookie["name"] for cookie in context.added_cookies] == ["__cf_bm"]
     seed_trace = result.diagnostics["browser_runtime_trace"]["browser_context_seed"]

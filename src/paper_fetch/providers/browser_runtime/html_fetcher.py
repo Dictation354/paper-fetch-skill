@@ -195,7 +195,6 @@ def fetch_browser_html(
         configured_timeout_ms=caller_timeout_ms,
     )
     artifact_dir = config.artifact_dir / backend_name
-    configured_user_agent = normalize_text(config.user_agent)
     normalized_wait_for_selector = normalize_text(readiness.selector)
     trace: dict[str, Any] = {
         "backend": backend_name,
@@ -346,8 +345,6 @@ def fetch_browser_html(
                 response=response,
                 normalized_url=normalized_url,
                 publisher=publisher,
-                configured_user_agent=configured_user_agent,
-                backend_name=backend_name,
                 started_at=candidate_started,
                 diagnostics=candidate_trace,
                 trace=trace,

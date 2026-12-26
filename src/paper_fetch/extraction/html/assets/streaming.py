@@ -167,9 +167,9 @@ def stage_browser_response(
         downloaded_bytes=len(body),
         reservation=reservation,
     )
-    staged["body_preview"] = body[:8192]
+    staged.diagnostics["body_preview"] = body[:8192]
     if dimensions is not None:
-        staged["dimensions"] = {
+        staged.diagnostics["dimensions"] = {
             "width": dimensions[0],
             "height": dimensions[1],
         }
@@ -367,7 +367,7 @@ def stream_asset_candidate(
                 reservation=reservation,
             )
             if dimensions is not None:
-                streamed["dimensions"] = {
+                streamed.diagnostics["dimensions"] = {
                     "width": dimensions[0],
                     "height": dimensions[1],
                 }

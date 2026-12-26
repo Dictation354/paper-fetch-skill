@@ -1534,7 +1534,6 @@ class SharedHtmlHelperTests(unittest.TestCase):
 
     def test_extract_article_markdown_falls_back_without_trafilatura(self) -> None:
         original_import_module = html_runtime.importlib.import_module
-        original_trafilatura = html_runtime.trafilatura
 
         def import_without_trafilatura(name: str, *args, **kwargs):
             if name == "trafilatura":
@@ -1554,7 +1553,6 @@ class SharedHtmlHelperTests(unittest.TestCase):
 
         html_runtime._import_trafilatura.cache_clear()
         try:
-            html_runtime.trafilatura = html_runtime._TRAFILATURA_UNSET
             with mock.patch.object(
                 html_runtime.importlib,
                 "import_module",
@@ -1564,7 +1562,6 @@ class SharedHtmlHelperTests(unittest.TestCase):
                     html, "https://example.test/article"
                 )
         finally:
-            html_runtime.trafilatura = original_trafilatura
             html_runtime._import_trafilatura.cache_clear()
 
         self.assertIn("# Fallback Article", markdown)
@@ -1676,14 +1673,9 @@ class SharedHtmlHelperTests(unittest.TestCase):
 </html>
 """
 
-        original_trafilatura = html_runtime.trafilatura
-        try:
-            html_runtime.trafilatura = None
-            markdown = html_runtime.extract_article_markdown(
-                html, "https://example.test/article"
-            )
-        finally:
-            html_runtime.trafilatura = original_trafilatura
+        markdown = html_runtime.extract_article_markdown(
+            html, "https://example.test/article", trafilatura_backend=None
+        )
 
         self.assertIn("## Results", markdown)
         self.assertIn("## Data Availability", markdown)

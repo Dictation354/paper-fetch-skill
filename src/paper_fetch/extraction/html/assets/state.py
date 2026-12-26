@@ -5,7 +5,7 @@ from __future__ import annotations
 import threading
 import time
 import urllib.parse
-from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from concurrent.futures import CancelledError, ThreadPoolExecutor, as_completed
 from contextvars import copy_context
 from dataclasses import dataclass, field, replace
@@ -190,7 +190,7 @@ class AssetBinaryPayload:
 
 
 @dataclass
-class AssetFetchResponse(MutableMapping[str, Any]):
+class AssetFetchResponse(Mapping[str, Any]):
     """Typed asset response with a mapping view for HTTP fields.
 
     Reservations, converted source ownership, browser backend/fetcher identity,
@@ -247,21 +247,6 @@ class AssetFetchResponse(MutableMapping[str, Any]):
         if key == "staging_path":
             return str(self.payload.staging_path) if self.payload.staging_path else None
         return self.diagnostics[key]
-
-    def __setitem__(self, key: str, value: Any) -> None:
-        if key == "body":
-            self.payload = replace(self.payload, body=bytes(value))
-        elif key == "downloaded_bytes":
-            self.payload = replace(self.payload, downloaded_bytes=int(value))
-        elif key == "staging_path":
-            self.payload = replace(
-                self.payload, staging_path=Path(value) if value else None
-            )
-        else:
-            self.diagnostics[key] = value
-
-    def __delitem__(self, key: str) -> None:
-        del self.diagnostics[key]
 
     def __iter__(self) -> Iterator[str]:
         return iter(("body", "downloaded_bytes", "staging_path", *self.diagnostics))

@@ -210,11 +210,11 @@ def _try_official_provider(
             resolved_asset_profile,
             outputs,
         )
-        return _choose_provider_content(
+        article = _choose_provider_content(
             provider_result, provider_name, strategy, attempt_started_at, outputs
         )
     except (ProviderFailure, RequestFailure) as error:
-        return _handle_provider_failure(
+        article = _handle_provider_failure(
             error,
             provider_name,
             doi,
@@ -224,6 +224,12 @@ def _try_official_provider(
             attempt_started_at,
             outputs,
         )
+    if article is None:
+        return None
+    events.append(route_event(f"provider_candidate_{provider_name}_accepted"))
+    return finalize_article(
+        article, warnings=outputs.warnings, trace=merge_trace(events, outputs.trace)
+    )
 
 
 def _validate_provider_result(
@@ -238,6 +244,9 @@ def _validate_provider_result(
             raise PaperFetchFailure(
                 NO_ACCESS,
                 "The publisher restricts this article and metadata-only fallback is disabled.",
+                trace=provider_result.article.trace,
+                warnings=provider_result.warnings,
+                doi=doi,
                 diagnostics=FailureDiagnostics(
                     provider=provider_name,
                     retryable=False,
@@ -341,16 +350,6 @@ def _save_provider_result(
     extend_trace(events, article.trace)
 
 
-def _finish_provider_article(
-    article: ArticleModel, outputs: _ProviderAttemptOutputs
-) -> ArticleModel:
-    return finalize_article(
-        article,
-        warnings=outputs.warnings,
-        trace=merge_trace(outputs.events, outputs.trace),
-    )
-
-
 def _choose_provider_content(
     provider_result: ProviderFetchResult,
     provider_name: str,
@@ -361,7 +360,7 @@ def _choose_provider_content(
     warnings, events = outputs.warnings, outputs.events
     article = provider_result.article
     if any(event.code == CONFIRMED_PAYWALL for event in article.trace):
-        return _finish_provider_article(article, outputs)
+        return article
     elapsed_ms = round((time.monotonic() - attempt_started_at) * 1000, 3)
     if article.quality.content_kind == FULLTEXT:
         emit_structured_log(
@@ -380,10 +379,10 @@ def _choose_provider_content(
             events,
             [fulltext_event(provider_name, "article_ok", duration_ms=elapsed_ms)],
         )
-        return _finish_provider_article(article, outputs)
+        return article
     if QUALITY_FLAG_RETAINED_SOURCE_SECTIONS in article.quality.flags:
         if strategy.allow_metadata_only_fallback:
-            return _finish_provider_article(article, outputs)
+            return article
         return None
     if article.quality.content_kind == ABSTRACT_ONLY:
         emit_structured_log(
@@ -406,7 +405,7 @@ def _choose_provider_content(
             warnings.append(
                 "Official full text only contained abstract-level content; returning abstract-only provider result."
             )
-            return _finish_provider_article(article, outputs)
+            return article
         warnings.append(
             "Official full text only contained abstract-level content; continuing to metadata-only fallback."
         )
@@ -445,7 +444,7 @@ def _choose_provider_content(
                     )
                 ],
             )
-            return _finish_provider_article(article, outputs)
+            return article
         emit_structured_log(
             logger,
             logging.DEBUG,
@@ -501,22 +500,23 @@ def _handle_provider_failure(
             doi=doi,
         ) from error
     if confirmed_paywall(exc):
-        if not strategy.allow_metadata_only_fallback:
-            raise PaperFetchFailure.from_provider_failure(exc) from error
         result = restricted_provider_result(
             provider_name, {**metadata, "doi": doi}, exc
         )
+        if not strategy.allow_metadata_only_fallback:
+            raise PaperFetchFailure.from_provider_failure(
+                exc.with_updates(
+                    trace=merge_trace(events, workflow_trace, result.article.trace)
+                ),
+                doi=doi,
+            ) from error
         artifact_store.save_provider_html_payload(
             provider_name, content=result.content, doi=doi, metadata=metadata
         )
-        return finalize_article(
-            result.article,
-            warnings=[*warnings, *result.warnings],
-            trace=merge_trace(
-                [*events, *result.article.trace],
-                [*workflow_trace, *result.trace],
-            ),
-        )
+        extend_unique(warnings, result.warnings)
+        extend_trace(events, result.article.trace)
+        extend_trace(workflow_trace, result.trace)
+        return result.article
     outputs.failures.append(exc)
     workflow_trace[:] = merge_trace(workflow_trace, exc.trace)
     extend_unique(warnings, exc.warnings)
@@ -689,7 +689,6 @@ def fetch_article(
     warnings: list[str] = []
     trace: list[TraceEvent] = []
 
-    article = None
     provider_failures: list[ProviderFailure] = []
     provider_candidates = _ranked_fulltext_provider_candidates(
         resolved=resolved,
@@ -728,14 +727,8 @@ def fetch_article(
         )
         provider_failures.extend(attempt_outputs.failures)
         if article is not None:
-            events.append(route_event(f"provider_candidate_{provider_name}_accepted"))
-            article = finalize_article(
-                article,
-                warnings=warnings,
-                trace=merge_trace(events, trace),
-            )
-            runtime.fetch_trace = merge_trace(events, trace)
-            break
+            runtime.fetch_trace = article.trace
+            return article
         events.append(route_event(f"provider_candidate_{provider_name}_rejected"))
         if candidate.strength == "strong" and any(
             failure.code == NO_ACCESS for failure in attempt_outputs.failures
@@ -750,9 +743,6 @@ def fetch_article(
                     f"provider_candidate_{provider_name}_access_boundary_weak_continue"
                 )
             )
-
-    if article is not None:
-        return article
 
     if provider_emits_html_managed_marker(provider_name):
         extend_trace(

@@ -56,7 +56,6 @@ from ._access_dom import (
     url_article_location,
 )
 from ._container_cleanup import (
-    HTML_CONTAINER_BODY_SELECTORS,
     HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS,
     HTML_CONTAINER_DROP_AVAILABILITY,
     HTML_CONTAINER_DROP_BROWSER_WORKFLOW,
@@ -815,7 +814,6 @@ def assess_structured_article_fulltext_availability(
 
 
 __all__ = [
-    "HTML_CONTAINER_BODY_SELECTORS",
     "HTML_CONTAINER_BROWSER_WORKFLOW_FALLBACK_TAGS",
     "HTML_CONTAINER_DROP_AVAILABILITY",
     "HTML_CONTAINER_DROP_BROWSER_WORKFLOW",

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
+from contextvars import ContextVar
 from importlib.resources import files
 from importlib.resources.abc import Traversable
 from pathlib import Path
@@ -15,6 +16,17 @@ TEXMATH_EXECUTABLE_NAMES = ("texmath", "texmath.exe")
 FORMULA_NODE_SCRIPT_NAME = "mathml_to_latex_cli.mjs"
 FORMULA_NODE_WORKER_SCRIPT_NAME = "mathml_to_latex_worker.mjs"
 BUNDLED_FORMULA_RESOURCES_PACKAGE = "paper_fetch.resources.formula"
+
+
+_FORMULA_RUNTIME_ENV: ContextVar[Mapping[str, str] | None] = ContextVar(
+    "paper_fetch_formula_runtime_env", default=None
+)
+
+
+def formula_env(env: Mapping[str, str] | None = None) -> Mapping[str, str]:
+    if env is None:
+        env = _FORMULA_RUNTIME_ENV.get()
+    return os.environ if env is None else env
 
 
 def repo_root() -> Path | None:
@@ -32,7 +44,7 @@ def repo_formula_tools_dir() -> Path | None:
 
 
 def default_user_formula_tools_dir(env: Mapping[str, str] | None = None) -> Path:
-    active_env = env or os.environ
+    active_env = formula_env(env)
     configured = normalize_optional_path(active_env.get(FORMULA_TOOLS_DIR_ENV_VAR))
     if configured is not None:
         return configured
@@ -40,7 +52,7 @@ def default_user_formula_tools_dir(env: Mapping[str, str] | None = None) -> Path
 
 
 def formula_tools_search_dirs(env: Mapping[str, str] | None = None) -> list[Path]:
-    active_env = env or os.environ
+    active_env = formula_env(env)
     candidates: list[Path] = []
 
     explicit = normalize_optional_path(active_env.get(FORMULA_TOOLS_DIR_ENV_VAR))
@@ -77,7 +89,7 @@ def texmath_binary_candidates(env: Mapping[str, str] | None = None) -> list[Path
 def mathml_to_latex_script_candidates(
     env: Mapping[str, str] | None = None,
 ) -> list[Path]:
-    active_env = env or os.environ
+    active_env = formula_env(env)
     candidates: list[Path] = []
 
     configured = normalize_optional_path(active_env.get("MATHML_TO_LATEX_SCRIPT"))
@@ -107,7 +119,7 @@ def mathml_to_latex_script_candidates(
 def mathml_to_latex_worker_script_candidates(
     env: Mapping[str, str] | None = None,
 ) -> list[Path]:
-    active_env = env or os.environ
+    active_env = formula_env(env)
     candidates: list[Path] = []
 
     configured = normalize_optional_path(

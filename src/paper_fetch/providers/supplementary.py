@@ -1016,10 +1016,8 @@ def fetch_provider_supplementary(
             else "http",
             fallback_used=springer_browser_used,
         )
-    result.operation = (
-        "index" if output_dir is None or context.asset_profile == "none" else "download"
-    )
-    if result.operation == "index":
+    if output_dir is None or context.asset_profile == "none":
+        result.operation = "index"
         result.assets = [
             {
                 **asset,
@@ -1033,6 +1031,7 @@ def fetch_provider_supplementary(
 
             result.assets = _redact_iop_supplementary_urls(result.assets)
         return result, acquisition
+    result.operation = "download"
     if not assets:
         return result, acquisition
     context.raise_if_cancelled()

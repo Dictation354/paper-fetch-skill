@@ -19,7 +19,7 @@ from uuid import uuid4
 
 from ..extraction.mathml import render_presentation_mathml
 from . import convert
-from .paths import formula_tools_subpaths
+from .paths import formula_env, formula_tools_subpaths
 
 
 @dataclass
@@ -52,8 +52,10 @@ class TexValidationSession:
             return TexValidation(False, self.unavailable, available=False)
         try:
             if self.worker is None:
-                env = dict(convert._FORMULA_RUNTIME_ENV.get() or os.environ)
-                node = env.get("MATHML_TO_LATEX_NODE_BIN") or shutil.which("node")
+                env = dict(formula_env())
+                node = env.get("MATHML_TO_LATEX_NODE_BIN") or shutil.which(
+                    "node", path=env.get("PATH", os.defpath)
+                )
                 candidates = formula_tools_subpaths("tex_validation_worker.mjs", env)
                 candidates.append(
                     Path(__file__).parents[1]
@@ -215,9 +217,7 @@ def select_formula_latex(
 ) -> FormulaSelection:
     with formula_validation_session() as session:
         raw = convert.stringify_mathml(mathml)
-        selection = convert.configured_backend(
-            convert._FORMULA_RUNTIME_ENV.get() or os.environ
-        )
+        selection = convert.configured_backend(formula_env())
         key = (source_tex, raw, display_mode, node_id, selection)
         if key in session.selections:
             return session.selections[key]

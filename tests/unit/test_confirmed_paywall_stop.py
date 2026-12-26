@@ -320,7 +320,8 @@ def test_confirmed_http_error_prevents_retry_only_for_article_routes(
 
 
 @pytest.mark.parametrize("allow_fallback", [True, False])
-def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
+@pytest.mark.parametrize("direct", [True, False])
+def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback, direct):
     from paper_fetch import service
     from paper_fetch.workflow import fulltext
     from tests.support._paper_fetch_support import FixtureProvider
@@ -337,6 +338,8 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
             PAGE, metadata=metadata, source_url=URL, provider="wiley"
         )
     )
+    if direct:
+        client.fetch_result = client.fetch_raw_fulltext
     client.fetch_metadata = mock.Mock(return_value=metadata)
     later = FixtureProvider(
         article_factory=mock.Mock(side_effect=AssertionError("Next provider requested"))
@@ -379,11 +382,22 @@ def test_weak_provider_candidate_stops_cross_provider_dispatch(allow_fallback):
             )
 
         if allow_fallback:
-            assert fetch().quality.content_kind == "abstract_only"
+            from paper_fetch.models import quality
+
+            with mock.patch.object(
+                quality,
+                "_article_body_quality_metrics",
+                wraps=quality._article_body_quality_metrics,
+            ) as metrics:
+                result = fetch()
+            metrics.assert_called_once()
+            assert result.quality.content_kind == "abstract_only"
+            assert {"no_access", CONFIRMED_PAYWALL} <= {e.code for e in result.trace}
         else:
             with pytest.raises(PaperFetchFailure) as exc:
                 fetch()
             assert exc.value.status == "no_access"
+            assert {"no_access", CONFIRMED_PAYWALL} <= {e.code for e in exc.value.trace}
     assert client.fetch_raw_fulltext.call_count == 1
 
 

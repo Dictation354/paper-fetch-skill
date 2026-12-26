@@ -46,7 +46,6 @@ def restricted_provider_result(
     provider: str, metadata: Mapping[str, Any], failure: Any
 ) -> ProviderFetchResult:
     from ..models.builders import metadata_only_article
-    from ..models.quality import apply_quality_assessment
     from ..models.schema import SourceKind
 
     details = dict(failure.diagnostics.details)
@@ -76,8 +75,8 @@ def restricted_provider_result(
         doi=merged.get("doi"),
         warnings=[*failure.warnings, failure.message],
         trace=trace,
+        availability_diagnostics=details,
     )
-    apply_quality_assessment(article, availability_diagnostics=details)
     article.trace.append(
         trace_event("fulltext", provider, "fail", code=CONFIRMED_PAYWALL)
     )

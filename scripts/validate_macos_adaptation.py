@@ -209,6 +209,15 @@ def validate_contract(
     native_contract = contract.get("evidence", {}).get("native", {})
     if native_contract.get("runner") != native.get("runs-on"):
         errors.append("evidence.native.runner must match verify workflow")
+    lifecycle_workers = [
+        step.get("env", {}).get("PYTEST_XDIST_AUTO_NUM_WORKERS")
+        for step in native.get("steps", [])
+        if "tests/integration/test_chromium_runtime.py" in step.get("run", "")
+    ]
+    if lifecycle_workers != [str(native_contract.get("browser_lifecycle_workers"))]:
+        errors.append(
+            "evidence.native.browser_lifecycle_workers must match verify workflow"
+        )
     native_text = (repo_root / ".github" / "workflows" / "verify.yml").read_text(
         encoding="utf-8"
     )

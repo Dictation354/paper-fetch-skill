@@ -65,9 +65,6 @@ def representative_html():
 def replay(monkeypatch):
     from tests.support.formula_runtime import captured_formula_environment
 
-    for name, value in captured_formula_environment().items():
-        monkeypatch.setenv(name, value)
-
     class ReplayClient(TandfClient):
         html = representative_html()
 
@@ -174,7 +171,7 @@ def replay(monkeypatch):
                 assert asset["download_tier"] == "full_size"
             return result
 
-    client = ReplayClient(None, {})
+    client = ReplayClient(None, captured_formula_environment())
     monkeypatch.setattr(RuntimeContext, "get_clients", lambda self: {"tandf": client})
     monkeypatch.setattr(
         resolution,
@@ -188,12 +185,12 @@ def replay(monkeypatch):
             confidence=1.0,
         ),
     )
-    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda *a, **k: {})
+    monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda *a, **k: client.env)
     return client
 
 
 def test_python_cli_core_saved_semantics(replay, tmp_path, capsys):
-    with RuntimeContext(env={}, download_dir=tmp_path / "api") as context:
+    with RuntimeContext(env=replay.env, download_dir=tmp_path / "api") as context:
         envelope = service.fetch_paper(
             DOI,
             modes={"article", "markdown"},
@@ -277,7 +274,7 @@ def test_real_formula_loss_cannot_report_complete(replay, tmp_path, fallback):
     replay.html = str(soup)
     from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 
-    with RuntimeContext(env={}, download_dir=tmp_path) as context:
+    with RuntimeContext(env=replay.env, download_dir=tmp_path) as context:
         envelope = service.fetch_paper(
             DOI,
             modes={"article", "markdown"},

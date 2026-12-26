@@ -59,6 +59,8 @@ paper-fetch fetch --query "$doi" --format json --output article.json > receipt.j
 
 回执独立契约为 `paper-fetch/receipt`、`schema_version=2`，顶层保留便捷字段 index/query、identity/doi、status、target_satisfied、error、acceptance（七分面状态、has_fulltext/has_abstract、token_estimate 与 asset_summary）、content_kind、source/acquisition、body_path、section_index_path、manifest_path、diagnostic_paths、image_index_path、output_paths、truncated/truncation_reason 及 fallback_codes/warning_codes/failure_codes。请求资产时，`asset_summary` 包含 `requested`、`profile`、`discovered`、`local`、`full_size`、`accepted_preview`（合格预览）、`fallback_preview`（降级预览）、`failed`、`not_archived` 和 `issue_codes`。路径均为绝对路径。
 
+只有本次 Markdown 因 `--max-tokens` 省略内容时，回执才标记 `truncated=true` 和 `truncation_reason=max_tokens`。对应 manifest 记录截断警告，`lookup` 和全文复用会跳过这条记录。旧归档沿用写入时的标记，不追溯判断是否截断。
+
 Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保存到 `body.md` 同目录的 `eletters.md`。文件写入成功时，回执包含 `eletters_path`，manifest 记录 `eletters` 产物。没有可提取的来信时不生成空文件。来信不进入正文、章节索引或附件统计，不影响全文验收。写入失败时可查看 `diagnostics.json` 中的 `diagnostics.eletters_error`。
 
 未获得全文时，回执可包含按执行顺序排列的 `failure_details`，涵盖失败、仅摘要和仅元数据。每项只列出有证据的 `stage`、`provider`、`route`、`code`、`http_status`、`error_category`、`retryable` 和 `retry_after_seconds`。缺少 `retryable` 时可重试性未知。`empty_html_attempts` 和 `empty_pdf_attempts` 表示对应路线没有实际尝试。
@@ -108,6 +110,8 @@ paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing >
 ```
 
 `--reuse-existing` 仅用于指定 `--output-dir` 的正文任务，与 `--output`、`--manifest`、`--resume-run` 互斥。批量请求统一扫描一次归档。对可直接识别 DOI 的输入，选择请求参数相同、验收通过且未截断的原始交付，完整全文优先，同级优先最新。正文、索引、主文件和本地资产须通过文件校验。命中后跳过联网，生成本次 manifest 和回执，`resumed_from` 指向原始记录，正文和资产沿用原路径。无法直接确定 DOI、设置不同或校验失败时按普通抓取流程执行。需要刷新时省略 `--reuse-existing`。
+
+对期刊映射已知的 MDPI 数字链接和 AMS 旧式文章或 PDF 链接，可直接从 URL 识别 DOI。同一批次中，同一 DOI 的链接和 DOI 输入共享一次抓取，每条输入各自生成回执和 manifest。
 
 整篇未命中时，只有启用 `--reuse-existing`、请求正文图片并允许资产落盘，且 provider 确认需要下载资产后，才按本次图片清单查询历史图片。同目录的历史图须匹配 DOI 和版本、提供方、来源页面、图片身份和来源地址，并满足本次质量要求。核对索引、路径范围、大小和 SHA-256 后复制到新归档，仅下载缺项。仅因 `output_conflict` 失败的交付也可提供核验通过的图片。`images.json` 的逐图 `reused_from` 指向来源 manifest、资产 ID 和文件摘要，`failures` 保留本次失败原因及可用的响应状态。
 
@@ -174,7 +178,7 @@ paper-fetch fetch-assets --manifest /absolute/path/manifest.json --kind formula
 paper-fetch fetch-assets --query DOI --asset-url https://example.org/figure.png
 ```
 
-AMS 用 `fetch-assets --query` 时通过元数据定位官方 HTTPS 页面，在已授权浏览器中验证论文身份后发现图片。已有本地索引可直接用 `--manifest`。
+AMS 用 `fetch-assets --query` 时通过元数据定位官方 HTTPS 页面，在已授权浏览器中验证论文身份后发现图片。已有本地索引可直接用 `--manifest`。该模式只按索引选择图片，即使索引不完整或选择器未命中也不会重读正文。详细结果中的 `discovery_complete` 沿用索引记录，缺少该字段时为 `false`。
 
 `--manifest` 与 `--query` 互斥。`--asset-id`、`--asset-url` 可重复，或使用 `--kind {formula,figure,table}`，三种选择器互斥。每个独立来源对象都有自己的稳定 ID，按论文身份、资产类型和来源键生成。同一 URL 可以对应多幅图。`--asset-id` 单选该对象，`--asset-url` 按来源顺序返回全部匹配对象，各项保留自己的图注、正文位置和下载结果。旧 manifest 中已有的 ID 仍可使用。`fetch-assets` 从 v3 manifest 恢复论文身份和已有图片索引。一次选择多图时，先复用本地文件，再将同篇缺图交给出版社下载器批量处理。默认文件保存在本次调用的系统临时目录，进程退出后仍可访问。用 `--output-dir` 指定存放位置。
 
