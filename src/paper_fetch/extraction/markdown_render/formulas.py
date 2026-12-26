@@ -13,7 +13,6 @@ from ...extraction.html.formula_rules import (
     is_display_formula_node,
     is_formula_container,
     is_tex_formula_script_node,
-    looks_like_formula_image,
     mathml_element_from_html_node,
 )
 from ...formula.convert import normalize_latex
@@ -129,7 +128,7 @@ def html_formula_latex_from_node(node: Any) -> str:
             return select_formula_latex(
                 normalize_latex(latex),
                 mathml_element_from_html_node(scope),
-                display_mode=is_html_display_formula_node(scope),
+                display_mode=is_display_formula_node(scope),
                 node_id=str(scope.get("id") or ""),
             ).final_latex
     math_node = node if node.name == "math" else node.find("math")
@@ -144,30 +143,14 @@ def html_formula_latex_from_node(node: Any) -> str:
         return select_formula_latex(
             normalize_latex(str(math_node["alttext"])),
             mathml_element_from_html_node(node),
-            display_mode=is_html_display_formula_node(node),
+            display_mode=is_display_formula_node(node),
             node_id=str(node.get("id") or ""),
         ).final_latex
     return ""
 
 
-def first_html_formula_image_url(node: Any) -> str:
-    return formula_image_url_from_node(node)
-
-
-def is_html_formula_container(node: Any) -> bool:
-    return is_formula_container(node)
-
-
-def is_html_display_formula_node(node: Any) -> bool:
-    return is_display_formula_node(node)
-
-
-def is_html_formula_image_node(node: Any) -> bool:
-    return looks_like_formula_image(node)
-
-
 def render_html_formula_image_node(node: Any) -> str:
-    url = first_html_formula_image_url(node)
+    url = formula_image_url_from_node(node)
     if not url:
         return ""
     return render_markdown_image("formula", "", url)
@@ -177,7 +160,7 @@ def render_html_mathml_node(node: Any) -> str:
     element = mathml_element_from_html_node(node)
     if element is None:
         return ""
-    display_mode = is_html_display_formula_node(node)
+    display_mode = is_display_formula_node(node)
     expression = render_external_mathml_expression(element, display_mode=display_mode)
     if not expression:
         return ""
@@ -205,7 +188,7 @@ def render_html_formula_container(node: Any) -> str:
         )
     latex = html_formula_latex_from_node(node)
     if latex:
-        display_mode = is_html_display_formula_node(
+        display_mode = is_display_formula_node(
             node
         ) and not _is_inline_tex_formula_container(node)
         return (
@@ -216,10 +199,10 @@ def render_html_formula_container(node: Any) -> str:
     mathml = render_html_mathml_node(node)
     if mathml:
         return mathml
-    image_url = first_html_formula_image_url(node)
+    image_url = formula_image_url_from_node(node)
     if image_url:
         rendered = render_markdown_image("formula", "", image_url)
-        return f"\n\n{rendered}\n\n" if is_html_display_formula_node(node) else rendered
-    if is_html_formula_container(node):
+        return f"\n\n{rendered}\n\n" if is_display_formula_node(node) else rendered
+    if is_formula_container(node):
         return "[Formula unavailable]"
     return ""

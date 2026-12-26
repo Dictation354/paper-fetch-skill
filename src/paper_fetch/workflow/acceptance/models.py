@@ -210,7 +210,13 @@ class AssetAcceptanceSummary(_AcceptanceModel):
     not_archived: int = Field(default=0, ge=0)
     remote_link_count: int = Field(default=0, ge=0)
     remote_only_count: int = Field(default=0, ge=0)
-    body_assets: BodyAssetCounts = Field(default_factory=BodyAssetCounts)
+    # Older summaries only carried aggregate counts. Materialize that fallback
+    # once so an explicit zero and a missing field stay distinct on round-trip.
+    body_assets: BodyAssetCounts = Field(
+        default_factory=lambda data: BodyAssetCounts.model_validate(
+            {**data, "preview": data["accepted_preview"] + data["fallback_preview"]}
+        )
+    )
     require_local_body_assets: bool = False
     require_full_size_body_assets: bool = False
     local_body_assets_satisfied: bool = True

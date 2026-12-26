@@ -578,3 +578,33 @@ def test_check_reuses_verified_abstract_without_direct_landing_probe():
     )
     assert [call["url"] for call in pages.calls] == [url]
     client.transport.request.assert_not_called()
+
+
+def test_default_fulltext_uses_body_without_ancillary_discovery():
+    from unittest.mock import patch
+
+    version = "2605.06663v1"
+    url = canonical_arxiv_abs_url(version)
+    html_url = canonical_arxiv_html_url(version)
+    prose = "This study measures the effect of temperature on the reaction rate. " * 90
+    html = f'<article class="ltx_document"><section class="ltx_section"><h2>Methods</h2><p>{prose}</p></section></article>'
+    pages = RecordingTransport(
+        {
+            ("GET", url): http_response(url, abstract_html(version), "text/html"),
+            ("GET", html_url): http_response(html_url, html.encode(), "text/html"),
+        }
+    )
+    client = replay_client(pages, {})
+    with (
+        RuntimeContext(
+            env={}, transport=client.transport, clients={"arxiv": client}
+        ) as context,
+        patch.object(client, "fetch_result", wraps=client.fetch_result) as fetch,
+        patch(
+            "paper_fetch.providers.arxiv.discover_arxiv_ancillary_assets",
+            wraps=_arxiv_ancillary.discover_arxiv_ancillary_assets,
+        ) as discover,
+    ):
+        paper_fetch.fetch_paper(version, context=context)
+    assert fetch.call_args.kwargs["asset_profile"] == "body"
+    discover.assert_not_called()

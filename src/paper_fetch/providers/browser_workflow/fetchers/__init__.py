@@ -19,12 +19,10 @@ from .diagnostics import (
     _compact_failure_diagnostic,
 )
 from .file import (
-    _build_shared_browser_file_fetcher,
     _SharedBrowserFileDocumentFetcher,
 )
 from .image import (
     _IMAGE_DOCUMENT_FETCH_TIMEOUT_MS,
-    _build_shared_browser_image_fetcher,
     _SharedBrowserImageDocumentFetcher,
 )
 from .memo import _MemoizedFigurePageFetcher, _MemoizedImageDocumentFetcher
@@ -44,8 +42,6 @@ __all__ = [
     "_SharedBrowserFileDocumentFetcher",
     "_SharedBrowserImageDocumentFetcher",
     "_SharedBrowserPageSession",
-    "_build_shared_browser_file_fetcher",
-    "_build_shared_browser_image_fetcher",
     "_choose_browser_seed_url",
     "_compact_failure_diagnostic",
     "_normalized_response_headers",

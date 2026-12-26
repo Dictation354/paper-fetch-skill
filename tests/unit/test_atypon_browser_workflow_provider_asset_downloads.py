@@ -102,7 +102,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                _build_shared_browser_image_fetcher=mocked_builder,
+                image_fetcher_factory=mocked_builder,
             )
             result = client.download_related_assets(
                 "10.1175/jcli-d-23-0738.1",
@@ -223,7 +223,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_fetch,
-                _build_shared_browser_image_fetcher=mocked_builder,
+                image_fetcher_factory=mocked_builder,
             )
             result = client.download_related_assets(
                 "10.1021/acsomega.4c03987",
@@ -308,7 +308,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_fetch,
-                _build_shared_browser_image_fetcher=mocked_builder,
+                image_fetcher_factory=mocked_builder,
             )
             result = client.download_related_assets(
                 SCIENCE_SAMPLE.doi,
@@ -385,8 +385,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                _build_shared_browser_image_fetcher=mocked_image_builder,
-                _build_shared_browser_file_fetcher=mocked_file_builder,
+                image_fetcher_factory=mocked_image_builder,
+                file_fetcher_factory=mocked_file_builder,
             )
             result = client.download_related_assets(
                 SCIENCE_SAMPLE.doi,
@@ -599,11 +599,9 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                         browser_context_seed=initial_seed,
                     )
                 ),
-                _build_shared_browser_image_fetcher=mock.Mock(
-                    return_value=shared_fetcher
-                ),
+                image_fetcher_factory=mock.Mock(return_value=shared_fetcher),
             )
-            mocked_builder = client.deps._build_shared_browser_image_fetcher
+            mocked_builder = client.deps.image_fetcher_factory
             result = client.download_related_assets(
                 PNAS_SAMPLE.doi,
                 {"doi": PNAS_SAMPLE.doi, "title": PNAS_SAMPLE.title},
@@ -700,9 +698,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_fetch,
-                _build_shared_browser_image_fetcher=mock.Mock(
-                    return_value=shared_fetcher
-                ),
+                image_fetcher_factory=mock.Mock(return_value=shared_fetcher),
             )
             result = client.download_related_assets(
                 PNAS_SAMPLE.doi,
@@ -756,9 +752,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_fetch,
-                _build_shared_browser_image_fetcher=mock.Mock(
-                    return_value=shared_fetcher
-                ),
+                image_fetcher_factory=mock.Mock(return_value=shared_fetcher),
             )
             with mock.patch(
                 "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",
@@ -841,7 +835,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 fetch_html_with_browser=mocked_fetch,
-                _build_shared_browser_image_fetcher=mocked_builder,
+                image_fetcher_factory=mocked_builder,
             )
             result = client.download_related_assets(
                 SCIENCE_SAMPLE.doi,
@@ -896,7 +890,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 warm_browser_context=refresh,
-                _build_shared_browser_file_fetcher=mock.Mock(return_value=fetcher),
+                file_fetcher_factory=mock.Mock(return_value=fetcher),
             )
             result = client.download_related_assets(
                 "10.1111/test",

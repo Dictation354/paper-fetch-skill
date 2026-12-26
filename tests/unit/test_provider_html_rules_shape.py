@@ -44,3 +44,11 @@ def test_provider_html_rules_rejects_alias_conflicts() -> None:
     second = replace(PROVIDER_DEFINITIONS["science"], rules_aliases=("shared",))
     with pytest.raises(ValueError, match="alias/profile conflict.*shared"):
         validate_provider_definitions((first, second))
+
+
+def test_profile_and_rule_alias_share_normalization_and_conflict_checks():
+    first = replace(PROVIDER_DEFINITIONS["wiley"], rules_aliases=("Shared-Name",))
+    second = replace(PROVIDER_DEFINITIONS["science"], noise_profile="shared_name")
+    with pytest.raises(ValueError, match="alias/profile conflict"):
+        validate_provider_definitions((first, second))
+    assert provider_html_rules(" Springer-Nature ") is provider_html_rules("nature")

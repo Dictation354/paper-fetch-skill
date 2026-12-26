@@ -31,7 +31,7 @@ from .base import (
 from .browser_runtime.types import BrowserRuntimeFailure
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers import BrowserDocumentFetcherOptions
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 from .browser_workflow.shared import normalize_browser_url
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["iop"]
@@ -41,9 +41,7 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 IOP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_iop_html.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-    ),
+    blocked_resource_types=("image", "font", "media"),
 )
 
 
@@ -248,7 +246,7 @@ class IopClient(BrowserWorkflowClient):
             )
             if url
         ]
-        index_fetcher = self.deps._build_shared_browser_file_fetcher(
+        index_fetcher = self.deps.file_fetcher_factory(
             browser_context_seed_getter=lambda: browser_context_seed,
             seed_urls_getter=lambda: list(seed_urls),
             headless=bool(getattr(runtime, "headless", True)),
@@ -495,7 +493,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         cleanup=ProviderCleanupRules(
             extraction_cleanup_selectors=_iop_html.IOP_EXTRACTION_CLEANUP_SELECTORS,
-            access_block_text_tokens=_iop_html.IOP_ACCESS_BLOCK_TEXT_TOKENS,
         ),
         formula=ProviderFormulaRules(
             container_tokens=_iop_html.IOP_FORMULA_CONTAINER_TOKENS,
@@ -508,10 +505,8 @@ PROVIDER_BUNDLE = ProviderBundle(
             paywall_remove_selectors=".overlay-text, .article-head, .author-affiliations",
             paywall_abstract_selector=".wd-jnl-art-abstract",
             paywall_body_selector=".wd-jnl-art-full-text, [property='articleBody'], [itemprop='articleBody']",
-            name="iop",
             site_rule_overrides=_iop_html.IOP_SITE_RULE_OVERRIDES,
             text_marker_signal_set=_iop_html.IOP_TEXT_MARKER_SIGNAL_SET,
-            access_block_text_tokens=_iop_html.IOP_ACCESS_BLOCK_TEXT_TOKENS,
         ),
     ),
 )

@@ -624,7 +624,7 @@ def main(argv=None) -> int:
             state = "not ready"
         elif all(
             setup.results.get(name, (None, ""))[0] == "ready"
-            for name in preparation_targets(setup)
+            for name in preparation_targets()
         ):
             state = "ready"
         else:

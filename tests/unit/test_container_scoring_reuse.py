@@ -1,9 +1,13 @@
 from collections import Counter
 from dataclasses import replace
+from types import SimpleNamespace
 from unittest import mock
 
 from bs4 import BeautifulSoup
 
+from paper_fetch.extraction.html.availability_policy import (
+    AvailabilityContainerRules,
+)
 from paper_fetch.quality import _container_cleanup as cleanup
 
 
@@ -15,8 +19,16 @@ def _soup_and_policy(monkeypatch):
     )
     monkeypatch.setattr(
         cleanup,
-        "site_rule_for_publisher",
-        lambda _: {"candidate_selectors": ["body", "article", "article p"]},
+        "availability_rules_for_provider",
+        lambda _: SimpleNamespace(
+            container_rules=AvailabilityContainerRules(
+                candidate_selectors=(
+                    "body",
+                    "article",
+                    "article p",
+                )
+            )
+        ),
     )
     soup.body.append("Page shell. " * 100)
     return soup, cleanup.HtmlContainerSelectionPolicy(
@@ -60,8 +72,10 @@ def test_equal_candidate_scores_keep_first_node(monkeypatch):
     soup, policy = _soup_and_policy(monkeypatch)
     monkeypatch.setattr(
         cleanup,
-        "site_rule_for_publisher",
-        lambda _: {"candidate_selectors": ["article"]},
+        "availability_rules_for_provider",
+        lambda _: SimpleNamespace(
+            container_rules=AvailabilityContainerRules(candidate_selectors=("article",))
+        ),
     )
     selected = cleanup.select_container(
         soup,
@@ -89,8 +103,15 @@ def test_mutating_refiner_keeps_order_and_gets_uncached_callbacks(monkeypatch):
 
     monkeypatch.setattr(
         cleanup,
-        "site_rule_for_publisher",
-        lambda _: {"candidate_selectors": ["body", "article"]},
+        "availability_rules_for_provider",
+        lambda _: SimpleNamespace(
+            container_rules=AvailabilityContainerRules(
+                candidate_selectors=(
+                    "body",
+                    "article",
+                )
+            )
+        ),
     )
     selected = cleanup.select_container(
         soup,

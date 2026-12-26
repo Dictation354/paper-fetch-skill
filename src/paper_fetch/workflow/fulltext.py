@@ -17,6 +17,7 @@ from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.schema import ArticleModel, AssetProfile
 from ..provider_catalog import (
     acquisition_for_provider_route,
+    default_asset_profile_for_provider,
     is_official_provider,
     provider_emits_html_managed_marker,
     provider_managed_abstract_only_names,
@@ -87,18 +88,18 @@ def build_metadata_only_result(
     events: list[TraceEvent] | None = None,
     trace: list[TraceEvent] | None = None,
 ) -> ArticleModel:
+    effective_trace = merge_trace(events, trace)
     article = metadata_only_article(
         source="crossref_meta",
         metadata=metadata,
         doi=normalize_doi(safe_text(metadata.get("doi") or resolved.doi)) or None,
         warnings=list(warnings or []),
-        trace=merge_trace(list(events or []), trace),
+        trace=effective_trace,
     )
-    effective_trace = merge_trace(list(events or []), trace)
     article.acquisition = acquisition_for_provider_route(
         "crossref",
         "metadata",
-        fallback_used=acquisition_fallback_used([*(effective_trace), *(events or ())]),
+        fallback_used=acquisition_fallback_used(effective_trace),
     )
     return article
 
@@ -172,8 +173,8 @@ def _try_official_provider(
     provider_client = context.get_clients().get(provider_name)
     if not isinstance(provider_client, FulltextProvider):
         return None
-    resolved_asset_profile = strategy.effective_asset_profile_for_provider(
-        provider_name
+    resolved_asset_profile = (
+        strategy.asset_profile or default_asset_profile_for_provider(provider_name)
     )
 
     extend_trace(events, [fulltext_event(provider_name, "attempt")])
@@ -220,7 +221,6 @@ def _try_official_provider(
             metadata,
             strategy,
             artifact_store,
-            context,
             attempt_started_at,
             outputs,
         )
@@ -473,7 +473,6 @@ def _handle_provider_failure(
     metadata: Mapping[str, Any],
     strategy: FetchStrategy,
     artifact_store: ArtifactStore,
-    context: RuntimeContext,
     attempt_started_at: float,
     outputs: _ProviderAttemptOutputs,
 ) -> ArticleModel | None:
@@ -488,7 +487,7 @@ def _handle_provider_failure(
             provider=exc.diagnostics.provider or provider_name, stage="fulltext"
         )
     bundle = provider_bundle(provider_name)
-    if bundle.propagate_failure and bundle.propagate_failure(exc, context.env or {}):
+    if bundle.propagate_failure and bundle.propagate_failure(exc):
         raise PaperFetchFailure.from_provider_failure(exc, doi=doi) from error
     if (
         bundle.terminal_error_category

@@ -211,7 +211,7 @@ def _replay(client, doi, context, output, monkeypatch):
                     client.deps,
                     load_runtime_config=lambda *args, **kwargs: SimpleNamespace(),
                     ensure_runtime_ready=lambda runtime: None,
-                    _build_shared_browser_file_fetcher=lambda **kwargs: index_fetch,
+                    file_fetcher_factory=lambda **kwargs: index_fetch,
                 ),
             )
         if provider == "rsc":

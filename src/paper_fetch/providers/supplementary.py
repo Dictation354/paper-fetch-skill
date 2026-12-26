@@ -43,7 +43,6 @@ from ..provider_catalog import (
 from ..publisher_identity import validate_extracted_identity
 from ..reason_codes import ERROR, IDENTITY_MISMATCH, NO_ACCESS, NO_RESULT, NOT_SUPPORTED
 from ..runtime import RuntimeContext
-from ..utils import normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
 from ._errors import (
     ProviderContent,
@@ -54,9 +53,9 @@ from ._errors import (
 from ._html_asset_engine import merge_assets_by_identity
 
 
-def _verify_identity(metadata, observed):
+def _verify_identity(metadata, observed, *, verified=False):
     validation = validate_extracted_identity(metadata, {}, observed)
-    if validation.status != "match":
+    if validation.mismatch or (not verified and validation.status != "match"):
         raise ProviderFailure(
             IDENTITY_MISMATCH if validation.status == "mismatch" else ERROR,
             validation.reason or "Supplementary index identity could not be verified.",
@@ -140,36 +139,14 @@ def _html_assets(client, html_text, source_url, context):
         assets = _supplementary_assets(
             BeautifulSoup(html_text, choose_parser()), source_url
         )
-    elif client.name == "aip":
-        from ._aip_html import extract_supplementary_index
-
-        assets = extract_supplementary_index(html_text, source_url)
+    elif client.supplementary_extractor is not None:
+        assets = client.supplementary_extractor(html_text, source_url)
     elif client.name in {"acs", "royalsocietypublishing", "rsc"}:
         from ..extraction.html.assets.silverchair import supplementary_file_controls
 
         assets = extract_supplementary_assets(
             supplementary_file_controls(html_text), source_url
         )
-    elif client.name == "tandf":
-        from ._tandf_html import _extract_tandf_supplementary_assets
-
-        assets = _extract_tandf_supplementary_assets(html_text, source_url)
-    elif client.name == "annualreviews":
-        from ._annualreviews_html import extract_supplementary_index
-
-        assets = extract_supplementary_index(html_text, source_url)
-    elif client.name == "pnas":
-        from ._pnas_html import extract_supplementary_index
-
-        assets = extract_supplementary_index(html_text, source_url)
-    elif client.name == "mdpi":
-        from ._mdpi_assets import extract_supplementary_index
-
-        assets = extract_supplementary_index(html_text, source_url)
-    elif client.name == "ams":
-        from ._ams_assets import _extract_ams_supplementary_assets
-
-        assets = _extract_ams_supplementary_assets(html_text, source_url)
     elif isinstance(client, BrowserWorkflowClient) and client.name != "elsevier":
         from .browser_workflow.assets import _cached_browser_workflow_assets
 
@@ -200,15 +177,9 @@ def _html_assets(client, html_text, source_url, context):
                 _semantic_scope(html_text),
                 source_url,
                 noise_profile=client.name,
-                source_objects=client.name in {"science", "wiley", "pnas"},
+                source_objects=client.name in {"science", "wiley"},
             )
         )
-    elif client.name == "ieee":
-        from ._ieee_supplementary import (
-            _extract_ieee_supplementary_assets as ieee_assets,
-        )
-
-        assets = ieee_assets(html_text, source_url)
     else:
         assets = extract_supplementary_assets(
             _semantic_scope(html_text), source_url, noise_profile=client.name
@@ -233,14 +204,14 @@ def _fetch_browser_index(
 
     if isinstance(client, BrowserWorkflowClient):
         deps: Any = client.deps
-        policy = client.require_profile().policy
+        profile = client.require_profile()
         runtime = deps.load_runtime_config(client.env, provider=client.name, doi=doi)
         candidates = client.html_candidates(doi, metadata)
         options = BrowserHtmlFetchOptions(
             supplementary_index=True,
             retain_article_page=download,
-            blocked_resource_types=policy.blocked_resource_types or None,
-            readiness_budget_seconds=policy.supplementary_index_wait_seconds,
+            blocked_resource_types=profile.blocked_resource_types or None,
+            readiness_budget_seconds=profile.supplementary_index_wait_seconds,
         )
     else:
         deps = browser_api
@@ -321,22 +292,22 @@ def _xml_candidates(client, doi, metadata):
         from .plos import _candidate_url
 
         journal_path, _ = client._resolve_journal_path(doi, metadata)
-        return [
-            _candidate_url(
-                doi,
-                templates=provider_xml_path_templates("plos"),
-                journal_path=journal_path,
-            )
-        ]
-    if client.name == "frontiers":
-        return [
-            route.xml_url
-            for route in client.route_candidates(doi, metadata)
-            if route.xml_url
-        ]
-    if client.name == "elsevier":
-        return [client._official_article_url(doi)]
-    return []
+        yield _candidate_url(
+            doi,
+            templates=provider_xml_path_templates("plos"),
+            journal_path=journal_path,
+        )
+    elif client.name == "frontiers":
+        seen = set()
+        for discover_landing in (False, True):
+            for route in client.route_candidates(
+                doi, metadata, discover_landing=discover_landing
+            ):
+                if route.xml_url and route.xml_url not in seen:
+                    seen.add(route.xml_url)
+                    yield route.xml_url
+    elif client.name == "elsevier":
+        yield client._official_article_url(doi)
 
 
 def _elsevier_materials(body, root):
@@ -358,85 +329,100 @@ def _elsevier_materials(body, root):
     ]
 
 
-def _xml_index(client, doi, metadata, context):
-    del context
+def _xml_index(client, doi, metadata):
+    try:
+        for url in _xml_candidates(client, doi, metadata):
+            try:
+                index = _read_xml_index(client, doi, metadata, url)
+            except (RequestFailure, XmlParseFailure):
+                continue
+            if index is not None:
+                return index
+    except ProviderFailure as exc:
+        if (
+            exc.code not in {NO_RESULT, NO_ACCESS}
+            and exc.diagnostics.error_category != "identity_unverified"
+        ):
+            raise
+    return None
+
+
+def _read_xml_index(client, doi, metadata, url):
     from ._article_markdown_jats_blocks import _supplementary_entries
     from ._jats_metadata import extract_jats_metadata
 
-    for url in _xml_candidates(client, doi, metadata):
-        headers = (
-            client._base_headers("text/xml")
-            if client.name == "elsevier"
-            else client._xml_headers()
-        )
-        if client.name == "plos":
-            from .plos import _fetch_plos_redirected_response
+    headers = (
+        client._base_headers("text/xml")
+        if client.name == "elsevier"
+        else client._xml_headers()
+    )
+    if client.name == "plos":
+        from .plos import _fetch_plos_redirected_response
 
-            response = _fetch_plos_redirected_response(
-                client.transport, url, headers=headers
-            )
-        else:
-            response = client.transport.request(
-                "GET",
-                url,
-                headers=headers,
-                timeout=60,
-                retry_on_transient=True,
-                **({"query": {"view": "FULL"}} if client.name == "elsevier" else {}),
-            )
-        if not response:
-            continue
-        body = bytes(response.get("body") or b"")
-        content_type = header_value(response.get("headers"), "content-type")
-        if b"<html" in body[:500].lower() or "html" in content_type:
-            continue
-        root = parse_xml(
-            body, source="supplementary index", allow_external_doctype=True
+        response = _fetch_plos_redirected_response(
+            client.transport, url, headers=headers
         )
-        source_url = str(response.get("url") or url)
-        observed = extract_jats_metadata(root, source_url=source_url)
-        if client.name == "elsevier":
-            # Elsevier XML uses dc:identifier, rather than the JATS article-id.
-            observed = {}
-            for node in root.iter():
-                if str(node.tag).endswith("}doi") or str(node.tag) == "doi":
-                    observed["doi"] = normalize_text(node.text)
-                    break
-            assets = _elsevier_materials(body, root)
-        else:
-            assets = _supplementary_entries(root, source_url)
+    else:
+        response = client.transport.request(
+            "GET",
+            url,
+            headers=headers,
+            timeout=60,
+            retry_on_transient=True,
+            **({"query": {"view": "FULL"}} if client.name == "elsevier" else {}),
+        )
+    if not response:
+        return None
+    body = bytes(response.get("body") or b"")
+    content_type = header_value(response.get("headers"), "content-type")
+    if b"<html" in body[:500].lower() or "html" in content_type:
+        return None
+    root = parse_xml(body, source="supplementary index", allow_external_doctype=True)
+    source_url = str(response.get("url") or url)
+    if client.name == "elsevier":
+        from ._elsevier_xml import (
+            extract_elsevier_xml_identity,
+            first_xml_child_text,
+        )
+
+        identity = extract_elsevier_xml_identity(body, xml_root=root)
+        evidence = identity.get("identity_evidence", {})
         _verify_identity(
             metadata,
             {
-                "doi": observed.get("response_doi") or observed.get("doi"),
-                "title": observed.get("title"),
+                **evidence,
+                "doi": evidence.get("doi") or first_xml_child_text(root, "doi"),
             },
         )
-        if client.name == "plos":
-            from .plos import _normalize_plos_supplementary_assets
+        assets = _elsevier_materials(body, root)
+    else:
+        observed = extract_jats_metadata(root, source_url=source_url)
+        _verify_identity(metadata, observed["identity_evidence"])
+        assets = _supplementary_entries(root, source_url)
+    if client.name == "plos":
+        from .plos import _normalize_plos_supplementary_assets
 
-            assets = _normalize_plos_supplementary_assets(assets)
-        if client.name == "frontiers":
-            from ._frontiers_assets import _normalize_frontiers_extracted_assets
+        assets = _normalize_plos_supplementary_assets(assets)
+    if client.name == "frontiers":
+        from ._frontiers_assets import _normalize_frontiers_extracted_assets
 
-            assets, _ = _normalize_frontiers_extracted_assets(
-                assets,
-                doi=doi,
-                landing_url=str(metadata.get("landing_page_url") or source_url),
-            )
-            assets = client._resolve_supplementary_urls(assets, doi)
-        return RawFulltextPayload(
-            provider=client.name,
-            content=ProviderContent(
-                route_kind="xml",
-                source_url=source_url,
-                content_type=content_type or "application/xml",
-                body=body,
-                merged_metadata=metadata,
-                extracted_assets=assets,
-            ),
+        assets, _ = _normalize_frontiers_extracted_assets(
+            assets,
+            doi=doi,
+            landing_url=str(metadata.get("landing_page_url") or source_url),
         )
-    return None
+        assets = client._resolve_supplementary_urls(assets, doi)
+    return RawFulltextPayload(
+        provider=client.name,
+        content=ProviderContent(
+            route_kind="xml",
+            source_url=source_url,
+            content_type=content_type or "application/xml",
+            body=body,
+            merged_metadata=metadata,
+            extracted_assets=assets,
+        ),
+    )
 
 
 def _ieee_index(client, doi, metadata, context, attempt=None):
@@ -630,8 +616,6 @@ def _springer_index(client, doi, metadata, context, url):
                 "headers": result.response_headers,
             },
             current_url=url,
-            decoder=decode_html,
-            metadata_parser=parse_html_metadata,
         ), dict(result.browser_context_seed or {})
 
     try:
@@ -649,8 +633,6 @@ def _springer_index(client, doi, metadata, context, url):
     result = build_landing_html_result(
         response,
         current_url=final_url,
-        decoder=decode_html,
-        metadata_parser=parse_html_metadata,
     )
     raw = inspect_springer_landing(client, metadata, result, context)
     if not raw.content.diagnostics["supplementary_discovery_failures"]:
@@ -811,9 +793,7 @@ def _attached_index(client, doi, metadata, raw, context):
     elif "html" in content.content_type.lower():
         html = decode_html(content.body, content_type=content.content_type)
         observed = parse_html_metadata(html, url)
-        identity = validate_extracted_identity(metadata, {}, observed)
-        if identity.mismatch or (not verified and identity.status != "match"):
-            _verify_identity(metadata, observed)
+        _verify_identity(metadata, observed, verified=verified)
         verified = True
         assets, failures = _page_materials(client, doi, raw, html, context)
     else:
@@ -1010,17 +990,7 @@ def fetch_provider_supplementary(
                 else None
             )
             if raw is None and client.name in {"plos", "frontiers", "elsevier"}:
-                try:
-                    raw = _xml_index(client, doi, metadata, context)
-                except (RequestFailure, XmlParseFailure):
-                    raw = None
-                except ProviderFailure as exc:
-                    if (
-                        exc.code not in {NO_RESULT, NO_ACCESS}
-                        and exc.diagnostics.error_category != "identity_unverified"
-                    ):
-                        raise
-                    raw = None
+                raw = _xml_index(client, doi, metadata)
             if raw is None:
                 raw = _http_index(client, doi, metadata, context)
         except RequestFailure as exc:
@@ -1102,7 +1072,13 @@ def fetch_provider_supplementary(
             runtime_context=context,
             transfer_diagnostics=result.transfers,
         )
-    elif client.name in {"plos", "frontiers", "ieee", "oxfordacademic"}:
+    elif client.name == "frontiers":
+        from ._frontiers_assets import archive_frontiers_supplementary
+
+        downloaded = archive_frontiers_supplementary(
+            client, doi, assets, output_dir, context=context
+        )
+    elif client.name in {"plos", "ieee", "oxfordacademic"}:
         assert raw is not None
         raw.content = replace(raw.content, extracted_assets=assets)
         downloaded = client.download_related_assets(

@@ -917,3 +917,76 @@ def test_frontiers_xml_back_matter_survives_failed_pdf_without_satisfying_fullte
         and "The authors provided" in md
     )
     assert any(call["url"] == PDF_URL for call in client.transport.calls)
+
+
+@pytest.mark.parametrize("resolved", [True, False])
+def test_standalone_supplement_uses_known_xml_and_one_lookup(tmp_path, resolved):
+    from paper_fetch.providers.supplementary import fetch_provider_supplementary
+    from paper_fetch.runtime import RuntimeContext
+
+    entries = (
+        [{"name": "Table 1.DOCX", "downloadUrl": SUPPLEMENT_URL}] if resolved else []
+    )
+    transport = FixtureHtmlTransport(
+        {
+            CANONICAL_FULL_URL: http_response(
+                CANONICAL_FULL_URL, _landing_html(), "text/html"
+            ),
+            XML_URL: http_response(XML_URL, _frontiers_xml(), "text/xml"),
+            SUPPLEMENT_API_URL: http_response(
+                SUPPLEMENT_API_URL, json.dumps(entries).encode(), "application/json"
+            ),
+            SUPPLEMENT_URL: http_response(
+                SUPPLEMENT_URL, b"PK\x03\x04supplement", "application/octet-stream"
+            ),
+        }
+    )
+    client = FrontiersClient(transport, {})
+    with RuntimeContext(env={}, transport=transport, asset_profile="all") as context:
+        result, acquisition = fetch_provider_supplementary(
+            client,
+            DOI,
+            {"doi": DOI, "landing_page_url": CANONICAL_FULL_URL},
+            tmp_path,
+            context=context,
+        )
+    assert [call["url"] for call in transport.calls] == [
+        XML_URL,
+        SUPPLEMENT_API_URL,
+        *([SUPPLEMENT_URL] if resolved else []),
+    ]
+    assert result.identity_verified and acquisition.representation == "xml"
+    assert len(result.asset_failures) == int(not resolved)
+    assert bool(result.assets[0].get("path")) is resolved
+
+
+def test_standalone_supplement_discovers_new_xml_after_direct_failure():
+    from paper_fetch.providers.supplementary import fetch_provider_supplementary
+    from paper_fetch.runtime import RuntimeContext
+
+    old_landing = CANONICAL_FULL_URL.replace("marine-science", "old-journal")
+    old_xml = old_landing.removesuffix("/full") + "/xml"
+    transport = FixtureHtmlTransport(
+        {
+            old_landing: http_response(
+                CANONICAL_FULL_URL, _landing_html(), "text/html"
+            ),
+            XML_URL: http_response(
+                XML_URL, _frontiers_xml(supplementary_href=SUPPLEMENT_URL), "text/xml"
+            ),
+        }
+    )
+    client = FrontiersClient(transport, {})
+    with RuntimeContext(env={}, transport=transport, asset_profile="none") as context:
+        result, acquisition = fetch_provider_supplementary(
+            client,
+            DOI,
+            {"doi": DOI, "landing_page_url": old_landing},
+            None,
+            context=context,
+        )
+    urls = [call["url"] for call in transport.calls]
+    assert urls[:2] == [old_xml, old_landing]
+    assert urls.count(old_xml) == urls.count(XML_URL) == 1
+    assert result.identity_verified and acquisition.representation == "xml"
+    assert result.assets[0]["download_url"] == SUPPLEMENT_URL

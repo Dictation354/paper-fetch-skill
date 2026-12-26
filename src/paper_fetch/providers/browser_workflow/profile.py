@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from ...config import BROWSER_TIMEOUT_MS_ENV_VAR
@@ -28,34 +28,7 @@ class BrowserWorkflowBootstrapResult:
     html_failure_diagnostics: Mapping[str, Any] | None = None
     html_payload: RawFulltextPayload | None = None
     runtime_failure: ProviderFailure | None = None
-    warnings: list[str] = field(default_factory=list)
     partial_html_payload: RawFulltextPayload | None = None
-
-
-@dataclass(frozen=True)
-class BrowserWorkflowPolicy:
-    """Group provider-specific browser behavior outside the catalog contract."""
-
-    supplementary_index_wait_seconds: float | None = None
-    blocked_resource_types: frozenset[str] | tuple[str, ...] = frozenset()
-    retry_incomplete_html_candidates: bool = False
-    direct_figure_page_fallback: bool = False
-    figure_page_discovery: bool = True
-    preview_fallback: bool = True
-
-    def __post_init__(self) -> None:
-        object.__setattr__(
-            self,
-            "blocked_resource_types",
-            frozenset(
-                str(item).strip().lower()
-                for item in self.blocked_resource_types
-                if str(item).strip()
-            ),
-        )
-
-
-DEFAULT_BROWSER_WORKFLOW_POLICY = BrowserWorkflowPolicy()
 
 
 @dataclass(frozen=True)
@@ -63,7 +36,8 @@ class ProviderBrowserProfile:
     catalog: ProviderSpec
     fallback_author_extractor: Callable[[str], list[str]] | None
     html_readiness: BrowserHtmlReadiness | None = None
-    policy: BrowserWorkflowPolicy = DEFAULT_BROWSER_WORKFLOW_POLICY
+    blocked_resource_types: tuple[str, ...] = ()
+    supplementary_index_wait_seconds: float | None = None
 
 
 def supplementary_browser_budget(
@@ -89,8 +63,6 @@ def supplementary_browser_budget(
 
 
 __all__ = [
-    "DEFAULT_BROWSER_WORKFLOW_POLICY",
     "BrowserWorkflowBootstrapResult",
-    "BrowserWorkflowPolicy",
     "ProviderBrowserProfile",
 ]

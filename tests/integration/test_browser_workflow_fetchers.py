@@ -364,7 +364,7 @@ def test_pnas_targeted_legacy_formula_recovers_original_in_browser(
         client,
         load_runtime_config=lambda *a, **kw: config,
         ensure_runtime_ready=lambda config: None,
-        _build_shared_browser_image_fetcher=lambda **kw: fetcher,
+        image_fetcher_factory=lambda **kw: fetcher,
     )
     # Isolate navigation after the browser request and in-page fetch fail.
     monkeypatch.setattr(

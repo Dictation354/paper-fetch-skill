@@ -457,7 +457,7 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
                 client,
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
-                _build_shared_browser_image_fetcher=mocked_builder,
+                image_fetcher_factory=mocked_builder,
             )
 
             result = client.download_related_assets(

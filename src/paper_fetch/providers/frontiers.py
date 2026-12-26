@@ -6,7 +6,6 @@ from collections.abc import Mapping
 from typing import Any
 
 from ..config import build_publisher_user_agent
-from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderHtmlRules
 from ..http import HttpTransport
 from ..models.schema import SourceKind
@@ -278,6 +277,5 @@ PROVIDER_BUNDLE = ProviderBundle(
             exact_texts=(),
             publication_keywords=("frontiers", "frontiers media"),
         ),
-        availability=AvailabilityPolicy(name="frontiers"),
     ),
 )

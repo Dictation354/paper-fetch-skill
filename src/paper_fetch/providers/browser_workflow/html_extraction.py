@@ -29,9 +29,6 @@ from ...quality.access_boundary import (
 )
 from ...reason_codes import (
     EMPTY_ARTICLE_SHELL,
-    INSUFFICIENT_BODY,
-    STRUCTURED_ARTICLE_NOT_FULLTEXT,
-    STRUCTURED_MISSING_BODY_SECTIONS,
 )
 from ...runtime import RuntimeContext
 from ...tracing import fulltext_event
@@ -43,7 +40,6 @@ from ..atypon_browser_workflow import (
     rewrite_inline_figure_links,
 )
 from ..base import ProviderContent, RawFulltextPayload
-from ..browser_runtime.api import fetch_html_with_browser
 from ..browser_runtime.seed import merge_browser_context_seeds
 from ..browser_runtime.types import (
     BROWSER_BODY_READINESS_SECONDS,
@@ -53,18 +49,9 @@ from ..browser_runtime.types import (
     BrowserRuntimeFailure,
 )
 from .fetchers.context import runtime_article_page_session
-from .shared import normalize_browser_url
 
 if TYPE_CHECKING:
     from .client import BrowserWorkflowClient
-
-_INCOMPLETE_HTML_CANDIDATE_FAILURES = {
-    EMPTY_ARTICLE_SHELL,
-    INSUFFICIENT_BODY,
-    STRUCTURED_ARTICLE_NOT_FULLTEXT,
-    STRUCTURED_MISSING_BODY_SECTIONS,
-    "article_container_not_found",
-}
 
 
 @dataclass(frozen=True)
@@ -149,16 +136,6 @@ def _browser_page_state(
     }
 
 
-def _incomplete_html_candidates(
-    html_candidates: Sequence[str], html_result: BrowserFetchedHtml
-) -> list[str]:
-    source = normalize_browser_url(html_result.source_url)
-    for index, candidate in enumerate(html_candidates):
-        if normalize_browser_url(candidate) == source:
-            return list(html_candidates[index + 1 :])
-    return []
-
-
 def _empty_shell_retry_decision(
     *,
     attempt: int,
@@ -236,7 +213,6 @@ def _browser_workflow_html_payload(
     markdown_text: str,
     extraction: Mapping[str, Any],
     fetcher: str,
-    warnings: list[str] | None = None,
 ) -> RawFulltextPayload:
     html_bytes = html_result.html.encode("utf-8")
     diagnostics = {
@@ -259,7 +235,6 @@ def _browser_workflow_html_payload(
             fetcher=fetcher,
             browser_context_seed=dict(html_result.browser_context_seed or {}),
         ),
-        warnings=list(warnings or []),
         trace=[fulltext_event(client.name, "ok", route="html")],
     )
 
@@ -271,8 +246,6 @@ def _fetch_browser_html_payload(
     runtime,
     metadata: ProviderMetadata,
     context: RuntimeContext,
-    warnings: list[str] | None = None,
-    html_fetcher: Callable[..., BrowserFetchedHtml] = fetch_html_with_browser,
     browser_context_seed: Mapping[str, Any] | None = None,
     prior_state: BrowserHtmlPriorAttemptState | None = None,
     record_partial: Callable[[RawFulltextPayload], None] | None = None,
@@ -317,7 +290,7 @@ def _fetch_browser_html_payload(
         "max_timeout_ms": operation_timeout_ms,
         "runtime_context": context,
         "options": BrowserHtmlFetchOptions(
-            blocked_resource_types=profile.policy.blocked_resource_types or None,
+            blocked_resource_types=profile.blocked_resource_types or None,
             readiness_budget_seconds=BROWSER_BODY_READINESS_SECONDS,
             retain_article_page=(
                 context.asset_profile == "all"
@@ -332,7 +305,7 @@ def _fetch_browser_html_payload(
     if browser_context_seed and browser_context_seed.get("browser_cookies"):
         fetch_kwargs["browser_context_seed"] = browser_context_seed
     try:
-        html_result = html_fetcher(
+        html_result = client.deps.fetch_html_with_browser(
             html_candidates,
             **fetch_kwargs,
         )
@@ -422,14 +395,6 @@ def _fetch_browser_html_payload(
             html_result, remaining_candidates = finish_review(
                 html_candidates, html_result, accepted=False, reason=exc.reason
             )
-        if (
-            not remaining_candidates
-            and profile.policy.retry_incomplete_html_candidates
-            and exc.reason in _INCOMPLETE_HTML_CANDIDATE_FAILURES
-        ):
-            remaining_candidates = _incomplete_html_candidates(
-                html_candidates, html_result
-            )
         retry_decision = (
             _empty_shell_retry_decision(
                 attempt=attempt,
@@ -480,7 +445,6 @@ def _fetch_browser_html_payload(
                     markdown_text=markdown,
                     extraction=partial,
                     fetcher=runtime.backend,
-                    warnings=warnings,
                 )
             )
         if remaining_candidates:
@@ -491,8 +455,6 @@ def _fetch_browser_html_payload(
                 runtime=runtime,
                 metadata=metadata,
                 context=context,
-                warnings=warnings,
-                html_fetcher=html_fetcher,
                 record_partial=record_partial,
                 browser_context_seed=merge_browser_context_seeds(
                     browser_context_seed,
@@ -515,14 +477,12 @@ def _fetch_browser_html_payload(
     attempt_record["result"] = "success"
     result_diagnostics["html_attempts"] = [*attempt_history, attempt_record]
     html_result = replace(html_result, diagnostics=result_diagnostics)
-    storage_warnings: list[str] = []
     payload = _browser_workflow_html_payload(
         client,
         html_result,
         markdown_text=markdown_text,
         extraction=extraction,
         fetcher=runtime.backend,
-        warnings=[*list(warnings or []), *storage_warnings],
     )
     article_session = runtime_article_page_session(context, client.name)
     if article_session is not None:

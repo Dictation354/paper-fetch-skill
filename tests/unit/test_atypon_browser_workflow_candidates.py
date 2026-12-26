@@ -4,6 +4,7 @@ import unittest
 import urllib.parse
 from dataclasses import fields, replace
 
+from paper_fetch.extraction.html.provider_rules import availability_rules_for_provider
 from paper_fetch.provider_catalog import PROVIDER_CATALOG
 from paper_fetch.providers import (
     _ams_assets,
@@ -32,7 +33,6 @@ from paper_fetch.providers.mdpi import MdpiClient
 from paper_fetch.providers.pnas import PnasClient
 from paper_fetch.providers.science import ScienceClient
 from paper_fetch.providers.wiley import WileyClient
-from paper_fetch.quality.html_profiles import site_rule_for_publisher
 from paper_fetch.tracing import trace_event
 from tests.provider_benchmark_samples import provider_benchmark_sample
 
@@ -170,13 +170,13 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 },
                 "remove_selectors": {".article-header__access", ".cookie-banner"},
                 "drop_keywords": {"advert", "rightslink"},
-                "drop_text": {"Permissions", "Check for updates"},
+                "drop_texts": {"Permissions", "Check for updates"},
             },
             "pnas": {
                 "candidate_selectors": {".core-container", "[itemprop='articleBody']"},
                 "remove_selectors": {".article__reference-links", ".cookie-banner"},
                 "drop_keywords": {"tab-nav", "rightslink"},
-                "drop_text": {"Check for updates"},
+                "drop_texts": {"Check for updates"},
             },
             "wiley": {
                 "candidate_selectors": {
@@ -185,19 +185,19 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 },
                 "remove_selectors": {".publicationHistory", ".cookie-banner"},
                 "drop_keywords": {"access-widget", "rightslink"},
-                "drop_text": {"Recommended articles", "Check for updates"},
+                "drop_texts": {"Recommended articles", "Check for updates"},
             },
             "ams": {
                 "candidate_selectors": {".NLM_body", "[itemprop='articleBody']"},
                 "remove_selectors": {".article-tools", ".cookie-banner"},
                 "drop_keywords": {"download", "rightslink"},
-                "drop_text": {"Check for updates"},
+                "drop_texts": {"Check for updates"},
             },
             "acs": {
                 "candidate_selectors": {".article_content", "[itemprop='articleBody']"},
                 "remove_selectors": {".articleMetrics", ".cookie-banner"},
                 "drop_keywords": {"article-metrics", "rightslink"},
-                "drop_text": {"Download Citation", "Check for updates"},
+                "drop_texts": {"Download Citation", "Check for updates"},
             },
             "aip": {
                 "candidate_selectors": {
@@ -212,24 +212,24 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                     ".cookie-banner",
                 },
                 "drop_keywords": {"rightslink"},
-                "drop_text": {"Check for updates"},
+                "drop_texts": {"Check for updates"},
             },
         }
 
         for publisher, expectations in cases.items():
             with self.subTest(publisher=publisher):
-                rule = site_rule_for_publisher(publisher)
+                rule = availability_rules_for_provider(publisher).container_rules
                 self.assertEqual(
-                    len(rule["candidate_selectors"]),
-                    len(set(rule["candidate_selectors"])),
+                    len(rule.candidate_selectors),
+                    len(set(rule.candidate_selectors)),
                 )
                 self.assertEqual(
-                    len(rule["remove_selectors"]),
-                    len(set(rule["remove_selectors"])),
+                    len(rule.remove_selectors),
+                    len(set(rule.remove_selectors)),
                 )
                 for key, values in expectations.items():
                     for value in values:
-                        self.assertIn(value, rule[key])
+                        self.assertIn(value, getattr(rule, key))
 
     def test_candidate_builders_match_expected_priority(self) -> None:
         self.assertEqual(

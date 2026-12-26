@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from .offline_setup import Setup
 
 
-def preparation_targets(setup: Setup) -> dict[str, str]:
+def preparation_targets() -> dict[str, str]:
     targets = {"Chromium": "pnas"}
     if selected_backend(provider="ams") == "byparr":
         targets["Byparr"] = "ams"
@@ -71,7 +71,7 @@ def prepare(setup: Setup, *, interactive: bool) -> None:
                     "Browser libraries", "ready", "System dependencies rechecked"
                 )
 
-    for name, provider in preparation_targets(setup).items():
+    for name, provider in preparation_targets().items():
         setup.step(name, partial(prepare_browser, setup, name=name, provider=provider))
 
 

@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from paper_fetch.extraction.image_payloads import image_dimensions_from_bytes
 from paper_fetch.providers import _springer_dom, _springer_markdown
 from paper_fetch.providers import springer as springer_provider
+from paper_fetch.providers._registry import browser_asset_policy
 from paper_fetch.providers.acs import AcsClient
 from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_workflow.assets import (
@@ -44,7 +45,7 @@ def test_original_silverchair_article_requires_downloadimage_unwrapping(
     wrapper = figure.select_one('a[href*="DownloadImage.aspx"]')
     assert wrapper is not None
     client = client_type(FixtureHtmlTransport({}), {})
-    assert client.profile.policy.figure_page_discovery is (
+    assert browser_asset_policy(client.name).figure_page_discovery is (
         client.name == "royalsocietypublishing"
     )
     if client.name == "royalsocietypublishing":
@@ -372,7 +373,7 @@ def test_original_royal_missing_original_downloads_from_its_actual_viewer(tmp_pa
         ),
         ensure_runtime_ready=mock.Mock(),
         fetch_html_with_browser=fetch_viewer,
-        _build_shared_browser_image_fetcher=mock.Mock(return_value=None),
+        image_fetcher_factory=mock.Mock(return_value=None),
     )
     raw = _typed_raw_payload(
         provider=client.name,

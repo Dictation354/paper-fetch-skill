@@ -43,15 +43,15 @@ def render_table_inline_text(node: Any) -> str:
             )
             return label if href == "#" else f"[{label}]({href})"
         from ..markdown_render.formulas import (
-            is_html_formula_container,
             is_mathjax_tex_node,
             render_html_formula_container,
         )
+        from .formula_rules import is_formula_container
 
         if isinstance(child, Tag) and (
             child.name == "math"
             or is_mathjax_tex_node(child)
-            or is_html_formula_container(child)
+            or is_formula_container(child)
         ):
             return render_html_formula_container(child) or None
         if isinstance(child, Tag) and child.name == "img":

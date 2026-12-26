@@ -833,7 +833,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
 
     def test_failure_diagnostic_uses_browser_reason(self) -> None:
         image_url = "https://example.test/context-error.png"
-        fetcher = browser_fetchers._build_shared_browser_image_fetcher(
+        fetcher = browser_fetchers._SharedBrowserImageDocumentFetcher(
             browser_context_seed_getter=lambda: {
                 "browser_user_agent": "UnitTestAgent/1.0"
             },
@@ -1718,7 +1718,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
     ) -> None:
         file_url = "https://example.test/supplement.pdf"
         article_url = "https://example.test/article"
-        fetcher = browser_fetchers._build_shared_browser_file_fetcher(
+        fetcher = browser_fetchers._SharedBrowserFileDocumentFetcher(
             browser_context_seed_getter=lambda: {
                 "browser_cookies": [
                     {

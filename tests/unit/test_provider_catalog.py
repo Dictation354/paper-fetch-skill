@@ -14,6 +14,7 @@ from paper_fetch.extraction.html.provider_rules import (
     IEEE_EXTRACTION_CLEANUP_SELECTORS,
     SPRINGER_NATURE_DISPLAY_FORMULA_SELECTORS,
     SPRINGER_NATURE_FORMULA_CONTAINER_TOKENS,
+    availability_rules_for_provider,
 )
 from paper_fetch.models.schema import SourceKind
 from paper_fetch.provider_catalog import (
@@ -51,7 +52,6 @@ from paper_fetch.provider_contracts import (
 from paper_fetch.providers import _springer_pdf, html_springer_nature
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.registry import build_clients
-from paper_fetch.quality.html_profiles import site_rule_for_publisher
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import fulltext, routing
 
@@ -193,7 +193,10 @@ class ProviderCatalogTests(unittest.TestCase):
 
         for keyword in ("download", "metrics", "recommend", "rightslink"):
             self.assertNotIn(keyword, IEEE_AVAILABILITY_DROP_KEYWORDS)
-            self.assertIn(keyword, site_rule_for_publisher("ieee")["drop_keywords"])
+            self.assertIn(
+                keyword,
+                availability_rules_for_provider("ieee").container_rules.drop_keywords,
+            )
         self.assertIn("references-modal", IEEE_AVAILABILITY_DROP_KEYWORDS)
 
         self.assertEqual(

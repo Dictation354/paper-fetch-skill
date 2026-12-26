@@ -669,7 +669,7 @@ def test_iop_all_profile_expands_data_index_before_existing_asset_downloader(
         )
     ]
     assert index_fetcher.closed is True
-    seed_getter = deps._build_shared_browser_file_fetcher.call_args.kwargs[
+    seed_getter = deps.file_fetcher_factory.call_args.kwargs[
         "browser_context_seed_getter"
     ]
     assert seed_getter()["browser_cookies"][0]["name"] == "iop-session"
@@ -778,7 +778,7 @@ def test_iop_index_cache_dedupes_signed_indexes_and_attachment_signatures() -> N
     assert [asset["source_ref"] for asset in first_assets] == ["SM0001", "SM0002"]
     assert second_assets == first_assets
     assert len(index_fetcher.calls) == 1
-    assert deps._build_shared_browser_file_fetcher.call_count == 1
+    assert deps.file_fetcher_factory.call_count == 1
     assert "first-secret" not in repr(cache_keys)
     assert "second-secret" not in repr(cache_keys)
     assert "%2A%2A%2A" in repr(cache_keys)

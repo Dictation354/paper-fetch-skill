@@ -85,8 +85,12 @@ def image_dimensions_from_bytes(
     return _normalize_dimensions(width, height)
 
 
-def image_dimensions_from_path(path: str | Path) -> tuple[int, int] | None:
-    if not payload_mime_type_from_path(path).startswith("image/"):
+def image_dimensions_from_path(
+    path: str | Path, *, mime_type: str | None = None
+) -> tuple[int, int] | None:
+    if mime_type is None:
+        mime_type = payload_mime_type_from_path(path)
+    if not mime_type.startswith("image/"):
         return None
     try:
         width, height = imagesize.get(str(path))

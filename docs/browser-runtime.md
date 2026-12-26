@@ -23,6 +23,10 @@ PublisherProfileManager → ScraplingManager → AsyncStealthySession (Chromium)
 
 浏览器预检将选定的 profile 通过 `runtime_config` 传入 `bootstrap_browser_workflow()`。`BrowserWorkflowDeps` 只承载运行时与实际 I/O。HTML 引导、Markdown 提取、PDF 回退和资产拆分直接调用实现。资产计划显式接收 client、运行时上下文、资产范围和可选的已提取资产。每轮恢复最多刷新一次会话，只有刷新成功且种子发生变化时才重试符合条件的失败项。重试使用独立计划和会话快照，同键 Cookie 采用刷新值，其余保留。结果按原计划的来源顺序合并。
 
+`BrowserAssetPolicy.figure_page_discovery` 和 `preview_fallback` 分别控制图页发现和预览回退。Annual Reviews 与 Royal Society 使用 `preload_figure_selector`。已有原图直链时优先使用直链，缺少原图时在浏览器所属线程解析图页，再将下载交给 HTTP 工作线程。下载计划保留显式候选构造器供站点和存档回放使用。
+
+下载执行层按当轮计划创建获取器。Wiley 图片获取器只接收本轮正文资产。IEEE 的预览、重试、耗时、诊断和结果合并使用同一资产身份键，同标题图片分开处理。403 可触发会话刷新，429 跳过刷新。AMS 直连模式只使用 HTTP。
+
 共享图片获取器为每张图片创建一份时间预算，预热、两次尝试、页面读取与请求共用剩余时间。IEEE 保留独立的恢复预算。
 
 一个 `RuntimeContext` 在 owning thread 内复用同一出版社 context；正文 HTML、PDF、

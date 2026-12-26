@@ -45,8 +45,7 @@ def test_jats_abstract_only_index_uses_supplement_nodes_only():
         {("GET", XML_URL): response(XML_URL, xml, "application/xml")}
     )
     client = PlosClient(transport, {})
-    with RuntimeContext(env={}, transport=transport) as context:
-        raw = _xml_index(client, DOI, META, context)
+    raw = _xml_index(client, DOI, META)
     assert len(raw.content.extracted_assets) == 1
     assert raw.content.extracted_assets[0]["download_url"].endswith(
         f"type=supplementary&id={DOI}.s001"
@@ -375,3 +374,77 @@ def test_supplementary_metadata_failure_keeps_resolved_doi_and_collected_trace(
     assert caught.value.doi == DOI
     assert event in caught.value.trace
     assert caught.value.trace
+
+
+@pytest.mark.parametrize("profile,operation", [("none", "index"), ("all", "download")])
+def test_workflow_preserves_provider_operation(
+    monkeypatch, tmp_path, profile, operation
+):
+    from paper_fetch.workflow import supplementary as workflow
+    from tests.support.fetch_fixtures import sample_resolved_query
+
+    monkeypatch.setattr(
+        resolution, "resolve_paper", lambda *a, **k: sample_resolved_query(DOI)
+    )
+    monkeypatch.setattr(
+        workflow,
+        "fetch_metadata_for_resolved_query",
+        lambda *a, **k: (META, "plos", []),
+    )
+    xml = f'<article><front><article-meta><article-id pub-id-type="doi">{DOI}</article-id></article-meta></front></article>'
+    transport = RecordingTransport(
+        {("GET", XML_URL): response(XML_URL, xml, "application/xml")}
+    )
+    with RuntimeContext(
+        env={},
+        clients={"plos": PlosClient(transport, {})},
+        transport=transport,
+        download_dir=tmp_path,
+        asset_profile=profile,
+    ) as context:
+        result = workflow.fetch_supplementary(
+            DOI,
+            strategy=FetchStrategy(asset_profile="all"),
+            context=context,
+            modes={"markdown"},
+        )
+    assert result.supplementary.operation == operation
+
+
+@pytest.mark.parametrize(
+    "identity,route",
+    [
+        ("<coredata><identifier>doi:10.1016/article</identifier></coredata>", "xml"),
+        ("<doi>10.1016/article</doi>", "xml"),
+        ("", "html"),
+        ("<coredata><doi>10.1016/other</doi></coredata>", "mismatch"),
+    ],
+)
+def test_elsevier_index_ignores_reference_dois(identity, route):
+    from paper_fetch.providers.elsevier import ElsevierClient
+
+    doi = "10.1016/article"
+    transport = RecordingTransport({})
+    client = ElsevierClient(transport, {"ELSEVIER_API_KEY": "virtual-key"})
+    url = client._official_article_url(doi)
+    reference = doi if route != "xml" else "10.1016/other"
+    xml = f"<response><ref><doi>{reference}</doi></ref>{identity}</response>"
+    transport.responses[("GET", url)] = response(url, xml, "application/xml")
+    landing = "https://www.sciencedirect.com/article"
+    transport.responses[("GET", landing)] = response(landing, html_page(doi))
+    with RuntimeContext(env={}, transport=transport) as context:
+
+        def fetch():
+            return client.fetch_supplementary(
+                doi, {"doi": doi, "landing_page_url": landing}, None, context=context
+            )
+
+        if route == "mismatch":
+            with pytest.raises(ProviderFailure) as caught:
+                fetch()
+            assert caught.value.code == "identity_mismatch"
+            assert len(transport.calls) == 1
+        else:
+            result, acquisition = fetch()
+            assert result.identity_verified
+            assert acquisition.representation == route

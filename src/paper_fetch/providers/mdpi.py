@@ -13,6 +13,12 @@ from ..extraction.html.provider_rules import (
 )
 from ..mdpi_url import is_mdpi_url, mdpi_landing_url_from_doi
 from ..publisher_identity import normalize_doi
+from ..reason_codes import (
+    EMPTY_ARTICLE_SHELL,
+    INSUFFICIENT_BODY,
+    STRUCTURED_ARTICLE_NOT_FULLTEXT,
+    STRUCTURED_MISSING_BODY_SECTIONS,
+)
 from ..utils import normalize_text
 from . import _mdpi_assets, _mdpi_authors, _mdpi_dom, _mdpi_markdown
 from ._definitions import PROVIDER_DEFINITIONS
@@ -27,7 +33,8 @@ from ._registry import (
 from .browser_runtime.types import BrowserHtmlReadiness
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import page_link, reveal_control
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
+from .browser_workflow.shared import normalize_browser_url
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["mdpi"]
 
@@ -37,11 +44,23 @@ MDPI_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_mdpi_authors.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-        retry_incomplete_html_candidates=True,
-    ),
+    blocked_resource_types=("image", "font", "media"),
 )
+
+
+def _finish_html_review(candidates, result, *, accepted, reason):
+    if not accepted and reason in {
+        EMPTY_ARTICLE_SHELL,
+        INSUFFICIENT_BODY,
+        STRUCTURED_ARTICLE_NOT_FULLTEXT,
+        STRUCTURED_MISSING_BODY_SECTIONS,
+        "article_container_not_found",
+    }:
+        source = normalize_browser_url(result.source_url)
+        for index, candidate in enumerate(candidates):
+            if normalize_browser_url(candidate) == source:
+                return result, candidates[index + 1 :]
+    return result, []
 
 
 def _mdpi_landing_url(
@@ -73,6 +92,7 @@ def _metadata_pdf_urls(metadata: Mapping[str, Any]) -> list[str]:
 
 class MdpiClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+    supplementary_extractor = staticmethod(_mdpi_assets.extract_supplementary_index)
     profile = MDPI_BROWSER_PROFILE
     article_asset_failure_warning = False
 
@@ -117,6 +137,7 @@ class MdpiClient(BrowserWorkflowClient):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
+        finish_http_review=_finish_html_review,
         body_selectors=(".html-article-content", "#article-contents", ".prose-article"),
     ),
     browser_asset_policy=BrowserAssetPolicy(
@@ -133,7 +154,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             supplementary_text_tokens=_mdpi_dom.MDPI_SUPPLEMENTARY_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
-            name="mdpi",
             site_rule_overrides=_mdpi_dom.MDPI_SITE_RULE_OVERRIDES,
         ),
     ),

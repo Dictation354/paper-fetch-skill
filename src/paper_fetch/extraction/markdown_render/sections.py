@@ -30,6 +30,9 @@ from ...models.render import render_section
 from ...models.schema import Section
 from ...models.sections import first_abstract_text
 from ...utils import normalize_text
+from ..html.formula_rules import is_display_formula_node as _is_display_formula_node
+from ..html.formula_rules import is_formula_container as _is_formula_container
+from ..html.formula_rules import looks_like_formula_image as _is_formula_image_node
 from ..html.html_tags import HTML_DROP_TAGS
 from ..html.inline import html_inline_tokens, render_html_inline_node
 from ..html.language import html_node_language_hint
@@ -53,15 +56,6 @@ from .figures import (
 )
 from .figures import (
     render_html_figure_markdown,
-)
-from .formulas import (
-    is_html_display_formula_node as _is_display_formula_node,
-)
-from .formulas import (
-    is_html_formula_container as _is_formula_container,
-)
-from .formulas import (
-    is_html_formula_image_node as _is_formula_image_node,
 )
 from .formulas import (
     is_mathjax_tex_node as _is_mathjax_tex_node,

@@ -46,8 +46,8 @@ class BrowserWorkflowDeps:
     warm_browser_context: Callable[..., Any]
     fetch_pdf_with_browser: Callable[..., Any]
     download_assets: Callable[..., Any]
-    _build_shared_browser_file_fetcher: Callable[..., Any]
-    _build_shared_browser_image_fetcher: Callable[..., Any]
+    file_fetcher_factory: Callable[..., Any]
+    image_fetcher_factory: Callable[..., Any]
 
 
 def default_browser_workflow_deps() -> BrowserWorkflowDeps:
@@ -65,8 +65,8 @@ def default_browser_workflow_deps() -> BrowserWorkflowDeps:
         warm_browser_context,
     )
     from .fetchers import (
-        _build_shared_browser_file_fetcher,
-        _build_shared_browser_image_fetcher,
+        _SharedBrowserFileDocumentFetcher,
+        _SharedBrowserImageDocumentFetcher,
     )
 
     return BrowserWorkflowDeps(
@@ -77,8 +77,8 @@ def default_browser_workflow_deps() -> BrowserWorkflowDeps:
         warm_browser_context=warm_browser_context,
         fetch_pdf_with_browser=fetch_pdf_with_browser,
         download_assets=download_assets,
-        _build_shared_browser_file_fetcher=_build_shared_browser_file_fetcher,
-        _build_shared_browser_image_fetcher=_build_shared_browser_image_fetcher,
+        file_fetcher_factory=_SharedBrowserFileDocumentFetcher,
+        image_fetcher_factory=_SharedBrowserImageDocumentFetcher,
     )
 
 

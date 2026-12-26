@@ -58,6 +58,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             for runtime_context in runtime_contexts:
                 with self.subTest(runtime_context=type(runtime_context).__name__):
                     recovery = BrowserAssetRecoveryContext(
+                        transport=object(),
                         runtime=None,
                         provider="science",
                         user_agent="test-agent",
@@ -69,10 +70,10 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                         run_browser_asset_download_attempt(
                             plan,
                             recovery,
-                            image_fetcher_factory=mock.Mock(),
-                            file_fetcher_factory=mock.Mock(),
-                            download_settings={},
-                            deps=browser_workflow_deps(),
+                            deps=browser_workflow_deps(
+                                image_fetcher_factory=mock.Mock(),
+                                file_fetcher_factory=mock.Mock(),
+                            ),
                         )
 
     def test_direct_then_browser_uses_direct_success_without_browser(self) -> None:
@@ -667,6 +668,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             ],
         )
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
+            concurrency=3,
             runtime=SimpleNamespace(
                 backend="scrapling",
                 headless=False,
@@ -686,14 +689,13 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         file_fetcher.close = mock.Mock()
         image_fetcher_factory = mock.Mock(return_value=image_fetcher)
         file_fetcher_factory = mock.Mock(return_value=file_fetcher)
-        figure_page_fetcher_factory = mock.Mock(side_effect=lambda fetcher: fetcher)
         body_result = {
             "assets": [{"kind": "figure", "download_url": "figure.png"}],
             "asset_failures": [{"kind": "figure", "reason": "preview_failed"}],
         }
         supplementary_result = {
             "assets": [{"kind": "supplementary", "download_url": "supplement.pdf"}],
-            "asset_failures": [],
+            "asset_failures": [{"kind": "supplementary", "reason": "no_access"}],
         }
 
         mocked_download_assets = mock.Mock(
@@ -701,34 +703,31 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 body_result if kind is FIGURE_KIND else supplementary_result
             )
         )
-        deps = browser_workflow_deps(download_assets=mocked_download_assets)
+        deps = browser_workflow_deps(
+            download_assets=mocked_download_assets,
+            image_fetcher_factory=image_fetcher_factory,
+            file_fetcher_factory=file_fetcher_factory,
+        )
 
         result = run_browser_asset_download_attempt(
             plan,
             recovery,
-            image_fetcher_factory=image_fetcher_factory,
-            file_fetcher_factory=file_fetcher_factory,
-            download_settings={
-                "transport": object(),
-                "asset_download_concurrency": 3,
-                "figure_page_fetcher_factory": figure_page_fetcher_factory,
-            },
             deps=deps,
         )
 
         self.assertEqual(
             result["assets"], body_result["assets"] + supplementary_result["assets"]
         )
-        self.assertEqual(result["asset_failures"], body_result["asset_failures"])
+        self.assertEqual(
+            result["asset_failures"],
+            body_result["asset_failures"] + supplementary_result["asset_failures"],
+        )
         image_fetcher_factory.assert_called_once()
         file_fetcher_factory.assert_called_once()
-        self.assertEqual(
-            image_fetcher_factory.call_args.kwargs["attempt_body_assets"],
-            plan.body_assets,
-        )
-        self.assertEqual(
-            file_fetcher_factory.call_args.kwargs["attempt_supplementary_assets"],
-            plan.supplementary_assets,
+        self.assertFalse(image_fetcher_factory.call_args.kwargs["headless"])
+        self.assertIs(
+            file_fetcher_factory.call_args.kwargs["browser_options"].runtime_config,
+            recovery.runtime,
         )
         self.assertEqual(mocked_download_assets.call_count, 2)
         calls_by_kind = {
@@ -739,7 +738,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         figure_options = figure_call.kwargs["options"]
         supplementary_options = supplementary_call.kwargs["options"]
         self.assertIs(figure_call.args[0], FIGURE_KIND)
-        self.assertIs(figure_options.document_fetcher, image_fetcher)
+        self.assertIs(figure_options.document_fetcher._fetcher, image_fetcher)
         # Science reserves one of the three slots for the supplementary click.
         self.assertEqual(figure_options.asset_download_concurrency, 2)
         self.assertTrue(callable(figure_options.during_direct_workers))
@@ -790,6 +789,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             supplementary_assets=[],
         )
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="annualreviews",
             user_agent="Chrome fallback",
@@ -804,9 +804,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         run_browser_asset_download_attempt(
             plan,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=None),
-            file_fetcher_factory=mock.Mock(return_value=None),
-            download_settings={"transport": object()},
             deps=browser_workflow_deps(download_assets=download_assets),
         )
 
@@ -840,7 +837,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             ],
         )
         recovery = BrowserAssetRecoveryContext(
-            runtime=SimpleNamespace(backend="scrapling", headless=True),
+            transport=object(),
+            runtime=None,
             provider="science",
             user_agent="test-agent",
             browser_context_seed={"browser_final_url": "https://example.test/final"},
@@ -867,13 +865,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         result = run_browser_asset_download_attempt(
             plan,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=None),
-            file_fetcher_factory=mock.Mock(
-                return_value=SimpleNamespace(
-                    requires_caller_thread=False, close=lambda: None
-                )
-            ),
-            download_settings={},
             deps=browser_workflow_deps(download_assets=download_assets),
         )
 
@@ -910,6 +901,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             ],
         )
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="science",
             user_agent="test-agent",
@@ -934,13 +926,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         result = run_browser_asset_download_attempt(
             plan,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=None),
-            file_fetcher_factory=mock.Mock(
-                return_value=SimpleNamespace(
-                    requires_caller_thread=False, close=lambda: None
-                )
-            ),
-            download_settings={"serial_browser_assets": True},
             deps=browser_workflow_deps(download_assets=download_assets),
         )
 
@@ -978,6 +963,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             ],
         )
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="science",
             user_agent="test-agent",
@@ -1006,14 +992,10 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         result = run_browser_asset_download_attempt(
             plan,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=image_fetcher),
-            file_fetcher_factory=mock.Mock(
-                return_value=SimpleNamespace(
-                    requires_caller_thread=False, close=lambda: None
-                )
+            deps=browser_workflow_deps(
+                image_fetcher_factory=mock.Mock(return_value=image_fetcher),
+                download_assets=download_assets,
             ),
-            download_settings={},
-            deps=browser_workflow_deps(download_assets=download_assets),
         )
 
         self.assertEqual(call_order, [FIGURE_KIND, SUPPLEMENTARY_KIND])
@@ -1095,6 +1077,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
 
         image_fetcher = CallerThreadBrowserFetcher()
         recovery = BrowserAssetRecoveryContext(
+            transport=transport,
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="ieee",
             user_agent="test-agent",
@@ -1110,19 +1093,13 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
                 body_assets=[figure, second_figure, direct_figure],
                 supplementary_assets=[],
                 candidate_builder=lambda *_args, **kwargs: [kwargs["asset"]["url"]],
-                figure_page_discovery=False,
             )
             result = run_browser_asset_download_attempt(
                 plan,
                 recovery,
-                image_fetcher_factory=mock.Mock(return_value=image_fetcher),
-                file_fetcher_factory=mock.Mock(return_value=None),
-                download_settings={
-                    "transport": transport,
-                    "asset_download_concurrency": 4,
-                    "serial_browser_assets": True,
-                },
-                deps=browser_workflow_deps(),
+                deps=browser_workflow_deps(
+                    image_fetcher_factory=mock.Mock(return_value=image_fetcher),
+                ),
             )
 
         self.assertTrue(all(tid != main_thread_id for tid in http_threads))
@@ -1170,6 +1147,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             candidate_builder=direct_first_candidates,
         )
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
             runtime=BrowserRuntimeConfig(
                 provider="annualreviews",
                 doi=plan.article_id,
@@ -1185,11 +1163,12 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         calls: list[dict[str, object]] = []
         main_thread_id = threading.get_ident()
 
-        def figure_page_fetcher(_url):
+        def figure_page_fetcher(_url, **options):
             self.assertEqual(threading.get_ident(), main_thread_id)
-            return (
-                f'<meta property="og:image" content="{discovered_url}">',
-                "https://example.test/figure-page",
+            return SimpleNamespace(
+                html=f'<meta property="og:image" content="{discovered_url}">',
+                final_url="https://example.test/figure-page",
+                browser_context_seed={},
             )
 
         def mocked_download_assets(_kind, *_args, **kwargs):
@@ -1199,15 +1178,10 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         run_browser_asset_download_attempt(
             plan,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=None),
-            file_fetcher_factory=mock.Mock(return_value=None),
-            download_settings={
-                "asset_download_concurrency": 4,
-                "figure_page_fetcher_factory": mock.Mock(
-                    return_value=figure_page_fetcher
-                ),
-            },
-            deps=browser_workflow_deps(download_assets=mocked_download_assets),
+            deps=browser_workflow_deps(
+                download_assets=mocked_download_assets,
+                fetch_html_with_browser=figure_page_fetcher,
+            ),
         )
 
         self.assertEqual(calls[0]["options"].asset_download_concurrency, 4)
@@ -1394,6 +1368,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             ],
         }
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="pnas",
             user_agent="test-agent",
@@ -1457,9 +1432,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             plan,
             previous,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=None),
-            file_fetcher_factory=mock.Mock(return_value=None),
-            download_settings={"transport": object()},
             deps=deps,
         )
 
@@ -1530,6 +1502,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             ],
         }
         recovery = BrowserAssetRecoveryContext(
+            transport=object(),
             runtime=None,
             provider="ams",
             user_agent="test-agent",
@@ -1558,9 +1531,6 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             plan,
             previous,
             recovery,
-            image_fetcher_factory=mock.Mock(return_value=None),
-            file_fetcher_factory=mock.Mock(return_value=None),
-            download_settings={"transport": object()},
             deps=deps,
         )
 
@@ -1632,7 +1602,8 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
                 candidate_builder=lambda *args, **kwargs: [full, preview],
             )
             recovery = BrowserAssetRecoveryContext(
-                runtime=None,
+                transport=transport,
+                runtime=SimpleNamespace(headless=True, backend="scrapling"),
                 provider="wiley",
                 user_agent="test-agent",
                 browser_context_seed={},
@@ -1641,15 +1612,11 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
             result = run_browser_asset_download_attempt(
                 plan,
                 recovery,
-                image_fetcher_factory=lambda image_fetcher=image_fetcher, **kw: (
-                    image_fetcher
+                deps=browser_workflow_deps(
+                    image_fetcher_factory=lambda image_fetcher=image_fetcher, **kw: (
+                        image_fetcher
+                    ),
                 ),
-                file_fetcher_factory=lambda **kw: None,
-                download_settings={
-                    "transport": transport,
-                    "serial_browser_assets": True,
-                },
-                deps=browser_workflow_deps(),
             )
             assert calls.index(full) < calls.index(preview)
             if not preview_ok:
@@ -1850,7 +1817,7 @@ def test_silverchair_later_figure_discovery_precedes_parallel_http(
         client,
         load_runtime_config=mock.Mock(return_value=runtime),
         ensure_runtime_ready=mock.Mock(),
-        _build_shared_browser_image_fetcher=mock.Mock(return_value=None),
+        image_fetcher_factory=mock.Mock(return_value=None),
         fetch_html_with_browser=fetch_page,
         download_assets=record_download,
     )
@@ -1902,9 +1869,9 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
         asset_profile="body",
         body_assets=assets,
         supplementary_assets=[],
-        figure_page_discovery=False,
     )
     recovery = BrowserAssetRecoveryContext(
+        transport=object(),
         runtime=SimpleNamespace(backend="scrapling", headless=True),
         provider="ieee",
         user_agent="test",
@@ -1932,10 +1899,10 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
     result = run_browser_asset_download_attempt(
         plan,
         recovery,
-        image_fetcher_factory=lambda **kwargs: image_fetcher,
-        file_fetcher_factory=lambda **kwargs: None,
-        download_settings={"serial_browser_assets": True},
-        deps=browser_workflow_deps(download_assets=download),
+        deps=browser_workflow_deps(
+            image_fetcher_factory=lambda **kwargs: image_fetcher,
+            download_assets=download,
+        ),
     )
     assert [len(batch) for batch in calls] == [3]
     assert [a["url"] for a in result["assets"]] == [a["url"] for a in assets]
@@ -2046,6 +2013,7 @@ def test_browser_supplement_failure_has_no_direct_fallback(provider, tmp_path):
         ],
     )
     recovery = BrowserAssetRecoveryContext(
+        transport=transport,
         runtime=SimpleNamespace(headless=True),
         provider=provider,
         user_agent="test",
@@ -2055,10 +2023,9 @@ def test_browser_supplement_failure_has_no_direct_fallback(provider, tmp_path):
     result = run_browser_asset_download_attempt(
         plan,
         recovery,
-        image_fetcher_factory=lambda **_: None,
-        file_fetcher_factory=lambda **_: fetcher,
-        download_settings={"transport": transport},
-        deps=browser_workflow_deps(),
+        deps=browser_workflow_deps(
+            file_fetcher_factory=lambda **_: fetcher,
+        ),
     )
     assert not result["assets"]
     assert len(result["asset_failures"]) == 1
@@ -2066,3 +2033,70 @@ def test_browser_supplement_failure_has_no_direct_fallback(provider, tmp_path):
     assert len(fetcher.calls) == 1
     transport.request.assert_not_called()
     assert not list(tmp_path.rglob("*.zip"))
+
+
+@pytest.mark.parametrize("status", [403, 429])
+def test_ieee_same_heading_only_failed_original_enters_preview_and_refresh(
+    tmp_path, status
+):
+    base = "https://ieeexplore.ieee.org/mediastore/ieee/content/media"
+    figures = [
+        {
+            "kind": "figure",
+            "heading": "Figure 1",
+            "url": f"{base}/{i}-small.png",
+            "full_size_url": f"{base}/{i}-large.png",
+        }
+        for i in range(3)
+    ]
+    plan = BrowserAssetDownloadPlan("10.1109/example", tmp_path, "body", figures, [])
+    recovery = BrowserAssetRecoveryContext(
+        transport=object(),
+        runtime=mock.Mock(headless=True),
+        provider="ieee",
+        user_agent="test",
+        browser_context_seed={},
+        active_seed_urls=[],
+    )
+    failure = {**figures[2], "status": status, "asset_timing": {"direct_ms": 4}}
+    download = mock.Mock(
+        side_effect=[
+            {
+                "assets": [{**a, "download_tier": "full"} for a in figures[:2]],
+                "asset_failures": [failure],
+            },
+            {
+                "assets": [
+                    {
+                        **figures[2],
+                        "download_tier": "preview",
+                        "asset_timing": {"direct_ms": 1},
+                    }
+                ],
+                "asset_failures": [],
+            },
+        ]
+    )
+    warm = mock.Mock(return_value=SimpleNamespace(accepted=True, changed=True, seed={}))
+    deps = browser_workflow_deps(
+        download_assets=download,
+        warm_browser_context=warm,
+        image_fetcher_factory=mock.Mock(),
+    )
+    result = run_browser_asset_download_attempt(plan, recovery, deps=deps)
+    assert download.call_args.kwargs["assets"] == figures[2:]
+    assert [a["download_tier"] for a in result["assets"]] == ["full", "full", "preview"]
+    assert result["assets"][2]["asset_timing"]["direct_ms"] == 5
+    assert result["assets"][2]["recovery_attempts"][0]["status"] == status
+    download.side_effect = None
+    download.return_value = {"assets": [figures[2]], "asset_failures": []}
+    download.reset_mock()
+    retry_failed_browser_assets(
+        plan, {"assets": figures[:2], "asset_failures": [failure]}, recovery, deps=deps
+    )
+    if status == 403:
+        warm.assert_called_once()
+        assert download.call_args.kwargs["assets"] == figures[2:]
+    else:
+        warm.assert_not_called()
+        download.assert_not_called()

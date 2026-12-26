@@ -63,7 +63,7 @@ def test_removed_fallback_is_never_requested(tmp_path, provider, serial_browser)
             )
         ),
         ensure_runtime_ready=mock.Mock(),
-        _build_shared_browser_image_fetcher=mock.Mock(return_value=fetch_image),
+        image_fetcher_factory=mock.Mock(return_value=fetch_image),
         fetch_html_with_browser=fetch_page,
     )
     asset = {
@@ -166,7 +166,7 @@ def test_pnas_direct_download_precedes_browser_in_both_state_modes(
             )
         ),
         ensure_runtime_ready=mock.Mock(),
-        _build_shared_browser_image_fetcher=mock.Mock(return_value=fetcher),
+        image_fetcher_factory=mock.Mock(return_value=fetcher),
     )
     with mock.patch(
         "paper_fetch.providers.browser_workflow.asset_download._cached_browser_workflow_assets",

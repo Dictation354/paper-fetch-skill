@@ -183,7 +183,7 @@ def test_aip_browser_client_profile_and_author_fallback() -> None:
         "Ada Lovelace",
         "Grace Hopper",
     ]
-    assert not client.profile.policy.blocked_resource_types
+    assert not client.profile.blocked_resource_types
 
 
 def test_aip_asset_extraction_prefers_largest_official_srcset_rendition() -> None:

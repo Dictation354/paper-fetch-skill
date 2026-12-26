@@ -107,11 +107,10 @@ def test_iop_completes_four_way_http_before_serial_browser_recovery(tmp_path, mo
         body_assets=assets,
         supplementary_assets=[],
         candidate_builder=lambda *_a, asset, **_k: [asset["original_url"]],
-        figure_page_discovery=False,
-        preview_fallback=False,
     )
     with RuntimeContext(env={}, cancel_check=cancelled.is_set) as context:
         recovery = BrowserAssetRecoveryContext(
+            transport=Transport({}),
             runtime=SimpleNamespace(backend="scrapling", headless=True),
             provider="iop",
             user_agent="test",
@@ -124,14 +123,9 @@ def test_iop_completes_four_way_http_before_serial_browser_recovery(tmp_path, mo
             return run_browser_asset_download_attempt(
                 plan,
                 recovery,
-                image_fetcher_factory=lambda **_k: fetch_image,
-                file_fetcher_factory=lambda **_k: None,
-                download_settings={
-                    "transport": Transport({}),
-                    "asset_download_concurrency": 4,
-                    "serial_browser_assets": True,
-                },
-                deps=browser_workflow_deps(),
+                deps=browser_workflow_deps(
+                    image_fetcher_factory=lambda **_k: fetch_image,
+                ),
             )
 
         if mode == "cancel":
@@ -211,13 +205,12 @@ def test_iop_scheduler_respects_budget_and_route_caps(tmp_path, max_files):
         body_assets=assets,
         supplementary_assets=[],
         candidate_builder=lambda *_a, asset, **_k: [asset["url"]],
-        figure_page_discovery=False,
-        preview_fallback=False,
     )
     with RuntimeContext(env={}, asset_budget=budget) as context:
         result = run_browser_asset_download_attempt(
             plan,
             BrowserAssetRecoveryContext(
+                transport=Transport({}),
                 runtime=None,
                 provider="iop",
                 user_agent="test",
@@ -225,12 +218,6 @@ def test_iop_scheduler_respects_budget_and_route_caps(tmp_path, max_files):
                 active_seed_urls=[],
                 runtime_context=context,
             ),
-            image_fetcher_factory=lambda **_k: None,
-            file_fetcher_factory=lambda **_k: None,
-            download_settings={
-                "transport": Transport({}),
-                "asset_download_concurrency": 4,
-            },
             deps=browser_workflow_deps(),
         )
     assert peak == 1

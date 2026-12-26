@@ -15,7 +15,6 @@ from ..config import build_browser_user_agent, build_publisher_user_agent
 from ..extraction.html import decode_html
 from ..extraction.html.availability_policy import AvailabilityPolicy, LandingIdentity
 from ..extraction.html.provider_rules import (
-    IEEE_ACCESS_BLOCK_TEXT_TOKENS,
     IEEE_AVAILABILITY_DROP_KEYWORDS,
     IEEE_EXTRACTION_CLEANUP_SELECTORS,
     IEEE_SITE_RULE_OVERRIDES,
@@ -54,7 +53,7 @@ from ..reason_codes import (
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import TraceEvent, fulltext_event
-from ..utils import normalize_text
+from ..utils import empty_asset_results, normalize_text
 from . import _ieee_browser_html as ieee_browser_html
 from . import _ieee_html as ieee_html
 from . import _ieee_landing as ieee_landing
@@ -131,6 +130,9 @@ _ieee_html_browser_recovery_allowed = ieee_recovery_policy.html_browser_recovery
 
 class IeeeClient(ProviderClient):
     name = "ieee"
+    supplementary_extractor = staticmethod(
+        ieee_supplementary._extract_ieee_supplementary_assets
+    )
 
     def __init__(self, transport: HttpTransport, env: Mapping[str, str]) -> None:
         self.transport = transport
@@ -807,17 +809,17 @@ class IeeeClient(ProviderClient):
     ) -> dict[str, list[dict[str, Any]]]:
         context = self._runtime_context(context, output_dir=output_dir)
         content = raw_payload.content
-        browser_runtime_config = None
         if (
-            output_dir is not None
-            and asset_profile != "none"
-            and normalize_text(content.route_kind).lower() == "html"
+            output_dir is None
+            or asset_profile == "none"
+            or normalize_text(content.route_kind).lower() != "html"
         ):
-            browser_runtime_config = browser_api.load_runtime_config(
-                context.env or self.env,
-                provider=self.name,
-                doi=normalize_doi(doi) or doi,
-            )
+            return empty_asset_results()
+        browser_runtime_config = browser_api.load_runtime_config(
+            context.env or self.env,
+            provider=self.name,
+            doi=normalize_doi(doi) or doi,
+        )
         return ieee_supplementary.download_ieee_related_assets(
             self.transport,
             doi,
@@ -886,13 +888,11 @@ PROVIDER_BUNDLE = ProviderBundle(
         cleanup=ProviderCleanupRules(
             extraction_cleanup_selectors=IEEE_EXTRACTION_CLEANUP_SELECTORS,
             extraction_drop_keywords=IEEE_AVAILABILITY_DROP_KEYWORDS,
-            access_block_text_tokens=IEEE_ACCESS_BLOCK_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
             landing_identity=_landing_identity,
             trust_confirmed_sections=True,
             paywall_gate_selectors=".stats-document-banner-purchaseOrSignIn",
-            name="ieee",
             site_rule_overrides=IEEE_SITE_RULE_OVERRIDES,
             text_marker_signal_set=IEEE_TEXT_MARKER_SIGNAL_SET,
             overrides=IEEE_AVAILABILITY_OVERRIDES,

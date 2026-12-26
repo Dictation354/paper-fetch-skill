@@ -21,7 +21,7 @@ from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import verified_supplement_filename
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["science"]
 
@@ -30,10 +30,8 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 SCIENCE_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_science_html.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-        supplementary_index_wait_seconds=60.0,
-    ),
+    blocked_resource_types=("image", "font", "media"),
+    supplementary_index_wait_seconds=60.0,
 )
 
 
@@ -87,7 +85,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             paywall_gate_pattern=r"view all access options to continue reading this article",
             paywall_paragraph_selector="p, [role='paragraph']",
             paywall_entitlement_signals=("aaas_page_type_denial",),
-            name="science",
             site_rule_overrides=SCIENCE_SITE_RULE_OVERRIDES,
             datalayer_signal_set=SCIENCE_SIGNAL_SET,
             overrides=SCIENCE_AVAILABILITY_OVERRIDES,

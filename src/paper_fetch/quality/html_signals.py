@@ -101,8 +101,6 @@ class DatalayerSignalSet:
 class TextMarkerRule:
     substring: str
     token: str
-    negate: bool = False
-    contains: tuple[str, ...] = ()
     absent: tuple[str, ...] = ()
     access_gate_context: bool = False
 
@@ -434,10 +432,6 @@ def _matches_text_marker_rule(
     lowered: str, rule: TextMarkerRule, access_text: str | None
 ) -> bool:
     matched = _datalayer_rule_value(rule.substring) in lowered
-    if rule.contains:
-        matched = matched and all(
-            _datalayer_rule_value(token) in lowered for token in rule.contains
-        )
     if rule.absent:
         matched = matched and not any(
             _datalayer_rule_value(token) in lowered for token in rule.absent
@@ -448,7 +442,7 @@ def _matches_text_marker_rule(
         matched = matched and rule.substring in ACCESS_GATE_PATTERNS
         if access_text is not None:
             matched = matched and rule.substring in access_text
-    return not matched if rule.negate else matched
+    return matched
 
 
 def _evaluate_text_marker_rules(

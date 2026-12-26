@@ -32,7 +32,7 @@ class TextMarkerSignalSetTests(unittest.TestCase):
     def test_rule_groups_share_one_normalized_page(self) -> None:
         signal_set = TextMarkerSignalSet(
             strong_rules=(TextMarkerRule("article body", "body"),),
-            soft_rules=(TextMarkerRule("abstract only", "not_abstract", negate=True),),
+            soft_rules=(TextMarkerRule("full article", "full_article"),),
             blocking_rules=(TextMarkerRule("purchase", "purchase_wall"),),
         )
 
@@ -50,16 +50,16 @@ class TextMarkerSignalSetTests(unittest.TestCase):
         self.assertEqual(normalize.call_args_list.count(call(html)), 1)
         self.assertEqual(
             signals,
-            (["body"], ["article_tag_present", "not_abstract"], [], ["purchase_wall"]),
+            (["body"], ["article_tag_present", "full_article"], [], ["purchase_wall"]),
         )
 
-    def test_contains_context_must_also_match(self) -> None:
+    def test_absent_phrase_excludes_open_access(self) -> None:
         signal_set = TextMarkerSignalSet(
             blocking_rules=(
                 TextMarkerRule(
                     "access",
                     "institutional_access_wall",
-                    contains=("institutional", "sign in"),
+                    absent=("open access",),
                 ),
             )
         )

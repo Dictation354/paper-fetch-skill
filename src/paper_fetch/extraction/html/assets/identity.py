@@ -140,15 +140,19 @@ def filter_assets_for_profile(
 
 def split_body_and_supplementary_assets(
     assets: Sequence[Mapping[str, Any]],
+    *,
+    asset_profile: str = "all",
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    if asset_profile == "none":
+        return [], []
     body_assets: list[dict[str, Any]] = []
     supplementary_assets: list[dict[str, Any]] = []
-    for item in assets or []:
-        asset = dict(item)
-        if html_asset_is_supplementary(asset):
-            supplementary_assets.append(asset)
+    for item in assets:
+        if html_asset_is_supplementary(item):
+            if asset_profile == "all":
+                supplementary_assets.append(dict(item))
         else:
-            body_assets.append(asset)
+            body_assets.append(dict(item))
     return body_assets, supplementary_assets
 
 

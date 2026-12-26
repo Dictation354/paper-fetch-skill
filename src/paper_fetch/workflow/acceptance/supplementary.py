@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Collection
 from pathlib import Path
+from stat import S_ISREG
 from typing import Literal
 
 from ...models.schema import (
@@ -16,6 +17,7 @@ from .models import (
     AcceptanceOutputKind,
     AssetAcceptanceFacet,
     AssetAcceptanceStatus,
+    BodyAssetCounts,
     ContentAcceptanceFacet,
     ContentAcceptanceStatus,
     FetchAcceptanceFacet,
@@ -37,10 +39,11 @@ def _local_material(asset):
     if not path:
         return False
     try:
-        file = Path(path)
-        size = file.stat().st_size
+        info = Path(path).stat()
         return (
-            file.is_file() and size > 0 and asset.get("downloaded_bytes", size) == size
+            S_ISREG(info.st_mode)
+            and info.st_size > 0
+            and asset.get("downloaded_bytes", info.st_size) == info.st_size
         )
     except OSError:
         return False
@@ -80,11 +83,10 @@ def _evaluate_supplementary_acceptance(
     *,
     expected_doi: str | None,
     requested_outputs: Collection[AcceptanceOutputKind | str] | None,
-    operation: Literal["index", "download"] | None,
+    materials: SupplementaryAcceptance,
 ) -> FetchAcceptanceReport:
     result = envelope.supplementary
     assert result is not None
-    materials = _summarize_supplementary(result, operation)
     local, failed, unarchived = (
         materials.local,
         materials.failed,
@@ -128,6 +130,7 @@ def _evaluate_supplementary_acceptance(
         audited=result.discovery_complete,
         discovery_status=result.discovery_status,
         supplementary=materials,
+        body_assets=BodyAssetCounts(),
         expected=len(result.assets) if result.discovery_complete else None,
         discovered=len(result.assets),
         attempted=min(len(result.assets), local + failed),

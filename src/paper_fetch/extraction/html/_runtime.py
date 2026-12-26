@@ -42,13 +42,13 @@ from ...publisher_identity import extract_doi as extract_doi_from_text
 from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
 from .provider_rules import (
+    cleanup_policy_for_profile as cleanup_policy_for_profile,
+)
+from .provider_rules import (
     front_matter_exact_texts_for_profile,
     front_matter_footer_prefixes,
     front_matter_publication_keywords_for_profile,
     normalize_noise_profile,
-)
-from .provider_rules import (
-    html_cleanup_rules as html_cleanup_rules,
 )
 from .provider_rules import (
     should_drop_html_element as should_drop_html_element,
@@ -242,7 +242,7 @@ def prune_html_tree(
     classify_elements: bool = True,
 ) -> None:
 
-    rules = html_cleanup_rules(noise_profile)
+    rules = cleanup_policy_for_profile(noise_profile)
     for tag in root(HTML_DROP_TAGS):
         tag.decompose()
     for selector in rules.dom_drop_selectors:
@@ -364,7 +364,7 @@ def render_retained_html_markdown(root: Tag, source_url: str) -> str:
 
 def clean_markdown(markdown_text: str, *, noise_profile: str | None = None) -> str:
     markdown_text, protected = protect_markdown_math(markdown_text)
-    cleanup_rules = html_cleanup_rules(noise_profile)
+    cleanup_rules = cleanup_policy_for_profile(noise_profile)
     cleaned_lines: list[str] = []
     for raw_line in markdown_text.splitlines():
         line = raw_line.rstrip()
@@ -414,7 +414,7 @@ def _looks_like_access_block(
     lowered = normalize_text(text).lower()
     if not lowered:
         return False
-    cleanup_rules = rules or html_cleanup_rules()
+    cleanup_rules = rules or cleanup_policy_for_profile()
     if standalone_access_notice(lowered):
         return True
     if any(prefix in lowered for prefix in cleanup_rules.markdown_prefix_texts):
@@ -564,7 +564,7 @@ def _filtered_body_blocks(
     abstract_canonical = _canonical_text(abstract)
     blocks = _split_markdown_blocks(candidate)
     coerced_section_hints = coerce_html_section_hints(section_hints)
-    cleanup_rules = html_cleanup_rules(noise_profile)
+    cleanup_rules = cleanup_policy_for_profile(noise_profile)
     filtered_blocks: list[str] = []
     abstract_blocks: list[str] = []
     body_heading_count = 0

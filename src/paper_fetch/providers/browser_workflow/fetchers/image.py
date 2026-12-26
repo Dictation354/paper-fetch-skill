@@ -815,24 +815,3 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 "height": int(rendered.get("height") or image_info.get("height") or 0),
             },
         }
-
-
-def _build_shared_browser_image_fetcher(
-    *,
-    browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
-    seed_urls_getter: Callable[[], list[str]],
-    headless: bool = True,
-    min_width: int = 80,
-    min_height: int = 80,
-    runtime_context: RuntimeContext | None = None,
-    browser_options: BrowserDocumentFetcherOptions | None = None,
-) -> _SharedBrowserImageDocumentFetcher:
-    return _SharedBrowserImageDocumentFetcher(
-        browser_context_seed_getter=browser_context_seed_getter,
-        seed_urls_getter=seed_urls_getter,
-        headless=headless,
-        min_width=min_width,
-        min_height=min_height,
-        runtime_context=runtime_context,
-        browser_options=browser_options,
-    )

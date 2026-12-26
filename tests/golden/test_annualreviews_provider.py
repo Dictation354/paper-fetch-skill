@@ -409,8 +409,8 @@ def test_supplementary_files_download_and_render_with_partial_failures(
             )
         ),
         ensure_runtime_ready=mock.Mock(),
-        _build_shared_browser_image_fetcher=mock.Mock(return_value=None),
-        _build_shared_browser_file_fetcher=file_builder,
+        image_fetcher_factory=mock.Mock(return_value=None),
+        file_fetcher_factory=file_builder,
     )
     markdown, _ = client.extract_markdown(
         html, source_url, metadata={"doi": SUPPLEMENTARY_DOI}

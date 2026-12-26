@@ -407,9 +407,7 @@ class IeeeProviderAssetExtractionTests(unittest.TestCase):
                     asset_profile="body",
                 )
 
-        self.assertIs(
-            mocked_download.call_args.args[0], _ieee_supplementary.FIGURE_KIND
-        )
+        self.assertIs(mocked_download.call_args.args[0], html_assets.FIGURE_KIND)
         passed_assets = mocked_download.call_args.kwargs["assets"]
         self.assertTrue(
             all(str(item["url"]).startswith("https://") for item in passed_assets)

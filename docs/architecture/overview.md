@@ -56,18 +56,23 @@
 | 浏览器客户端与配置 | `providers.browser_workflow.client`、`providers.browser_workflow.profile` |
 | 浏览器运行时函数、类型、会话种子 | `providers.browser_runtime.api`、`providers.browser_runtime.types`、`providers.browser_runtime.seed` |
 
-通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。静态别名和噪声配置索引由 `providers._definitions` 提供。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
+通过 `extraction.html.provider_rules.provider_html_rules()` 查询 HTML 规则。`providers._definitions` 将规则名称、别名和非通用噪声配置名规范化到同一索引，查询时只加载命中的 provider。`AvailabilityContainerRules` 在初始化时按默认顺序合并站点选择器并去重。选区和清理直接复用这些规则。Python 内部转发入口已删除。CLI 选项、JSON 字段和归档格式保持原有契约。
 
 直接调用下列 Python 接口时，请使用关键字传参。删除字段后，后续位置参数的含义可能改变。
 
 | 原调用或配置 | 迁移方式 |
 | --- | --- |
+| `BrowserWorkflowPolicy`、`ProviderBrowserProfile.policy` | 资源阻断和附件索引等待时间直接配置在 `ProviderBrowserProfile`。图页发现、预览回退和原图预解析使用 `BrowserAssetPolicy`。候选续试由站点的 `BrowserPagePolicy.finish_http_review` 决定。 |
+| `BrowserWorkflowBootstrapResult.warnings`、HTML 获取函数参数 | 引导结果不再传递空警告列表。回退警告由实际执行的路线生成。HTML 获取统一使用 `client.deps.fetch_html_with_browser`。 |
+| 浏览器文件和图片获取器工厂 | 在 `BrowserWorkflowDeps` 中通过 `file_fetcher_factory` 和 `image_fetcher_factory` 注入。默认值直接使用 `fetchers` 中对应的 `_SharedBrowserFileDocumentFetcher` 和 `_SharedBrowserImageDocumentFetcher` 类。 |
+| landing HTML 的 `decoder`、`metadata_parser` 参数 | 直接传入响应或 transport，统一调用 `decode_html` 和 `parse_html_metadata`。 |
+| 渲染层的公式识别函数 | 直接从 `extraction.html.formula_rules` 导入 `formula_image_url_from_node`、`is_formula_container`、`is_display_formula_node` 和 `looks_like_formula_image`。 |
 | `PublisherProfile`、`ProviderBrowserProfile.scoped_asset_extractor` | 从 `providers._registry.browser_page_policy(name)` 读取页面准备、正文和资产提取回调。各站在自己的 `ProviderBundle` 中显式注册。 |
 | `SessionCacheKey`、`get_cached` | 向 `cached_call` 传入完整元组键。只读查询用 `context.get_session_cache(key)`。需要区分未命中和已缓存的 `None` 时传入独立的 `default` 哨兵。 |
 | `ordered_provider_candidates` | 使用 `ordered_provider_candidate_evidence`，读取每个候选的 `provider`、`signal` 和 `strength`。 |
 | `PdfFallbackStrategy.fetch` | 调用 `fetch_pdf_over_http(transport, urls, request=PdfRequestContext.for_http(...), allow_pdf_only=True, ...)`。仅浏览器导航使用 `seed_urls`。 |
 | `ProviderDefinition.implementation` | 删除实现路径配置，在与 `catalog.name` 同名的 provider 模块导出 `PROVIDER_BUNDLE`。 |
-| `BrowserAssetRecoveryContext.browser_cookies`、`_run_browser_asset_download_attempt` | 将 Cookie 放入 `browser_context_seed["browser_cookies"]`，用 `run_browser_asset_download_attempt(plan, recovery, ...)` 执行当前计划。 |
+| `BrowserAssetRecoveryContext.browser_cookies`、`_run_browser_asset_download_attempt` | 将 Cookie 放入 `browser_context_seed["browser_cookies"]`。`BrowserAssetRecoveryContext` 持有 transport、并发上限与会话信息。调用 `run_browser_asset_download_attempt(plan, recovery, deps=deps)` 执行当前计划。 |
 | `atypon_body_ready_selectors`、`evaluate_main_world`、`context_get(page=...)` | 用 `browser_page_policy(provider).body_selectors`、`page.evaluate()` 和 `context_get(context, url, ...)`。 |
 | `build_rate_limit_retry_policy`、`build_transient_retry_policy` | 通过 HTTP 请求策略配置重试。内部 `RetryState` 直接保存剩余次数和退避基数，`decide_network_error()` 删除 `emit_logs`。 |
 | `xml_article_from_payload` | 传入原始 metadata、`RawFulltextPayload`、来源和警告文案。Elsevier 单独组装，公式、图片、附件函数接收已建好的索引。 |
@@ -83,6 +88,8 @@
 | 基类默认状态探测、`ProviderSpec.env_requirements` | 自定义客户端实现 `probe_status()`，在其中检查本站依赖。浏览器客户端沿用 HTML、PDF、局部正文回退顺序，移除 `allow_pdf_fallback_after_html_failure()`。 |
 | `probe_runtime_status(deep=True)` | 静态诊断直接调用 `probe_runtime_status()`。验证实际启动时，配置临时 profile，用 `create_runtime_manager(config)` 创建管理器，在同一线程调用 `new_context()` 并在 `finally` 中调用 `close()`。 |
 | `run_browser_provider_preflight(on_result=..., cancel_as_result=...)` | 逐站调用 `preflight_browser_provider(provider, env=env, cancel_check=...)`，由调用方报告进度、处理 `RequestCancelledError`，并在结果为 `cancelled` 时停止。 |
+
+静态诊断通过 `resolve_runtime_env()` 解析一次配置。客户端和本地探测共用解析结果，配置报告只公开各项的来源、存在状态和默认值使用情况。相同路径只加载一次，按最高优先级归属。
 
 资产重试分类使用内置网络错误规则，`merge_assets_by_identity()` 使用来源锚点或默认身份键。HTTP 测试从 `http.cache`、`http.transport` 访问实现，缓存限制仍通过 `HttpTransport` 构造参数设置。PDF 依赖统一以 `pymupdf` 导入。
 
@@ -115,9 +122,9 @@
 
 #### 统一抓取验收模型
 
-`paper_fetch.workflow.acceptance` 提供 CLI 与 manifest 共用的抓取验收语义。`evaluate_fetch_acceptance()` 是纯函数，只消费 `FetchEnvelope` / 结构化失败 code、请求的 `asset_profile`、请求输出集合和可选的 `AssetAcceptanceSummary`，不联网、不访问或写入文件，也不重新运行 provider 质量判断。文件存在性、hash、MIME 等 I/O 事实由外层 adapter 收集后再以结构化事实传入。验收层不解析 warning 文案。
+`paper_fetch.workflow.acceptance.evaluate_fetch_acceptance()` 在入口收集本地文件事实。调用方提供的 `AssetAcceptanceSummary` 优先。否则复用与请求档位匹配的质量审计。已有结果缺少匹配审计时，本次调用只补建一次，报告仍保留 `audited=false`。正文文件计数来自质量诊断，同一资产的失败记录合并到对应诊断。随文附件逐件核对普通文件、非零大小及已记录的下载字节数。
 
-验收包将模型和旧记录解析放在 `models`，各分面分别由 `identity`、`content`、`assets`、`provenance` 和 `supplementary` 计算，`evaluate` 汇总结果。归档预判与最终交付使用相同的请求参数，最终 manifest 另含资产审计、实际输出和失败事实。
+`models` 定义数据模型和旧记录读法。各分面使用结构化事实判定，`evaluate` 汇总结果。验收期间不联网、不写文件，也不按警告文案分类。provider 记录实际执行的附件操作。CLI 归档预判和 manifest 终验均按 `ManifestRequest.supplementary_operation` 验收请求的索引或下载目标。预判、终验和后续复用分别执行所需的文件核验。
 
 `FetchAcceptanceReport` 固定包含七个分面：
 
@@ -143,13 +150,13 @@
 
 因此 transport/adapter 的 `status`、正文事实 `has_fulltext` 和任务级 `overall` 是三个不同维度，任何调用方都不得互相替代解释。metadata-only 可以同时是 `record_status=completed`、`fetch.status=ok`、`has_fulltext=false`、`overall=limited`。
 
-验收 schema 当前为 v3（每份报告序列化 `schema_version=3`）。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。`asset.body_assets` 保存正文资产计数。`delivery.acceptance_payloads.compact_acceptance_payload()` 将报告投影为 CLI 回执 v2。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。v3 reader 忽略未知 additive field，缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
+验收 schema 当前为 v3（每份报告序列化 `schema_version=3`）。严格约束 `require_local_body_assets` / `require_full_size_body_assets`（后者隐含前者）的分母只包含需要独立归档文件的正文逻辑资产；已经以内联语义完成且没有 binary payload/remote/failure 的 table、formula 或 figure 不会被误算为缺少本地文件。两项约束默认关闭且只适用于 `body|all`；未满足时 asset/overall 降为 `degraded`，已经取得的全文仍保持 `fetch.status=ok`。严格验收使用 `asset.body_assets` 的 `all_local` 和 `all_full_size`。显式零计数表示没有正文文件义务。旧摘要缺少该字段时，读取时沿用聚合计数，序列化后保留这一结果。`delivery.acceptance_payloads.compact_acceptance_payload()` 将报告投影为 CLI 回执 v2。`asset_summary` 保留请求范围、核心计数与资产问题码。未请求资产时仅输出 `requested=false` 与 `profile`。v3 reader 忽略未知 additive field，缺少版本或不支持的版本必须拒绝，不能猜测迁移。`FetchAcceptanceReport.model_json_schema()` / `fetch_acceptance_json_schema()` 是 JSON Schema 唯一生成入口。
 
 `FetchEnvelope.trace` 是一次 fetch 的唯一完整 trace owner。provider/waterfall 先在局部列表累积事件，workflow 最终只写入 envelope 一次；`Quality` 仅保存质量事实，独立 ArticleModel 保留完整结构化 trace。acceptance、manifest 与 CLI 都只投影 envelope 顶层 trace，两个不同 attempt 的同 code 会保留为两条真实事件。
 
 #### 版本化 manifest record
 
-`paper_fetch.manifest` 是单篇 CLI、CLI batch 共用的 manifest record owner。adapter 只向 `build_manifest_record()` 提交原 query、JSON-safe 请求参数、`FetchEnvelope` 或结构化 error、输出文件声明和 run/index/attempt；schema 字段、验收报告、trace 与文件快照均由 builder 统一派生。builder 保持纯逻辑，不写输出文件。
+`paper_fetch.manifest` 是单篇 CLI、CLI batch 共用的 manifest record owner。adapter 只向 `build_manifest_record()` 提交原 query、JSON-safe 请求参数、`FetchEnvelope` 或结构化 error、输出文件声明和 run/index/attempt；schema 字段、验收报告、trace 与文件快照均由 builder 统一派生。builder 读取文件事实，不写输出文件。
 
 manifest record schema 当前为 v3（`schema_version=3`）。每条记录以 `record_status` 表示 `completed/failed/aborted`，以 `error.status` 表示失败分类，以 `output_artifacts` 记录最终文件；请求语义从 `record.request` 读取，身份、DOI、来源、acquisition、原因码、语义损失与资产计数统一从 `record.acceptance` 读取，顶层不再重复镜像（CLI stdout 的 `paper-fetch/receipt` 紧凑回执顶层仍保留 `doi`、`identity`、`query`、`acceptance`、`body_path`、`section_index_path` 等便捷投影）。
 
@@ -189,7 +196,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 | 阶段 token | Canonical module / owner | 规则范围 |
 | --- | --- | --- |
 | `metadata` | `paper_fetch.extraction.html._metadata`、provider metadata adapters、`paper_fetch.metadata.crossref` | 标题、作者、摘要、provider-owned 信号和 redirect stub lookup metadata。 |
-| `provider-html-or-xml-extraction` | `paper_fetch.extraction.html.renderer`、provider HTML/XML adapters | publisher HTML/XML 到中间结构；adapter 传入 container、profile 与 postprocess，复用共享渲染。 |
+| `provider-html-or-xml-extraction` | `paper_fetch.extraction.html.renderer`、provider HTML/XML adapters | 站点适配器传入原始 HTML 或已选区的片段及对应配置，XML 由各站点适配器解析。 |
 | `html-cleanup` | `paper_fetch.extraction.html.cleanup_policy.CleanupPolicy`、`_runtime`、`inline`、provider cleanup policy | 站点 chrome、UI 噪声、caption fallback 和正文清洗。 |
 | `availability-quality` | `paper_fetch.extraction.html.availability_policy.AvailabilityPolicy`、`paper_fetch.quality.html_availability`、`html_signals` | fulltext / abstract-only 判定、availability container cleanup、正文充分性度量。 |
 | `section-classification` | `paper_fetch.extraction.section_hints`、`paper_fetch.extraction.html.semantics` | section kind、frontmatter、back matter、availability 与 section hints。 |
@@ -209,7 +216,7 @@ CLI 的 `--batch-results` 只写一次最终 JSONL：每个输入恰好一条 sc
 
 - `resolve/query.py` 不 import `providers.*`；HTML parsing / markdown extraction 不通过 provider 模块向上泄漏。
 - 共享章节遍历将子节点渲染回调传给 figure 渲染器。XML 遍历位于 `extraction.xml_nodes`，行内 token 和纯文本渲染位于 `markdown.inline_tokens`。共享渲染器不得反向导入 Provider 实现。
-- 通用 HTML-to-Markdown 由 `paper_fetch.extraction.html.renderer` 编排，接收 HTML fragment、noise profile、renderer/postprocess hook 和资源策略。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `extraction.markdown_render.sections` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
+- `paper_fetch.extraction.html.renderer` 通过 `extract_article_markdown` 处理原始 HTML。传入 `cleaned_html=True` 时直接渲染已选区的 DOM。两条路径共用对象链接解析和 Markdown 规范化。已识别的 Nature 研究页、Nature 新闻主栏与 SpringerLink 研究页由 `providers._springer_sections` 在来源 DOM 中确定范围和角色，复用 `extraction.markdown_render.sections` 的块遍历生成 `Section`。`ProviderContent.body_sections` 将结果交给 builder。空序列表示已检查且无非摘要章节，`None` 表示使用 Markdown 推断章节。Nature 新闻页的正式勘误随文末交付，SpringerLink 预览的附录和声明可随摘要交付。全文充分性只评估选定的主文。
 - 已确认的文章 DOM 通过 provider 的结构化入口按源序生成章节。浏览器路线沿用 `ProviderContent.body_sections` 或同一 extraction payload 的 `body_sections`。JATS 直接从 front、body、back 生成同一模型。摘要块用 `order` 表达在全篇中的位置，`language` 传递到序列化模型。相同的 `source_selector` 可出现在嵌套子节前后的父节续段。正文证据单独传入充分性检查。分组书目的可选 `Reference.group_intro` 只随该组首条引用编解码，在书目中独立成段。各路线验证范围见[来源迁移记录](../evidence/provider-source-migration.md)。
 - provider-neutral 的 access signals、section semantics、language filtering 固定在 `extraction.html.signals` / `semantics` / `language`；landing fetch helper 是 provider-neutral。
 - table 展开、formula 默认 token/selector、inline TeX 渲染、citation cleanup / numeric payload 等通用能力位于各自 canonical owner；publisher-specific class/selector/pattern 必须通过 `ProviderHtmlRules` 与调用方 `noise_profile` 注入，不进入通用默认规则。
@@ -325,7 +332,7 @@ metadata fallback 的 `quality.has_fulltext=false`，结构化 trace 包含
 
 ### `FetchStrategy`
 
-表达「怎么抓」。最重要的字段是 `allow_metadata_only_fallback`、`preferred_providers`、`asset_profile`。它不决定返回哪些 payload（那是 `modes` 的职责）。
+`allow_metadata_only_fallback` 控制元数据回退，`preferred_providers` 限定来源，`asset_profile` 控制资产范围。Python 全文请求省略档位时读取 provider 的 `asset_default`。渲染依次采用显式渲染档位、显式抓取档位和文章 `source` 对应的默认档位。底层下载路由保留各自的 `asset_scope`。返回内容由 `modes` 决定。
 
 ### `FetchEnvelope`
 

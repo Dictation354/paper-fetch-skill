@@ -1858,8 +1858,7 @@ def test_aip_normal_load_does_not_register_routes(monkeypatch, tmp_path):
         wait_seconds=0,
         readiness=BrowserHtmlReadiness(wait_for_article_body=False),
         options=browser_types.BrowserHtmlFetchOptions(
-            blocked_resource_types=AIP_BROWSER_PROFILE.policy.blocked_resource_types
-            or None,
+            blocked_resource_types=AIP_BROWSER_PROFILE.blocked_resource_types or None,
         ),
     )
     assert context.page.route_handler is None

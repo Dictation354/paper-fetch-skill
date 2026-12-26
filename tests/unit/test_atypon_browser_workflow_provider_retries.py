@@ -84,7 +84,7 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 load_runtime_config=mock.Mock(return_value=runtime),
                 ensure_runtime_ready=mock.Mock(),
                 warm_browser_context=mocked_warm,
-                _build_shared_browser_image_fetcher=mocked_builder,
+                image_fetcher_factory=mocked_builder,
             )
             result = client.download_related_assets(
                 PNAS_SAMPLE.doi,
@@ -190,13 +190,10 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     ensure_runtime_ready=mock.Mock(),
                     warm_browser_context=mocked_warm,
                     download_assets=mocked_download_assets,
-                    _build_shared_browser_file_fetcher=mock.Mock(
+                    file_fetcher_factory=mock.Mock(
                         return_value=mock.Mock(requires_caller_thread=True)
                     ),
                 ),
-            )
-            client._browser_asset_file_fetcher = mock.Mock(
-                return_value=mock.Mock(requires_caller_thread=True)
             )
             raw_payload = _typed_raw_payload(
                 provider="science",
@@ -342,13 +339,10 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                     ensure_runtime_ready=mock.Mock(),
                     warm_browser_context=mocked_warm,
                     download_assets=mocked_download_assets,
-                    _build_shared_browser_file_fetcher=mock.Mock(
+                    file_fetcher_factory=mock.Mock(
                         return_value=mock.Mock(requires_caller_thread=True)
                     ),
                 ),
-            )
-            client._browser_asset_file_fetcher = mock.Mock(
-                return_value=mock.Mock(requires_caller_thread=True)
             )
             raw_payload = _typed_raw_payload(
                 provider="science",
@@ -449,8 +443,9 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 browser_context_seed=seed,
             )
             mocked_builder = self.enterContext(
-                mock.patch(
-                    "paper_fetch.providers._wiley_page_assets.WileyPageAssetFetcher",
+                mock.patch.object(
+                    client,
+                    "_browser_asset_image_fetcher",
                     return_value=shared_fetcher,
                 )
             )
@@ -540,8 +535,9 @@ class AtyponBrowserWorkflowProviderRetryTests(AtyponBrowserWorkflowProviderTestC
                 browser_context_seed=seed,
             )
             mocked_builder = self.enterContext(
-                mock.patch(
-                    "paper_fetch.providers._wiley_page_assets.WileyPageAssetFetcher",
+                mock.patch.object(
+                    client,
+                    "_browser_asset_image_fetcher",
                     return_value=shared_fetcher,
                 )
             )

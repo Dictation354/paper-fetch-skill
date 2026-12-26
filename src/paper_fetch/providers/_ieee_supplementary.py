@@ -15,10 +15,6 @@ from bs4 import BeautifulSoup, Tag
 from ..config import resolve_asset_download_concurrency
 from ..extraction.html import decode_html
 from ..extraction.html.assets import (
-    FIGURE_KIND,
-    SUPPLEMENTARY_KIND,
-    AssetDownloadOptions,
-    download_assets,
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.assets.supplementary import (
@@ -33,7 +29,7 @@ from ..models.schema import AssetProfile
 from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
-from ..utils import empty_asset_results, normalize_text, strip_html_tags
+from ..utils import normalize_text, strip_html_tags
 from ._errors import RawFulltextPayload
 from ._ieee_asset_memo import (
     cache_ieee_multimedia_assets,
@@ -347,25 +343,20 @@ def download_ieee_related_assets(
     doi: str,
     metadata: Mapping[str, Any],
     raw_payload: RawFulltextPayload,
-    output_dir: Path | None,
+    output_dir: Path,
     *,
     user_agent: str,
     env: Mapping[str, str],
-    asset_profile: AssetProfile = "all",
-    browser_runtime_config: BrowserRuntimeConfig | None = None,
-    runtime_context: RuntimeContext | None = None,
+    asset_profile: AssetProfile,
+    browser_runtime_config: BrowserRuntimeConfig,
+    runtime_context: RuntimeContext,
 ) -> dict[str, list[dict[str, Any]]]:
-    if output_dir is None or asset_profile == "none":
-        return empty_asset_results()
     content = raw_payload.content
-    if normalize_text(content.route_kind).lower() != "html":
-        return empty_asset_results()
-    extracted_assets = [dict(item) for item in content.extracted_assets]
     body_assets, supplementary_assets = split_body_and_supplementary_assets(
-        extracted_assets
+        content.extracted_assets, asset_profile=asset_profile
     )
     body_assets = [
-        dict(item)
+        item
         for item in body_assets
         if normalize_text(str(item.get("kind") or "")).lower()
         in {"figure", "table", "formula"}
@@ -394,73 +385,22 @@ def download_ieee_related_assets(
     )
     seed_urls = [canonical_landing_url] if canonical_landing_url else []
     concurrency = resolve_asset_download_concurrency(env)
-    if browser_runtime_config is not None:
-        from ._ieee_asset_recovery import download_ieee_assets_with_browser
+    from ._ieee_asset_recovery import download_ieee_assets_with_browser
 
-        return download_ieee_assets_with_browser(
-            transport=transport,
-            article_id=article_id,
-            output_dir=output_dir,
-            asset_profile=asset_profile,
-            body_assets=body_assets,
-            supplementary_assets=supplementary_assets,
-            merged_metadata=dict(merged_metadata or {}),
-            article_number=article_number,
-            canonical_landing_url=canonical_landing_url,
-            seed_urls=seed_urls,
-            concurrency=concurrency,
-            user_agent=user_agent,
-            content=content,
-            browser_runtime_config=browser_runtime_config,
-            runtime_context=runtime_context,
-        )
-    if not body_assets and not supplementary_assets:
-        return empty_asset_results()
-    body_result = (
-        download_assets(
-            FIGURE_KIND,
-            transport,
-            article_id=article_id,
-            assets=body_assets,
-            output_dir=output_dir,
-            user_agent=user_agent,
-            asset_profile=asset_profile,
-            options=AssetDownloadOptions(
-                headers={"User-Agent": user_agent, "Referer": canonical_landing_url},
-                asset_download_concurrency=concurrency,
-                provider_name="ieee",
-                runtime_context=runtime_context,
-            ),
-        )
-        if body_assets
-        else empty_asset_results()
+    return download_ieee_assets_with_browser(
+        transport=transport,
+        article_id=article_id,
+        output_dir=output_dir,
+        asset_profile=asset_profile,
+        body_assets=body_assets,
+        supplementary_assets=supplementary_assets,
+        merged_metadata=dict(merged_metadata or {}),
+        article_number=article_number,
+        canonical_landing_url=canonical_landing_url,
+        seed_urls=seed_urls,
+        concurrency=concurrency,
+        user_agent=user_agent,
+        content=content,
+        browser_runtime_config=browser_runtime_config,
+        runtime_context=runtime_context,
     )
-    supplementary_result = (
-        download_assets(
-            SUPPLEMENTARY_KIND,
-            transport,
-            article_id=article_id,
-            assets=supplementary_assets,
-            output_dir=output_dir,
-            user_agent=user_agent,
-            asset_profile=asset_profile,
-            options=AssetDownloadOptions(
-                headers={"User-Agent": user_agent, "Referer": canonical_landing_url},
-                asset_download_concurrency=min(concurrency, 2),
-                provider_name="ieee",
-                runtime_context=runtime_context,
-            ),
-        )
-        if supplementary_assets and asset_profile == "all"
-        else empty_asset_results()
-    )
-    return {
-        "assets": [
-            *list(body_result.get("assets") or []),
-            *list(supplementary_result.get("assets") or []),
-        ],
-        "asset_failures": [
-            *list(body_result.get("asset_failures") or []),
-            *list(supplementary_result.get("asset_failures") or []),
-        ],
-    }

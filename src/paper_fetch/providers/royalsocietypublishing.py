@@ -8,10 +8,8 @@ from typing import Any
 from urllib.parse import quote, urlsplit
 
 from ..extraction.html.assets import filter_assets_for_profile
-from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ProviderAssetRules,
-    ProviderCleanupRules,
     ProviderHtmlRules,
 )
 from ..models.schema import AssetProfile
@@ -29,7 +27,7 @@ from ._pdf_candidates import build_direct_pdf_candidates
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import RawFulltextPayload
 from .browser_workflow.client import BrowserWorkflowClient
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["royalsocietypublishing"]
 
@@ -38,10 +36,7 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 ROYAL_SOCIETY_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=royal_html.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-        direct_figure_page_fallback=True,
-    ),
+    blocked_resource_types=("image", "font", "media"),
 )
 
 
@@ -213,21 +208,14 @@ PROVIDER_BUNDLE = ProviderBundle(
     ),
     browser_asset_policy=BrowserAssetPolicy(
         click_supplements="serial",
-        figure_page_ready_selector="img.content-image[src], img.content-image[data-src]",
-        figure_page_requires_caller_thread=True,
+        preload_figure_selector="img.content-image[src], img.content-image[data-src]",
     ),
     client_factory=RoyalsocietypublishingClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        cleanup=ProviderCleanupRules(
-            extraction_cleanup_selectors=royal_html.ROYAL_SOCIETY_EXTRACTION_CLEANUP_SELECTORS,
-        ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=royal_html.ROYAL_SOCIETY_SUPPLEMENTARY_TEXT_TOKENS,
-        ),
-        availability=AvailabilityPolicy(
-            name="royalsocietypublishing",
         ),
     ),
 )

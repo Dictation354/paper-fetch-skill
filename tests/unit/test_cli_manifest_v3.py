@@ -1687,3 +1687,39 @@ def test_archive_owner_requires_current_manifest_and_matching_bytes(
     monkeypatch.setattr(index, "candidates", lambda **kw: stale)
     path.unlink()
     assert not owns_primary_file(tmp_path, primary, doi, _fixed_deps(), index)
+
+
+@pytest.mark.parametrize("mode,operation", [("none", "index"), ("all", "download")])
+def test_archive_and_manifest_use_requested_supplementary_operation(
+    tmp_path, monkeypatch, mode, operation
+):
+    from paper_fetch.delivery import output
+    from tests.support.supplementary import envelope as materials
+
+    options = _options(artifact_mode=mode, asset_profile="all")
+    envelope = _envelope()
+    envelope.supplementary = materials(
+        [{"url": "https://example.test/file.csv"}]
+    ).supplementary
+    envelope.supplementary.operation = "download" if operation == "index" else "index"
+    grade = mock.Mock(wraps=output.paper_grade)
+    monkeypatch.setattr(output, "paper_grade", grade)
+    with runtime_module.RuntimeContext(env={}) as context:
+        result = output.deliver_output(
+            options,
+            envelope,
+            query=envelope.doi,
+            output_dir=tmp_path,
+            context=context,
+            delivery_dir=tmp_path / "delivery",
+            deps=_fixed_deps(),
+            archive_index=None,
+            emit=lambda _: None,
+        )
+    record = _build_record(tmp_path, options=options, result=result)
+    preflight = grade.call_args.args[0]
+    assert preflight.asset.supplementary.operation == operation
+    assert preflight == record.acceptance
+    assert record.acceptance.asset.supplementary.satisfies(allow_empty=True) == (
+        operation == "index"
+    )

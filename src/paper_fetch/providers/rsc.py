@@ -236,7 +236,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
-            name="rsc",
             site_rule_overrides={"candidate_selectors": [_rsc_html.FULLTEXT_SELECTOR]},
             paywall_abstract_selector=_rsc_html.ABSTRACT_SELECTOR,
             paywall_gate_selectors=".widget-ArticlePaywall, .article-access-options",

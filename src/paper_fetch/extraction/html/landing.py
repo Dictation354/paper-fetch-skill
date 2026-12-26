@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import urllib.parse
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -13,9 +13,6 @@ from ._metadata import parse_html_metadata
 from ._runtime import decode_html
 
 REDIRECT_STATUS_CODES = frozenset({301, 302, 303, 307, 308})
-
-HtmlDecoder = Callable[[bytes], str]
-HtmlMetadataParser = Callable[[str, str], HtmlMetadata]
 
 
 @dataclass(frozen=True)
@@ -62,12 +59,10 @@ def build_landing_html_result(
     response: Mapping[str, Any],
     *,
     current_url: str,
-    decoder: HtmlDecoder,
-    metadata_parser: HtmlMetadataParser,
 ) -> LandingHtmlFetchResult:
     final_url = landing_response_url(response, current_url)
-    html_text = decoder(response["body"])
-    metadata = metadata_parser(html_text, final_url)
+    html_text = decode_html(response["body"])
+    metadata = parse_html_metadata(html_text, final_url)
     return LandingHtmlFetchResult(
         response=response,
         final_url=final_url,
@@ -134,8 +129,6 @@ def fetch_landing_html(
     max_redirects: int = 0,
     raise_on_redirect_limit: bool = False,
     request_policy: HttpRequestPolicy | None = None,
-    decoder: HtmlDecoder = decode_html,
-    metadata_parser: HtmlMetadataParser = parse_html_metadata,
 ) -> LandingHtmlFetchResult:
     """Fetch a landing HTML page and parse provider-neutral metadata."""
 
@@ -152,6 +145,4 @@ def fetch_landing_html(
     return build_landing_html_result(
         response,
         current_url=current_url,
-        decoder=decoder,
-        metadata_parser=metadata_parser,
     )

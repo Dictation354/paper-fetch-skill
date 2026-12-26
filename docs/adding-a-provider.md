@@ -37,8 +37,10 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
 
+- `ProviderBrowserProfile` 中的 `blocked_resource_types` 和 `supplementary_index_wait_seconds` 分别指定资源阻断类型和附件索引等待时间。
 - `BrowserPagePolicy.body_selectors` 声明正文容器。可选的 `body_probe` 在同一轮 DOM 求值中运行。页面准备回调接收 `page`、`timeout_ms` 与可选的 `cancel_check`。HTTP 状态复核与正文验收后的处理分别使用 `review_http_status` 和 `finish_http_review`。
 - `BrowserAssetPolicy` 声明图片加载、预览标记和附件调度。附件回调按阶段匹配。IEEE 的 `control_matches` 只校验现有控件，AIP 的 `request_matches` 只校验点击后的请求。Science 和 PNAS 用 `download_filename` 同时验证 DOI 与文件名。浏览器操作留在页面所属线程。
+- 只需 HTML 和来源 URL 的附件提取器使用 `AssetExtractor` 签名，作为静态方法挂在 client 的 `supplementary_extractor` 上。需要额外页面、XML 身份或特定 DOM 输入的来源保留独立发现步骤。Elsevier 附件索引优先读取 `coredata`，也接受根直属 DOI。参考文献 DOI 不参与验证。缺少身份时沿用落地页回退，明确冲突时立即停止。
 - 需要整页提取下载清单时，客户端提供 `page_asset_extractor`。显式传入的清单优先，包括空清单。文章组装的 `asset_rescan` 默认是 `never`。`sections` 仅在有来源章节结构时允许重扫，`html` 也覆盖缺少章节的 HTML。
 - 直接 HTTP 获取 PDF 时用 `PdfRequestContext.for_http` 传递身份和运行时预算。浏览器路线的 `browser_pdf_mode` 默认是 `auto`。`browser` 跳过预热和引导页，`seeded_browser` 在没有 Cookie 时保留引导页。两种模式均禁用 HTTP 回退。站点特有的候选解析、导航、下载和失败字段由客户端或 bundle 回调实现。
 

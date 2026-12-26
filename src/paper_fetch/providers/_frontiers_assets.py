@@ -7,7 +7,7 @@ import re
 import urllib.parse
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
 
 from ..config import resolve_asset_download_concurrency
@@ -16,7 +16,7 @@ from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
-    filter_assets_for_profile,
+    html_asset_is_supplementary,
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.landing import fetch_landing_html
@@ -36,7 +36,12 @@ from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
-from ..utils import empty_asset_results, extend_unique, normalize_text
+from ..utils import (
+    combine_asset_results,
+    empty_asset_results,
+    extend_unique,
+    normalize_text,
+)
 from ._frontiers_routes import (
     FRONTIERS_HOST,
     _article_id_from_doi,
@@ -368,23 +373,16 @@ def download_related_assets(
     route = normalize_text(content.route_kind).lower()
     if route == PDF_FALLBACK:
         return empty_asset_results()
-    extracted_assets = filter_assets_for_profile(
-        list(content.extracted_assets),
-        asset_profile=asset_profile,
-    )
-    if not extracted_assets:
-        return empty_asset_results()
 
-    body_assets, supplementary_assets = split_body_and_supplementary_assets(
-        extracted_assets
-    )
-    body_image_assets = [
-        dict(item)
-        for item in body_assets
-        if normalize_text(str(item.get("kind") or item.get("asset_type") or "")).lower()
-        in {"figure", "formula", "table"}
-    ]
-    if discover_originals and body_image_assets:
+    def body_image(item: Mapping[str, Any]) -> bool:
+        return normalize_text(
+            str(item.get("kind") or item.get("asset_type") or "")
+        ).lower() in {"figure", "formula", "table"}
+
+    if discover_originals and any(
+        body_image(item) and not html_asset_is_supplementary(item)
+        for item in content.extracted_assets
+    ):
         landing_metadata = content.merged_metadata or {}
         landing_url = normalize_text(
             str(
@@ -413,21 +411,12 @@ def download_related_assets(
                 ),
             )
             raw_payload.content = content
-            extracted_assets = filter_assets_for_profile(
-                promoted_assets,
-                asset_profile=asset_profile,
-            )
-            body_assets, supplementary_assets = split_body_and_supplementary_assets(
-                extracted_assets
-            )
-            body_image_assets = [
-                dict(item)
-                for item in body_assets
-                if normalize_text(
-                    str(item.get("kind") or item.get("asset_type") or "")
-                ).lower()
-                in {"figure", "formula", "table"}
-            ]
+    body_assets, supplementary_assets = split_body_and_supplementary_assets(
+        content.extracted_assets, asset_profile=asset_profile
+    )
+    if not body_assets and not supplementary_assets:
+        return empty_asset_results()
+    body_image_assets = [item for item in body_assets if body_image(item)]
     merged_metadata = content.merged_metadata
     article_id = (
         normalize_doi(str((merged_metadata or {}).get("doi") or doi or ""))
@@ -436,28 +425,26 @@ def download_related_assets(
         or content.source_url
     )
     concurrency = resolve_asset_download_concurrency(context.env)
-    results: list[Mapping[str, Any]] = []
+    body_result = empty_asset_results()
     if body_image_assets:
-        results.append(
-            download_assets(
-                FIGURE_KIND,
-                self.transport,
-                article_id=article_id,
-                assets=body_image_assets,
-                output_dir=output_dir,
-                user_agent=self.user_agent,
-                asset_profile=asset_profile,
-                options=AssetDownloadOptions(
-                    headers=self._asset_headers(),
-                    candidate_builder=_frontiers_figure_candidates,
-                    asset_download_concurrency=concurrency,
-                    fetch_policy="direct_then_browser",
-                    provider_name="frontiers",
-                    runtime_context=context,
-                ),
-            )
+        body_result = download_assets(
+            FIGURE_KIND,
+            self.transport,
+            article_id=article_id,
+            assets=body_image_assets,
+            output_dir=output_dir,
+            user_agent=self.user_agent,
+            asset_profile=asset_profile,
+            options=AssetDownloadOptions(
+                headers=self._asset_headers(),
+                candidate_builder=_frontiers_figure_candidates,
+                asset_download_concurrency=concurrency,
+                fetch_policy="direct_then_browser",
+                provider_name="frontiers",
+                runtime_context=context,
+            ),
         )
-    if asset_profile == "all" and supplementary_assets:
+    if supplementary_assets:
         inventory = content.diagnostics.get("attached_supplementary")
         supplementary_assets = (
             inventory["assets"]
@@ -468,59 +455,65 @@ def download_related_assets(
             content, extracted_assets=[*body_assets, *supplementary_assets]
         )
         raw_payload.content = content
-        downloadable = [
-            dict(asset)
-            for asset in supplementary_assets
-            if normalize_text(str(asset.get("archive_state") or "")) != "not_archived"
-        ]
-        if downloadable:
-            results.append(
-                download_assets(
-                    SUPPLEMENTARY_KIND,
-                    self.transport,
-                    article_id=article_id,
-                    assets=downloadable,
-                    output_dir=output_dir,
-                    user_agent=self.user_agent,
-                    asset_profile=asset_profile,
-                    options=AssetDownloadOptions(
-                        headers=self._asset_headers(),
-                        asset_download_concurrency=concurrency,
-                        fetch_policy="direct_then_browser",
-                        provider_name="frontiers",
-                        runtime_context=context,
-                    ),
-                )
-            )
-        unresolved_failures = [
-            {
-                "kind": "supplementary",
-                "heading": (
-                    f"Supplementary material ({asset['source_href']})"
-                    if asset.get("source_href")
-                    and asset.get("heading") == asset["source_href"]
-                    else asset.get("heading") or "Supplementary material"
+        return combine_asset_results(
+            body_result,
+            archive_frontiers_supplementary(
+                self, article_id, supplementary_assets, output_dir, context=context
+            ),
+        )
+    return body_result
+
+
+def archive_frontiers_supplementary(
+    client: FrontiersClient,
+    article_id: str,
+    supplementary_assets: Sequence[Mapping[str, Any]],
+    output_dir: Path,
+    *,
+    context: RuntimeContext,
+) -> dict[str, list[dict[str, Any]]]:
+    downloadable = [
+        asset
+        for asset in supplementary_assets
+        if asset.get("archive_state") != "not_archived"
+    ]
+    result = empty_asset_results()
+    if downloadable:
+        result = download_assets(
+            SUPPLEMENTARY_KIND,
+            client.transport,
+            article_id=article_id,
+            assets=downloadable,
+            output_dir=output_dir,
+            user_agent=client.user_agent,
+            asset_profile="all",
+            options=AssetDownloadOptions(
+                headers=client._asset_headers(),
+                asset_download_concurrency=resolve_asset_download_concurrency(
+                    context.env
                 ),
-                "source_url": asset.get("source_url") or asset.get("link") or "",
-                "section": "supplementary",
-                "reason": asset.get("not_archived_reason")
-                or "Frontiers supplementary entry was not archived.",
-                "archive_state": "not_archived",
-            }
-            for asset in supplementary_assets
-            if normalize_text(str(asset.get("archive_state") or "")) == "not_archived"
-        ]
-        if unresolved_failures:
-            results.append({"assets": [], "asset_failures": unresolved_failures})
-    return {
-        "assets": [
-            dict(asset)
-            for result in results
-            for asset in list(result.get("assets") or [])
-        ],
-        "asset_failures": [
-            dict(failure)
-            for result in results
-            for failure in list(result.get("asset_failures") or [])
-        ],
-    }
+                fetch_policy="direct_then_browser",
+                provider_name="frontiers",
+                runtime_context=context,
+            ),
+        )
+    unresolved_failures = [
+        {
+            "kind": "supplementary",
+            "heading": (
+                f"Supplementary material ({asset['source_href']})"
+                if asset.get("source_href")
+                and asset.get("heading") == asset["source_href"]
+                else asset.get("heading") or "Supplementary material"
+            ),
+            "source_url": asset.get("source_url") or asset.get("link") or "",
+            "section": "supplementary",
+            "reason": asset.get("not_archived_reason")
+            or "Frontiers supplementary entry was not archived.",
+            "archive_state": "not_archived",
+        }
+        for asset in supplementary_assets
+        if asset.get("archive_state") == "not_archived"
+    ]
+    result["asset_failures"].extend(unresolved_failures)
+    return result

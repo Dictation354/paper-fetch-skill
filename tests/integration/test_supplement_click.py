@@ -643,9 +643,7 @@ def test_article_page_handoff_and_direct_worker_overlap(
     from paper_fetch.providers.browser_workflow.fetchers.context import (
         runtime_article_page_session,
     )
-    from paper_fetch.providers.browser_workflow.shared import (
-        default_browser_workflow_deps,
-    )
+    from tests.support._browser_workflow_deps import browser_workflow_deps
 
     owner = threading.get_ident()
     body_started = threading.Event()
@@ -761,10 +759,11 @@ def test_article_page_handoff_and_direct_worker_overlap(
                     "source_href": "/supplement.pdf",
                 }
             ],
-            figure_page_discovery=False,
         )
         recovery = BrowserAssetRecoveryContext(
             runtime=config,
+            transport=transport,
+            concurrency=2,
             provider="acs",
             user_agent="test-agent",
             browser_context_seed={},
@@ -776,14 +775,9 @@ def test_article_page_handoff_and_direct_worker_overlap(
             return run_browser_asset_download_attempt(
                 plan,
                 recovery,
-                image_fetcher_factory=lambda **_: None,
-                file_fetcher_factory=lambda **_: fetcher,
-                download_settings={
-                    "transport": transport,
-                    "asset_download_concurrency": 2,
-                    "serial_browser_assets": True,
-                },
-                deps=default_browser_workflow_deps(),
+                deps=browser_workflow_deps(
+                    file_fetcher_factory=mock.Mock(return_value=fetcher)
+                ),
             )
 
         if cancel:

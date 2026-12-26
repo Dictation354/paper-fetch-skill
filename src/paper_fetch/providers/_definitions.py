@@ -19,8 +19,8 @@ from ._registry import (
 )
 
 
-def normalize_rule_key(value: str) -> str:
-    return " ".join(value.strip().lower().replace("-", "_").split())
+def normalize_rule_key(value: str | None) -> str:
+    return " ".join(str(value or "").strip().lower().replace("-", "_").split())
 
 
 @dataclass(frozen=True)
@@ -34,10 +34,11 @@ class ProviderDefinition:
     article_api: tuple[str, str] | None = None
 
 
-def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> None:
+def validate_provider_definitions(
+    definitions: Iterable[ProviderDefinition],
+) -> dict[str, str]:
     seen: list[ProviderDefinition] = []
     rule_keys: dict[str, str] = {"generic": "generic"}
-    noise_keys: dict[str, str] = {"generic": "generic"}
     for definition in definitions:
         spec = definition.catalog
         if not spec.name.isidentifier() or spec.name != spec.name.lower():
@@ -56,25 +57,16 @@ def validate_provider_definitions(definitions: Iterable[ProviderDefinition]) -> 
             if set(spec.sources) & set(existing.catalog.sources):
                 raise ValueError(f"Provider source conflict: {spec.name}")
             validate_provider_identity_conflicts(spec, existing.catalog)
-        for lookup, keys in (
-            (rule_keys, (definition.rules_name, *definition.rules_aliases)),
-            (
-                noise_keys,
-                (definition.noise_profile,)
-                if definition.noise_profile != "generic"
-                else (),
-            ),
-        ):
-            for key in keys:
-                normalized = normalize_rule_key(key)
-                if not normalized:
-                    continue
-                if normalized in lookup and lookup[normalized] != spec.name:
-                    raise ValueError(
-                        f"Provider HTML rules alias/profile conflict: {key}"
-                    )
-                lookup[normalized] = spec.name
+        keys = (definition.rules_name, *definition.rules_aliases)
+        if definition.noise_profile != "generic":
+            keys += (definition.noise_profile,)
+        for key in keys:
+            normalized = normalize_rule_key(key)
+            if normalized and rule_keys.setdefault(normalized, spec.name) != spec.name:
+                raise ValueError(f"Provider HTML rules alias/profile conflict: {key}")
         seen.append(definition)
+    del rule_keys["generic"]
+    return rule_keys
 
 
 _METADATA = ProviderRouteSpec(name="metadata", kind="metadata")
@@ -963,22 +955,9 @@ BUILTIN_PROVIDER_DEFINITIONS = (
     ),
 )
 
-validate_provider_definitions(BUILTIN_PROVIDER_DEFINITIONS)
 PROVIDER_DEFINITIONS = MappingProxyType(
     {definition.catalog.name: definition for definition in BUILTIN_PROVIDER_DEFINITIONS}
 )
 RULE_PROVIDER_INDEX = MappingProxyType(
-    {
-        normalize_rule_key(key): definition.catalog.name
-        for definition in BUILTIN_PROVIDER_DEFINITIONS
-        for key in (definition.rules_name, *definition.rules_aliases)
-        if key
-    }
-)
-NOISE_PROVIDER_INDEX = MappingProxyType(
-    {
-        normalize_rule_key(definition.noise_profile): definition.catalog.name
-        for definition in BUILTIN_PROVIDER_DEFINITIONS
-        if definition.noise_profile != "generic"
-    }
+    validate_provider_definitions(BUILTIN_PROVIDER_DEFINITIONS)
 )

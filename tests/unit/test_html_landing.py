@@ -42,8 +42,6 @@ class LandingHtmlFetchTests(unittest.TestCase):
             "https://doi.org/10.1234/example",
             transport=transport,  # type: ignore[arg-type]
             max_redirects=1,
-            decoder=lambda body: body.decode("utf-8"),
-            metadata_parser=lambda _html, url: {"landing_page_url": url},
         )
 
         self.assertEqual(
@@ -54,6 +52,8 @@ class LandingHtmlFetchTests(unittest.TestCase):
             ],
         )
         self.assertEqual(result.final_url, "https://publisher.example/article")
+        self.assertEqual(result.html_text, "<html><title>Article</title></html>")
+        self.assertEqual(result.metadata["landing_page_url"], result.final_url)
 
 
 if __name__ == "__main__":

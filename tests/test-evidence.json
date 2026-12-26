@@ -201,7 +201,7 @@
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
-          "scope": "LaTeXML 正文、表格、参考文献、嵌套源码图片及附件目录由原文回归承担；ID 解析、字节预算和归档成员共享为机制。 无 ltx 的通用标题/摘要/参考文献分支没有已验证的支持样本，已按用户要求删除；审阅了 14 份真实 arXiv HTML 资产，其中 8 份包含 ltx，未发现包含 article 却无 ltx 的全文样本。不声称证明互联网不存在任何历史 HTML。",
+          "scope": "LaTeXML 正文、表格、参考文献、嵌套源码图片及附件目录由原文回归承担；ID 解析、Python 全文默认档位与附件发现条件、字节预算和归档成员共享为机制。 无 ltx 的通用标题/摘要/参考文献分支没有已验证的支持样本，已按用户要求删除；审阅了 14 份真实 arXiv HTML 资产，其中 8 份包含 ltx，未发现包含 article 却无 ltx 的全文样本。不声称证明互联网不存在任何历史 HTML。",
           "evidence_tests": [
             "tests/golden/test_arxiv_provider.py::ArxivProviderTests::test_html_route_preserves_tables_and_cleans_error_and_alt_noise",
             "tests/golden/test_arxiv_original_source_figures.py::test_original_tex_resolves_nested_figure_paths_and_exact_bytes",
@@ -392,7 +392,7 @@
     "tests/unit/test_browser_asset_download.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "browser asset download",
+        "scope": "浏览器资产下载、线程归属、并发预算与 IEEE 同标题图片的预览、重试和诊断匹配",
         "reason": "最小片段、边界 mock 或流程契约，仅证明声明范围内的机制；不证明出版社原文完整性。"
       }
     },
@@ -575,7 +575,7 @@
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "covered",
-          "scope": "两种真实 XML 模板、物种表格、正文图和附件 API 绑定已覆盖；无效 span、缺字段及配额错误为机制。",
+          "scope": "两种真实 XML 模板、物种表格、正文图和附件 API 绑定由存档回放覆盖。独立附件的 XML 路由顺序、去重、API 调用次数、无效 span、缺字段及配额错误由机制测试覆盖。",
           "evidence_tests": [
             "tests/golden/test_frontiers_provider.py::test_real_fmars_treatment_table_preserves_species_and_cells",
             "tests/golden/test_frontiers_second_template.py::test_real_frontiers_nlm23_structure_prose_references_and_tables",
@@ -688,7 +688,7 @@
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
-          "scope": "站点规则合并、拷贝隔离及字段相等性；没有内容提取断言。",
+          "scope": "验证别名复用、选择器顺序、去重和站点配置初始化后的隔离。",
           "evidence_tests": [],
           "remaining": []
         }
@@ -702,7 +702,7 @@
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
-          "scope": "通用清理、postprocess、sidecar 返回约定与 trafilatura 的公式下划线及表格引用方括号兼容性；手写输入用于隔离 renderer 组合机制。",
+          "scope": "手写片段验证原始与已选区 HTML 渲染、章节提示、公式下划线和表格引用链接。",
           "evidence_tests": [],
           "remaining": []
         }
@@ -1072,7 +1072,7 @@
         "template_gap": "该模块手写片段／注入分支没有逐用例绑定真实出版社模板；真实覆盖仅由 content 登记承担，本轮不补采。",
         "template_review": {
           "status": "mechanism",
-          "scope": "配置来源脱敏、参数校验、client 构造范围和离线状态查询；不涉及内容或模板。",
+          "scope": "验证重合配置路径的优先级与读取次数、来源脱敏、参数校验、客户端构造范围和离线状态查询。",
           "evidence_tests": [],
           "remaining": []
         }

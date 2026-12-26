@@ -83,22 +83,6 @@ MARKDOWN_SHORT_NOISE_TOKENS = MARKDOWN_SHORT_ACCESS_GATE_TOKENS
 MARKDOWN_PROMO_MAX_WORDS = 16
 MARKDOWN_PROMO_INTRO_PREFIXES = ("to ",)
 MARKDOWN_PROMO_TERMINAL_CHARS = ",.:;!?([{)]}"
-AVAILABILITY_DROP_TAGS = ("script", "style", "noscript", "iframe", "svg")
-BROWSER_WORKFLOW_DROP_TAGS = (
-    "script",
-    "style",
-    "noscript",
-    "svg",
-    "iframe",
-    "button",
-    "input",
-    "form",
-)
-BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS = (
-    "share this",
-    "view metrics",
-    "article metrics",
-)
 
 _HEADING_TAG_RE = re.compile(r"^h[1-6]$")
 

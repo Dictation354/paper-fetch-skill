@@ -30,7 +30,6 @@ from .browser_workflow.asset_download import (
     BrowserAssetDownloadPlan,
     BrowserAssetRecoveryContext,
     _attempt_from_failure,
-    _matching_failure,
     download_browser_backed_related_assets,
     record_preview_attempt,
 )
@@ -57,18 +56,7 @@ _IEEE_ARTICLE_SEED_READINESS_SCRIPT = """
 articleNumber => {
   const article = document.querySelector('#article');
   const articleMarkup = article ? (article.outerHTML || article.textContent || '') : '';
-  let restDocumentSeen = false;
-  try {
-    restDocumentSeen = performance.getEntriesByType('resource')
-      .some(entry => entry.name.includes('/rest/document/' + articleNumber + '/'));
-  } catch (error) {
-    restDocumentSeen = false;
-  }
-  return {
-    articlePresent: Boolean(article),
-    articleMatches: Boolean(article && articleNumber && articleMarkup.includes(articleNumber)),
-    restDocumentSeen,
-  };
+  return Boolean(article && articleNumber && articleMarkup.includes(articleNumber));
 }
 """
 
@@ -327,17 +315,13 @@ def _ieee_article_seed_page_is_ready(page: Any, context: Any, seed_url: str) -> 
             html = str(page.content() or "")
         except Exception:
             html = ""
-        readiness: Mapping[str, Any] = {}
         try:
-            evaluated = page.evaluate(
-                _IEEE_ARTICLE_SEED_READINESS_SCRIPT,
-                article_number,
+            article_matches = page.evaluate(
+                _IEEE_ARTICLE_SEED_READINESS_SCRIPT, article_number
             )
-            if isinstance(evaluated, Mapping):
-                readiness = evaluated
         except Exception:
-            readiness = {}
-        if bool(readiness.get("articleMatches")):
+            article_matches = False
+        if article_matches:
             detected = detect_html_block(
                 title,
                 summarize_visible_html(html),
@@ -415,7 +399,7 @@ def download_ieee_assets_with_browser(
             runtime_context=runtime_context,
         )
         if not discovered_assets:
-            discovery_fetcher = deps._build_shared_browser_file_fetcher(
+            discovery_fetcher = deps.file_fetcher_factory(
                 browser_context_seed_getter=lambda: seed,
                 seed_urls_getter=lambda: seed_urls,
                 headless=browser_runtime_config.headless,
@@ -499,66 +483,29 @@ def download_ieee_assets_with_browser(
         supplementary_assets=supplementary_assets if asset_profile == "all" else [],
         candidate_builder=figure_download_candidates,
     )
-    recovery = BrowserAssetRecoveryContext(
-        runtime=browser_runtime_config,
-        provider="ieee",
-        user_agent=user_agent,
-        browser_context_seed=seed,
-        active_seed_urls=seed_urls,
-        runtime_context=runtime_context,
-    )
 
-    def image_fetcher_factory(**request: Any):
-        if not request.get("attempt_body_assets"):
-            return None
-        memoized_fetcher = _MemoizedImageDocumentFetcher(
-            deps._build_shared_browser_image_fetcher(
-                browser_context_seed_getter=request["browser_context_seed_getter"],
-                seed_urls_getter=request["seed_urls_getter"],
-                headless=request.get("headless", True),
-                runtime_context=runtime_context,
-                browser_options=BrowserDocumentFetcherOptions(
-                    runtime_config=request.get("browser_config")
-                ),
-            )
-        )
-        memoized_fetcher.browser_backend = browser_runtime_config.backend
+    def image_fetcher_factory(*, assets, **options):
+        memoized = _MemoizedImageDocumentFetcher(deps.image_fetcher_factory(**options))
         return _IeeeArticleImageFetcher(
-            memoized_fetcher,
+            memoized,
             shared_page_session,
             runtime_article_page_session(runtime_context, "ieee"),
             str(seed.get("browser_final_url") or canonical_landing_url),
         )
 
-    def file_fetcher_factory(**request: Any):
-        if not request.get("attempt_supplementary_assets"):
-            return None
-        fetcher = deps._build_shared_browser_file_fetcher(
-            browser_context_seed_getter=request["browser_context_seed_getter"],
-            seed_urls_getter=request["seed_urls_getter"],
-            headless=request.get("headless", True),
-            runtime_context=runtime_context,
-            browser_options=BrowserDocumentFetcherOptions(
-                runtime_config=request.get("browser_config"),
-                file_fetch_mode="direct_then_click",
-            ),
-        )
-        fetcher.browser_backend = browser_runtime_config.backend
-        return fetcher
-
+    recovery = BrowserAssetRecoveryContext(
+        runtime=browser_runtime_config,
+        provider="ieee",
+        transport=transport,
+        concurrency=concurrency,
+        image_fetcher_factory=image_fetcher_factory,
+        user_agent=user_agent,
+        browser_context_seed=seed,
+        active_seed_urls=seed_urls,
+        runtime_context=runtime_context,
+    )
     try:
-        recovered = download_browser_backed_related_assets(
-            plan,
-            recovery,
-            image_fetcher_factory=image_fetcher_factory,
-            file_fetcher_factory=file_fetcher_factory,
-            download_settings={
-                "transport": transport,
-                "asset_download_concurrency": concurrency,
-                "serial_browser_assets": True,
-            },
-            deps=deps,
-        )
+        recovered = download_browser_backed_related_assets(plan, recovery, deps=deps)
     finally:
         _restore_runtime_shared_page_session(
             runtime_context,
@@ -577,45 +524,34 @@ __all__ = ["download_ieee_assets_with_browser"]
 
 
 def annotate_ieee_preview(
-    result: Mapping[str, Any],
+    outcome: dict[str, Any],
+    original: Mapping[str, Any] | None,
     *,
-    direct_failures: list[dict[str, Any]],
-    browser_failures: list[dict[str, Any]],
-) -> dict[str, list[dict[str, Any]]]:
-    assets = [dict(asset) for asset in list(result.get("assets") or [])]
-    failures = [dict(failure) for failure in list(result.get("asset_failures") or [])]
-
-    for outcome, recovered in [
-        *((asset, True) for asset in assets),
-        *((failure, False) for failure in failures),
-    ]:
-        direct_failure = _matching_failure(outcome, direct_failures)
-        browser_failure = _matching_failure(outcome, browser_failures)
-        browser_backend = normalize_text(
-            str(
-                outcome.get("browser_backend")
-                or (browser_failure or {}).get("browser_backend")
-                or ""
+    recovered: bool,
+    browser_attempted: bool,
+) -> None:
+    browser_failure = original if browser_attempted else None
+    browser_backend = normalize_text(
+        str(
+            outcome.get("browser_backend")
+            or (browser_failure or {}).get("browser_backend")
+            or ""
+        )
+    )
+    attempts: list[dict[str, Any]] = []
+    full_attempts = (original or {}).get("recovery_attempts")
+    if full_attempts:
+        attempts.extend(full_attempts)
+    elif original is not None:
+        attempts.append(_attempt_from_failure("direct", original))
+    if browser_failure is not None and not full_attempts:
+        attempts.append(
+            _attempt_from_failure(
+                "browser",
+                browser_failure,
+                browser_backend=browser_backend,
             )
         )
-        attempts: list[dict[str, Any]] = []
-        full_attempts = (browser_failure or direct_failure or {}).get(
-            "recovery_attempts"
-        )
-        if full_attempts:
-            attempts.extend(full_attempts)
-        elif direct_failure is not None:
-            attempts.append(_attempt_from_failure("direct", direct_failure))
-        if browser_failure is not None and not full_attempts:
-            attempts.append(
-                _attempt_from_failure(
-                    "browser",
-                    browser_failure,
-                    browser_backend=browser_backend,
-                )
-            )
-        record_preview_attempt(
-            outcome, attempts, recovered=recovered, browser_backend=browser_backend
-        )
-
-    return {"assets": assets, "asset_failures": failures}
+    record_preview_attempt(
+        outcome, attempts, recovered=recovered, browser_backend=browser_backend
+    )

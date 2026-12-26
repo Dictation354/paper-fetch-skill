@@ -9,19 +9,15 @@ from paper_fetch.extraction.html.renderer import (
 )
 
 
-def test_render_html_markdown_applies_shared_cleaning_and_postprocess() -> None:
+def test_raw_html_markdown_preserves_heading_and_body() -> None:
     markdown = render_html_markdown(
         "<article><h1>Example</h1><p>Body text.</p></article>",
         "https://example.test/article",
         trafilatura_backend=None,
-        postprocessors=(
-            lambda value: f"{value}\n\n## Data availability\n\nAvailable on request.",
-        ),
     )
 
     assert "# Example" in markdown
     assert "Body text." in markdown
-    assert "## Data availability" in markdown
 
 
 def test_selected_fragment_markdown_and_sidecars() -> None:

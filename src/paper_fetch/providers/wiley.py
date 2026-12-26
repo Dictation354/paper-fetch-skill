@@ -70,6 +70,7 @@ from ._wiley_http_review import (
     finish_http_review,
     review_http_status,
 )
+from ._wiley_page_assets import WileyPageAssetFetcher
 from ._wiley_readiness import WILEY_ABSTRACT_PROBE, wiley_abstract_fingerprint
 from .base import (
     ProviderContent,
@@ -88,7 +89,6 @@ from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import page_link
 from .browser_workflow.profile import (
     BrowserWorkflowBootstrapResult,
-    BrowserWorkflowPolicy,
     ProviderBrowserProfile,
 )
 from .browser_workflow.shared import BrowserWorkflowDeps
@@ -103,7 +103,6 @@ WILEY_TDM_API_TEMPLATE_NAME = "tdm_pdf"
 WILEY_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_wiley_html.extract_authors,
-    policy=BrowserWorkflowPolicy(figure_page_discovery=False),
 )
 _NAVIGATION_TIMEOUT_TTL_SECONDS = 60
 
@@ -238,20 +237,7 @@ class WileyClient(BrowserWorkflowClient):
             )
         return template.format(doi=urllib.parse.quote(doi, safe=""))
 
-    def _browser_asset_image_fetcher(self, context: RuntimeContext, **request):
-        from ._wiley_page_assets import WileyPageAssetFetcher
-        from .browser_workflow.fetchers.context import BrowserDocumentFetcherOptions
-
-        return WileyPageAssetFetcher(
-            assets=request["attempt_body_assets"],
-            browser_context_seed_getter=request["browser_context_seed_getter"],
-            seed_urls_getter=request["seed_urls_getter"],
-            headless=request["headless"],
-            runtime_context=context,
-            browser_options=BrowserDocumentFetcherOptions(
-                runtime_config=request.get("browser_config")
-            ),
-        )
+    _browser_asset_image_fetcher = WileyPageAssetFetcher
 
     def _tdm_api_headers(self) -> dict[str, str]:
         return {
@@ -572,7 +558,7 @@ class WileyClient(BrowserWorkflowClient):
         if bootstrap.html_payload is not None:
             return bootstrap.html_payload
 
-        initial_warnings = list(bootstrap.warnings)
+        initial_warnings: list[str] = []
         if not tdm_first:
             if self.tdm_client_token:
                 next_route = "Wiley TDM API PDF fallback first"
@@ -622,7 +608,6 @@ class WileyClient(BrowserWorkflowClient):
             raise ProviderFailure(
                 self._html_failure_code(bootstrap.html_failure_reason),
                 bootstrap.html_failure_message or "Wiley browser HTML was not usable.",
-                warnings=bootstrap.warnings,
                 trace=[
                     trace_event(
                         "fulltext",
@@ -727,6 +712,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         finish_http_review=finish_http_review,
     ),
     browser_asset_policy=BrowserAssetPolicy(
+        figure_page_discovery=False,
         supplement_failure_prefix="wiley_supplement",
         supplement_link=partial(page_link, select=_wiley_control),
         supplement_activate=activate_wiley_supplement,
@@ -747,7 +733,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         availability=AvailabilityPolicy(
             paywall_entitlement_signals=("wiley_access_no",),
-            name="wiley",
             site_rule_overrides=WILEY_SITE_RULE_OVERRIDES,
             datalayer_signal_set=WILEY_SIGNAL_SET,
         ),

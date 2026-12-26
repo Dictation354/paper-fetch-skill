@@ -280,8 +280,9 @@ def _diagnose_asset(
         try:
             byte_count = resolved_path.stat().st_size
             sha256 = _sha256(resolved_path)
-            real_mime = payload_mime_type_from_path(resolved_path) or None
-            dimensions = image_dimensions_from_path(resolved_path)
+            mime_type = payload_mime_type_from_path(resolved_path)
+            real_mime = mime_type or None
+            dimensions = image_dimensions_from_path(resolved_path, mime_type=mime_type)
             if dimensions is not None:
                 width, height = dimensions
         except OSError:

@@ -236,7 +236,7 @@ def test_download_related_assets_fetches_annualreviews_body_figure() -> None:
                 return_value=browser_runtime_config(tmpdir, "annualreviews", HTML_DOI)
             ),
             ensure_runtime_ready=mock.Mock(),
-            _build_shared_browser_image_fetcher=mocked_builder,
+            image_fetcher_factory=mocked_builder,
         )
 
         result = client.download_related_assets(

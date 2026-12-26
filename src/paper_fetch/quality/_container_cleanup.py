@@ -30,7 +30,6 @@ from ..extraction.html.shared import (
 )
 from ..extraction.html.signals import CHALLENGE_PATTERNS
 from ..utils import normalize_text
-from .html_profiles import site_rule_for_publisher
 
 HTML_CONTAINER_SCORE_AVAILABILITY = "availability"
 HTML_CONTAINER_SCORE_BROWSER_WORKFLOW = "browser_workflow"
@@ -380,7 +379,7 @@ def select_container(
     active_policy = policy or HtmlContainerSelectionPolicy()
     candidates = _collect_container_candidates(
         soup,
-        site_rule_for_publisher(publisher)["candidate_selectors"],
+        availability_rules_for_provider(publisher).container_rules.candidate_selectors,
         active_policy.fallback_tags,
     )
     if not candidates:

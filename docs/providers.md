@@ -129,6 +129,7 @@ resolve DOI / landing URL
 - XML renderer 复用 `paper_fetch.providers._article_markdown_jats` 的通用 JATS 层覆盖标题、作者、摘要、正文 section、图表 caption、tables、references 和 supplementary links。JATS 的 HTML-like table 与 CALS `tgroup/colspec` 都进入共享 XML adapter：表头前的整表宽度分组提升为普通文本，正文分组保留为首列行，多层表头按列扁平化，合法 rowspan/局部 colspan/`namest`/`nameend` 做语义展开并视为正常规范化；只有非法或不一致的 span/列定义才标记 `table_layout_degraded`。
 - Frontiers XML 的 figure `xlink:href` 通常是相对 `.tif` 文件名；provider 会把可识别文件名改写为 `/files/Articles/{article_id}/xml-images/{stem}.webp`，再用共享 direct-first asset download。JATS 资产保留原始 `source_href`：明确的绝对 HTTP(S) supplementary URL 可下载；相对附件名在 `all` 下载阶段使用同篇 `/api/v4/articles/{article_id}/supplemental-data` 返回的 `name` / `downloadUrl` 唯一匹配。名称仅归一化大小写和空格/下划线，无唯一匹配时指向 canonical full page 的 `#supplementary-material`，并记录 `archive_state=not_archived` 与逐资产失败原因，不猜测存储地址。
 - `asset_profile=body` 默认下载正文 figure 且忽略 supplementary；`asset_profile=all` 额外归档明确绝对 supplementary URL，并把无法归档的条目显式报告为 partial asset failure。PDF fallback 在 `body/all` 且允许 artifact 落盘时会保存 `pymupdf4llm` 导出的 PDF 正文图片到 `<doi>_assets/`。
+- 独立附件请求先试已知的 canonical XML，必要时再从落地页发现新路由。同一 XML URL 只尝试一次。通过论文身份校验后，附件索引按需查询一次 `supplemental-data`。归档只下载复用筛选后剩余的条目。
 - Frontiers 以 XML 和 PDF 为全文路线。XML 只有公开摘要或后置声明时，PDF 回退失败后按非全文状态保留这些材料；没有已确认的文章片段时交付元数据。
 
 ### MDPI
@@ -405,6 +406,7 @@ resolve
 - `ieee`：完整路径、来源和资产行为见上文 [IEEE](#ieee)。
 
 - `arxiv`
+  - Python 全文请求默认使用 `body`，只获取正文资产。显式指定 `all` 或请求独立附件时才发现 ancillary 文件。底层 `source_assets` 路由仍支持 `all`。
   - HTML 标题、摘要和参考文献采用 LaTeXML `ltx_*` 结构。
   - 浏览器打开 `/abs/{id}`，核对论文及版本，再打开 `/html/{版本化ID}`。HTML 缺失或正文不足时，通过浏览器获取 PDF，交给现有转换器。明确的访问限制终止正文抓取。
   - resolve 支持 `https://arxiv.org/abs/{id}`、`/html/{id}`、`/pdf/{id}`、`arXiv:{id}`、裸 `{id}` / `{id}vN`，以及 `10.48550/arXiv.{id}`。
@@ -487,9 +489,9 @@ CLI、Python API 当前默认值如下：
 ### `asset_profile`
 
 - `null` / omitted
-  - 使用 provider default
-  - `springer` / `wiley` / `science` / `pnas` / `ieee` / `arxiv` / `copernicus` / `ams` / `mdpi` / `royalsocietypublishing` / `rsc` / `annualreviews` / `plos` / `frontiers` / `oxfordacademic` / `acs` / `iop` / `aip` / `tandf` 默认等价于 `body`
-  - 其他默认等价于 `none`
+  - Python 全文请求使用 provider 的 `asset_default`。渲染未指定档位时沿用显式抓取档位，否则按文章的 `source` 取默认档位。
+  - `springer` / `wiley` / `science` / `pnas` / `ieee` / `arxiv` / `copernicus` / `ams` / `mdpi` / `royalsocietypublishing` / `rsc` / `annualreviews` / `plos` / `frontiers` / `oxfordacademic` / `acs` / `iop` / `aip` / `tandf` / `innovation` 默认等价于 `body`
+  - `crossref`、`elsevier` 和 `essoar` 默认等价于 `none`
 - `none`
   - 不下载本地资产
   - 不主动清除 Markdown 中已有或 provider 可解析出的远程图片链接

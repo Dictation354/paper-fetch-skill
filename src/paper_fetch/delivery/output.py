@@ -17,6 +17,7 @@ from ..delivery.archive import (
 from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
+    ManifestRequest,
 )
 from ..models.schema import FetchEnvelope
 from ..providers.base import ProviderFailure
@@ -105,8 +106,12 @@ def deliver_output(
         or plan.save_markdown_to_disk
         or plan.save_output_copy
     ):
+        parameters = _manifest_request_parameters(options, output_dir=output_dir)
         acceptance = evaluate_fetch_acceptance(
             envelope,
+            supplementary_operation=ManifestRequest(
+                query=query, parameters=parameters
+            ).supplementary_operation,
             **acceptance_request(options, query),
         )
         doi = normalize_doi(acceptance.identity.doi)
@@ -118,7 +123,7 @@ def deliver_output(
             archive_source = find_archive_paper(
                 output_dir,
                 doi,
-                _manifest_request_parameters(options, output_dir=output_dir),
+                parameters,
                 above_grade=grade,
                 index=archive_index,
                 deps=deps,

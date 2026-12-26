@@ -709,10 +709,10 @@ def _download_selected(
         )
 
     from .providers.browser_workflow.fetchers.image import (
-        _build_shared_browser_image_fetcher,
+        _SharedBrowserImageDocumentFetcher,
     )
 
-    browser_fetcher = _build_shared_browser_image_fetcher(
+    browser_fetcher = _SharedBrowserImageDocumentFetcher(
         browser_context_seed_getter=lambda: state.browser_context_seed,
         seed_urls_getter=lambda: [state.source_url],
         min_width=1,

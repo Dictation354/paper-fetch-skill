@@ -96,24 +96,18 @@ def resolve_runtime_env(
     explicit_env_file = normalize_optional_path(env_file)
     configured_env_file = normalize_optional_path(process_env.get(ENV_FILE_ENV_VAR))
 
-    candidates: list[tuple[Path, str]] = []
-
-    def add_candidate(path: Path | None, source: str) -> None:
-        if path is None:
-            return
-        for index, (existing, _) in enumerate(candidates):
-            if existing == path:
-                candidates[index] = (path, source)
-                return
-        candidates.append((path, source))
-
-    add_candidate(DEFAULT_USER_ENV_FILE, CONFIG_SOURCE_USER_CONFIG)
-    add_candidate(configured_env_file, CONFIG_SOURCE_ENV_VAR_FILE)
-    add_candidate(explicit_env_file, CONFIG_SOURCE_EXPLICIT_ENV_FILE)
+    candidates: dict[Path, str] = {}
+    for path, source in (
+        (explicit_env_file, CONFIG_SOURCE_EXPLICIT_ENV_FILE),
+        (configured_env_file, CONFIG_SOURCE_ENV_VAR_FILE),
+        (DEFAULT_USER_ENV_FILE, CONFIG_SOURCE_USER_CONFIG),
+    ):
+        if path is not None:
+            candidates.setdefault(path.resolve(), source)
 
     merged: dict[str, str] = {}
     sources: dict[str, str] = {}
-    for candidate, source in candidates:
+    for candidate, source in reversed(candidates.items()):
         loaded = load_env_file(candidate)
         merged.update(loaded)
         sources.update(dict.fromkeys(loaded, source))
@@ -166,14 +160,12 @@ def build_runtime_env(
 def runtime_configuration_report(
     names: list[str] | tuple[str, ...] | set[str] | frozenset[str],
     *,
-    base_env: Mapping[str, str] | None = None,
-    env_file: Path | None = None,
+    resolution: RuntimeEnvResolution,
     default_names: set[str] | frozenset[str] = frozenset(),
     sensitive_names: set[str] | frozenset[str] = frozenset(),
 ) -> dict[str, object]:
     """Return source/presence facts without exposing configuration values."""
 
-    resolution = resolve_runtime_env(base_env, env_file=env_file)
     values: list[dict[str, object]] = []
     for name in sorted(set(names)):
         source = resolution.sources.get(name)

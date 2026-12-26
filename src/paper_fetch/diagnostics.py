@@ -18,7 +18,7 @@ from .config import (
     ENV_FILE_ENV_VAR,
     USER_AGENT_ENV_VAR,
     XDG_DATA_HOME_ENV_VAR,
-    build_runtime_env,
+    resolve_runtime_env,
     runtime_configuration_report,
 )
 from .http import HttpTransport
@@ -59,25 +59,6 @@ PROVIDER_STATUS_GROUPS: tuple[ProviderStatusGroup, ...] = (
 )
 
 _STATIC_SCOPE = "static_configuration_and_local_dependencies"
-_GLOBAL_CONFIGURATION_NAMES = {
-    "CROSSREF_MAILTO",
-    BROWSER_BINARY_PATH_ENV_VAR,
-    BROWSER_HEADLESS_ENV_VAR,
-    BROWSER_PROFILE_DIR_ENV_VAR,
-    BROWSER_TIMEOUT_MS_ENV_VAR,
-    BROWSER_USER_DATA_DIR_ENV_VAR,
-    BROWSER_USER_AGENT_ENV_VAR,
-    DOWNLOAD_DIR_ENV_VAR,
-    ENV_FILE_ENV_VAR,
-    GHOSTSCRIPT_BIN_ENV_VAR,
-    IMAGE_TOOLS_DIR_ENV_VAR,
-    IMAGE_TOOL_TIMEOUT_SECONDS_ENV_VAR,
-    USER_AGENT_ENV_VAR,
-    VIPS_BIN_ENV_VAR,
-    "WILEY_TDM_CLIENT_TOKEN",
-    "ELSEVIER_API_KEY",
-    XDG_DATA_HOME_ENV_VAR,
-}
 _DEFAULT_CONFIGURATION_NAMES = {
     BROWSER_BINARY_PATH_ENV_VAR,
     BROWSER_HEADLESS_ENV_VAR,
@@ -92,6 +73,12 @@ _DEFAULT_CONFIGURATION_NAMES = {
     USER_AGENT_ENV_VAR,
     VIPS_BIN_ENV_VAR,
     XDG_DATA_HOME_ENV_VAR,
+}
+_GLOBAL_CONFIGURATION_NAMES = _DEFAULT_CONFIGURATION_NAMES | {
+    "CROSSREF_MAILTO",
+    ENV_FILE_ENV_VAR,
+    "WILEY_TDM_CLIENT_TOKEN",
+    "ELSEVIER_API_KEY",
 }
 
 
@@ -266,7 +253,6 @@ def provider_status_payload(
     env: Mapping[str, str] | None = None,
     env_file: Path | None = None,
     transport: HttpTransport | None = None,
-    build_runtime_env_fn: Callable[..., Mapping[str, str]] = build_runtime_env,
     build_clients_fn: Callable[..., Mapping[str, object]] = build_clients,
     image_probe_fn: Callable[
         [Mapping[str, str] | None], dict[str, dict[str, object]]
@@ -277,11 +263,8 @@ def provider_status_payload(
 
     detail_key = normalize_provider_status_detail(detail)
     selected_names = selected_provider_status_names(provider=provider, group=group)
-    runtime_env = (
-        dict(build_runtime_env_fn(env, env_file=env_file))
-        if env_file is not None
-        else dict(build_runtime_env_fn(env))
-    )
+    resolution = resolve_runtime_env(env, env_file=env_file)
+    runtime_env = resolution.values
     active_transport = transport or HttpTransport()
     clients = build_clients_fn(
         transport=active_transport,
@@ -348,8 +331,7 @@ def provider_status_payload(
         configuration_names = _GLOBAL_CONFIGURATION_NAMES
         payload["configuration"] = runtime_configuration_report(
             configuration_names,
-            base_env=env,
-            env_file=env_file,
+            resolution=resolution,
             default_names=_DEFAULT_CONFIGURATION_NAMES,
             sensitive_names=_sensitive_configuration_names(configuration_names),
         )

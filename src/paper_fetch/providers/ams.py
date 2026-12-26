@@ -34,7 +34,7 @@ from ._pdf_candidates import extract_pdf_url_from_crossref
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import ProviderFailure
 from .browser_workflow.client import BrowserWorkflowClient
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["ams"]
 
@@ -43,9 +43,7 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 AMS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_ams_authors.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-    ),
+    blocked_resource_types=("image", "font", "media"),
 )
 AMS_SICI_DOI_PATTERN = re.compile(
     r"^10\.1175/[0-9]{4}-[0-9]{4}\(\d{4}\)\d{3}<[^>]+>2\.0\.co;2$",
@@ -97,6 +95,9 @@ def _ams_pdf_candidate_urls_from_landing_url(
 
 class AmsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+    supplementary_extractor = staticmethod(
+        _ams_assets._extract_ams_supplementary_assets
+    )
     profile = AMS_BROWSER_PROFILE
     asset_rescan = "sections"
 
@@ -204,7 +205,7 @@ class AmsClient(BrowserWorkflowClient):
         return candidates
 
 
-def _propagate_failure(exc: ProviderFailure, env: Mapping[str, str]) -> bool:
+def _propagate_failure(exc: ProviderFailure) -> bool:
     return exc.code == AUTH_REQUIRED or (
         exc.code == NOT_CONFIGURED and selected_backend(provider="ams") == "byparr"
     )
@@ -236,7 +237,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             paywall_gate_pattern=r"purchase article",
             paywall_gate_text="Purchase article",
             paywall_body_selector="#articleBody",
-            name="ams",
             site_rule_overrides=AMS_SITE_RULE_OVERRIDES,
             text_marker_signal_set=AMS_TEXT_MARKER_SIGNAL_SET,
         ),

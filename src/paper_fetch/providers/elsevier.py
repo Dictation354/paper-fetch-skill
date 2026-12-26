@@ -86,8 +86,7 @@ from .browser_workflow import bootstrap as browser_bootstrap
 from .browser_workflow import mathjax
 from .browser_workflow import pdf_fallback as browser_pdf_fallback
 from .browser_workflow.client import BrowserWorkflowClient
-from .browser_workflow.fetchers import BrowserDocumentFetcherOptions
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["elsevier"]
 
@@ -101,12 +100,7 @@ ELSEVIER_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_elsevier_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-    policy=BrowserWorkflowPolicy(
-        preview_fallback=False,
-        figure_page_discovery=False,
-        supplementary_index_wait_seconds=8.0,
-        blocked_resource_types=(),
-    ),
+    supplementary_index_wait_seconds=8.0,
 )
 
 
@@ -211,20 +205,6 @@ class ElsevierClient(BrowserWorkflowClient):
             f"https://www.sciencedirect.com/science/article/pii/{pii}/pdfft?isDTMRedir=true&download=true"
             for pii in elsevier_pii_candidates_from_metadata(metadata)
         ]
-
-    def _browser_asset_file_fetcher(self, context, **request):
-        if not request["attempt_supplementary_assets"]:
-            return None
-        return self.deps._build_shared_browser_file_fetcher(
-            browser_context_seed_getter=request["browser_context_seed_getter"],
-            seed_urls_getter=request["seed_urls_getter"],
-            headless=request["headless"],
-            runtime_context=context,
-            browser_options=BrowserDocumentFetcherOptions(
-                runtime_config=request.get("browser_config"),
-                file_fetch_mode="direct_then_click",
-            ),
-        )
 
     def fetch_raw_fulltext(
         self,
@@ -736,6 +716,8 @@ def _cdn_assets(body_assets):
 PROVIDER_BUNDLE = ProviderBundle(
     browser_pdf_mode="seeded_browser",
     browser_asset_policy=BrowserAssetPolicy(
+        preview_fallback=False,
+        figure_page_discovery=False,
         click_supplements="serial",
         target_match_kinds=("*",),
         prepare_body_assets=_cdn_assets,
@@ -754,7 +736,6 @@ PROVIDER_BUNDLE = ProviderBundle(
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
         availability=AvailabilityPolicy(
-            name="elsevier",
             overrides=ELSEVIER_AVAILABILITY_OVERRIDES,
             paywall_gate_selectors=".access-options, #access-options, .accessbar, .purchase-options, .preview",
             paywall_gate_pattern=r"purchase (?:pdf|full text|access)|get access|access through your (?:institution|organization)",

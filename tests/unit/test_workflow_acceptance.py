@@ -1192,3 +1192,109 @@ def test_receipt_reports_only_failed_routes_before_limited_results(tmp_path, con
                 code="empty_pdf_attempts",
             ),
         ]
+
+
+@pytest.mark.parametrize(
+    "body, satisfied",
+    [({}, True), ({"discovered": 1, "local": 1, "full_size": 1}, True), (None, False)],
+)
+def test_strict_explicit_body_counts_and_legacy_summary(body, satisfied):
+    data = dict(requested=True, discovered=2, local=1, full_size=1, not_archived=1)
+    if body is not None:
+        data["body_assets"] = body
+    summary = AssetAcceptanceSummary.model_validate(data)
+    for facts in (
+        summary,
+        AssetAcceptanceSummary.model_validate_json(summary.model_dump_json()),
+    ):
+        report = evaluate_fetch_acceptance(
+            _envelope(),
+            asset_profile="all",
+            asset_summary=facts,
+            require_full_size_body_assets=True,
+        )
+        assert report.asset.local_body_assets_satisfied is satisfied
+        assert report.asset.full_size_body_assets_satisfied is satisfied
+        assert report.asset.body_assets.discovered == (
+            2 if body is None else body.get("discovered", 0)
+        )
+
+
+def test_strict_unreviewed_assets_use_file_diagnostics(tmp_path):
+    path = tmp_path / "figure.png"
+    envelope = _envelope(
+        assets=[
+            Asset(kind="figure", heading="Figure", path=str(path)),
+            Asset(kind="table", heading="Inline"),
+        ]
+    )
+    path.write_bytes(png_bytes())
+
+    def review():
+        return evaluate_fetch_acceptance(
+            envelope, asset_profile="body", require_full_size_body_assets=True
+        ).asset
+
+    present = review()
+    assert not present.audited
+    assert present.body_assets.discovered == present.body_assets.full_size == 1
+    assert present.full_size_body_assets_satisfied
+    path.unlink()
+    missing = review()
+    assert missing.body_assets.local == 0
+    assert missing.body_assets.failed == 1
+    assert not missing.local_body_assets_satisfied
+
+
+def test_strict_failure_for_known_asset_counts_once():
+    url = "https://example.test/fig.png"
+    envelope = _envelope(
+        assets=[Asset(kind="figure", heading="Figure", url=url)],
+        asset_failures=[{"kind": "figure", "source_url": url, "reason": "no_access"}],
+    )
+    report = evaluate_fetch_acceptance(
+        envelope, asset_profile="body", require_local_body_assets=True
+    )
+    assert report.asset.body_assets.discovered == report.asset.body_assets.failed == 1
+    assert not report.asset.local_body_assets_satisfied
+
+
+@pytest.mark.parametrize("profile, calls", [("body", 0), ("all", 1)])
+def test_acceptance_reuses_only_matching_audit(monkeypatch, profile, calls):
+    from unittest.mock import Mock
+
+    from paper_fetch.workflow.acceptance import assets
+
+    envelope = _envelope()
+    envelope.quality.asset_summary = AssetQualitySummary(
+        audited=True, requested=True, profile="body", expected=0
+    )
+    audit = Mock(wraps=assets.build_asset_quality_summary)
+    monkeypatch.setattr(assets, "build_asset_quality_summary", audit)
+    result = evaluate_fetch_acceptance(envelope, asset_profile=profile)
+    assert audit.call_count == calls
+    assert result.asset.audited == (profile == "body")
+
+
+def test_attached_files_are_checked_again_on_each_acceptance(tmp_path):
+    from tests.support.supplementary import envelope as materials
+
+    path = tmp_path / "data.csv"
+    envelope = _envelope()
+    envelope.supplementary = materials(
+        [{"path": str(path), "downloaded_bytes": 3}]
+    ).supplementary
+
+    def local():
+        return evaluate_fetch_acceptance(
+            envelope, asset_profile="all"
+        ).asset.supplementary.local
+
+    path.write_bytes(b"abc")
+    assert local() == 1
+    path.write_bytes(b"a")
+    assert local() == 0
+    path.unlink()
+    assert local() == 0
+    path.mkdir()
+    assert local() == 0

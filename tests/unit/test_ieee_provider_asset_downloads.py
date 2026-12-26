@@ -3,7 +3,6 @@ from __future__ import annotations
 from paper_fetch.providers import (
     _ieee_asset_identity,
     _ieee_asset_recovery,
-    _ieee_supplementary,
 )
 from paper_fetch.providers.browser_runtime import html_page
 from paper_fetch.providers.browser_workflow.asset_download import (
@@ -138,7 +137,9 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                 return "IEEE article" if self.polls >= 2 else ""
 
             def content(self) -> str:
-                if self.polls < 2:
+                if self.polls == 1:
+                    return '<article id="article">10772041</article><div>Verify you are human</div>'
+                if self.polls == 0:
                     return (
                         "<html><head><script src='https://example.token.awswaf.com/"
                         "challenge.js'></script></head><body>"
@@ -150,12 +151,9 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
                     '<html><body><article id="article">10772041</article></body></html>'
                 )
 
-            def evaluate(self, *_args):
-                return {
-                    "articlePresent": self.polls >= 2,
-                    "articleMatches": self.polls >= 2,
-                    "restDocumentSeen": True,
-                }
+            def evaluate(self, _script, article_number):
+                # Matching article markup can appear before the challenge clears.
+                return f'id="article">{article_number}' in self.content()
 
             def wait_for_timeout(self, _milliseconds: int) -> None:
                 self.polls += 1
@@ -299,6 +297,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             "section": "body",
         }
         recovery = BrowserAssetRecoveryContext(
+            transport=transport,
             runtime=mock.Mock(backend="scrapling", headless=True),
             provider="ieee",
             user_agent="test-agent",
@@ -321,14 +320,9 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
             result = run_browser_asset_download_attempt(
                 plan,
                 recovery,
-                image_fetcher_factory=mock.Mock(return_value=image_fetcher),
-                file_fetcher_factory=mock.Mock(return_value=None),
-                download_settings={
-                    "transport": transport,
-                    "asset_download_concurrency": 4,
-                    "serial_browser_assets": True,
-                },
-                deps=browser_workflow_deps(),
+                deps=browser_workflow_deps(
+                    image_fetcher_factory=mock.Mock(return_value=image_fetcher),
+                ),
             )
 
         self.assertEqual(
@@ -424,7 +418,7 @@ class IeeeProviderAssetDownloadTests(unittest.TestCase):
         self.assertEqual(mocked_download.call_count, 1)
         self.assertIs(
             mocked_download.call_args.args[0],
-            _ieee_supplementary.FIGURE_KIND,
+            html_assets.FIGURE_KIND,
         )
         self.assertEqual(
             mocked_download.call_args.kwargs["options"].headers["Referer"],

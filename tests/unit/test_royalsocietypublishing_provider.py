@@ -272,7 +272,7 @@ def test_article_html_fetch_result_downloads_figure_assets_and_rewrites_inline_l
             client,
             load_runtime_config=mock.Mock(return_value=_runtime_config(tmpdir, doi)),
             ensure_runtime_ready=mock.Mock(),
-            _build_shared_browser_image_fetcher=mocked_builder,
+            image_fetcher_factory=mocked_builder,
         )
         asset_result = client.download_related_assets(
             doi,
@@ -420,7 +420,7 @@ def test_royal_figure_asset_uses_viewer_only_when_direct_original_is_missing() -
             load_runtime_config=mock.Mock(return_value=_runtime_config(tmpdir, doi)),
             ensure_runtime_ready=mock.Mock(),
             fetch_html_with_browser=figure_page_fetch,
-            _build_shared_browser_image_fetcher=mock.Mock(return_value=shared_fetcher),
+            image_fetcher_factory=mock.Mock(return_value=shared_fetcher),
         )
         result = client.download_related_assets(
             doi,

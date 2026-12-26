@@ -17,7 +17,7 @@ from ...reason_codes import (
     ERROR,
 )
 from ...utils import normalize_text
-from .assets import _asset_facet, _evaluate_asset_summary
+from .assets import _asset_facet, _collect_asset_summary
 from .content import _content_facet, _fetch_facet, _output_facet
 from .identity import _identity_facet
 from .models import (
@@ -110,7 +110,7 @@ def evaluate_fetch_acceptance(
     canonical_landing_unique: bool = False,
     supplementary_operation: Literal["index", "download"] | None = None,
 ) -> FetchAcceptanceReport:
-    """Evaluate immutable fetch facts without network or provider work."""
+    """Collect local file facts and evaluate the request without network access."""
 
     if candidate_count < 0:
         raise ValueError("candidate_count must not be negative")
@@ -125,7 +125,9 @@ def evaluate_fetch_acceptance(
                 envelope,
                 expected_doi=expected_doi,
                 requested_outputs=requested_outputs,
-                operation=supplementary_operation,
+                materials=_summarize_supplementary(
+                    envelope.supplementary, supplementary_operation
+                ),
             )
         supplementary_operation = supplementary_operation or (
             "index" if asset_profile == "none" else "download"
@@ -143,14 +145,23 @@ def evaluate_fetch_acceptance(
         or None
     )
 
-    summary = _evaluate_asset_summary(
+    summary = _collect_asset_summary(
         envelope,
         profile=asset_profile,
-        quality=quality,
         explicit_summary=asset_summary,
-        require_local_body_assets=require_local_body_assets,
-        require_full_size_body_assets=require_full_size_body_assets,
     )
+    materials = None
+    if target == "supplementary" or (
+        envelope is not None
+        and envelope.supplementary is not None
+        and asset_profile == "all"
+        and accepts_attached_supplementary(resolved_source)
+    ):
+        materials = _summarize_supplementary(
+            envelope.supplementary if envelope is not None else None,
+            supplementary_operation,
+            attached=target == "paper",
+        )
 
     identity = _identity_facet(
         envelope,
@@ -175,29 +186,13 @@ def evaluate_fetch_acceptance(
         if target == "supplementary"
         else _content_facet(envelope, quality)
     )
-    asset = _asset_facet(summary, fetch_ok=fetch.status == FetchAcceptanceStatus.OK)
-    if target == "supplementary" or (
-        envelope is not None
-        and envelope.supplementary is not None
-        and summary.profile == "all"
-        and accepts_attached_supplementary(resolved_source)
-    ):
-        materials = _summarize_supplementary(
-            envelope.supplementary if envelope is not None else None,
-            supplementary_operation,
-            attached=target == "paper",
-        )
-        asset = asset.model_copy(
-            update={
-                "supplementary": materials,
-                **(
-                    {"status": AssetAcceptanceStatus.DEGRADED}
-                    if not materials.satisfies(allow_empty=True)
-                    and fetch.status == FetchAcceptanceStatus.OK
-                    else {}
-                ),
-            }
-        )
+    asset = _asset_facet(
+        summary,
+        fetch_ok=fetch.status == FetchAcceptanceStatus.OK,
+        require_local_body_assets=require_local_body_assets,
+        require_full_size_body_assets=require_full_size_body_assets,
+        materials=materials,
+    )
     output = _output_facet(envelope, requested_outputs)
     provenance = _provenance_facet(
         source=resolved_source,

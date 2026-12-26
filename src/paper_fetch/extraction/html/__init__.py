@@ -7,10 +7,7 @@ from ._metadata import merge_html_metadata, parse_html_metadata
 from ._runtime import clean_markdown, decode_html, extract_article_markdown
 from .assets import FIGURE_KIND, download_assets, extract_html_assets
 from .landing import LandingHtmlFetchResult, fetch_landing_html
-from .renderer import (
-    clean_rendered_markdown,
-    render_html_markdown,
-)
+from .renderer import render_html_markdown
 from .shared import (
     append_text_block,
     attr_text,
@@ -30,7 +27,6 @@ __all__ = [
     "attr_text",
     "class_tokens",
     "clean_markdown",
-    "clean_rendered_markdown",
     "decode_html",
     "direct_child_tags",
     "download_assets",

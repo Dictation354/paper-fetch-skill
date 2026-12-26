@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from ...extraction.html.assets import (
@@ -10,6 +11,7 @@ from ...extraction.html.assets import (
     extract_full_size_figure_image_url,
     extract_scoped_html_assets,
     html_asset_identity_key,
+    html_asset_is_supplementary,
     looks_like_full_size_asset_url,
 )
 from ...models.schema import AssetProfile
@@ -117,17 +119,7 @@ def _download_asset_match_tokens(asset: Mapping[str, Any]) -> set[str]:
 
 
 def _download_asset_retry_scope(asset: Mapping[str, Any]) -> str:
-    kind = normalize_text(
-        str(asset.get("kind") or asset.get("asset_type") or "")
-    ).lower()
-    section = normalize_text(str(asset.get("section") or "")).lower()
-    if kind == "supplementary" or section == "supplementary":
-        return "supplementary"
-    return "body"
-
-
-def _download_failure_match_tokens(failure: Mapping[str, Any]) -> set[str]:
-    return _download_asset_match_tokens(failure)
+    return "supplementary" if html_asset_is_supplementary(asset) else "body"
 
 
 _BROWSER_WORKFLOW_RETRYABLE_ASSET_REASON_TOKENS = (
@@ -138,18 +130,9 @@ _BROWSER_WORKFLOW_RETRYABLE_ASSET_REASON_TOKENS = (
     "image_fetch_error",
     "image_fetch_timeout",
 )
-_BROWSER_WORKFLOW_RETRYABLE_ASSET_STATUSES = frozenset({403, 408, 425, 429})
 
 
-def _browser_workflow_retryable_asset_status(status: Any) -> bool:
-    try:
-        parsed = int(status)
-    except (TypeError, ValueError):
-        return False
-    return parsed in _BROWSER_WORKFLOW_RETRYABLE_ASSET_STATUSES or 500 <= parsed < 600
-
-
-def _browser_workflow_retryable_asset_failure(failure: Mapping[str, Any]) -> bool:
+def _asset_failure_details(failure: Mapping[str, Any]) -> dict[str, Any]:
     diagnostic = failure.get("diagnostic")
     details = diagnostic if isinstance(diagnostic, Mapping) else {}
     status_value = failure.get("status", failure.get("status_code"))
@@ -159,27 +142,27 @@ def _browser_workflow_retryable_asset_failure(failure: Mapping[str, Any]) -> boo
         status = int(status_value) if status_value is not None else None
     except (TypeError, ValueError):
         status = None
+    return {
+        "status": status,
+        **{
+            key: normalize_text(str(failure.get(key) or details.get(key) or ""))
+            for key in ("content_type", "reason", "error_category")
+        },
+    }
+
+
+def _browser_workflow_retryable_asset_failure(failure: Mapping[str, Any]) -> bool:
+    details = _asset_failure_details(failure)
+    status = details["status"]
     if status in {404, 410, 429}:
         return False
-    content_type = normalize_text(
-        str(failure.get("content_type") or details.get("content_type") or "")
-    )
-    reason = normalize_text(str(failure.get("reason") or details.get("reason") or ""))
-    error_category = normalize_text(
-        str(failure.get("error_category") or details.get("error_category") or "")
-    )
-    if browser_asset_recovery_allowed(
-        status=status,
-        content_type=content_type,
-        reason=reason,
-        error_category=error_category,
-    ):
+    if browser_asset_recovery_allowed(**details):
         return True
     if is_retryable_asset_failure(failure):
         return True
-    if status is not None and not _browser_workflow_retryable_asset_status(status):
+    if status is not None and status not in {408, 425} and not 500 <= status < 600:
         return False
-    reason = reason.lower()
+    reason = details["reason"].lower()
     return bool(
         reason
         and any(
@@ -195,7 +178,7 @@ def _browser_workflow_asset_matches_failure(
     if _download_asset_retry_scope(asset) != _download_asset_retry_scope(failure):
         return False
     asset_tokens = _download_asset_match_tokens(asset)
-    failure_tokens = _download_failure_match_tokens(failure)
+    failure_tokens = _download_asset_match_tokens(failure)
     return bool(asset_tokens and failure_tokens and asset_tokens & failure_tokens)
 
 
@@ -212,6 +195,7 @@ def _assets_matching_download_failures(
     failures: Sequence[Mapping[str, Any]],
     *,
     retry_scope: str,
+    policy: AssetRetryPolicy | None = None,
 ) -> list[dict[str, Any]]:
     return assets_for_network_retry(
         [
@@ -224,7 +208,13 @@ def _assets_matching_download_failures(
             for failure in failures
             if _download_asset_retry_scope(failure) == retry_scope
         ],
-        policy=BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
+        # Provider keys identify the affected asset. Browser eligibility
+        # (including a 403 seed refresh) is independent of network retries.
+        policy=replace(
+            policy, retryable_failure=_browser_workflow_retryable_asset_failure
+        )
+        if policy
+        else BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
     )
 
 
@@ -357,7 +347,7 @@ def _merge_download_attempt_results(
         unresolved_failures = [
             failure
             for failure in failure_candidates
-            if not _download_failure_match_tokens(failure) & resolved_tokens
+            if not _download_asset_match_tokens(failure) & resolved_tokens
         ]
     return {
         "assets": merged_downloads,

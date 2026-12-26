@@ -128,11 +128,13 @@ class ConfigTests(unittest.TestCase):
                         "DEFAULT_ONLY",
                         "UNSET_ONLY",
                     },
-                    base_env={
-                        "SHARED": "process-secret",
-                        config.ENV_FILE_ENV_VAR: str(configured_env),
-                    },
-                    env_file=explicit_env,
+                    resolution=config.resolve_runtime_env(
+                        {
+                            "SHARED": "process-secret",
+                            config.ENV_FILE_ENV_VAR: str(configured_env),
+                        },
+                        env_file=explicit_env,
+                    ),
                     default_names={"DEFAULT_ONLY"},
                     sensitive_names={"SHARED"},
                 )

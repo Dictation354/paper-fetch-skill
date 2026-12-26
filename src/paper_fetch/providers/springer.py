@@ -742,7 +742,6 @@ PROVIDER_BUNDLE = ProviderBundle(
                 ".c-article-paywall, .c-article-access-provider, "
                 ".c-notes:has(.c-preview-message__link)"
             ),
-            name="springer_nature",
             overrides=SPRINGER_AVAILABILITY_OVERRIDES,
         ),
     ),

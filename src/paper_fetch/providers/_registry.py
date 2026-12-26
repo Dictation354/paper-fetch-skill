@@ -80,11 +80,12 @@ class BrowserPagePolicy:
 class PreviewAssetAnnotator(Protocol):
     def __call__(
         self,
-        result: Mapping[str, Any],
+        outcome: dict[str, Any],
+        original: Mapping[str, Any] | None,
         *,
-        direct_failures: list[dict[str, Any]],
-        browser_failures: list[dict[str, Any]],
-    ) -> dict[str, list[dict[str, Any]]]: ...
+        recovered: bool,
+        browser_attempted: bool,
+    ) -> None: ...
 
 
 @dataclass(frozen=True)
@@ -100,8 +101,10 @@ class BrowserAssetPolicy:
     request_matches: Callable[[str, str], bool] | None = None
     download_filename: Callable[[str, str], str] | None = None
     supplement_budget_ms: int | None = None
-    figure_page_ready_selector: str | None = None
-    figure_page_requires_caller_thread: bool = False
+    figure_page_discovery: bool = True
+    preview_fallback: bool = True
+    # A selector requests direct-original priority and owner-thread preloading.
+    preload_figure_selector: str | None = None
     retry_supplementary: bool = True
     annotate_preview: PreviewAssetAnnotator | None = None
     retry_policy: AssetRetryPolicy | None = None
@@ -140,9 +143,7 @@ class ProviderBundle:
     navigate_pdf: Callable[..., Any] | None = None
     download_pdf: Callable[..., Mapping[str, Any]] | None = None
     pdf_failure_details: Callable[..., dict[str, Any]] | None = None
-    propagate_failure: Callable[[ProviderFailure, Mapping[str, str]], bool] | None = (
-        None
-    )
+    propagate_failure: Callable[[ProviderFailure], bool] | None = None
     terminal_error_category: str | None = None
 
     def __post_init__(self) -> None:

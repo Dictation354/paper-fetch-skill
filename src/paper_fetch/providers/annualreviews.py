@@ -23,7 +23,7 @@ from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .base import RawFulltextPayload
 from .browser_workflow.client import BrowserWorkflowClient
 from .browser_workflow.fetchers.click import reveal_control
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["annualreviews"]
 
@@ -32,15 +32,15 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 ANNUALREVIEWS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_annualreviews_html.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-        direct_figure_page_fallback=True,
-    ),
+    blocked_resource_types=("image", "font", "media"),
 )
 
 
 class AnnualreviewsClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+    supplementary_extractor = staticmethod(
+        _annualreviews_html.extract_supplementary_index
+    )
     profile = ANNUALREVIEWS_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
@@ -140,8 +140,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         prepare_control=partial(reveal_control, reveal=reveal_supplement),
         supplement_activate=activate_supplement,
         click_supplements="during_body",
-        figure_page_ready_selector="img.content-image[src], img.content-image[data-src]",
-        figure_page_requires_caller_thread=True,
+        preload_figure_selector="img.content-image[src], img.content-image[data-src]",
     ),
     client_factory=AnnualreviewsClient,
     catalog=_PROVIDER_SPEC,
@@ -150,7 +149,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         noise_profile=_PROVIDER_DEFINITION.noise_profile,
         availability=AvailabilityPolicy(
             paywall_gate_selectors=".js-launch-price-overlay",
-            name="annualreviews",
         ),
     ),
 )

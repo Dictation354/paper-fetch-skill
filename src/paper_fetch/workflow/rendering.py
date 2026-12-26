@@ -28,6 +28,7 @@ from ..models.schema import (
     RenderOptions,
     SupplementaryResult,
 )
+from ..provider_catalog import default_asset_profile_for_source
 from ..publication_dates import citation_date
 from ..reason_codes import FULLTEXT, METADATA_ONLY
 from ..tracing import (
@@ -44,7 +45,6 @@ from ..utils import (
     is_http_url,
     normalize_text,
 )
-from .types import effective_asset_profile
 
 
 def finalize_article(
@@ -361,8 +361,8 @@ def build_fetch_envelope(
     trace: list[TraceEvent] | None = None,
     diagnostic_artifacts: list[dict[str, Any]] | None = None,
 ) -> FetchEnvelope:
-    resolved_asset_profile = effective_asset_profile(
-        render.asset_profile, source_name=article.source
+    resolved_asset_profile = render.asset_profile or default_asset_profile_for_source(
+        article.source
     )
     markdown = (
         article.to_ai_markdown(

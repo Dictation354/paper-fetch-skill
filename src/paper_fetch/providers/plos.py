@@ -16,10 +16,8 @@ from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
-    filter_assets_for_profile,
     split_body_and_supplementary_assets,
 )
-from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderHtmlRules
 from ..failure import FailureDiagnostics
 from ..http import (
@@ -44,7 +42,7 @@ from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import fulltext_event
-from ..utils import empty_asset_results, normalize_text
+from ..utils import combine_asset_results, empty_asset_results, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import XLINK_HREF, iter_descendants, xml_local_name
 from ._article_markdown_jats import parse_jats_xml
@@ -768,18 +766,13 @@ class PlosClient(ProviderClient):
         route = normalize_text(content.route_kind).lower()
         if route == PDF_FALLBACK:
             return empty_asset_results()
-        extracted_assets = filter_assets_for_profile(
-            list(content.extracted_assets),
-            asset_profile=asset_profile,
-        )
-        if not extracted_assets:
-            return empty_asset_results()
-
         body_assets, supplementary_assets = split_body_and_supplementary_assets(
-            extracted_assets
+            content.extracted_assets, asset_profile=asset_profile
         )
+        if not body_assets and not supplementary_assets:
+            return empty_asset_results()
         body_image_assets = [
-            dict(item)
+            item
             for item in body_assets
             if (
                 normalize_text(
@@ -870,19 +863,10 @@ class PlosClient(ProviderClient):
                     runtime_context=context,
                 ),
             )
-            if normalized_supplementary and asset_profile == "all"
+            if normalized_supplementary
             else empty_asset_results()
         )
-        return {
-            "assets": [
-                *list(body_result.get("assets") or []),
-                *list(supplementary_result.get("assets") or []),
-            ],
-            "asset_failures": [
-                *list(body_result.get("asset_failures") or []),
-                *list(supplementary_result.get("asset_failures") or []),
-            ],
-        }
+        return combine_asset_results(body_result, supplementary_result)
 
     def to_article_model(
         self,
@@ -922,7 +906,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             exact_texts=(),
             publication_keywords=("plos", "public library of science"),
         ),
-        availability=AvailabilityPolicy(name="plos"),
     ),
     render_policy=ProviderRenderPolicy(rewrite_asset_links=_rewrite_plos_asset_links),
 )

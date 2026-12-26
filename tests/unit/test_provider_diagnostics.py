@@ -58,7 +58,6 @@ def _payload(
     with mock.patch.object(config, "DEFAULT_USER_ENV_FILE", tmp_path / "missing.env"):
         return provider_status_payload(
             **kwargs,
-            build_runtime_env_fn=lambda env=None, **_kwargs: dict(env or {}),
             build_clients_fn=lambda **_kwargs: active_clients,
             image_probe_fn=lambda _env: {
                 "ghostscript": {
@@ -139,7 +138,6 @@ def test_single_provider_status_only_constructs_selected_client(
         payload = provider_status_payload(
             provider="wiley",
             detail="compact",
-            build_runtime_env_fn=lambda env=None, **_kwargs: dict(env or {}),
             build_clients_fn=selected_clients,
             image_probe_fn=lambda _env: {},
             browser_probe_fn=lambda _env, **_kwargs: {},
@@ -178,7 +176,6 @@ def test_provider_status_never_uses_the_network(tmp_path: Path) -> None:
             detail="compact",
             env={},
             transport=transport,
-            build_runtime_env_fn=lambda env=None, **_kwargs: dict(env or {}),
         )
 
     assert len(payload["providers"]) == len(provider_names())
@@ -227,3 +224,33 @@ def test_doctor_reports_only_runtime_health_without_install_provenance(
     assert report["status"] == "ready"
     assert report["live_network_checked"] is False
     assert "install_provenance" not in report
+
+
+def test_full_report_resolves_overlapping_files_once(tmp_path):
+    user = tmp_path / "user.env"
+    configured = tmp_path / "configured.env"
+    user.write_text("ELSEVIER_API_KEY=explicit-secret\n")
+    configured.write_text("ELSEVIER_API_KEY=configured-secret\n")
+    clients = mock.Mock(return_value=_clients())
+    images = mock.Mock(return_value={})
+    browser = mock.Mock(return_value={})
+    with (
+        mock.patch.object(config, "DEFAULT_USER_ENV_FILE", user),
+        mock.patch.object(config, "load_env_file", wraps=config.load_env_file) as load,
+    ):
+        payload = provider_status_payload(
+            env={config.ENV_FILE_ENV_VAR: str(configured)},
+            env_file=user,
+            build_clients_fn=clients,
+            image_probe_fn=images,
+            browser_probe_fn=browser,
+        )
+    runtime = clients.call_args.kwargs["env"]
+    assert runtime["ELSEVIER_API_KEY"] == "explicit-secret"
+    assert images.call_args.args[0] == browser.call_args.args[0] == runtime
+    assert sorted(call.args[0] for call in load.call_args_list) == sorted(
+        [user, configured]
+    )
+    values = {item["name"]: item for item in payload["configuration"]["values"]}
+    assert values["ELSEVIER_API_KEY"]["source"] == "explicit_env_file"
+    assert "-secret" not in json.dumps(payload)

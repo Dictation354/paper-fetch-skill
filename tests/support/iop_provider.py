@@ -47,5 +47,5 @@ def _iop_supplementary_test_deps(index_fetcher):
     return browser_workflow_deps(
         load_runtime_config=mock.Mock(return_value=runtime),
         ensure_runtime_ready=mock.Mock(),
-        _build_shared_browser_file_fetcher=mock.Mock(return_value=index_fetcher),
+        file_fetcher_factory=mock.Mock(return_value=index_fetcher),
     )

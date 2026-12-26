@@ -18,7 +18,6 @@ from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
-    filter_assets_for_profile,
     html_asset_identity_key,
     split_body_and_supplementary_assets,
 )
@@ -56,7 +55,12 @@ from ..quality.html_availability import (
 from ..reason_codes import ABSTRACT_ONLY, INSUFFICIENT_BODY, NO_RESULT, OK, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import TraceEvent, download_event, fulltext_event
-from ..utils import empty_asset_results, extend_unique, normalize_text
+from ..utils import (
+    combine_asset_results,
+    empty_asset_results,
+    extend_unique,
+    normalize_text,
+)
 from . import _oxfordacademic_html as oxford_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import build_provider_payload
@@ -880,17 +884,13 @@ class OxfordAcademicClient(ProviderClient):
         route = normalize_text(content.route_kind).lower()
         if route == PDF_FALLBACK:
             return empty_asset_results()
-        extracted_assets = filter_assets_for_profile(
-            list(content.extracted_assets),
-            asset_profile=asset_profile,
-        )
-        if not extracted_assets:
-            return empty_asset_results()
         body_assets, supplementary_assets = split_body_and_supplementary_assets(
-            extracted_assets
+            content.extracted_assets, asset_profile=asset_profile
         )
+        if not body_assets and not supplementary_assets:
+            return empty_asset_results()
         body_images = [
-            dict(item)
+            item
             for item in body_assets
             if normalize_text(
                 str(item.get("kind") or item.get("asset_type") or "")
@@ -960,19 +960,10 @@ class OxfordAcademicClient(ProviderClient):
                 asset_profile=asset_profile,
                 options=options,
             )
-            if supplementary_assets and asset_profile == "all"
+            if supplementary_assets
             else empty_asset_results()
         )
-        return {
-            "assets": [
-                *list(body_result.get("assets") or []),
-                *list(supplementary_result.get("assets") or []),
-            ],
-            "asset_failures": [
-                *list(body_result.get("asset_failures") or []),
-                *list(supplementary_result.get("asset_failures") or []),
-            ],
-        }
+        return combine_asset_results(body_result, supplementary_result)
 
     def describe_artifacts(
         self,
@@ -1013,7 +1004,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             supplementary_text_tokens=oxford_html.OXFORDACADEMIC_SUPPLEMENTARY_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
-            name="oxfordacademic",
             site_rule_overrides=oxford_html.OXFORDACADEMIC_SITE_RULE_OVERRIDES,
         ),
     ),

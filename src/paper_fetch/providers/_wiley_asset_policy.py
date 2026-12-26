@@ -11,7 +11,6 @@ from ..utils import normalize_text
 from .browser_runtime.types import BROWSER_BODY_READINESS_SECONDS
 from .browser_workflow.asset_download import (
     _attempt_from_failure,
-    _matching_failure,
     record_preview_attempt,
 )
 from .browser_workflow.fetchers.readiness import wait_for_atypon_body_dom_ready
@@ -88,57 +87,45 @@ def activate_wiley_supplement(page, link, remaining_ms):
 
 
 def annotate_wiley_preview(
-    result: Mapping[str, Any],
+    outcome: dict[str, Any],
+    original: Mapping[str, Any] | None,
     *,
-    direct_failures: list[dict[str, Any]],
-    browser_failures: list[dict[str, Any]],
-) -> dict[str, list[dict[str, Any]]]:
-    assets = [dict(asset) for asset in list(result.get("assets") or [])]
-    failures = [dict(failure) for failure in list(result.get("asset_failures") or [])]
-
-    for outcome, recovered in [
-        *((asset, True) for asset in assets),
-        *((failure, False) for failure in failures),
-    ]:
-        if outcome.get("kind") != "figure":
-            continue
-        browser_failure = _matching_failure(outcome, direct_failures)
-        browser_backend = normalize_text(
-            str(
-                outcome.get("browser_backend")
-                or (browser_failure or {}).get("browser_backend")
-                or ""
+    recovered: bool,
+    browser_attempted: bool,
+) -> None:
+    if outcome.get("kind") != "figure":
+        return
+    browser_backend = normalize_text(
+        str(
+            outcome.get("browser_backend")
+            or (original or {}).get("browser_backend")
+            or ""
+        )
+    )
+    attempts: list[dict[str, Any]] = list(
+        (original or {}).get("recovery_attempts") or []
+    )
+    if original is not None:
+        attempts.append(
+            _attempt_from_failure(
+                "full_size",
+                original,
+                browser_backend=browser_backend,
             )
         )
-        attempts: list[dict[str, Any]] = list(
-            (browser_failure or {}).get("recovery_attempts") or []
-        )
-        if browser_failure is not None:
-            attempts.append(
-                _attempt_from_failure(
-                    "full_size",
-                    browser_failure,
-                    browser_backend=browser_backend,
-                )
-            )
-        if recovered:
-            outcome["download_tier"] = "preview"
-            outcome["preview_accepted"] = False
-        record_preview_attempt(
-            outcome,
-            attempts,
-            recovered=recovered,
-            browser_backend=browser_backend,
-            provider="wiley",
-        )
-
-    return {"assets": assets, "asset_failures": failures}
+    if recovered:
+        outcome["download_tier"] = "preview"
+        outcome["preview_accepted"] = False
+    record_preview_attempt(
+        outcome,
+        attempts,
+        recovered=recovered,
+        browser_backend=browser_backend,
+        provider="wiley",
+    )
 
 
 def annotate_downloads(assets):
     for saved in assets:
         if saved.get("kind") == "figure" and saved.get("download_tier") == "preview":
-            annotated = annotate_wiley_preview(
-                {"assets": [saved]}, direct_failures=[], browser_failures=[]
-            )
-            saved.update(annotated["assets"][0])
+            annotate_wiley_preview(saved, None, recovered=True, browser_attempted=False)

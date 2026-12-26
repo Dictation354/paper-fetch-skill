@@ -23,7 +23,6 @@ from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
-    filter_assets_for_profile,
     merge_extracted_and_downloaded_assets,
     split_body_and_supplementary_assets,
 )
@@ -70,6 +69,7 @@ from ..tracing import (
 )
 from ..utils import (
     choose_public_landing_page_url,
+    combine_asset_results,
     empty_asset_results,
     extend_unique,
     normalize_text,
@@ -812,17 +812,13 @@ class CopernicusClient(ProviderClient):
         route = normalize_text(content.route_kind).lower()
         if route == PDF_FALLBACK:
             return empty_asset_results()
-        extracted_assets = filter_assets_for_profile(
-            list(content.extracted_assets),
-            asset_profile=asset_profile,
-        )
-        if not extracted_assets:
-            return empty_asset_results()
         body_assets, supplementary_assets = split_body_and_supplementary_assets(
-            extracted_assets
+            content.extracted_assets, asset_profile=asset_profile
         )
+        if not body_assets and not supplementary_assets:
+            return empty_asset_results()
         downloadable_body_assets = [
-            dict(item)
+            item
             for item in body_assets
             if normalize_text(
                 str(
@@ -856,7 +852,7 @@ class CopernicusClient(ProviderClient):
         )
 
         def run_supplementary(workers):
-            if not supplementary_assets or asset_profile != "all":
+            if not supplementary_assets:
                 return empty_asset_results()
             return download_assets(
                 SUPPLEMENTARY_KIND,
@@ -896,12 +892,7 @@ class CopernicusClient(ProviderClient):
                 ),
             )
 
-        if (
-            downloadable_body_assets
-            and supplementary_assets
-            and asset_profile == "all"
-            and concurrency > 1
-        ):
+        if downloadable_body_assets and supplementary_assets and concurrency > 1:
             with ThreadPoolExecutor(max_workers=1) as executor:
                 supplements: Future[dict[str, list[dict[str, Any]]]] | None = None
 
@@ -922,16 +913,7 @@ class CopernicusClient(ProviderClient):
         else:
             body_result = run_body(concurrency)
             supplementary_result = run_supplementary(concurrency)
-        return {
-            "assets": [
-                *list(body_result.get("assets") or []),
-                *list(supplementary_result.get("assets") or []),
-            ],
-            "asset_failures": [
-                *list(body_result.get("asset_failures") or []),
-                *list(supplementary_result.get("asset_failures") or []),
-            ],
-        }
+        return combine_asset_results(body_result, supplementary_result)
 
     def to_article_model(
         self,

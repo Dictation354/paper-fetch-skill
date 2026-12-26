@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 import urllib.parse
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from hashlib import sha1
 from pathlib import Path
 from typing import Any
@@ -315,6 +315,13 @@ def empty_asset_results() -> dict[str, list[dict[str, Any]]]:
         "assets": [],
         "asset_failures": [],
     }
+
+
+def combine_asset_results(
+    body: Mapping[str, list[dict[str, Any]]],
+    supplementary: Mapping[str, list[dict[str, Any]]],
+) -> dict[str, list[dict[str, Any]]]:
+    return {key: body[key] + supplementary[key] for key in ("assets", "asset_failures")}
 
 
 def build_asset_output_path(

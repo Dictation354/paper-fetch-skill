@@ -2,28 +2,21 @@
 
 from __future__ import annotations
 
-import copy
 import functools
 import warnings
-from collections.abc import Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from typing import Any
 
 from ...common_patterns import EXTENDED_DATA_LABEL
-from .availability_policy import AvailabilityContainerRules, AvailabilityPolicy
+from ...providers._definitions import RULE_PROVIDER_INDEX, normalize_rule_key
+from .availability_policy import AvailabilityPolicy
 from .cleanup_policy import (
-    AVAILABILITY_DROP_TAGS,
-    BROWSER_WORKFLOW_DROP_TAGS,
-    BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS,
     HTML_NOISE_ATTR_TOKENS,
     CleanupPolicy,
     classify_dom_cleanup_node,
 )
-from .html_tags import HTML_DROP_TAGS
-from .provider_keys import normalize_provider_key
 from .signals import COMMON_ACCESS_BLOCK_TOKENS as SHARED_COMMON_ACCESS_BLOCK_TOKENS
 from .ui_tokens import (
-    COMMON_NOISE_TOKENS,
     SPRINGER_NATURE_SOURCE_DATA_LABEL,
 )
 
@@ -35,50 +28,6 @@ GENERIC_FRONT_MATTER_EXACT_TEXTS = (
     "author information",
     "affiliations",
 )
-
-DEFAULT_SITE_RULE: dict[str, Any] = {
-    "candidate_selectors": [
-        "article",
-        "main article",
-        "[role='main'] article",
-        "[itemprop='articleBody']",
-        "[property='articleBody']",
-        "[itemprop='mainEntity']",
-        ".article",
-        ".article__body",
-        ".article__content",
-        ".article-body",
-        ".main-content",
-        "#main-content",
-        "main",
-        "[role='main']",
-        "body",
-    ],
-    "remove_selectors": [
-        *(tag for tag in HTML_DROP_TAGS if tag != "template"),
-        "iframe",
-        ".social-share",
-        ".article-tools",
-        ".article-metrics",
-        ".metrics-widget",
-        ".recommended-articles",
-        ".related-content",
-        ".breadcrumbs",
-        ".toc",
-        ".tab__nav",
-        ".accessDenialWidget",
-        ".cookie-banner",
-        ".cookie-consent",
-    ],
-    "drop_keywords": {
-        *COMMON_NOISE_TOKENS,
-        "download",
-        "citation-tool",
-        "nav",
-        "access-widget",
-    },
-    "drop_text": {"Check for updates", "View Metrics", "Share", "Cite"},
-}
 
 SCIENCE_SITE_RULE_OVERRIDES: dict[str, Any] = {
     "candidate_selectors": [
@@ -244,7 +193,6 @@ class ProviderCleanupRules:
     markdown_promo_tokens: tuple[str, ...] = ()
     extraction_cleanup_selectors: tuple[str, ...] = ()
     extraction_drop_keywords: tuple[str, ...] = ()
-    access_block_text_tokens: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -264,64 +212,6 @@ class ProviderAssetRules:
     supplementary_text_tokens: tuple[str, ...] = ()
 
 
-def _empty_availability_policy() -> AvailabilityPolicy:
-    return AvailabilityPolicy(name="")
-
-
-def _merged_site_rule_from_overrides(
-    site_rule_overrides: Mapping[str, Any],
-) -> dict[str, Any]:
-    merged = copy.deepcopy(DEFAULT_SITE_RULE)
-    for key, value in site_rule_overrides.items():
-        default_value = merged.get(key)
-        if isinstance(default_value, list):
-            merged[key] = [
-                *default_value,
-                *[item for item in value if item not in default_value],
-            ]
-            continue
-        if isinstance(default_value, set):
-            merged[key] = set(default_value) | set(value)
-            continue
-        merged[key] = copy.deepcopy(value)
-    return merged
-
-
-def _availability_container_rules_from_site_rule_overrides(
-    site_rule_overrides: Mapping[str, Any],
-) -> AvailabilityContainerRules:
-    site_rule = _merged_site_rule_from_overrides(site_rule_overrides)
-    return AvailabilityContainerRules(
-        remove_selectors=tuple(site_rule.get("remove_selectors") or ()),
-        drop_keywords=tuple(site_rule.get("drop_keywords") or ()),
-        drop_texts=tuple(site_rule.get("drop_text") or ()),
-        drop_tags=AVAILABILITY_DROP_TAGS,
-        browser_workflow_drop_tags=BROWSER_WORKFLOW_DROP_TAGS,
-        browser_workflow_short_text_patterns=BROWSER_WORKFLOW_SHORT_TEXT_PATTERNS,
-    )
-
-
-def _availability_policy_with_defaults(
-    provider_name: str,
-    cleanup: ProviderCleanupRules,
-    availability: AvailabilityPolicy,
-) -> AvailabilityPolicy:
-    empty_container_rules = AvailabilityContainerRules()
-    container_rules = availability.container_rules
-    if container_rules == empty_container_rules:
-        container_rules = _availability_container_rules_from_site_rule_overrides(
-            availability.site_rule_overrides
-        )
-    return replace(
-        availability,
-        name=availability.name or provider_name,
-        container_rules=container_rules,
-        access_block_text_tokens=(
-            availability.access_block_text_tokens or cleanup.access_block_text_tokens
-        ),
-    )
-
-
 @dataclass(frozen=True)
 class ProviderHtmlRules:
     name: str
@@ -333,50 +223,29 @@ class ProviderHtmlRules:
     )
     formula: ProviderFormulaRules = field(default_factory=ProviderFormulaRules)
     assets: ProviderAssetRules = field(default_factory=ProviderAssetRules)
-    availability: AvailabilityPolicy = field(default_factory=_empty_availability_policy)
-
-    def __post_init__(self) -> None:
-        object.__setattr__(
-            self,
-            "availability",
-            _availability_policy_with_defaults(
-                self.name,
-                self.cleanup,
-                self.availability,
-            ),
-        )
+    availability: AvailabilityPolicy = field(default_factory=AvailabilityPolicy)
 
 
 GENERIC_HTML_RULES = ProviderHtmlRules(name=DEFAULT_NOISE_PROFILE)
 
 
 def provider_html_rules(name: str | None) -> ProviderHtmlRules:
-    normalized = normalize_provider_key(name)
+    normalized = normalize_rule_key(name)
     if not normalized or normalized == DEFAULT_NOISE_PROFILE:
         return GENERIC_HTML_RULES
-    rules = _rules_for_key(normalized)
-    if rules is None:
+    provider = RULE_PROVIDER_INDEX.get(normalized)
+    if provider is None:
         warnings.warn(
             f"Unknown provider HTML rules provider {name!r}; falling back to generic.",
             RuntimeWarning,
             stacklevel=2,
         )
         return GENERIC_HTML_RULES
+    from ...providers._registry import provider_bundle
+
+    rules = provider_bundle(provider).html_rules
+    assert rules is not None
     return rules
-
-
-def cleanup_policy_for_profile(noise_profile: str | None) -> CleanupPolicy:
-    normalized = normalize_provider_key(noise_profile)
-    if not normalized or normalized == DEFAULT_NOISE_PROFILE:
-        return _cleanup_policy_from_rules(GENERIC_HTML_RULES)
-    rules = _rules_for_key(normalized, noise=True)
-    if rules is None:
-        rules = _rules_for_key(normalized) or GENERIC_HTML_RULES
-    return _cleanup_policy_from_rules(rules)
-
-
-def merged_site_rule(rules: ProviderHtmlRules) -> dict[str, Any]:
-    return _merged_site_rule_from_overrides(rules.availability.site_rule_overrides)
 
 
 def availability_rules_for_provider(provider: str | None) -> AvailabilityPolicy:
@@ -403,15 +272,9 @@ def provider_supplementary_text_tokens(noise_profile: str | None) -> tuple[str, 
     return asset_rules_for_provider(noise_profile).supplementary_text_tokens
 
 
-def _rules_for_key(key: str, *, noise: bool = False) -> ProviderHtmlRules | None:
-    from ...providers._definitions import NOISE_PROVIDER_INDEX, RULE_PROVIDER_INDEX
-    from ...providers._registry import provider_bundle
-
-    provider = (NOISE_PROVIDER_INDEX if noise else RULE_PROVIDER_INDEX).get(key)
-    return provider_bundle(provider).html_rules if provider else None
-
-
-def _cleanup_policy_from_rules(rules: ProviderHtmlRules) -> CleanupPolicy:
+@functools.lru_cache(maxsize=32)
+def cleanup_policy_for_profile(noise_profile: str | None = None) -> CleanupPolicy:
+    rules = provider_html_rules(noise_profile)
     cleanup = rules.cleanup
     return CleanupPolicy(
         name=rules.noise_profile,
@@ -454,7 +317,6 @@ __all__ = [
     "COMMON_FRONT_MATTER_FOOTER_PREFIXES",
     "COMMON_MARKDOWN_PROMO_TOKENS",
     "DEFAULT_NOISE_PROFILE",
-    "DEFAULT_SITE_RULE",
     "GENERIC_HTML_RULES",
     "IEEE_ACCESS_BLOCK_TEXT_TOKENS",
     "IEEE_AVAILABILITY_DROP_KEYWORDS",
@@ -483,7 +345,6 @@ __all__ = [
     "front_matter_footer_prefixes",
     "front_matter_publication_keywords_for_profile",
     "front_matter_rules_for_profile",
-    "merged_site_rule",
     "normalize_noise_profile",
     "provider_display_formula_selectors",
     "provider_formula_container_tokens",
@@ -492,18 +353,13 @@ __all__ = [
 ]
 
 
-@functools.lru_cache(maxsize=32)
-def html_cleanup_rules(noise_profile: str | None = None) -> CleanupPolicy:
-    return cleanup_policy_for_profile(normalize_noise_profile(noise_profile))
-
-
 def should_drop_html_element(
     element: Any,
     *,
     noise_profile: str | None = None,
     rules: CleanupPolicy | None = None,
 ) -> bool:
-    cleanup_rules = rules or html_cleanup_rules(noise_profile)
+    cleanup_rules = rules or cleanup_policy_for_profile(noise_profile)
     return (
         classify_dom_cleanup_node(
             element,

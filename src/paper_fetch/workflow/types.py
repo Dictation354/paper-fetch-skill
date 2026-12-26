@@ -11,40 +11,13 @@ if TYPE_CHECKING:
     from ..providers.base import ProviderFailure
 from ..metadata.types import ProviderMetadata
 from ..models.schema import AssetProfile
-from ..provider_catalog import (
-    default_asset_profile_for_source,
-    effective_route_asset_scope,
-    provider_names,
-)
+from ..provider_catalog import provider_names
 from ..tracing import TraceEvent
 from ..utils import normalize_text
 
 
 def allowed_preferred_providers() -> frozenset[str]:
     return frozenset(provider_names())
-
-
-def source_default_asset_profile(source_name: str | None) -> AssetProfile:
-    normalized = normalize_text(source_name).lower()
-    return default_asset_profile_for_source(normalized)
-
-
-def effective_asset_profile(
-    asset_profile: AssetProfile | None,
-    *,
-    provider_name: str | None = None,
-    source_name: str | None = None,
-    route_name: str | None = None,
-) -> AssetProfile:
-    if asset_profile is not None:
-        return asset_profile
-    if provider_name is not None:
-        return effective_route_asset_scope(
-            None,
-            provider_name=provider_name,
-            route_name=route_name,
-        )
-    return source_default_asset_profile(source_name)
 
 
 class PaperFetchFailure(Exception):
@@ -169,8 +142,3 @@ class FetchStrategy:
             if normalize_text(item)
         }
         return normalized or set()
-
-    def effective_asset_profile_for_provider(
-        self, provider_name: str | None
-    ) -> AssetProfile:
-        return effective_asset_profile(self.asset_profile, provider_name=provider_name)

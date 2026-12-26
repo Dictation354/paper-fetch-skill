@@ -61,7 +61,7 @@ def test_pnas_attachment_mode(tmp_path):
     captured = []
     client.deps = replace(
         client.deps,
-        _build_shared_browser_file_fetcher=lambda **kwargs: captured.append(kwargs),
+        file_fetcher_factory=lambda **kwargs: captured.append(kwargs),
     )
     config = BrowserRuntimeConfig(
         "pnas",
@@ -70,14 +70,25 @@ def test_pnas_attachment_mode(tmp_path):
         True,
         None,
     )
-    client._browser_asset_file_fetcher(
-        object(),
-        attempt_supplementary_assets=True,
-        browser_config=config,
-        browser_context_seed_getter=lambda: {},
-        seed_urls_getter=lambda: [],
-        browser_user_agent=None,
-        headless=True,
+    from paper_fetch.providers.browser_workflow.asset_download import (
+        BrowserAssetDownloadPlan,
+        BrowserAssetRecoveryContext,
+        run_browser_asset_download_attempt,
+    )
+
+    run_browser_asset_download_attempt(
+        BrowserAssetDownloadPlan(
+            "10.1073/test", tmp_path, "all", [], [{"kind": "supplementary"}]
+        ),
+        BrowserAssetRecoveryContext(
+            runtime=config,
+            transport=client.transport,
+            provider="pnas",
+            user_agent="test",
+            browser_context_seed={},
+            active_seed_urls=[],
+        ),
+        deps=client.deps,
     )
     assert captured[0]["browser_options"].file_fetch_mode == "direct_then_click"
     assert captured[0]["browser_options"].runtime_config is config

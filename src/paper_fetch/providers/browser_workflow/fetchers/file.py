@@ -41,6 +41,10 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
         browser_options: BrowserDocumentFetcherOptions | None = None,
     ) -> None:
         self._standalone_files: tempfile.TemporaryDirectory | None = None
+        if browser_options and browser_options.runtime_config:
+            self.browser_backend = getattr(
+                browser_options.runtime_config, "backend", None
+            )
         self._file_fetch_mode = (
             browser_options or BrowserDocumentFetcherOptions()
         ).file_fetch_mode
@@ -238,20 +242,3 @@ class _SharedBrowserFileDocumentFetcher(_BaseBrowserDocumentFetcher):
             "body": bytes(body),
             "url": final_url,
         }
-
-
-def _build_shared_browser_file_fetcher(
-    *,
-    browser_context_seed_getter: Callable[[], Mapping[str, Any] | None],
-    seed_urls_getter: Callable[[], list[str]],
-    headless: bool = True,
-    runtime_context: RuntimeContext | None = None,
-    browser_options: BrowserDocumentFetcherOptions | None = None,
-) -> _SharedBrowserFileDocumentFetcher:
-    return _SharedBrowserFileDocumentFetcher(
-        browser_context_seed_getter=browser_context_seed_getter,
-        seed_urls_getter=seed_urls_getter,
-        headless=headless,
-        runtime_context=runtime_context,
-        browser_options=browser_options,
-    )

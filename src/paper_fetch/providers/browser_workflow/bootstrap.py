@@ -125,8 +125,6 @@ def bootstrap_browser_workflow(
             runtime=result.runtime,
             metadata=cast(ProviderMetadata, metadata),
             context=context,
-            warnings=result.warnings,
-            html_fetcher=deps.fetch_html_with_browser,
             record_partial=record_partial,
         )
         result.browser_context_seed = html_result.browser_context_seed

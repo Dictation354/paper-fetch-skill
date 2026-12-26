@@ -6,9 +6,9 @@ from unittest import mock
 import pytest
 
 from paper_fetch.providers.browser_workflow.fetchers import (
-    _build_shared_browser_image_fetcher,
     _MemoizedImageDocumentFetcher,
     _SharedBrowserFileDocumentFetcher,
+    _SharedBrowserImageDocumentFetcher,
 )
 from paper_fetch.providers.browser_workflow.fetchers import context as fetcher_context
 from paper_fetch.providers.browser_workflow.fetchers import file as file_fetchers
@@ -126,7 +126,7 @@ def test_browser_file_fetcher_returns_browser_owned_bytes() -> None:
 
 def test_image_fetcher_records_browser_context_exception_diagnostic() -> None:
     image_url = "https://example.test/figure.png"
-    fetcher = _build_shared_browser_image_fetcher(
+    fetcher = _SharedBrowserImageDocumentFetcher(
         browser_context_seed_getter=lambda: {"browser_user_agent": "UnitTestAgent/1.0"},
         seed_urls_getter=lambda: [],
     )
@@ -318,7 +318,7 @@ def test_serial_image_and_file_fetchers_share_ready_article_page_until_owner_clo
         ],
         "browser_final_url": article_url,
     }
-    image_fetcher = image_fetchers._build_shared_browser_image_fetcher(
+    image_fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
         browser_context_seed_getter=lambda: seed,
         seed_urls_getter=lambda: [article_url],
         runtime_context=runtime_context,
@@ -332,7 +332,7 @@ def test_serial_image_and_file_fetchers_share_ready_article_page_until_owner_clo
             "dimensions": {"width": 1, "height": 1},
         }
     )
-    file_fetcher = file_fetchers._build_shared_browser_file_fetcher(
+    file_fetcher = file_fetchers._SharedBrowserFileDocumentFetcher(
         browser_context_seed_getter=lambda: seed,
         seed_urls_getter=lambda: [article_url],
         runtime_context=runtime_context,
@@ -986,7 +986,7 @@ def test_wiley_panel_re_resolves_control_after_redraw(remaining_ms, readiness_se
 
 
 def test_image_fetcher_memo_preserves_actual_chromium_backend():
-    fetcher = image_fetchers._build_shared_browser_image_fetcher(
+    fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
         browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
     )
     memo = _MemoizedImageDocumentFetcher(fetcher)

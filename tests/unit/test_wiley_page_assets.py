@@ -334,7 +334,7 @@ def test_wiley_small_formula_and_figure_use_http_without_page_navigation(
     else:
         factory.assert_called_once()
         request = factory.call_args.kwargs
-        assert request["attempt_body_assets"] == assets
+        assert request["assets"] == assets
         assert (
             request["browser_context_seed_getter"]()["browser_cookies"][0]["name"]
             == "seed"
@@ -400,19 +400,18 @@ def test_wiley_preview_fallback_remains_degraded_even_for_large_preview(tmp_path
             asset_profile="body",
             body_assets=[asset],
             supplementary_assets=[],
-            figure_page_discovery=False,
         ),
         BrowserAssetRecoveryContext(
+            transport=transport,
             runtime=SimpleNamespace(headless=True, user_agent="test"),
             provider="wiley",
             user_agent="test",
             browser_context_seed={},
             active_seed_urls=[],
         ),
-        image_fetcher_factory=lambda **kwargs: fetcher,
-        file_fetcher_factory=lambda **kwargs: None,
-        download_settings={"transport": transport},
-        deps=browser_workflow_deps(warm_browser_context=refresh),
+        deps=browser_workflow_deps(
+            image_fetcher_factory=lambda **kwargs: fetcher, warm_browser_context=refresh
+        ),
     )
     assert len(result["assets"]) == 1
     preview = result["assets"][0]

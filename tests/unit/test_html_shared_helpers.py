@@ -1745,8 +1745,8 @@ Learn more
         self.assertNotIn("Learn more", metrics["text"])
 
     def test_html_cleanup_rules_merge_generic_and_provider_tokens(self) -> None:
-        generic_cleanup = html_runtime.html_cleanup_rules()
-        pnas_cleanup = html_runtime.html_cleanup_rules("pnas")
+        generic_cleanup = cleanup_policy_for_profile()
+        pnas_cleanup = cleanup_policy_for_profile("pnas")
 
         self.assertIn("toolbar", generic_cleanup.dom_attr_tokens)
         self.assertIn("toolbar", pnas_cleanup.dom_attr_tokens)

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
-from functools import partial
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -66,11 +65,6 @@ from .asset_download import (
     download_browser_backed_related_assets,
     plan_browser_asset_download,
 )
-from .fetchers import (
-    BrowserDocumentFetcherOptions,
-    _MemoizedFigurePageFetcher,
-    _MemoizedImageDocumentFetcher,
-)
 from .profile import ProviderBrowserProfile, supplementary_browser_budget
 from .shared import (
     BrowserWorkflowDeps,
@@ -93,6 +87,7 @@ _BROWSER_WORKFLOW_ACCESS_FAILURE_REASONS = frozenset(
 class BrowserWorkflowClient(ProviderClient):
     name = "browser_workflow"
     profile: ProviderBrowserProfile | None = None
+    _browser_asset_image_fetcher: Callable[..., Any] | None = None
 
     def __init__(
         self,
@@ -383,7 +378,7 @@ class BrowserWorkflowClient(ProviderClient):
             doi=doi,
             metadata=metadata,
             client=self,
-            initial_warnings=[*bootstrap.warnings, initial_warning],
+            initial_warnings=[initial_warning],
             initial_events=[fulltext_event(self.name, "fail", route="html")],
         )
 
@@ -559,8 +554,10 @@ class BrowserWorkflowClient(ProviderClient):
                 context=context,
             )
             self.deps.ensure_runtime_ready(runtime)
-        asset_download_concurrency = resolve_asset_download_concurrency(context.env)
         recovery = BrowserAssetRecoveryContext(
+            transport=self.transport,
+            concurrency=resolve_asset_download_concurrency(context.env),
+            image_fetcher_factory=self._browser_asset_image_fetcher,
             runtime=runtime,
             provider=self.name,
             user_agent=self.user_agent,
@@ -578,63 +575,7 @@ class BrowserWorkflowClient(ProviderClient):
             runtime_context=context,
         )
 
-        download_settings = {
-            "transport": self.transport,
-            "asset_download_concurrency": asset_download_concurrency,
-            "figure_page_fetcher_factory": _MemoizedFigurePageFetcher,
-            "serial_browser_assets": runtime is not None,
-        }
-        image_fetcher_factory = (
-            (lambda **_request: None)
-            if direct_http_asset_mode
-            else partial(self._browser_asset_image_fetcher, context)
-        )
-        file_fetcher_factory = (
-            (lambda **_request: None)
-            if direct_http_asset_mode
-            else partial(self._browser_asset_file_fetcher, context)
-        )
-        return download_browser_backed_related_assets(
-            plan,
-            recovery,
-            image_fetcher_factory=image_fetcher_factory,
-            file_fetcher_factory=file_fetcher_factory,
-            download_settings=download_settings,
-            deps=self.deps,
-        )
-
-    def _browser_asset_image_fetcher(self, context: RuntimeContext, **request):
-        if not request["attempt_body_assets"] or self.profile is None:
-            return None
-        fetcher = self.deps._build_shared_browser_image_fetcher(
-            browser_context_seed_getter=request["browser_context_seed_getter"],
-            seed_urls_getter=request["seed_urls_getter"],
-            headless=request["headless"],
-            runtime_context=context,
-            browser_options=BrowserDocumentFetcherOptions(
-                runtime_config=request.get("browser_config")
-            ),
-        )
-        # Figures fan out several candidate URLs per asset (full-size, figure
-        # page, preview), so the same image URL is frequently fetched more than
-        # once across candidates and retries; memoizing collapses those to a
-        # single browser round-trip. Supplementary files have a single unique
-        # URL each, so the file fetcher below is left unmemoized on purpose.
-        return _MemoizedImageDocumentFetcher(fetcher)
-
-    def _browser_asset_file_fetcher(self, context: RuntimeContext, **request):
-        if not request["attempt_supplementary_assets"] or self.profile is None:
-            return None
-        return self.deps._build_shared_browser_file_fetcher(
-            browser_context_seed_getter=request["browser_context_seed_getter"],
-            seed_urls_getter=request["seed_urls_getter"],
-            headless=request["headless"],
-            runtime_context=context,
-            browser_options=BrowserDocumentFetcherOptions(
-                runtime_config=request.get("browser_config"),
-                file_fetch_mode="direct_then_click",
-            ),
-        )
+        return download_browser_backed_related_assets(plan, recovery, deps=self.deps)
 
     def article_markdown(self, content: ProviderContent) -> str:
         return str(content.markdown_text or "")

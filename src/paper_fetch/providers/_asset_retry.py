@@ -26,7 +26,7 @@ def _has_key_value(key: tuple[Any, ...]) -> bool:
     return any(value not in (None, "") for value in key)
 
 
-def _matches_failure(
+def matches_asset_failure(
     asset: Mapping[str, Any],
     failure: Mapping[str, Any],
     *,
@@ -90,7 +90,7 @@ def assets_for_network_retry(
     ]
     for asset in assets:
         if not any(
-            _matches_failure(asset, failure, policy=policy)
+            matches_asset_failure(asset, failure, policy=policy)
             for failure in retry_failures
         ):
             continue
@@ -120,7 +120,7 @@ def merge_asset_failures(
             retried_assets
             and policy.retryable_failure(failure)
             and any(
-                _matches_failure(asset, failure, policy=policy)
+                matches_asset_failure(asset, failure, policy=policy)
                 for asset in retried_assets
             )
         )

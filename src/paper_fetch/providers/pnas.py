@@ -21,7 +21,7 @@ from .browser_workflow.fetchers.click import (
     page_link,
     verified_supplement_filename,
 )
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["pnas"]
 
@@ -40,16 +40,14 @@ PNAS_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_pnas_html.extract_authors,
     html_readiness=BrowserHtmlReadiness(wait_for_article_body=True),
-    policy=BrowserWorkflowPolicy(
-        preview_fallback=False,
-        supplementary_index_wait_seconds=8.0,
-        blocked_resource_types=("image", "font", "media"),
-    ),
+    supplementary_index_wait_seconds=8.0,
+    blocked_resource_types=("image", "font", "media"),
 )
 
 
 class PnasClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+    supplementary_extractor = staticmethod(_pnas_html.extract_supplementary_index)
     profile = PNAS_BROWSER_PROFILE
     asset_rescan = "html"
 
@@ -83,6 +81,7 @@ def _activate_attachment(page, link, remaining_ms):
 
 PROVIDER_BUNDLE = ProviderBundle(
     browser_asset_policy=BrowserAssetPolicy(
+        preview_fallback=False,
         supplement_budget_ms=180_000,
         click_supplements="during_body",
         download_filename=verified_supplement_filename,
@@ -118,7 +117,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             paywall_gate_pattern=r"view all access options to continue reading this article",
             paywall_paragraph_selector="p, [role='paragraph']",
             paywall_entitlement_signals=("pnas_paywall_no_access",),
-            name="pnas",
             site_rule_overrides=PNAS_SITE_RULE_OVERRIDES,
             datalayer_signal_set=PNAS_SIGNAL_SET,
         ),

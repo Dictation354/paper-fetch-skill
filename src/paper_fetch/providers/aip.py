@@ -9,7 +9,6 @@ from urllib.parse import parse_qsl, urlsplit
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import (
     ProviderAssetRules,
-    ProviderCleanupRules,
     ProviderHtmlRules,
 )
 from ..provider_catalog import provider_domain_matches
@@ -20,7 +19,7 @@ from . import _aip_html
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 # SITE_UI_COPY_REGRESSION_MARKER: AIP article navigation/action labels owned by provider cleanup policy.
 # STRUCTURAL_UI_COPY_HOOK: provider cleanup removes these only from AIP article chrome.
@@ -58,14 +57,13 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 AIP_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_aip_html.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        supplementary_index_wait_seconds=90.0,
-    ),
+    supplementary_index_wait_seconds=90.0,
 )
 
 
 class AipClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+    supplementary_extractor = staticmethod(_aip_html.extract_supplementary_index)
     profile = AIP_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
@@ -120,16 +118,10 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        cleanup=ProviderCleanupRules(
-            extraction_cleanup_selectors=tuple(
-                AIP_SITE_RULE_OVERRIDES["remove_selectors"]
-            ),
-        ),
         assets=ProviderAssetRules(
             supplementary_text_tokens=AIP_SUPPLEMENTARY_TEXT_TOKENS,
         ),
         availability=AvailabilityPolicy(
-            name="aip",
             site_rule_overrides=AIP_SITE_RULE_OVERRIDES,
             overrides=AvailabilityOverrides(
                 selector_blocking_rules=(

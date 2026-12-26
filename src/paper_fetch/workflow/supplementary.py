@@ -162,7 +162,6 @@ def fetch_supplementary(query, *, strategy, context, modes):
             if exc.code != NOT_SUPPORTED:
                 raise failure(exc, provider=name) from exc
             continue
-        result.operation = "download" if output_dir is not None else "index"
         trace.append(trace_event("supplementary", name, "success", code=result.status))
         context.fetch_trace = trace
         return FetchEnvelope(

@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from ..metadata.types import ProviderMetadata
     from ..models.schema import ArticleModel, AssetProfile
     from ..runtime import RuntimeContext
+    from ._html_asset_engine import AssetExtractor
 
 
 def restricted_provider_result(
@@ -107,6 +108,7 @@ class ProviderClient:
     """Provider interface used by the fetch workflow."""
 
     name = "provider"
+    supplementary_extractor: AssetExtractor | None = None
     official_provider = True
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:

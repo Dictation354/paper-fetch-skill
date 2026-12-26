@@ -18,7 +18,7 @@ from . import _tandf_dom, _tandf_html, _tandf_page
 from ._definitions import PROVIDER_DEFINITIONS
 from ._registry import BrowserAssetPolicy, BrowserPagePolicy, ProviderBundle
 from .browser_workflow.client import BrowserWorkflowClient
-from .browser_workflow.profile import BrowserWorkflowPolicy, ProviderBrowserProfile
+from .browser_workflow.profile import ProviderBrowserProfile
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["tandf"]
 
@@ -27,14 +27,15 @@ _PROVIDER_SPEC = _PROVIDER_DEFINITION.catalog
 TANDF_BROWSER_PROFILE = ProviderBrowserProfile(
     catalog=_PROVIDER_SPEC,
     fallback_author_extractor=_tandf_html.extract_authors,
-    policy=BrowserWorkflowPolicy(
-        blocked_resource_types=("image", "font", "media"),
-    ),
+    blocked_resource_types=("image", "font", "media"),
 )
 
 
 class TandfClient(BrowserWorkflowClient):
     name = _PROVIDER_SPEC.name
+    supplementary_extractor = staticmethod(
+        _tandf_html._extract_tandf_supplementary_assets
+    )
     profile = TANDF_BROWSER_PROFILE
 
     def html_candidates(self, doi: str, metadata: Mapping[str, Any]) -> list[str]:
@@ -76,7 +77,6 @@ PROVIDER_BUNDLE = ProviderBundle(
             supplementary_text_tokens=(_tandf_html.TANDF_SUPPLEMENTARY_TEXT_TOKENS),
         ),
         availability=AvailabilityPolicy(
-            name="tandf",
             site_rule_overrides=_tandf_html.TANDF_SITE_RULE_OVERRIDES,
         ),
     ),

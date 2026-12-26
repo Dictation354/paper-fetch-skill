@@ -23,7 +23,6 @@ from ..arxiv_id import (
 )
 from ..config import build_publisher_user_agent
 from ..extraction.html import assets as html_assets
-from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..failure import FailureDiagnostics
 from ..http import (
@@ -809,6 +808,5 @@ PROVIDER_BUNDLE = ProviderBundle(
     catalog=_PROVIDER_DEFINITION.catalog,
     html_rules=ProviderHtmlRules(
         name=_PROVIDER_DEFINITION.rules_name,
-        availability=AvailabilityPolicy(name="arxiv"),
     ),
 )

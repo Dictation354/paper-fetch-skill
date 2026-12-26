@@ -78,7 +78,7 @@ def _mdpi_display_label_from_id(kind: str, node_id: str) -> str:
     return f"{_display_label_kind(kind)} {match.group(1)}."
 
 
-def _mdpi_display_key(kind: str, label: str, node_id: str, index: int) -> str:
+def _mdpi_display_key(kind: str, node_id: str, index: int) -> str:
     if node_id:
         return node_id
     return f"{kind}:source:{index}"
@@ -110,7 +110,7 @@ def _figure_display_object(wrapper: Tag, index: int) -> _MdpiDisplayObject | Non
         return None
     return _MdpiDisplayObject(
         kind="figure",
-        key=_mdpi_display_key("figure", label, node_id, index),
+        key=_mdpi_display_key("figure", node_id, index),
         label=label or "Figure",
         node=wrapper,
         ids=tuple(item for item in (node_id,) if item),
@@ -294,7 +294,7 @@ def _table_display_object(
         _mdpi_table_markdown(note, render_retained_text_from_html(note))
     return _MdpiDisplayObject(
         kind="table",
-        key=_mdpi_display_key("table", label, node_id, index),
+        key=_mdpi_display_key("table", node_id, index),
         label=label,
         node=wrapper,
         ids=(node_id,) if node_id else (),
