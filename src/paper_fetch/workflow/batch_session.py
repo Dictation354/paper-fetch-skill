@@ -116,10 +116,6 @@ class BatchExecutionSession:
         """Resolve, group, then fan out logical results in observed completion order."""
 
         def resolve(item: CliBatchItem) -> CliBatchItem:
-            if item.lane_key != GENERIC_BATCH_LANE:
-                if self.report:
-                    self.report("stage", item.index, stage="identity")
-                return item
             context = self._context_for(item)
             token = request_cancel_check.set(context.cancel_check)
             try:
@@ -142,25 +138,43 @@ class BatchExecutionSession:
             for item in fanout_batch_items(owner.item, self.duplicates):
                 complete(replace(owner, item=item, lane_key=item.lane_key))
 
-        identity_start = time.monotonic()
-        resolved = run_batch(
-            items,
-            resolve,
-            lane_key=lambda item: f"resolve:{item.index}",
-            max_workers=max_workers,
-            completion_callback=identity_done,
-            cancel_event=cancel_event,
-            pause_event=pause_event,
-            item_cancel_check=self.group_cancelled if controlled else None,
-            cancel_escalation_callback=self.fence,
-        )
-        owners, self.duplicates = deduplicate_batch_items(
-            [
-                r.value if r.value is not None else r.item
-                for r in resolved.results
-                if r.status is not BatchItemStatus.CANCELLED
-            ]
-        )
+        unresolved = [item for item in items if item.lane_key == GENERIC_BATCH_LANE]
+        by_index = {item.index: item for item in items}
+        if unresolved:
+            identity_start = time.monotonic()
+            resolved = run_batch(
+                unresolved,
+                resolve,
+                lane_key=lambda item: f"resolve:{item.index}",
+                max_workers=max_workers,
+                completion_callback=identity_done,
+                cancel_event=cancel_event,
+                pause_event=pause_event,
+                item_cancel_check=self.group_cancelled if controlled else None,
+                cancel_escalation_callback=self.fence,
+            )
+            for failure in resolved.callback_failures:
+                raise RuntimeError(failure.message)
+            for result in resolved.results:
+                if result.submitted_at is not None:
+                    self.timing["scheduler_queue_seconds"] += (
+                        result.submitted_at - identity_start
+                    )
+                if result.status is BatchItemStatus.CANCELLED:
+                    del by_index[result.item.index]
+                elif result.value is not None:
+                    by_index[result.item.index] = result.value
+
+        # Keep cancelled inputs independent for the scheduler's terminal delivery.
+        active: list[CliBatchItem] = []
+        cancelled: list[CliBatchItem] = []
+        for item in by_index.values():
+            if controlled and self.group_cancelled(item):
+                cancelled.append(item)
+            else:
+                active.append(item)
+        owners, self.duplicates = deduplicate_batch_items(active)
+        owners.extend(cancelled)
         duplicate_indexes = {
             item.index for group in self.duplicates.values() for item in group
         }
@@ -188,14 +202,13 @@ class BatchExecutionSession:
             item_cancel_check=self.group_cancelled if controlled else None,
             cancel_escalation_callback=self.fence,
         )
-        for batch, queued in ((resolved, identity_start), (fetched, fetch_start)):
-            for failure in batch.callback_failures:
-                raise RuntimeError(failure.message)
-            self.timing["scheduler_queue_seconds"] += sum(
-                r.submitted_at - queued
-                for r in batch.results
-                if r.submitted_at is not None and r.item.index not in duplicate_indexes
-            )
+        for failure in fetched.callback_failures:
+            raise RuntimeError(failure.message)
+        self.timing["scheduler_queue_seconds"] += sum(
+            r.submitted_at - fetch_start
+            for r in fetched.results
+            if r.submitted_at is not None
+        )
         return self.timing
 
     def group_cancelled(self, item: CliBatchItem) -> bool:

@@ -16,9 +16,9 @@ from copy import copy
 from dataclasses import dataclass, replace
 from typing import Any
 
-from ..errors import ProviderFailure
 from ..http import HttpRequestPolicy, RequestCancelledError
 from ..http.transport import request_cancel_check, request_timeout_limit
+from ..providers.base import ProviderFailure
 from ..publication_dates import citation_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import NO_RESULT

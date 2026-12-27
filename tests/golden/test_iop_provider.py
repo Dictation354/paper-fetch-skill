@@ -75,23 +75,16 @@ def test_iop_real_replay_covers_table_and_formula_purposes() -> None:
 
     raw_payload = RawFulltextPayload(
         provider="iop",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=IOP_TABLE_FORMULA_LANDING,
-                content_type="text/html",
-                body=html.encode("utf-8"),
-                markdown_text=markdown,
-                diagnostics={
-                    "extraction": extraction,
-                    "availability_diagnostics": extraction.get(
-                        "availability_diagnostics"
-                    ),
-                },
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=IOP_TABLE_FORMULA_LANDING,
             content_type="text/html",
             body=html.encode("utf-8"),
+            markdown_text=markdown,
+            diagnostics={
+                "extraction": extraction,
+                "availability_diagnostics": extraction.get("availability_diagnostics"),
+            },
             merged_metadata={
                 "doi": IOP_TABLE_FORMULA_DOI,
                 "title": IOP_TABLE_FORMULA_DOI,

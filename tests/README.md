@@ -160,4 +160,10 @@ Elsevier 已登记样本的派生结果由现有脚本重建：
 PYTHONPATH=src:. .venv/bin/python scripts/refresh_elsevier_baselines.py
 ```
 
-脚本更新派生 Markdown、文章验收及哈希；源采集、资产与失败证据仍保留。
+在临时副本运行。15 份 XML 使用 `scripts/refresh_full_read_baselines.py` 的通用回放与预期汇总逻辑。17 份 HTML 走 Elsevier 专用提取，其中已有完整文章的 13 份按 `article` 和 `markdown` 验收。每份样本完成计算后再写派生文件并维护原有输出哈希。保留源采集、资产、历史 API 记录与失败证据。
+
+通用脚本可按登记样本 ID 重建并维护审阅契约的哈希。
+
+```bash
+PYTHONPATH=src:. .venv/bin/python scripts/refresh_full_read_baselines.py --sample SAMPLE_ID
+```

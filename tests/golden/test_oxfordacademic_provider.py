@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-from dataclasses import replace
 from pathlib import Path
 
 from paper_fetch.http import HttpTransport
@@ -66,25 +65,20 @@ def test_html_fixture_localizes_all_preview_images_without_duplicates(
     downloaded_assets = download_captured_images(FIGURE_DOI, figures, tmp_path)
     raw_payload = RawFulltextPayload(
         provider="oxfordacademic",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                markdown_text=extraction.markdown_text,
-                merged_metadata=extraction.metadata,
-                extracted_assets=extraction.extracted_assets,
-                diagnostics={
-                    "extraction": {
-                        "body_sections": extraction.body_sections,
-                        "abstract_sections": extraction.abstract_sections,
-                    }
-                },
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=html_text.encode("utf-8"),
+            markdown_text=extraction.markdown_text,
+            merged_metadata=extraction.metadata,
+            extracted_assets=extraction.extracted_assets,
+            diagnostics={
+                "extraction": {
+                    "body_sections": extraction.body_sections,
+                    "abstract_sections": extraction.abstract_sections,
+                }
+            },
         ),
     )
 

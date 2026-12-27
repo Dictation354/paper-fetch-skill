@@ -30,7 +30,9 @@ def test_occupied_profile_allows_independent_science_pdf(monkeypatch, tmp_path):
         Mock(), {"XDG_DATA_HOME": str(tmp_path)}, deps=deps
     ).fetch_raw_fulltext(doi, {"doi": doi})
     assert payload.content.source_url == url
-    assert payload.content.html_failure_reason == BROWSER_PROFILE_EXTERNAL_OCCUPANCY
+    assert any(
+        event.code == BROWSER_PROFILE_EXTERNAL_OCCUPANCY for event in payload.trace
+    )
     fetch_html.assert_called_once()
     download.assert_called_once()
     warm.assert_not_called()

@@ -187,7 +187,6 @@ def _browser_workflow_asset_matches_failure(
 
 
 BROWSER_WORKFLOW_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    name="browser_workflow",
     key_fn=_browser_workflow_asset_retry_key,
     retryable_failure=_browser_workflow_retryable_asset_failure,
     failure_match=_browser_workflow_asset_matches_failure,

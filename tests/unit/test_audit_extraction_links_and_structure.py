@@ -43,8 +43,8 @@ def test_source_figure_language_and_roman_table_number():
     assert short_image_alt("figure", "Figura 3. Full caption") == "Figura 3"
     assert short_image_alt("table", "TABLE II Full caption") == "Table II"
     soup = BeautifulSoup(
-        '<section><figure data-paper-fetch-object-kind="table" '
-        'data-paper-fetch-inline-src="table.png" data-paper-fetch-inline-alt="Table II">'
+        '<section><figure data-paper-fetch-object-kind="table">'
+        '<img data-paper-fetch-inline-src="table.png" data-paper-fetch-inline-alt="Table II">'
         '<b class="fig-label">TABLE II</b><figcaption>Full caption</figcaption>'
         "</figure></section>",
         "lxml",

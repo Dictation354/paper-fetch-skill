@@ -31,7 +31,7 @@ uv pip install --python .venv/bin/python --no-deps --editable '.[dev,full]'
 - 每次更改版本号准备发布版本时，需要运行上述完整 unit、integration、golden 以及 `.venv/bin/python scripts/sync_version.py --check`；发布候选还需按 `docs/deployment.md` 运行相应 build/install 终验。
 
 ## macOS Adaptation
-- 修改 Unix 安装器、macOS 离线支持矩阵、安全不变量、Camoufox / Playwright 浏览器边界或原生/portable 证据边界时，同步精简后的 `docs/macos-adaptation-contract.toml`、对应测试和相关说明；全平台 release 资产事实继续由 workflow、installer manifest 与 release asset owner 维护，不复制进 macOS 契约。
+- 修改 Unix 安装器、macOS 离线支持矩阵、安全不变量、Scrapling Chromium / Playwright 浏览器边界或原生/portable 证据边界时，同步精简后的 `docs/macos-adaptation-contract.toml`、对应测试和相关说明；全平台 release 资产事实继续由 workflow、installer manifest 与 release asset owner 维护，不复制进 macOS 契约。
 - 先在项目 Python 环境中运行 `python scripts/validate_macos_adaptation.py`（本地 Linux 可直接使用 `.venv/bin/python`）。原生 Windows 使用 `scripts/test-macos-contract.ps1`；WSL/Linux 使用 `scripts/test-macos-contract.sh`，且必须使用原生 Linux Python 环境。
 - Windows 或 WSL 绿灯不能替代 `.github/workflows/verify.yml` 的原生 `macos-15`/CPython 3.14 gate；release 的 CPython 3.11–3.14 原生矩阵由 `.github/workflows/offline.yml` 覆盖。`/mnt/*` 下的 WSL checkout 只能执行降级的静态契约验证，不能提供 symlink、文件模式、大小写或原生 macOS 证据。
 

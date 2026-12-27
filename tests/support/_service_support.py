@@ -49,49 +49,18 @@ def _typed_payload(
 ) -> RawFulltextPayload:
     return RawFulltextPayload(
         provider=provider,
-        content=replace(
-            ProviderContent(
-                route_kind=route_kind,
-                source_url=source_url,
-                content_type=content_type,
-                body=body,
-                markdown_text=markdown_text,
-                reason=reason,
-                needs_local_copy=needs_local_copy,
-            ),
+        content=ProviderContent(
+            route_kind=route_kind,
             source_url=source_url,
             content_type=content_type,
             body=body,
+            markdown_text=markdown_text,
+            reason=reason,
             needs_local_copy=needs_local_copy,
         ),
         warnings=list(warnings or []),
         trace=list(events or []),
     )
-
-
-def _fetch_paper(
-    query: str,
-    *,
-    modes=None,
-    strategy=None,
-    render=None,
-    context: RuntimeContext | None = None,
-):
-    return paper_fetch.fetch_paper(
-        query,
-        modes=modes,
-        strategy=strategy,
-        render=render,
-        context=context,
-    )
-
-
-def _probe_has_fulltext(
-    query: str,
-    *,
-    context: RuntimeContext | None = None,
-):
-    return paper_fetch.probe_has_fulltext(query, context=context)
 
 
 __all__ = [name for name in globals() if not name.startswith("__")]

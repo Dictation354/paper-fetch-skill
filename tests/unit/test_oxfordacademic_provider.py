@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -83,19 +82,14 @@ def test_html_asset_download_supports_none_body_and_all_profiles(
     ]
     raw_payload = RawFulltextPayload(
         provider="oxfordacademic",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=b"<article>body</article>",
-                markdown_text=f"# Example\n\n![Figure 1]({figure_url})",
-                merged_metadata={"doi": HTML_DOI, "title": "Example"},
-                extracted_assets=assets,
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=b"<article>body</article>",
+            markdown_text=f"# Example\n\n![Figure 1]({figure_url})",
+            merged_metadata={"doi": HTML_DOI, "title": "Example"},
+            extracted_assets=assets,
         ),
     )
 
@@ -164,18 +158,13 @@ def test_html_preview_images_stay_inline_after_model_rendering(
     )
     raw_payload = RawFulltextPayload(
         provider="oxfordacademic",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=b"<article>body</article>",
-                markdown_text=markdown,
-                extracted_assets=assets,
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=b"<article>body</article>",
+            markdown_text=markdown,
+            extracted_assets=assets,
         ),
     )
     downloaded_assets = []

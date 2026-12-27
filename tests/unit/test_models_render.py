@@ -315,7 +315,7 @@ class ModelsRenderTests(unittest.TestCase):
                 metadata={},
                 doi=None,
                 abstract_lines=[],
-                body_lines=["Structured body."],
+                body_sections=[Section("", 2, "body", "Structured body.")],
                 figure_entries=[],
                 table_entries=[],
                 supplement_entries=[],
@@ -1145,7 +1145,7 @@ class ModelsRenderTests(unittest.TestCase):
             },
             doi="10.1000/structured",
             abstract_lines=[],
-            body_lines=["## Results", "", "Result text lives here."],
+            body_sections=[Section("Results", 2, "body", "Result text lives here.")],
             figure_entries=[],
             table_entries=[],
             supplement_entries=[],
@@ -1374,10 +1374,13 @@ class ModelsRenderTests(unittest.TestCase):
             metadata={"title": "Structured Headingless"},
             doi="10.1000/headingless-structure",
             abstract_lines=[],
-            body_lines=[
-                "This XML-derived article starts directly with body prose.",
-                "",
-                "A second paragraph keeps the structured body stable without requiring a fake heading.",
+            body_sections=[
+                Section(
+                    "",
+                    2,
+                    "body",
+                    "This XML-derived article starts directly with body prose.\n\nA second paragraph keeps the structured body stable without requiring a fake heading.",
+                )
             ],
             figure_entries=[],
             table_entries=[],

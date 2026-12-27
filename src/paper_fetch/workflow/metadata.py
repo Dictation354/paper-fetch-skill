@@ -25,7 +25,6 @@ from ..utils import (
 from .routing import (
     build_official_provider_candidate_evidence,
     crossref_allowed_as_source,
-    fetch_crossref_metadata_with_session_cache,
     get_cached_landing_page_citation_pdf_probe,
     metadata_client,
     metadata_probe_inputs,
@@ -34,6 +33,7 @@ from .routing import (
     route_signal_events,
     select_route_probe,
 )
+from .session_cache import fetch_crossref_metadata_with_session_cache
 from .shared import events_for_failure
 from .types import FetchStrategy, RouteProbeResult
 

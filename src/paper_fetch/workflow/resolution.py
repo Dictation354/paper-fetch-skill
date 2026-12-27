@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from time import perf_counter
 
-from ..errors import ProviderFailure
 from ..http import RequestFailure
-from ..providers.base import map_request_failure
+from ..providers.base import ProviderFailure, map_request_failure
 from ..resolve.query import ResolvedQuery, StructuredResolveRequest, resolve_query
 from ..runtime import RuntimeContext
 from ..tracing import resolve_event

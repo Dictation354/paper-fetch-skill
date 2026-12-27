@@ -73,10 +73,6 @@ class PnasClient(BrowserWorkflowClient):
         ]
 
 
-def _load_image(request, article, fetch):
-    return request() or article() or fetch()
-
-
 def _activate_attachment(page, link, remaining_ms):
     if (link.get_attribute("target", timeout=remaining_ms()) or "").lower() == "_blank":
         # Firefox requires user activation to open an attachment in a new tab.
@@ -98,7 +94,7 @@ PROVIDER_BUNDLE = ProviderBundle(
         supplement_link=partial(page_link, exact_href=True),
         supplement_activate=_activate_attachment,
         target_match_kinds=("*",),
-        load_image=_load_image,
+        image_request_first=True,
         small_formula_images=True,
     ),
     browser_page_policy=BrowserPagePolicy(

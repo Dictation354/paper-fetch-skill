@@ -541,3 +541,85 @@ def test_cancel_inside_lane_before_multiple_submissions():
     )
     assert sorted(visited) == [1, 3]
     assert result.results[1].status == BatchItemStatus.CANCELLED
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_identity_dispatch_only_for_unknown_lanes(monkeypatch, mixed):
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.workflow import batch_session
+    from paper_fetch.workflow.batch_routing import CliBatchItem
+
+    doi = "10.1016/example"
+    items = [CliBatchItem(i, doi, "elsevier", canonical_doi=doi) for i in (1, 2, 3)]
+    if mixed:
+        items[1] = CliBatchItem(2, "title", "generic")
+    rounds = []
+    delivered = []
+
+    def record(items, *args, **kwargs):
+        rounds.append([item.index for item in items])
+        return run_batch(items, *args, **kwargs)
+
+    monkeypatch.setattr(batch_session, "run_batch", record)
+    monkeypatch.setattr(
+        batch_session,
+        "resolve_batch_item_routing",
+        lambda item, context: CliBatchItem(
+            item.index, item.query, "elsevier", canonical_doi=doi
+        ),
+    )
+    with RuntimeContext(env={}) as root:
+        session = batch_session.BatchExecutionSession(
+            root, cancelled=lambda index: index == 1
+        )
+        try:
+            session.execute(
+                items,
+                fetch=lambda item, context: item.index,
+                classify=lambda value: None,
+                complete=lambda result: delivered.append(
+                    (result.item.index, result.value)
+                ),
+                max_workers=2,
+                cancel_event=threading.Event(),
+                pause_event=threading.Event(),
+                controlled=True,
+            )
+        finally:
+            session.close()
+    assert rounds == ([[2]] if mixed else []) + [[2, 1]]
+    assert sorted(delivered) == [(1, None), (2, 2), (3, 2)]
+
+
+def test_paused_batch_never_reports_undispatched_identity():
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.workflow.batch_routing import CliBatchItem
+    from paper_fetch.workflow.batch_session import BatchExecutionSession
+
+    pause = threading.Event()
+    pause.set()
+    stages = []
+    delivered = []
+    with RuntimeContext(env={}) as root:
+        session = BatchExecutionSession(
+            root, report=lambda event, index, stage: stages.append(stage)
+        )
+        try:
+            timing = session.execute(
+                [
+                    CliBatchItem(1, "10.1016/test", "elsevier"),
+                    CliBatchItem(2, "title", "generic"),
+                ],
+                fetch=lambda *args: pytest.fail("paused fetch"),
+                classify=lambda value: None,
+                complete=lambda r: delivered.append(r.item.index),
+                max_workers=2,
+                cancel_event=threading.Event(),
+                pause_event=pause,
+                controlled=True,
+            )
+        finally:
+            session.close()
+    assert "identity" not in stages
+    assert timing["scheduler_queue_seconds"] == 0
+    assert delivered == [1, 2]

@@ -122,7 +122,6 @@ class RuntimeContext:
     artifact_store: ArtifactStore | None = None
     parse_cache: dict[tuple[Hashable, ...], Any] = field(default_factory=dict)
     session_cache: dict[tuple[Hashable, ...], Any] = field(default_factory=dict)
-    fetch_trace: list[Any] = field(default_factory=list)
     diagnostic_artifacts: list[dict[str, Any]] = field(default_factory=list)
     request_started_at: float = field(default_factory=time.monotonic)
     deadline_monotonic: float | None = None
@@ -351,9 +350,6 @@ class RuntimeContext:
         return self._browser_sessions.new_browser_context_for_runtime_config(
             config, runtime_context=self
         )
-
-    def refresh_browser_profiles(self) -> None:
-        self._browser_sessions.refresh_browser_profiles()
 
     def browser_profile_diagnostics(self, context: Any) -> dict[str, Any]:
         return self._browser_sessions.browser_profile_diagnostics(context)

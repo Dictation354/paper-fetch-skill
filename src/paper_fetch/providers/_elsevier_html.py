@@ -8,7 +8,7 @@ from copy import deepcopy
 from dataclasses import asdict
 from itertools import pairwise
 from typing import Any
-from urllib.parse import urldefrag, urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
@@ -158,13 +158,8 @@ def _author_panel_sections(soup, doi, source_url):
     return []
 
 
-def main_document_matches(
-    response_url: str, final_url: str, html: str, doi: str
-) -> bool:
-    if urldefrag(response_url)[0] != urldefrag(final_url)[0]:
-        return False
-    pii = extract_elsevier_pii_from_url(final_url)
-    if not pii or extract_elsevier_pii_from_url(response_url) != pii:
+def main_document_matches(final_url: str, html: str, doi: str) -> bool:
+    if not extract_elsevier_pii_from_url(final_url):
         return False
     observed = normalize_doi(parse_html_metadata(html, final_url).get("doi"))
     return bool(observed and observed == normalize_doi(doi))
@@ -543,7 +538,6 @@ def _prepare_figures(container, soup):
             figure,
             lines,
             level=3,
-            retained=True,
             render_table_cell=render_source_table_cell,
         )
         if anchors:
@@ -592,7 +586,6 @@ def _take_article_notes(soup):
                 detail,
                 content,
                 level=3,
-                retained=True,
                 render_table_cell=render_source_table_cell,
             )
             text = "\n".join(content).strip()
@@ -607,7 +600,6 @@ def _take_article_notes(soup):
             group.extract(),
             lines,
             level=3,
-            retained=True,
             render_table_cell=render_source_table_cell,
         )
         if text := "\n".join(lines).strip():
@@ -947,7 +939,6 @@ def extract_markdown(html_text: str, source_url: str, *, metadata=None):
             abstract_lines,
             level=3,
             preserve_heading_levels=True,
-            retained=True,
             render_table_cell=render_source_table_cell,
         )
         text = "\n".join(abstract_lines).strip()

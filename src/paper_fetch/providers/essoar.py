@@ -122,8 +122,6 @@ class EssoarClient(BrowserWorkflowClient):
                 html_candidates=[page.final_url],
                 landing_page_url=page.final_url,
                 browser_context_seed=page.browser_context_seed,
-                html_failure_reason=None,
-                html_failure_message=None,
                 success_warning="",
                 success_events=[fulltext_event(self.name, "ok", route=PDF_FALLBACK)],
                 context=context,

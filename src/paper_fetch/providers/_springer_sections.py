@@ -272,7 +272,6 @@ def _sections(
         root,
         lines,
         level=2,
-        retained=True,
         preserve_heading_levels=True,
         section_boundary=boundary,
         record_paragraph=record_paragraph if evidence is not None else None,

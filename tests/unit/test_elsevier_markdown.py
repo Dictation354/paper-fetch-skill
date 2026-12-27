@@ -8,6 +8,7 @@ from pathlib import Path
 from paper_fetch.extraction import xml_nodes
 from paper_fetch.extraction.mathml import render_presentation_mathml
 from paper_fetch.models.builders import article_from_structure
+from paper_fetch.models.schema import Section
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
@@ -245,7 +246,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             },
             doi="10.1016/figure-preserve",
             abstract_lines=structure.abstract_lines,
-            body_lines=[],
             body_sections=structure.body_sections,
             abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
@@ -317,7 +317,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             },
             doi="10.1016/figure-preserve",
             abstract_lines=structure.abstract_lines,
-            body_lines=[],
             body_sections=structure.body_sections,
             abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
@@ -1057,7 +1056,7 @@ def test_supplement_identity_survives_asset_order_and_article_rendering(tmp_path
             metadata={"doi": "10.1016/test", "title": "Test"},
             doi="10.1016/test",
             abstract_lines=[],
-            body_lines=["Body text."],
+            body_sections=[Section("", 2, "body", "Body text.")],
             figure_entries=[],
             table_entries=[],
             supplement_entries=entries,
@@ -1127,7 +1126,7 @@ def test_elsevier_download_diagnostics_survive_structure_and_article():
         metadata={"title": "Example"},
         doi="10.1016/test",
         abstract_lines=[],
-        body_lines=["Body"],
+        body_sections=[Section("", 2, "body", "Body")],
         figure_entries=figures,
         table_entries=tables,
         supplement_entries=supplements,

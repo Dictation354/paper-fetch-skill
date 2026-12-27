@@ -26,7 +26,7 @@ from ..extraction.markdown_render.sections import (
     render_retained_text_from_html,
     render_source_sections,
     render_source_table_cell,
-    source_section_payload,
+    source_section_markdown,
 )
 from ..http import HttpRequestPolicy, HttpTransport, RequestFailure
 from ..http.json_payload import decode_json_object_response
@@ -156,7 +156,7 @@ def _extract_body(fragment, url, metadata, page):
         evidence=evidence,
         render_table_cell=render_source_table_cell,
     )
-    markdown, _ = source_section_payload(sections, title=metadata.get("title"))
+    markdown = source_section_markdown(sections, title=metadata.get("title"))
     availability = assess_html_fulltext_availability(
         markdown,
         metadata,
@@ -297,7 +297,6 @@ class InnovationClient(ProviderClient):
                 "body_response_url": response["url"],
                 "availability_diagnostics": availability,
             },
-            fetcher="http",
             trace_events=[
                 fulltext_event(
                     self.name,

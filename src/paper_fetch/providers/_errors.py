@@ -89,11 +89,8 @@ class ProviderContent:
     merged_metadata: Mapping[str, Any] | None = None
     diagnostics: dict[str, Any] = field(default_factory=dict)
     reason: str | None = None
-    fetcher: str | None = None
     browser_context_seed: dict[str, Any] = field(default_factory=dict)
     suggested_filename: str | None = None
-    html_failure_reason: str | None = None
-    html_failure_message: str | None = None
     extracted_assets: list[dict[str, Any]] = field(default_factory=list)
     needs_local_copy: bool = False
     route_name: str | None = None

@@ -10,9 +10,11 @@ from bs4 import NavigableString
 
 from ..extraction.html.shared import class_tokens
 from ..extraction.html.tables import render_table_markdown
-from ..extraction.markdown_render.sections import (
+from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
+)
+from ..extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
 )
@@ -262,7 +264,7 @@ def _render_arxiv_listing_block(node: Any) -> tuple[str, bool]:
             marker.decompose()
         line.name = "div"
     lines: list[str] = []
-    render_container_markdown(listing, lines, level=2, retained=True)
+    render_container_markdown(listing, lines, level=2)
     markdown = normalize_markdown_text("\n".join(lines))
     return markdown, bool(markdown)
 

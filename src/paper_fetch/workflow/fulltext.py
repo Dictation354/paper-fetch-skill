@@ -283,7 +283,7 @@ def _save_provider_result(
     outputs: _ProviderAttemptOutputs,
 ) -> None:
     warnings, events, workflow_trace = outputs.warnings, outputs.events, outputs.trace
-    workflow_trace[:] = merge_trace(workflow_trace, provider_result.trace)
+    extend_trace(workflow_trace, provider_result.trace)
     extend_unique(warnings, provider_result.warnings)
     download_warnings, download_trail = artifact_store.save_provider_payload(
         provider_result.provider or provider_name,
@@ -475,7 +475,7 @@ def _handle_provider_failure(
     ):
         raise PaperFetchFailure.from_provider_failure(
             exc.with_updates(
-                trace=merge_trace(events, merge_trace(workflow_trace, exc.trace)),
+                trace=merge_trace(events, workflow_trace, exc.trace),
                 warnings=[*warnings, *exc.warnings],
             ),
             doi=doi,
@@ -499,7 +499,6 @@ def _handle_provider_failure(
         extend_trace(workflow_trace, result.trace)
         return result.article
     outputs.failures.append(exc)
-    workflow_trace[:] = merge_trace(workflow_trace, exc.trace)
     extend_unique(warnings, exc.warnings)
     extend_trace(events, exc.trace)
     emit_structured_log(
@@ -583,9 +582,7 @@ def _fallback_to_metadata_only(
     if not strategy.allow_metadata_only_fallback:
         if provider_failure is not None:
             raise PaperFetchFailure.from_provider_failure(
-                provider_failure.with_updates(
-                    trace=merge_trace(events, trace, provider_failure.trace)
-                )
+                provider_failure.with_updates(trace=merge_trace(events, trace))
             )
         raise PaperFetchFailure(
             ERROR, "Full text was not available and metadata-only fallback is disabled."
@@ -623,7 +620,6 @@ def fetch_article(
     assert runtime.env is not None
     assert runtime.transport is not None
     assert runtime.artifact_store is not None
-    runtime.fetch_trace = []
     runtime.raise_if_cancelled()
     runtime.report_progress("stage", stage="identity")
     resolved = resolve_query_with_session_cache(query, context=runtime)

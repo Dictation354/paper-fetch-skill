@@ -338,3 +338,47 @@ def test_attached_inventory_and_delivery(provider, doi, tmp_path, monkeypatch):
                 ).supplementary_goal_satisfied("download")
             else:
                 assert diagnostics["supplementary_failures"]
+
+
+@pytest.mark.parametrize("download", [False, True])
+def test_frontiers_empty_api_is_incomplete_for_both_inventories(
+    tmp_path, monkeypatch, download
+):
+    from paper_fetch.workflow.acceptance.supplementary import _summarize_supplementary
+
+    doi = "10.3389/fmars.2023.1101972"
+    output = tmp_path if download else None
+    transport = FixtureHtmlTransport({})
+    with RuntimeContext(env={}, transport=transport, asset_profile="all") as context:
+        client = context.get_clients()["frontiers"]
+        raw, original, expected = _replay(client, doi, context, output, monkeypatch)
+        metadata = {"doi": doi, "landing_page_url": raw.content.source_url}
+        xml = next(
+            route.xml_url
+            for route in client.route_candidates(doi, metadata, discover_landing=False)
+            if route.xml_url
+        )
+        transport.responses[xml] = http_response(xml, raw.content.body, "text/xml")
+        standalone, _ = client.fetch_supplementary(doi, metadata, None, context=context)
+        for index in (original, standalone):
+            assert index.discovery_complete
+            assert [asset["download_url"] for asset in index.assets] == expected
+        api = "https://www.frontiersin.org/api/v4/articles/1101972/supplemental-data"
+        transport.responses[api] = http_response(api, b"[]", "application/json")
+        attached = attached_supplementary(client, doi, metadata, raw, output, context)
+        finish_attached_supplementary(client, attached, [], [])
+        standalone, _ = client.fetch_supplementary(
+            doi, metadata, output, context=context
+        )
+        for index in (attached, standalone):
+            assert index.discovery_status == "incomplete"
+            assert not index.discovery_complete and not index.asset_failures
+            assert index.operation == ("download" if download else "index")
+            assert len(index.discovery_failures) == len(index.assets) == len(expected)
+            for failure, asset in zip(
+                index.discovery_failures, index.assets, strict=True
+            ):
+                assert failure["reason"] == "supplementary_url_unresolved"
+                assert failure["source_href"] == asset["source_href"]
+                assert failure["message"] == asset["not_archived_reason"]
+            assert not _summarize_supplementary(index, None).satisfies(allow_empty=True)

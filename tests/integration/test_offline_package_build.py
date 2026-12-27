@@ -850,7 +850,7 @@ exit 73
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("absolute/build-host LC_RPATH", result.stderr)
 
-    def test_posix_offline_verifier_rejects_malicious_tar_members_before_extraction(
+    def test_posix_offline_verifier_checks_tar_members_before_extraction(
         self,
     ) -> None:
         cases: dict[str, tuple[tuple[str, str, str], ...]] = {
@@ -861,6 +861,22 @@ exit 73
                 ("file", "other/b.txt", ""),
             ),
             "fifo": (("fifo", "paper-fetch/pipe", ""),),
+            "valid": (
+                ("directory", "paper-fetch", ""),
+                ("file", "paper-fetch/a.txt", ""),
+            ),
+            "duplicate": (
+                ("file", "paper-fetch/a", ""),
+                ("file", "paper-fetch/./a", ""),
+            ),
+            "internal-symlink": (
+                ("file", "paper-fetch/a", ""),
+                ("symlink", "paper-fetch/link", "a"),
+            ),
+            "internal-hardlink": (
+                ("file", "paper-fetch/a", ""),
+                ("hardlink", "paper-fetch/link", "paper-fetch/a"),
+            ),
             "escaping-symlink": (("symlink", "paper-fetch/link", "../../outside.txt"),),
             "escaping-hardlink": (("hardlink", "paper-fetch/hard", "../outside.txt"),),
         }
@@ -877,6 +893,9 @@ exit 73
                                 content = b"test\n"
                                 member.size = len(content)
                                 archive.addfile(member, io.BytesIO(content))
+                            elif kind == "directory":
+                                member.type = tarfile.DIRTYPE
+                                archive.addfile(member)
                             elif kind == "fifo":
                                 member.type = tarfile.FIFOTYPE
                                 archive.addfile(member)
@@ -907,6 +926,9 @@ exit 73
                         check=False,
                     )
 
+                    if case_name == "valid":
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        continue
                     self.assertNotEqual(result.returncode, 0)
                     self.assertIn("unsafe offline archive", result.stderr)
                     self.assertFalse(outside.exists())

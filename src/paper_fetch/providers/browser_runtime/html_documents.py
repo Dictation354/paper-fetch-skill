@@ -20,7 +20,6 @@ from .telemetry import (
 class _OwnedDocumentTracker:
     """Track replacement main-frame document responses during readiness waits."""
 
-    hosts: set[str]
     page_policy: BrowserPagePolicy
     requests: dict[int, Any] = field(default_factory=dict)
     responses: list[Any] = field(default_factory=list)
@@ -36,7 +35,9 @@ class _OwnedDocumentTracker:
         page: Any,
         listeners: list[tuple[str, Callable[[Any], None]]],
     ) -> None:
-        if not self.hosts or not callable(getattr(page, "on", None)):
+        if not self.page_policy.document_hosts or not callable(
+            getattr(page, "on", None)
+        ):
             return
 
         def on_request(request: Any) -> None:
@@ -88,12 +89,11 @@ class _OwnedDocumentTracker:
             and request_id == next(reversed(self.requests))
             and urllib.parse.urldefrag(current_url)[0]
             == urllib.parse.urldefrag(final_url)[0]
-            and urllib.parse.urlsplit(current_url).hostname in self.hosts
+            and urllib.parse.urlsplit(current_url).hostname
+            in self.page_policy.document_hosts
             and target_doi
             and (
-                self.page_policy.document_matches(
-                    current_url, final_url, html, target_doi
-                )
+                self.page_policy.document_matches(final_url, html, target_doi)
                 if self.page_policy.document_matches is not None
                 else normalize_doi(extract_doi_from_url(current_url)) == target_doi
             )

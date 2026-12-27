@@ -53,9 +53,18 @@ def _offline_matrix_is_connected(workflow: dict[str, Any]) -> bool:
         ),
         "",
     )
+    lines = [line.strip() for line in script.splitlines() if line.strip()]
     return (
-        script.strip()
-        == 'matrix="$(python3 scripts/prepare_release_assets.py matrix --posix)"\necho "posix_matrix=$matrix" >> "$GITHUB_OUTPUT"'
+        len(lines) == 2
+        and re.fullmatch(
+            r'matrix="\$\(\s*python3\s+scripts/prepare_release_assets\.py\s+matrix\s+--posix\s*\)"',
+            lines[0],
+        )
+        is not None
+        and re.fullmatch(
+            r'echo\s+"posix_matrix=\$matrix"\s*>>\s*"\$GITHUB_OUTPUT"', lines[1]
+        )
+        is not None
         and plan.get("outputs", {}).get("posix_matrix")
         == "${{ steps.matrix.outputs.posix_matrix }}"
         and posix.get("needs") == "plan"
@@ -251,6 +260,7 @@ def validate_contract(
         "atomic_release_publish",
         "quarantine_fail_closed",
         "exact_payload_inventory",
+        "tar_regular_files_and_directories_only",
         "reject_symlinks",
         "validated_purge_paths",
     }
@@ -370,13 +380,13 @@ def validate_contract(
         encoding="utf-8"
     )
     repo_match = re.search(r'^REPOSITORY\s*=\s*"([^"]+)"', update_source, re.MULTILINE)
-    expected_repository = (
-        repo_match.group(1) if repo_match else "Dictation354/paper-fetch-skill"
-    )
+    if not repo_match:
+        errors.append("Cannot read REPOSITORY from src/paper_fetch/update.py")
+        return errors
     update = contract.get("update", {})
     expected_update: dict[str, object] = {
         "command": "paper-fetch update",
-        "repository": expected_repository,
+        "repository": repo_match.group(1),
         "official_installation_only": True,
         "stable_release_only": True,
         "sha256_before_execute": True,

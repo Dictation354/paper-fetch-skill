@@ -66,7 +66,7 @@ def test_session_reuse_conflicts_and_publisher_switch_close_cached_pages(
         first = runtime.new_browser_context_for_runtime_config(config)
         assert runtime.new_browser_context_for_runtime_config(config) is first
         assert runtime.browser_profile_diagnostics(first) == {"provider": "wiley"}
-        runtime.refresh_browser_profiles()
+        runtime._browser_sessions.refresh_browser_profiles()
         runtime.session_cache[("page",)] = SimpleNamespace(
             context=first,
             close=lambda: events.append(("page", "wiley", threading.get_ident())),

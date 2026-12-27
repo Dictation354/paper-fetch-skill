@@ -181,7 +181,6 @@ class SpringerClient(ProviderClient):
         self,
         attempt: SpringerHtmlAttempt,
         *,
-        html_failure_message: str,
         asset_profile: AssetProfile = "none",
         context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
@@ -255,7 +254,6 @@ class SpringerClient(ProviderClient):
             reason="Downloaded full text from the Springer direct PDF fallback route.",
             suggested_filename=pdf_result.suggested_filename,
             extracted_assets=pdf_fetch_result_assets(pdf_result),
-            html_failure_message=html_failure_message,
             needs_local_copy=True,
             warnings=[
                 *pdf_fetch_result_warnings(pdf_result),
@@ -298,7 +296,6 @@ class SpringerClient(ProviderClient):
         try:
             return self._fetch_pdf_payload_from_html_attempt(
                 attempt,
-                html_failure_message=html_failure.message,
                 asset_profile=asset_profile,
                 context=context,
             )

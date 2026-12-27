@@ -50,10 +50,10 @@ from ..utils import (
 )
 from .resolution import resolve_query_with_session_cache
 from .session_cache import (
-    CROSSREF_METADATA_KEY,
     LANDING_PDF_PROBE_KEY,
     PROVIDER_PROBE_KEY,
     cached_call,
+    fetch_crossref_metadata_with_session_cache,
 )
 from .types import (
     FetchStrategy,
@@ -186,32 +186,6 @@ def metadata_client(
 ) -> MetadataProvider | None:
     client = clients.get(name)
     return client if isinstance(client, MetadataProvider) else None
-
-
-def fetch_crossref_metadata_with_session_cache(
-    doi: str | None,
-    *,
-    crossref_client: MetadataProvider | None,
-    context: RuntimeContext,
-) -> ProviderMetadata | None:
-    if not doi or crossref_client is None:
-        return None
-    normalized_doi = normalize_doi(doi) or doi
-
-    def fetch_metadata() -> ProviderMetadata:
-        return cast(
-            ProviderMetadata,
-            dict(crossref_client.fetch_metadata({"doi": normalized_doi})),
-        )
-
-    return cached_call(
-        (
-            CROSSREF_METADATA_KEY,
-            normalized_doi,
-        ),
-        context,
-        fetch_metadata,
-    )
 
 
 def fetch_provider_metadata_probe_with_session_cache(

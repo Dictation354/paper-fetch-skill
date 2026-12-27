@@ -3,9 +3,10 @@ from __future__ import annotations
 from unittest import mock
 from unittest.mock import Mock
 
-from paper_fetch.errors import ProviderFailure
+import pytest
+
 from paper_fetch.http import RequestFailure
-from paper_fetch.providers.base import ProviderContent
+from paper_fetch.providers.base import ProviderContent, ProviderFailure
 from paper_fetch.providers.protocols import MetadataProvider
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
@@ -16,6 +17,14 @@ from tests.support._service_support import *
 from tests.support.trace import trace_facts
 
 # ruff: noqa: F403,F405
+
+
+class CountingProvider(FixtureProvider):
+    raw_calls = 0
+
+    def fetch_raw_fulltext(self, doi, metadata, *, context=None):
+        self.raw_calls += 1
+        return super().fetch_raw_fulltext(doi, metadata, context=context)
 
 
 class ServiceMetadataRoutingTests(unittest.TestCase):
@@ -184,7 +193,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         official_article = sample_article()
         official_article.doi = resolved.doi
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            article = _fetch_paper(
+            article = paper_fetch.fetch_paper(
                 "10.1006/jaer.1996.0085",
                 modes={"article"},
                 strategy=FetchStrategy(
@@ -323,7 +332,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            envelope = _fetch_paper(
+            envelope = paper_fetch.fetch_paper(
                 "10.1016/test",
                 modes={"article"},
                 strategy=FetchStrategy(
@@ -397,7 +406,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         official_article.doi = resolved.doi
         official_article.source = "wiley_browser"
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            envelope = _fetch_paper(
+            envelope = paper_fetch.fetch_paper(
                 "10.1111/test",
                 modes={"markdown"},
                 strategy=FetchStrategy(),
@@ -465,90 +474,49 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
             provider_hint="elsevier",
             confidence=1.0,
         )
-        official_article = sample_article()
+        metadata = {
+            "doi": resolved.doi,
+            "title": "Example Article",
+            "landing_page_url": resolved.landing_url,
+            "fulltext_links": [],
+            "references": [],
+        }
+
+        def fetch(modes):
+            clients = {
+                "elsevier": FixtureProvider(
+                    metadata={
+                        **metadata,
+                        "provider": "elsevier",
+                        "official_provider": True,
+                    },
+                    raw_payload=RawFulltextPayload(
+                        provider="elsevier",
+                        content=ProviderContent(
+                            route_kind="raw",
+                            source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
+                            content_type="text/xml",
+                            body=b"<xml/>",
+                        ),
+                    ),
+                    article=sample_article(),
+                ),
+                "crossref": FixtureProvider(
+                    metadata={
+                        **metadata,
+                        "provider": "crossref",
+                        "official_provider": False,
+                    }
+                ),
+            }
+            with RuntimeContext(clients=clients) as context:
+                return paper_fetch.fetch_paper(
+                    resolved.query, modes=modes, context=context
+                )
+
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            without_metadata = _fetch_paper(
-                "10.1016/test",
-                modes={"article"},
-                strategy=FetchStrategy(),
-                context=RuntimeContext(
-                    clients={
-                        "elsevier": FixtureProvider(
-                            metadata={
-                                "provider": "elsevier",
-                                "official_provider": True,
-                                "doi": "10.1016/test",
-                                "title": "Example Article",
-                                "landing_page_url": "https://example.test/article",
-                                "fulltext_links": [],
-                                "references": [],
-                            },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
-                            article=official_article,
-                        ),
-                        "crossref": FixtureProvider(
-                            metadata={
-                                "provider": "crossref",
-                                "official_provider": False,
-                                "doi": "10.1016/test",
-                                "title": "Example Article",
-                                "landing_page_url": "https://example.test/article",
-                                "fulltext_links": [],
-                                "references": [],
-                            }
-                        ),
-                    }
-                ),
-            )
-            with_metadata = _fetch_paper(
-                "10.1016/test",
-                modes={"article", "metadata"},
-                strategy=FetchStrategy(),
-                context=RuntimeContext(
-                    clients={
-                        "elsevier": FixtureProvider(
-                            metadata={
-                                "provider": "elsevier",
-                                "official_provider": True,
-                                "doi": "10.1016/test",
-                                "title": "Example Article",
-                                "landing_page_url": "https://example.test/article",
-                                "fulltext_links": [],
-                                "references": [],
-                            },
-                            raw_payload=RawFulltextPayload(
-                                provider="elsevier",
-                                content=ProviderContent(
-                                    route_kind="raw",
-                                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest",
-                                    content_type="text/xml",
-                                    body=b"<xml/>",
-                                ),
-                            ),
-                            article=official_article,
-                        ),
-                        "crossref": FixtureProvider(
-                            metadata={
-                                "provider": "crossref",
-                                "official_provider": False,
-                                "doi": "10.1016/test",
-                                "title": "Example Article",
-                                "landing_page_url": "https://example.test/article",
-                                "fulltext_links": [],
-                                "references": [],
-                            }
-                        ),
-                    }
-                ),
-            )
+            without_metadata = fetch({"article"})
+            with_metadata = fetch({"article", "metadata"})
 
         self.assertIsNone(without_metadata.metadata)
         self.assertIsNotNone(with_metadata.metadata)
@@ -612,7 +580,7 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with self.assertRaises(PaperFetchFailure):
-                _fetch_paper(
+                paper_fetch.fetch_paper(
                     "10.1016/test",
                     modes={"article"},
                     strategy=FetchStrategy(
@@ -717,19 +685,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
     def test_weak_conflicting_access_boundary_continues_to_strong_doi_provider(
         self,
     ) -> None:
-        class CountingProvider(FixtureProvider):
-            def __init__(self, **kwargs):
-                super().__init__(**kwargs)
-                self.raw_calls = 0
-
-            def fetch_raw_fulltext(self, doi, metadata, *, context=None):
-                self.raw_calls += 1
-                return super().fetch_raw_fulltext(
-                    doi,
-                    metadata,
-                    context=context,
-                )
-
         doi = "10.1007/access-boundary"
         resolved = ResolvedQuery(
             query=doi,
@@ -802,15 +757,6 @@ class ServiceMetadataRoutingTests(unittest.TestCase):
         )
 
     def test_strong_doi_provider_access_boundary_stops_weaker_candidate(self) -> None:
-        class CountingProvider(FixtureProvider):
-            def __init__(self, **kwargs):
-                super().__init__(**kwargs)
-                self.raw_calls = 0
-
-            def fetch_raw_fulltext(self, doi, metadata, *, context=None):
-                self.raw_calls += 1
-                return super().fetch_raw_fulltext(doi, metadata, context=context)
-
         doi = "10.1016/j.example.2026.1"
         resolved = ResolvedQuery(
             query=doi,
@@ -875,3 +821,63 @@ def test_signal_and_local_probes_need_no_executor():
         assert any(
             e.component == "probe_" + provider and e.outcome == state for e in events
         )
+
+
+def test_unknown_doi_reuses_crossref_for_fetch_and_probe():
+    from paper_fetch.metadata.crossref import CrossrefLookupClient
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.service import fetch_paper, probe_has_fulltext
+
+    doi = "10.9999/unknown"
+    for operation in (fetch_paper, probe_has_fulltext, "supplementary"):
+        with (
+            RuntimeContext(env={}) as context,
+            mock.patch.object(
+                CrossrefLookupClient,
+                "fetch_metadata",
+                return_value={"doi": doi, "title": "Sample", "provider": "crossref"},
+            ) as lookup,
+        ):
+            if operation == "supplementary":
+                with pytest.raises(PaperFetchFailure) as caught:
+                    fetch_paper(doi, target="supplementary", context=context)
+                assert caught.value.status == "not_supported"
+            else:
+                operation(doi, context=context)
+            lookup.assert_called_once_with({"doi": doi})
+
+
+def test_crossref_resolver_failure_retries_and_injected_metadata_stays_independent():
+    from paper_fetch.metadata.crossref import CrossrefLookupClient
+
+    doi = "10.9999/unknown"
+    metadata = {"doi": doi, "provider": "crossref", "title": "Provider title"}
+    with (
+        RuntimeContext(env={}) as context,
+        mock.patch.object(
+            CrossrefLookupClient,
+            "fetch_metadata",
+            side_effect=[ProviderFailure("error", "temporary failure"), metadata],
+        ) as lookup,
+    ):
+        assert (
+            paper_fetch.probe_has_fulltext(doi, context=context).title
+            == metadata["title"]
+        )
+        assert lookup.call_count == 2
+
+    client = Mock(spec=MetadataProvider)
+    client.fetch_metadata.return_value = metadata
+    with (
+        RuntimeContext(env={}, clients={"crossref": client}) as context,
+        mock.patch.object(
+            CrossrefLookupClient,
+            "fetch_metadata",
+            return_value={"doi": doi, "title": "Resolver title"},
+        ),
+    ):
+        assert (
+            paper_fetch.probe_has_fulltext(doi, context=context).title
+            == metadata["title"]
+        )
+        client.fetch_metadata.assert_called_once_with({"doi": doi})

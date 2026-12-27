@@ -12,38 +12,16 @@ import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from scripts.refresh_full_read_baselines import refresh
+
 from paper_fetch.tracing import fulltext_event
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT / "tests/fixtures/golden_criteria"
 
 
-def write_json(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n")
-
-
-def refresh_xml(sample):
-    from tests.golden_corpus import (
-        build_article_from_fixture,
-        expected_summary_from_article,
-        golden_corpus_fixture_for_doi,
-    )
-    from tests.support.formula_runtime import captured_formula_environment
-    from tests.support.replay import persisted_fixture_markdown
-
-    from paper_fetch.formula.convert import formula_runtime_env
-
-    fixture = golden_corpus_fixture_for_doi(sample["doi"])
-    with formula_runtime_env(captured_formula_environment()):
-        article = build_article_from_fixture(fixture)
-    (ROOT / sample["assets"]["extracted.md"]).write_text(
-        persisted_fixture_markdown(fixture, article)
-    )
-    expected_path = ROOT / sample["assets"]["expected.json"]
-    expected = json.loads(expected_path.read_text())
-    expected.update(expected_summary_from_article(article))
-    write_json(expected_path, expected)
-    return sample["doi"]
+def json_bytes(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2) + "\n").encode()
 
 
 def refresh_html(path):
@@ -66,11 +44,12 @@ def refresh_html(path):
     # absent DOI. The page supplies its independently observed citation DOI.
     metadata = dict(old["metadata"]) if old else {"doi": provenance.get("doi")}
     url = provenance["final_url"]
+    body = source.read_bytes()
     with formula_runtime_env(captured_formula_environment()):
         markdown, extraction = _elsevier_html.extract_markdown(
-            source.read_text(), url, metadata=metadata
+            body.decode(), url, metadata=metadata
         )
-        path.write_text(markdown)
+        outputs = {path: markdown.encode()}
         if old is not None:
             metadata.update(title=extraction["title"])
             payload = build_provider_payload(
@@ -78,7 +57,7 @@ def refresh_html(path):
                 route_kind="html",
                 source_url=url,
                 content_type="text/html",
-                body=source.read_bytes(),
+                body=body,
                 markdown_text=markdown,
                 merged_metadata=metadata,
                 diagnostics={"extraction": extraction},
@@ -91,13 +70,13 @@ def refresh_html(path):
             profile = old["quality"]["asset_summary"]["profile"]
             article = ElsevierClient(None, {}).to_article_model(metadata, payload)
             article.acquisition = coerce_acquisition_provenance(old["acquisition"])
-            write_json(article_path, article.to_dict())
+            outputs[article_path] = json_bytes(article.to_dict())
             final = article.to_ai_markdown(
                 include_refs="all",
                 max_tokens="full_text",
                 asset_profile=profile,
             )
-            path.with_name("article.md").write_text(final)
+            outputs[path.with_name("article.md")] = final.encode()
             envelope = FetchEnvelope(
                 doi=article.doi,
                 source=article.source,
@@ -107,23 +86,24 @@ def refresh_html(path):
                 trace=article.trace,
                 acquisition=article.acquisition,
             )
-            old_acceptance = json.loads(path.with_name("acceptance.json").read_text())
             acceptance = evaluate_fetch_acceptance(
                 envelope,
                 asset_profile=profile,
                 expected_doi=provenance["doi"],
-                requested_outputs=old_acceptance["output"]["requested"],
+                requested_outputs={"article", "markdown"},
             ).model_dump(mode="json")
-            write_json(path.with_name("acceptance.json"), acceptance)
+            outputs[path.with_name("acceptance.json")] = json_bytes(acceptance)
     for record in provenance.get("outputs", []):
         target = ROOT / record["path"]
         if target in {path, path.with_name("article.md")}:
-            data = target.read_bytes()
+            data = outputs[target]
             record["size"] = len(data)
             record["sha256"] = hashlib.sha256(data).hexdigest()
     # Only the output records change; timings, response status and source hashes
     # describe the original acquisition and remain historical facts.
-    write_json(provenance_path, provenance)
+    outputs[provenance_path] = json_bytes(provenance)
+    for target, data in outputs.items():
+        target.write_bytes(data)
     return str(path.relative_to(ROOT))
 
 
@@ -131,7 +111,7 @@ def main():
     from tests.golden_criteria import iter_manifest_samples
 
     samples = [
-        s
+        {"doi": s["doi"], "sample_id": s["doi"], "path": s["assets"]["extracted.md"]}
         for s in iter_manifest_samples(fixture_family="golden")
         if "sciencedirect.html" in s.get("assets", {})
     ]
@@ -140,8 +120,8 @@ def main():
         os.environ["XDG_DATA_HOME"] = temporary
         os.environ["XDG_CACHE_HOME"] = temporary
         with ProcessPoolExecutor(max_workers=8) as pool:
-            for result in pool.map(refresh_xml, samples):
-                print("XML", result, flush=True)
+            for result in pool.map(refresh, samples):
+                print("XML", result["sample_id"], flush=True)
             for result in pool.map(refresh_html, html_paths):
                 print("HTML", result, flush=True)
     print(f"Refreshed {len(samples)} XML and {len(html_paths)} HTML captures.")

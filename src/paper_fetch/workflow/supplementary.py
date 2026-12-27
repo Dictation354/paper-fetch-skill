@@ -42,7 +42,6 @@ def render_supplementary_index(result) -> str:
 
 
 def fetch_supplementary(query, *, strategy, context, modes):
-    context.fetch_trace = []
     context.report_progress("stage", stage="identity")
     resolved = resolve_query_with_session_cache(query, context=context)
     resolution_event = resolve_event(
@@ -69,19 +68,13 @@ def fetch_supplementary(query, *, strategy, context, modes):
             if isinstance(exc, ProviderFailure)
             else exc
         )
-        trace = [
-            resolution_event,
-            *context.fetch_trace,
-            *[event for event in error.trace if event not in context.fetch_trace],
-        ]
-        context.fetch_trace = trace
         raise PaperFetchFailure(
             error.status,
             error.reason,
             doi=error.doi or resolved.doi,
             candidates=error.candidates,
             warnings=error.warnings,
-            trace=trace,
+            trace=merge_trace([resolution_event], error.trace),
             retry_after_seconds=error.retry_after_seconds,
             missing_env=error.missing_env,
             diagnostics=error.diagnostics.with_updates(
@@ -93,10 +86,8 @@ def fetch_supplementary(query, *, strategy, context, modes):
             ),
         ) from exc
     doi = str(metadata.get("doi") or resolved.doi or metadata.get("arxiv_id") or "")
-    trail = [resolution_event, *metadata_trail]
-    trace = merge_trace(trail, context.fetch_trace)
-    context.fetch_trace = trace
-    failures = []
+    trace = merge_trace([resolution_event], metadata_trail)
+    last_failure = None
 
     def failure(exc=None, *, provider=None):
         diagnostics = exc.diagnostics if exc is not None else FailureDiagnostics()
@@ -106,10 +97,7 @@ def fetch_supplementary(query, *, strategy, context, modes):
             if exc is not None
             else "This source does not support supplementary retrieval.",
             doi=doi or None,
-            trace=[
-                *trace,
-                *[event for event in (exc.trace if exc else []) if event not in trace],
-            ],
+            trace=trace,
             warnings=getattr(exc, "warnings", None),
             missing_env=getattr(exc, "missing_env", None),
             retry_after_seconds=getattr(exc, "retry_after_seconds", None),
@@ -147,23 +135,26 @@ def fetch_supplementary(query, *, strategy, context, modes):
                 context=context,
             )
         except ProviderFailure as exc:
-            failures.append((name, exc))
-            trace.append(
-                trace_event(
-                    "supplementary",
-                    name,
-                    "fail",
-                    code=exc.code,
-                    message=exc.message,
-                    provider=name,
-                    route=exc.diagnostics.route,
-                )
+            trace = merge_trace(
+                trace,
+                [
+                    trace_event(
+                        "supplementary",
+                        name,
+                        "fail",
+                        code=exc.code,
+                        message=exc.message,
+                        provider=name,
+                        route=exc.diagnostics.route,
+                    )
+                ],
+                exc.trace,
             )
             if exc.code != NOT_SUPPORTED:
                 raise failure(exc, provider=name) from exc
+            last_failure = name, exc
             continue
         trace.append(trace_event("supplementary", name, "success", code=result.status))
-        context.fetch_trace = trace
         return FetchEnvelope(
             doi=doi or None,
             source=name,
@@ -176,7 +167,7 @@ def fetch_supplementary(query, *, strategy, context, modes):
             else None,
             trace=trace,
         )
-    if failures:
-        name, last_failure = failures[-1]
-        raise failure(last_failure, provider=name)
+    if last_failure:
+        name, provider_error = last_failure
+        raise failure(provider_error, provider=name)
     raise failure(provider=selected or resolved.provider_hint)

@@ -232,7 +232,6 @@ def _browser_workflow_html_payload(
             route_name="browser_html",
             markdown_text=markdown_text,
             diagnostics=diagnostics,
-            fetcher=fetcher,
             browser_context_seed=dict(html_result.browser_context_seed or {}),
         ),
         trace=[fulltext_event(client.name, "ok", route="html")],

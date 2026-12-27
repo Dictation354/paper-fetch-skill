@@ -98,30 +98,23 @@ def _raw_ieee_html_payload(
     body = extraction.html_text.encode("utf-8")
     return RawFulltextPayload(
         provider="ieee",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=body,
-                markdown_text=extraction.markdown_text,
-                body_sections=extraction.body_sections,
-                merged_metadata=dict(metadata),
-                diagnostics={
-                    "extraction": {
-                        "abstract_sections": extraction.abstract_sections,
-                        "section_hints": extraction.section_hints,
-                        "marker_counts": extraction.marker_counts,
-                    }
-                },
-                reason="Downloaded full text from the IEEE Xplore clean-browser HTML fallback route.",
-                fetcher="playwright_html",
-                extracted_assets=extraction.extracted_assets,
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=body,
+            markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=metadata,
+            diagnostics={
+                "extraction": {
+                    "abstract_sections": extraction.abstract_sections,
+                    "section_hints": extraction.section_hints,
+                    "marker_counts": extraction.marker_counts,
+                }
+            },
+            reason="Downloaded full text from the IEEE Xplore clean-browser HTML fallback route.",
+            extracted_assets=extraction.extracted_assets,
         ),
         trace=trace_events or [trace_event("fulltext", "ieee_html", "ok")],
     )
@@ -272,29 +265,23 @@ def _real_ieee_fixture_article(
     body = extraction.html_text.encode("utf-8")
     raw_payload = RawFulltextPayload(
         provider="ieee",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=body,
-                markdown_text=extraction.markdown_text,
-                body_sections=extraction.body_sections,
-                merged_metadata=metadata,
-                diagnostics={
-                    "extraction": {
-                        "abstract_sections": extraction.abstract_sections,
-                        "section_hints": extraction.section_hints,
-                        "marker_counts": extraction.marker_counts,
-                    }
-                },
-                reason="Loaded IEEE real HTML fixture.",
-                extracted_assets=extraction.extracted_assets,
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=body,
+            markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
             merged_metadata=metadata,
+            diagnostics={
+                "extraction": {
+                    "abstract_sections": extraction.abstract_sections,
+                    "section_hints": extraction.section_hints,
+                    "marker_counts": extraction.marker_counts,
+                }
+            },
+            reason="Loaded IEEE real HTML fixture.",
+            extracted_assets=extraction.extracted_assets,
         ),
         trace=[trace_event("fulltext", "ieee_html", "ok")],
     )

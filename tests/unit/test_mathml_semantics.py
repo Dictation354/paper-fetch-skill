@@ -1,7 +1,6 @@
 """Minimal dimensions and source-error structure at the MathML boundary."""
 
 import xml.etree.ElementTree as ET
-from dataclasses import replace
 
 import pytest
 
@@ -149,19 +148,14 @@ def test_oup_source_error_diagnostic_reaches_article_warning():
     payload = RawFulltextPayload(
         provider="oxfordacademic",
         warnings=["existing warning"],
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=b"<article/>",
-                markdown_text="# Example\n\nReadable formula content.",
-                merged_metadata=metadata,
-                diagnostics={"extraction": {"source_mathml_error_count": 1}},
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=b"<article/>",
+            markdown_text="# Example\n\nReadable formula content.",
+            merged_metadata=metadata,
+            diagnostics={"extraction": {"source_mathml_error_count": 1}},
         ),
     )
     article = OxfordAcademicClient(HttpTransport(), {}).to_article_model(

@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from dataclasses import replace
 from unittest import mock
 
 from paper_fetch.extraction.html.signals import HtmlExtractionFailure
@@ -73,40 +72,18 @@ def _wiley_tdm_client():
     )
 
 
-def _payload_availability_diagnostics(
-    raw_payload: RawFulltextPayload,
-) -> dict[str, object]:
-    assert raw_payload.content is not None
-    return dict(raw_payload.content.diagnostics.get("availability_diagnostics") or {})
-
-
-def _payload_events(raw_payload: RawFulltextPayload) -> list[str]:
-    return [
-        trace_event(event.stage, event.component, event.outcome)
-        for event in raw_payload.trace
-        if trace_event(event.stage, event.component, event.outcome)
-    ]
-
-
 class PublisherWaterfallTests(unittest.TestCase):
     def test_elsevier_official_plain_text_uses_body_sufficiency(self) -> None:
         raw_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/example",
-                    content_type="text/plain",
-                    body=(
-                        "# Example Article\n\n## Results\n\n" + "Body text " * 120
-                    ).encode("utf-8"),
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/example",
                 content_type="text/plain",
                 body=(
                     "# Example Article\n\n## Results\n\n" + "Body text " * 120
                 ).encode("utf-8"),
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         client = elsevier_provider.ElsevierClient(
@@ -119,7 +96,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         self.assertTrue(usable)
-        diagnostics = _payload_availability_diagnostics(raw_payload)
+        diagnostics = raw_payload.content.diagnostics["availability_diagnostics"]
         self.assertEqual(diagnostics["content_kind"], "fulltext")
         self.assertTrue(diagnostics["accepted"])
         self.assertEqual(diagnostics["reason"], "body_sufficient")
@@ -127,17 +104,12 @@ class PublisherWaterfallTests(unittest.TestCase):
     def test_elsevier_official_xml_without_body_sections_is_unusable(self) -> None:
         raw_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/example",
-                    content_type="text/xml",
-                    body=b"<xml />",
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/example",
                 content_type="text/xml",
                 body=b"<xml />",
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         fake_article = mock.Mock()
@@ -158,7 +130,7 @@ class PublisherWaterfallTests(unittest.TestCase):
             )
 
         self.assertFalse(usable)
-        diagnostics = _payload_availability_diagnostics(raw_payload)
+        diagnostics = raw_payload.content.diagnostics["availability_diagnostics"]
         self.assertEqual(diagnostics["content_kind"], "abstract_only")
         self.assertFalse(diagnostics["accepted"])
         self.assertEqual(diagnostics["reason"], "structured_missing_body_sections")
@@ -173,34 +145,24 @@ class PublisherWaterfallTests(unittest.TestCase):
         }
         xml_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/example",
-                    content_type="text/xml",
-                    body=b"<xml />",
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/example",
                 content_type="text/xml",
                 body=b"<xml />",
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         pdf_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="pdf_fallback",
-                    source_url="https://api.elsevier.com/content/article/doi/example.pdf",
-                    content_type="application/pdf",
-                    body=fulltext_pdf_bytes(),
-                    reason="Downloaded full text from the official Elsevier API PDF fallback.",
-                    markdown_text=f"# {ELSEVIER_SAMPLE.title}\n\n## Results\n\n"
-                    + "Body text " * 120,
-                ),
+            content=ProviderContent(
+                route_kind="pdf_fallback",
                 source_url="https://api.elsevier.com/content/article/doi/example.pdf",
                 content_type="application/pdf",
                 body=fulltext_pdf_bytes(),
+                reason="Downloaded full text from the official Elsevier API PDF fallback.",
+                markdown_text=f"# {ELSEVIER_SAMPLE.title}\n\n## Results\n\n"
+                + "Body text " * 120,
                 needs_local_copy=True,
             ),
         )
@@ -304,15 +266,15 @@ class PublisherWaterfallTests(unittest.TestCase):
                 self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
                 self.assertIn(
                     trace_facts(trace_event("fulltext", "elsevier_xml", "fail")),
-                    trace_facts(_payload_events(raw_payload)),
+                    trace_facts(raw_payload.trace),
                 )
                 self.assertIn(
                     trace_facts(trace_event("fulltext", "elsevier_pdf_api", "ok")),
-                    trace_facts(_payload_events(raw_payload)),
+                    trace_facts(raw_payload.trace),
                 )
                 self.assertIn(
                     trace_facts(trace_event("fulltext", "elsevier_pdf_fallback", "ok")),
-                    trace_facts(_payload_events(raw_payload)),
+                    trace_facts(raw_payload.trace),
                 )
                 self.assertEqual(article.source, "elsevier_pdf")
                 self.assertEqual(
@@ -1657,17 +1619,12 @@ class PublisherWaterfallTests(unittest.TestCase):
         ).read_bytes()
         raw_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest-authors",
-                    content_type="text/xml",
-                    body=xml_body,
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest-authors",
                 content_type="text/xml",
                 body=xml_body,
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         client = elsevier_provider.ElsevierClient(
@@ -1695,17 +1652,12 @@ class PublisherWaterfallTests(unittest.TestCase):
         ).read_bytes()
         raw_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest-authors",
-                    content_type="text/xml",
-                    body=xml_body,
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/10.1016%2Ftest-authors",
                 content_type="text/xml",
                 body=xml_body,
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         context = RuntimeContext(

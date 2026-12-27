@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import unittest
 import urllib.parse
-from dataclasses import replace
 from unittest import mock
 
 from paper_fetch.http import RequestFailure
@@ -21,22 +20,6 @@ from tests.provider_benchmark_samples import (
 from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.trace import trace_facts
 
-
-def _payload_availability_diagnostics(
-    raw_payload: RawFulltextPayload,
-) -> dict[str, object]:
-    assert raw_payload.content is not None
-    return dict(raw_payload.content.diagnostics.get("availability_diagnostics") or {})
-
-
-def _payload_events(raw_payload: RawFulltextPayload) -> list[str]:
-    return [
-        trace_event(event.stage, event.component, event.outcome)
-        for event in raw_payload.trace
-        if trace_event(event.stage, event.component, event.outcome)
-    ]
-
-
 ELSEVIER_SAMPLE = provider_benchmark_sample("elsevier")
 
 
@@ -51,17 +34,12 @@ class PublisherWaterfallTests(unittest.TestCase):
         xml_body = (FIXTURE_DIR / ELSEVIER_SAMPLE.fixture_name).read_bytes()
         official_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/10.1016%2Fj.rse.2025.114648",
-                    content_type="text/xml",
-                    body=xml_body,
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/10.1016%2Fj.rse.2025.114648",
                 content_type="text/xml",
                 body=xml_body,
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         client = elsevier_provider.ElsevierClient(
@@ -93,17 +71,12 @@ class PublisherWaterfallTests(unittest.TestCase):
         xml_body = (FIXTURE_DIR / ELSEVIER_SAMPLE.fixture_name).read_bytes()
         raw_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/example",
-                    content_type="text/xml",
-                    body=xml_body,
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/example",
                 content_type="text/xml",
                 body=xml_body,
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         client = elsevier_provider.ElsevierClient(
@@ -115,7 +88,7 @@ class PublisherWaterfallTests(unittest.TestCase):
         )
 
         self.assertTrue(usable)
-        diagnostics = _payload_availability_diagnostics(raw_payload)
+        diagnostics = raw_payload.content.diagnostics["availability_diagnostics"]
         self.assertEqual(diagnostics["content_kind"], "fulltext")
         self.assertTrue(diagnostics["accepted"])
         self.assertEqual(diagnostics["reason"], "structured_body_sections")
@@ -165,15 +138,15 @@ class PublisherWaterfallTests(unittest.TestCase):
         self.assertEqual(raw_payload.content.source_url, f"{pii_url}?view=FULL")
         self.assertIn(
             trace_facts(trace_event("fulltext", "elsevier_xml", "fail")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
         self.assertIn(
             trace_facts(trace_event("fulltext", "elsevier_xml_pii", "ok")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
         self.assertNotIn(
             trace_facts(trace_event("fulltext", "elsevier_pdf_api", "ok")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
         self.assertEqual(
             [str(call["url"]) for call in transport.calls], [doi_url, pii_url]

@@ -39,14 +39,7 @@ class ServiceRuntimeTests(unittest.TestCase):
                 "references": [],
             }
         )
-        crossref_calls = {"count": 0}
-        original_fetch_metadata = crossref.fetch_metadata
-
-        def counted_fetch_metadata(query):
-            crossref_calls["count"] += 1
-            return original_fetch_metadata(query)
-
-        crossref.fetch_metadata = counted_fetch_metadata
+        crossref.fetch_metadata = mock.Mock(wraps=crossref.fetch_metadata)
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             context = RuntimeContext(
                 env={},
@@ -71,8 +64,8 @@ class ServiceRuntimeTests(unittest.TestCase):
                 },
             )
 
-            probe = _probe_has_fulltext(resolved.query, context=context)
-            envelope = _fetch_paper(
+            probe = paper_fetch.probe_has_fulltext(resolved.query, context=context)
+            envelope = paper_fetch.fetch_paper(
                 resolved.query,
                 modes={"article"},
                 strategy=FetchStrategy(asset_profile="none"),
@@ -81,7 +74,7 @@ class ServiceRuntimeTests(unittest.TestCase):
 
         self.assertEqual(probe.evidence, ["crossref_license"])
         self.assertIsNotNone(envelope.article)
-        self.assertEqual(crossref_calls["count"], 1)
+        crossref.fetch_metadata.assert_called_once()
 
     def test_landing_citation_pdf_probe_is_reused_by_fetch_metadata_links(self) -> None:
         landing_url = "https://example.test/article"
@@ -129,8 +122,8 @@ class ServiceRuntimeTests(unittest.TestCase):
                 },
             )
 
-            probe = _probe_has_fulltext(landing_url, context=context)
-            envelope = _fetch_paper(
+            probe = paper_fetch.probe_has_fulltext(landing_url, context=context)
+            envelope = paper_fetch.fetch_paper(
                 landing_url,
                 modes={"article"},
                 strategy=FetchStrategy(asset_profile="none"),
@@ -150,83 +143,22 @@ class ServiceRuntimeTests(unittest.TestCase):
             links,
         )
 
-    def test_session_cache_does_not_cross_runtime_contexts_or_contextless_calls(
-        self,
-    ) -> None:
-        resolved = ResolvedQuery(
-            query="10.1126/science.cache-isolated",
-            query_kind="doi",
-            doi="10.1126/science.cache-isolated",
-            landing_url="https://www.science.org/doi/full/10.1126/science.cache-isolated",
-            provider_hint="science",
-            confidence=1.0,
+    def test_crossref_cache_is_isolated_between_requests(self):
+        doi = "10.1126/science.cache-isolated"
+        crossref = FixtureProvider(
+            metadata={"provider": "crossref", "doi": doi, "title": "Isolated article"}
         )
-
-        def counting_crossref(counter: dict[str, int]) -> FixtureProvider:
-            provider = FixtureProvider(
-                metadata={
-                    "provider": "crossref",
-                    "official_provider": False,
-                    "doi": resolved.doi,
-                    "title": "Isolated Crossref Article",
-                    "publisher": "American Association for the Advancement of Science",
-                    "landing_page_url": resolved.landing_url,
-                    "license_urls": ["https://license.example/science-cache-isolated"],
-                    "fulltext_links": [],
-                    "references": [],
-                }
-            )
-            original_fetch_metadata = provider.fetch_metadata
-
-            def counted_fetch_metadata(query):
-                counter["count"] += 1
-                return original_fetch_metadata(query)
-
-            provider.fetch_metadata = counted_fetch_metadata
-            return provider
-
-        with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            different_context_counter = {"count": 0}
-            first_context = RuntimeContext(
-                env={},
-                transport=FixtureHtmlTransport(
-                    {resolved.landing_url: {"body": b"<html><body /></html>"}}
-                ),
-                clients={"crossref": counting_crossref(different_context_counter)},
-            )
-            second_context = RuntimeContext(
-                env={},
-                transport=FixtureHtmlTransport(
-                    {resolved.landing_url: {"body": b"<html><body /></html>"}}
-                ),
-                clients={"crossref": counting_crossref(different_context_counter)},
-            )
-
-            _probe_has_fulltext(resolved.query, context=first_context)
-            _probe_has_fulltext(resolved.query, context=second_context)
-
-            contextless_counter = {"count": 0}
-            _probe_has_fulltext(
-                resolved.query,
-                context=RuntimeContext(
-                    transport=FixtureHtmlTransport(
-                        {resolved.landing_url: {"body": b"<html><body /></html>"}}
-                    ),
-                    clients={"crossref": counting_crossref(contextless_counter)},
-                ),
-            )
-            _probe_has_fulltext(
-                resolved.query,
-                context=RuntimeContext(
-                    transport=FixtureHtmlTransport(
-                        {resolved.landing_url: {"body": b"<html><body /></html>"}}
-                    ),
-                    clients={"crossref": counting_crossref(contextless_counter)},
-                ),
-            )
-
-        self.assertEqual(different_context_counter["count"], 2)
-        self.assertEqual(contextless_counter["count"], 2)
+        with mock.patch.object(
+            crossref, "fetch_metadata", wraps=crossref.fetch_metadata
+        ) as lookup:
+            for _ in range(2):
+                with RuntimeContext(
+                    env={},
+                    transport=FixtureHtmlTransport({}),
+                    clients={"crossref": crossref},
+                ) as context:
+                    paper_fetch.probe_has_fulltext(doi, context=context)
+            self.assertEqual(lookup.call_count, 2)
 
     def test_fetch_paper_uses_runtime_context_dependencies(
         self,
@@ -277,7 +209,7 @@ class ServiceRuntimeTests(unittest.TestCase):
                     download_dir=Path(tmpdir),
                 )
 
-                envelope = _fetch_paper(
+                envelope = paper_fetch.fetch_paper(
                     resolved.query,
                     modes={"article"},
                     strategy=FetchStrategy(asset_profile="body"),

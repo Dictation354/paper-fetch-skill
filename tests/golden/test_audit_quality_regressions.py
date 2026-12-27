@@ -335,7 +335,6 @@ def test_copernicus_pdf_identity_accepts_publisher_title_markup(
         FixtureHtmlTransport({}), {}
     )._fetch_pdf_payload(
         attempt,
-        xml_failure_message="No XML",
         warnings=[],
         deadline=time.monotonic() + 60,
     )

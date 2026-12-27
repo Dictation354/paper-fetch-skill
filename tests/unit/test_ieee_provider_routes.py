@@ -777,7 +777,6 @@ class IeeeProviderRouteTests(unittest.TestCase):
             article = client.to_article_model({"doi": doi}, raw_payload)
 
         self.assertEqual(raw_payload.content.route_kind, "html")
-        self.assertEqual(raw_payload.content.fetcher, "playwright_html")
         self.assertEqual(article.source, "ieee_html")
         self.assertEqual(article.quality.content_kind, "fulltext")
         self.assertIn(
@@ -831,7 +830,10 @@ class IeeeProviderRouteTests(unittest.TestCase):
         self.assertEqual(response.body_calls, 0)
         self.assertEqual(raw_payload.content.route_name, "browser_html")
         self.assertEqual(raw_payload.content.route_kind, "html")
-        self.assertEqual(raw_payload.content.fetcher, "scrapling_ieee_html")
+        self.assertEqual(
+            raw_payload.content.diagnostics["browser_html"]["fetcher"],
+            "scrapling_ieee_html",
+        )
         self.assertEqual(
             raw_payload.content.diagnostics["browser_html"]["payload_source"],
             "dom_article",
@@ -1424,9 +1426,11 @@ class IeeeProviderRouteTests(unittest.TestCase):
         )
         self.assertEqual(article.assets[0].url, "body_assets/ieee-f1.png")
         self.assertEqual(article.assets[0].section, "body")
-        self.assertIn(
-            "Browser HTML fallback: Browser HTML did not expose #article.",
-            raw_payload.content.html_failure_message,
+        self.assertTrue(
+            any(
+                event.route == "browser_html" and event.outcome == "fail"
+                for event in raw_payload.trace
+            )
         )
         mocked_browser.assert_called_once()
         mocked_pdf.assert_called_once()

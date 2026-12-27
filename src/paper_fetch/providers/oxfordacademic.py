@@ -598,7 +598,6 @@ class OxfordAcademicClient(ProviderClient):
                 reason="Downloaded full text from the Oxford Academic public PDF fallback route.",
                 suggested_filename=pdf_result.suggested_filename,
                 extracted_assets=pdf_fetch_result_assets(pdf_result),
-                html_failure_message=html_failure_message,
                 needs_local_copy=True,
                 warnings=[
                     *pdf_fetch_result_warnings(pdf_result),

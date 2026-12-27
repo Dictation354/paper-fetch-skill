@@ -203,7 +203,7 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 
 独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
 
-支持独立附件的 [20 个来源](attached-supplementary.md) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
+支持独立附件的 [21 个来源](attached-supplementary.md) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
 
 回执的 `supplementary_index_path` 指向 `supplementary.md`。随文验收见 `acceptance.asset_summary.supplementary`，对应 manifest 中的 `acceptance.asset.supplementary`。从 `diagnostic_paths` 找到 `diagnostics.json`，其中 `diagnostics.supplementary_files` 记录路径、来源地址哈希和文件 SHA-256，`diagnostics.supplementary_failures` 记录发现或下载失败。未提供随文验收字段的旧交付仍可用 `lookup` 读取，无法满足新的严格 `all` 请求或跳过相应批次项。
 

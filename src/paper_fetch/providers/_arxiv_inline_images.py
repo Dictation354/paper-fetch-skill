@@ -8,7 +8,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from ..extraction.html import assets as html_assets
-from ..extraction.markdown_render.sections import (
+from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
 )

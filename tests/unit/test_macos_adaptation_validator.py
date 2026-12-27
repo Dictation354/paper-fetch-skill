@@ -62,8 +62,14 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         )
         script = step["run"]
         self.assertTrue(validator._offline_matrix_is_connected(workflow))
+        step["run"] = "\n  " + script.replace("python3 ", "python3    ").replace(
+            "\n", "\n\n  "
+        ).replace(" >> ", ">>")
+        self.assertTrue(validator._offline_matrix_is_connected(workflow))
         for modified in (
             script.replace("prepare_release_assets.py", "other.py"),
+            script.replace("posix_matrix=", "other="),
+            script.replace("GITHUB_OUTPUT", "GITHUB_ENV"),
             script.replace(
                 'echo "posix_matrix', 'printf -v matrix "{}"\necho "posix_matrix'
             ),
@@ -76,6 +82,17 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
         step["run"] = script
         workflow["jobs"]["posix"]["needs"] = "other"
         self.assertFalse(validator._offline_matrix_is_connected(workflow))
+
+    def test_missing_update_repository_fails_validation(self):
+        original = validator.Path.read_text
+
+        def read(path, *args, **kwargs):
+            return "" if path.name == "update.py" else original(path, *args, **kwargs)
+
+        with patch.object(validator.Path, "read_text", read):
+            self.assertIn(
+                "Cannot read REPOSITORY", " ".join(validator.validate_repository())
+            )
 
     def test_node_runtime_contract_drift_is_rejected(self) -> None:
         contract = validator.load_contract()

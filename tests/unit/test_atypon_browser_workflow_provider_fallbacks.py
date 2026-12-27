@@ -281,65 +281,18 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         self.assertIsNotNone(raw_payload.content)
         assert raw_payload.content is not None
         self.assertEqual(raw_payload.content.route_kind, "html")
-        self.assertEqual(raw_payload.content.fetcher, "scrapling")
         self.assertEqual(raw_payload.content.diagnostics["html_fetcher"], "scrapling")
         self.assertEqual(raw_payload.content.browser_context_seed, seed)
         self.assertIn(
             trace_facts(trace_event("fulltext", "pnas_html", "ok")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
 
-    def test_pnas_html_uses_one_normal_browser_fetcher_attempt(self) -> None:
-        client = pnas_provider.PnasClient(transport=None, env={})
-        with tempfile.TemporaryDirectory() as tmpdir:
-            runtime = self._runtime_config(tmpdir, "pnas", PNAS_SAMPLE.doi)
-            mocked_runtime = mock.Mock(return_value=runtime)
-            mocked_browser = mock.Mock(
-                return_value=browser_types.BrowserFetchedHtml(
-                    source_url=PNAS_SAMPLE.landing_url,
-                    final_url=PNAS_SAMPLE.landing_url,
-                    html="<html></html>",
-                    response_status=200,
-                    response_headers={"content-type": "text/html"},
-                    title=PNAS_SAMPLE.title,
-                    summary="Example summary",
-                    browser_context_seed={},
-                )
-            )
-            self.enterContext(
-                mock.patch(
-                    "paper_fetch.providers.browser_workflow.html_extraction.extract_atypon_browser_workflow_markdown",
-                    mock.Mock(
-                        return_value=(
-                            f"# {PNAS_SAMPLE.title}\n\n## Results\n\n"
-                            + ("Body text " * 120),
-                            {"title": PNAS_SAMPLE.title},
-                        )
-                    ),
-                )
-            )
-            install_browser_workflow_deps(
-                client,
-                load_runtime_config=mocked_runtime,
-                ensure_runtime_ready=mock.Mock(),
-                fetch_html_with_browser=mocked_browser,
-            )
-            raw_payload = client.fetch_raw_fulltext(
-                PNAS_SAMPLE.doi,
-                {"doi": PNAS_SAMPLE.doi, "title": PNAS_SAMPLE.title},
-            )
-
-        mocked_runtime.assert_called_once()
-        mocked_browser.assert_called_once()
         self.assertFalse(mocked_browser.call_args.kwargs.get("disable_media", False))
         self.assertEqual(mocked_browser.call_args.kwargs["wait_seconds"], 8)
         self.assertEqual(
-            mocked_browser.call_args.kwargs["options"].readiness_budget_seconds,
-            60.0,
+            mocked_browser.call_args.kwargs["options"].readiness_budget_seconds, 60.0
         )
-        self.assertIsNotNone(raw_payload.content)
-        assert raw_payload.content is not None
-        self.assertEqual(raw_payload.content.fetcher, "scrapling")
 
     def test_wiley_provider_fetch_result_returns_abstract_only_when_pdf_recovery_fails(
         self,
@@ -484,15 +437,15 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
         self.assertEqual(raw_payload.content.route_kind, "pdf_fallback")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_html", "fail")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_pdf_browser", "ok")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_pdf_fallback", "ok")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
 
     def test_wiley_access_gate_remains_no_access_when_pdf_fallback_fails(

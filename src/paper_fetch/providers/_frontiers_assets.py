@@ -355,6 +355,22 @@ def _resolve_supplementary_urls(
     return resolved
 
 
+def discover_frontiers_supplementary(client, assets, doi):
+    resolved = client._resolve_supplementary_urls(assets, doi)
+    failures = [
+        {
+            "kind": "supplementary",
+            "reason": "supplementary_url_unresolved",
+            "source_href": asset.get("source_href"),
+            "source_url": asset.get("source_url") or asset.get("link"),
+            "message": asset["not_archived_reason"],
+        }
+        for asset in resolved
+        if asset.get("archive_state") == "not_archived"
+    ]
+    return resolved, failures
+
+
 def download_related_assets(
     self: FrontiersClient,
     doi: str,
@@ -446,11 +462,13 @@ def download_related_assets(
         )
     if supplementary_assets:
         inventory = content.diagnostics.get("attached_supplementary")
-        supplementary_assets = (
-            inventory["assets"]
-            if inventory is not None
-            else self._resolve_supplementary_urls(supplementary_assets, doi)
-        )
+        if inventory is None:
+            supplementary_assets, failures = discover_frontiers_supplementary(
+                self, supplementary_assets, doi
+            )
+            body_result["asset_failures"].extend(failures)
+        else:
+            supplementary_assets = inventory["assets"]
         content = replace(
             content, extracted_assets=[*body_assets, *supplementary_assets]
         )
@@ -497,23 +515,4 @@ def archive_frontiers_supplementary(
                 runtime_context=context,
             ),
         )
-    unresolved_failures = [
-        {
-            "kind": "supplementary",
-            "heading": (
-                f"Supplementary material ({asset['source_href']})"
-                if asset.get("source_href")
-                and asset.get("heading") == asset["source_href"]
-                else asset.get("heading") or "Supplementary material"
-            ),
-            "source_url": asset.get("source_url") or asset.get("link") or "",
-            "section": "supplementary",
-            "reason": asset.get("not_archived_reason")
-            or "Frontiers supplementary entry was not archived.",
-            "archive_state": "not_archived",
-        }
-        for asset in supplementary_assets
-        if asset.get("archive_state") == "not_archived"
-    ]
-    result["asset_failures"].extend(unresolved_failures)
     return result

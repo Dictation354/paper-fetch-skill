@@ -180,7 +180,6 @@ def test_captured_stamp_pdf_current_provider_and_final_article():
     ):
         payload = client._fetch_pdf_payload(
             landing,
-            html_failure_message="Injected HTML failure for PDF replay.",
             warnings=[],
             context=context,
         )

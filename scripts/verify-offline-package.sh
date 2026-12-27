@@ -73,21 +73,6 @@ def normalized_member_name(value: str, *, label: str) -> str:
     return posixpath.join(*parts)
 
 
-def normalized_link_target(member_name: str, link_name: str, *, hard: bool) -> str:
-    if not link_name or "\x00" in link_name:
-        fail(f"link target for {member_name!r} is empty or contains NUL")
-    if any(ord(character) < 32 or ord(character) == 127 for character in link_name):
-        fail(f"link target for {member_name!r} contains control characters")
-    link_path = PurePosixPath(link_name)
-    if link_path.is_absolute() or link_name.startswith("/"):
-        fail(f"link target for {member_name!r} is absolute: {link_name!r}")
-    base = "" if hard else posixpath.dirname(member_name)
-    target = posixpath.normpath(posixpath.join(base, link_name))
-    if target in ("", ".") or target == ".." or target.startswith("../"):
-        fail(f"link target for {member_name!r} escapes the archive: {link_name!r}")
-    return target
-
-
 archive_path = Path(sys.argv[1])
 destination = Path(sys.argv[2])
 destination.mkdir(parents=True, exist_ok=True)
@@ -101,21 +86,16 @@ try:
         if not members:
             fail("archive is empty")
 
-        normalized: dict[str, tarfile.TarInfo] = {}
+        normalized: set[str] = set()
         top_levels: set[str] = set()
         for member in members:
             name = normalized_member_name(member.name, label="member name")
             if name in normalized:
                 fail(f"duplicate member path: {name!r}")
-            normalized[name] = member
+            normalized.add(name)
             top_levels.add(PurePosixPath(name).parts[0])
-            if not (
-                member.isdir()
-                or member.isreg()
-                or member.issym()
-                or member.islnk()
-            ):
-                fail(f"special file is not allowed: {name!r}")
+            if not (member.isdir() or member.isreg()):
+                fail(f"expected a regular file or directory: {name!r}")
 
         if len(top_levels) != 1:
             fail(
@@ -123,27 +103,6 @@ try:
                 + ", ".join(sorted(top_levels))
             )
         top_level = next(iter(top_levels))
-
-        for name, member in normalized.items():
-            if not (member.issym() or member.islnk()):
-                continue
-            target = normalized_link_target(
-                name,
-                member.linkname,
-                hard=member.islnk(),
-            )
-            if PurePosixPath(target).parts[0] != top_level:
-                fail(
-                    f"link target for {name!r} leaves top-level directory "
-                    f"{top_level!r}: {member.linkname!r}"
-                )
-            if member.islnk():
-                target_member = normalized.get(target)
-                if target_member is None or not target_member.isreg():
-                    fail(
-                        f"hardlink target for {name!r} is not a regular "
-                        f"archive member: {member.linkname!r}"
-                    )
 
         bundle.extractall(destination, filter="data")
 except (OSError, tarfile.TarError) as exc:

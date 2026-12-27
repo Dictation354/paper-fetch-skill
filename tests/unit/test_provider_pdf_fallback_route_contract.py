@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import replace
 from types import SimpleNamespace
 from unittest import mock
 
@@ -53,17 +52,12 @@ def _pdf_payload(provider: str) -> RawFulltextPayload:
     body = b"%PDF-1.7\n"
     return RawFulltextPayload(
         provider=provider,
-        content=replace(
-            ProviderContent(
-                route_kind=PDF_FALLBACK,
-                source_url="https://example.test/article.pdf",
-                content_type="application/pdf",
-                body=body,
-                reason="Downloaded PDF fallback.",
-            ),
+        content=ProviderContent(
+            route_kind=PDF_FALLBACK,
             source_url="https://example.test/article.pdf",
             content_type="application/pdf",
             body=body,
+            reason="Downloaded PDF fallback.",
         ),
     )
 

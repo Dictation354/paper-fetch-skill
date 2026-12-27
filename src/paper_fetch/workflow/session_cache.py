@@ -1,10 +1,13 @@
-"""Tuple keys for workflow-level memoization."""
+"""Request-local memoization for resolution, metadata and route probes."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import TypeVar
+from typing import TypeVar, cast
 
+from ..metadata.types import ProviderMetadata
+from ..providers.protocols import MetadataProvider
+from ..publisher_identity import normalize_doi
 from ..runtime import RuntimeContext
 
 T = TypeVar("T")
@@ -28,3 +31,26 @@ def cached_call(
     value = fn()
     context.set_session_cache(cache_key, value)
     return value
+
+
+def fetch_crossref_metadata_with_session_cache(
+    doi: str | None,
+    *,
+    crossref_client: MetadataProvider | None,
+    context: RuntimeContext,
+) -> ProviderMetadata | None:
+    if not doi or crossref_client is None:
+        return None
+    normalized_doi = normalize_doi(doi) or doi
+
+    def fetch_metadata() -> ProviderMetadata:
+        return cast(
+            ProviderMetadata,
+            dict(crossref_client.fetch_metadata({"doi": normalized_doi})),
+        )
+
+    return cached_call(
+        (CROSSREF_METADATA_KEY, normalized_doi),
+        context,
+        fetch_metadata,
+    )

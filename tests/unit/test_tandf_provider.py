@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -519,17 +518,12 @@ def test_tandf_download_related_assets_contract_marker(monkeypatch, tmp_path) ->
         {"doi": STRUCTURE_DOI},
         RawFulltextPayload(
             provider="tandf",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}",
-                    content_type="text/html",
-                    body=b"<html></html>",
-                    markdown_text="# Taylor & Francis Online",
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=f"https://www.tandfonline.com/doi/full/{STRUCTURE_DOI}",
                 content_type="text/html",
                 body=b"<html></html>",
+                markdown_text="# Taylor & Francis Online",
             ),
         ),
         tmp_path,
@@ -546,17 +540,12 @@ def test_tandf_download_related_assets_contract_marker(monkeypatch, tmp_path) ->
 def test_tandf_article_source_tracks_pdf_fallback_payload() -> None:
     payload = RawFulltextPayload(
         provider="tandf",
-        content=replace(
-            ProviderContent(
-                route_kind="pdf_fallback",
-                source_url=f"https://www.tandfonline.com/doi/pdf/{STRUCTURE_DOI}",
-                content_type="application/pdf",
-                body=b"%PDF-1.7",
-                markdown_text="# PDF text",
-            ),
+        content=ProviderContent(
+            route_kind="pdf_fallback",
             source_url=f"https://www.tandfonline.com/doi/pdf/{STRUCTURE_DOI}",
             content_type="application/pdf",
             body=b"%PDF-1.7",
+            markdown_text="# PDF text",
         ),
     )
 

@@ -16,7 +16,6 @@ from ._retry_categories import (
 
 @dataclass(frozen=True)
 class AssetRetryPolicy:
-    name: str
     key_fn: Callable[[Mapping[str, Any]], tuple[Any, ...]]
     retryable_failure: Callable[[Mapping[str, Any]], bool]
     failure_match: Callable[[Mapping[str, Any], Mapping[str, Any]], bool] | None = None

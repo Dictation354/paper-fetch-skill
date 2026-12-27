@@ -143,7 +143,7 @@ def fetch(query, *, context, modes, **kwargs):
             initial = context.browser_profile_diagnostics(native)
             assert initial['doi'] == query and initial['navigations'] == []
             navigate_page(page, f'data:text/html,<title>{query}</title>', timeout_ms=5000)
-            context.refresh_browser_profiles()
+            context._browser_sessions.refresh_browser_profiles()
             history = context.browser_profile_diagnostics(native)['navigations']
             assert len(history) == 1 and query in history[0]['url']
             assert all(len(previous) == 1 and query not in previous[0]['url']

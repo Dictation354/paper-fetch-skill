@@ -14,14 +14,17 @@ from bs4 import BeautifulSoup, Tag
 
 from ..common_patterns import WORD_TOKEN_PATTERN
 from ..extraction.html.shared import class_tokens
-from ..extraction.markdown_render.sections import (
+from ..extraction.markdown_render.figures import (
     INLINE_FIGURE_ALT_ATTR,
     INLINE_FIGURE_SRC_ATTR,
+)
+from ..extraction.markdown_render.sections import (
     mark_source_selectors,
     render_clean_text_from_html,
     render_retained_text_from_html,
     render_source_sections,
-    source_section_payload,
+    source_section_diagnostics,
+    source_section_markdown,
     source_selector,
 )
 from ..formula.validation import formula_diagnostics, formula_document
@@ -474,7 +477,9 @@ def _extract_arxiv_html_markdown(
     sections = render_source_sections(article, source_url=source_url, evidence=evidence)
     for section in sections:
         section.text = normalize_markdown_text(section.text)
-    markdown_text, payload = source_section_payload(sections, title=None)
+    body_sections = [s for s in sections if s.kind != "abstract"]
+    markdown_text = source_section_markdown(sections, title=None)
+    payload = source_section_diagnostics(sections, body_sections, title=None)
     section_hints = payload["section_hints"]
     merged_metadata = _merge_arxiv_metadata_layers(
         metadata, html_metadata=html_frontmatter, references=extracted_references
@@ -536,7 +541,7 @@ def _extract_arxiv_html_markdown(
         markdown_text=markdown_text,
         merged_metadata=merged_metadata,
         extracted_assets=extracted_assets,
-        body_sections=[s for s in sections if s.kind != "abstract"],
+        body_sections=body_sections,
         section_hints=section_hints,
         diagnostics=diagnostics,
         warnings=semantic_preparation.warnings,

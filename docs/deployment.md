@@ -127,7 +127,7 @@ source "$HOME/tools/paper-fetch-skill/activate-offline.sh"
 ```
 
 macOS 目标机必须是 macOS 15+ Apple Silicon，并使用与本机 CPython ABI 匹配的
-arm64 tarball。解压后运行包内安装脚本：
+arm64 tarball。`scripts/verify-offline-package.sh` 在解包前检查全部成员，只接受同一顶层目录内的普通文件和目录。拒绝路径穿越、重复路径、符号链接、硬链接和特殊文件，包括指向包内的链接。安装时继续核验校验和、完整文件清单和 quarantine。解压后运行包内安装脚本：
 
 ```bash
 tar -xzf paper-fetch-skill-offline-macos-arm64-cp312.tar.gz

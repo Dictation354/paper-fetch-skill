@@ -125,31 +125,18 @@ def _typed_raw_payload(
         diagnostics["availability_diagnostics"] = dict(availability_diagnostics)
     return RawFulltextPayload(
         provider=provider,
-        content=replace(
-            ProviderContent(
-                route_kind=route,
-                source_url=source_url,
-                content_type=content_type,
-                body=body,
-                markdown_text=markdown_text,
-                diagnostics=diagnostics,
-                browser_context_seed=dict(browser_context_seed or {}),
-                suggested_filename=suggested_filename,
-            ),
+        content=ProviderContent(
+            route_kind=route,
             source_url=source_url,
             content_type=content_type,
             body=body,
+            markdown_text=markdown_text,
+            diagnostics=diagnostics,
+            browser_context_seed=dict(browser_context_seed or {}),
+            suggested_filename=suggested_filename,
         ),
         trace=events or [],
     )
-
-
-def _payload_events(raw_payload: RawFulltextPayload) -> list[str]:
-    return [
-        trace_event(event.stage, event.component, event.outcome)
-        for event in raw_payload.trace
-        if trace_event(event.stage, event.component, event.outcome)
-    ]
 
 
 class AssetTransport(RecordedStreamTransport):

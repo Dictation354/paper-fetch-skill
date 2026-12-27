@@ -11,7 +11,6 @@ from paper_fetch.extraction.markdown_render.formulas import (
 from paper_fetch.extraction.markdown_render.sections import (
     render_clean_text_from_html,
     render_container_markdown,
-    render_figure_markdown,
 )
 from paper_fetch.formula.convert import normalize_latex
 from paper_fetch.providers._oxfordacademic_html import extract_markdown
@@ -132,22 +131,23 @@ def test_reference_dois_repaired_only_from_links_and_distinct_dois_survive():
     assert "10. 1029" not in reference["raw"]
 
 
-def test_figure_caption_dedup_is_local_and_keeps_labels_and_subcaptions():
-    soup = BeautifulSoup(
-        """<article><figure><figcaption>Figure 1. Same caption.</figcaption>
+def test_figure_caption_preserves_distinct_nodes_and_keeps_labels_and_subcaptions():
+    html = """<article><figure><figcaption>Figure 1. Same caption.</figcaption>
       <div class="caption">Same caption.</div><div class="fig-caption">Figure 2. Same caption.</div>
       <div class="caption">(a) Subpanel text.</div></figure>
-      <figure><figcaption>Figure 3. Same caption.</figcaption></figure></article>""",
-        "lxml",
-    )
-    lines = []
-    for figure in soup.find_all("figure"):
-        render_figure_markdown(figure, lines)
-    markdown = "\n".join(lines)
-    assert markdown.count("Same caption.") == 3
-    for number in (1, 2, 3):
-        assert f"**Figure {number}.** Same caption." in markdown
-    assert "(a) Subpanel text." in markdown
+      <figure><figcaption>Figure 3. Same caption.</figcaption></figure></article>"""
+    result = extract(html)
+    expected = [
+        "**Figure 1.** Same caption.",
+        "Same caption.",
+        "**Figure 2.** Same caption.",
+        "(a) Subpanel text.",
+        "**Figure 3.** Same caption.",
+    ]
+    assert result.markdown_text.split("\n\n") == expected
+    assert [section["text"] for section in result.body_sections] == [
+        "\n\n".join(expected)
+    ]
 
 
 @pytest.mark.parametrize("operator", [r"\sum", r"\prod", r"\int", r"\bigcup"])

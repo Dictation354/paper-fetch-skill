@@ -85,7 +85,6 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
         ):
             client._fetch_pdf_payload(
                 landing_attempt,
-                html_failure_message="HTML unavailable.",
                 warnings=[],
                 context=context,
             )
@@ -283,7 +282,6 @@ class IeeeProviderPdfGoldenTests(unittest.TestCase):
         self.assertEqual(diagnostics["browser_pdf_response"], "ieee_stamp_iframe")
         self.assertEqual(diagnostics["identity"]["status"], "match")
         self.assertEqual(raw_payload.content.route_name, "browser_pdf")
-        self.assertIn("HTML", raw_payload.content.html_failure_message)
         from paper_fetch.models.schema import FetchEnvelope
         from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
 

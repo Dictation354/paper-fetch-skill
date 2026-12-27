@@ -216,29 +216,24 @@ def _iop_html_raw_payload(
     body = html.encode("utf-8")
     return RawFulltextPayload(
         provider="iop",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=body,
-                markdown_text="# Example IOP article\n",
-                browser_context_seed={
-                    "browser_user_agent": "UnitTestAgent/1.0",
-                    "browser_final_url": source_url,
-                    "browser_cookies": [
-                        {
-                            "name": "iop-session",
-                            "value": "test",
-                            "domain": ".iopscience.iop.org",
-                            "path": "/",
-                        }
-                    ],
-                },
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=body,
+            markdown_text="# Example IOP article\n",
+            browser_context_seed={
+                "browser_user_agent": "UnitTestAgent/1.0",
+                "browser_final_url": source_url,
+                "browser_cookies": [
+                    {
+                        "name": "iop-session",
+                        "value": "test",
+                        "domain": ".iopscience.iop.org",
+                        "path": "/",
+                    }
+                ],
+            },
         ),
     )
 
@@ -789,17 +784,12 @@ def test_iop_pdf_fallback_contract_uses_pdf_magic_and_source() -> None:
     body = b"%PDF-1.7\n% IOP PDF fixture\n"
     raw_payload = RawFulltextPayload(
         provider="iop",
-        content=replace(
-            ProviderContent(
-                route_kind="pdf_fallback",
-                source_url=f"{IOP_SAMPLE_LANDING}/pdf",
-                content_type="application/pdf",
-                body=body,
-                markdown_text="# IOP PDF\n\nBody text",
-            ),
+        content=ProviderContent(
+            route_kind="pdf_fallback",
             source_url=f"{IOP_SAMPLE_LANDING}/pdf",
             content_type="application/pdf",
             body=body,
+            markdown_text="# IOP PDF\n\nBody text",
         ),
         trace=[trace_event("fulltext", "iop_pdf_fallback", "ok")],
     )

@@ -403,21 +403,27 @@ def _read_xml_index(client, doi, metadata, url):
         from .plos import _normalize_plos_supplementary_assets
 
         assets = _normalize_plos_supplementary_assets(assets)
+    diagnostics = {}
     if client.name == "frontiers":
-        from ._frontiers_assets import _normalize_frontiers_extracted_assets
+        from ._frontiers_assets import (
+            _normalize_frontiers_extracted_assets,
+            discover_frontiers_supplementary,
+        )
 
         assets, _ = _normalize_frontiers_extracted_assets(
             assets,
             doi=doi,
             landing_url=str(metadata.get("landing_page_url") or source_url),
         )
-        assets = client._resolve_supplementary_urls(assets, doi)
+        assets, failures = discover_frontiers_supplementary(client, assets, doi)
+        diagnostics["supplementary_discovery_failures"] = failures
     return RawFulltextPayload(
         provider=client.name,
         content=ProviderContent(
             route_kind="xml",
             source_url=source_url,
             content_type=content_type or "application/xml",
+            diagnostics=diagnostics,
             body=body,
             merged_metadata=metadata,
             extracted_assets=assets,
@@ -733,7 +739,7 @@ def supplementary_result_from_index(
     discovery_failures = raw.content.diagnostics.get(
         "supplementary_discovery_failures", []
     )
-    separate_discovery = attached or raw.provider == "springer"
+    separate_discovery = attached or raw.provider in {"springer", "frontiers"}
     result = SupplementaryResult(
         assets=assets,
         asset_failures=[] if separate_discovery else discovery_failures,
@@ -754,6 +760,14 @@ def supplementary_result_from_index(
     return result
 
 
+def _unresolved_frontiers_asset(result, asset):
+    return any(
+        failure.get("reason") == "supplementary_url_unresolved"
+        and failure.get("source_href") == asset.get("source_href")
+        for failure in result.discovery_failures
+    )
+
+
 def finalize_supplementary_archive(result, downloaded, *, reused=()):
     local_by_key = {
         html_asset_identity_key(asset): asset
@@ -765,10 +779,11 @@ def finalize_supplementary_archive(result, downloaded, *, reused=()):
     ]
     for asset in result.assets:
         if not asset.get("path"):
-            asset.update(
-                archive_state="not_archived",
-                not_archived_reason="No local file was delivered for this material.",
-            )
+            asset["archive_state"] = "not_archived"
+            if not _unresolved_frontiers_asset(result, asset):
+                asset["not_archived_reason"] = (
+                    "No local file was delivered for this material."
+                )
         else:
             asset.pop("archive_state", None)
             asset.pop("not_archived_reason", None)
@@ -810,17 +825,9 @@ def _attached_index(client, doi, metadata, raw, context):
 
             assets = _normalize_plos_supplementary_assets(assets)
         elif client.name == "frontiers" and verified:
-            assets = client._resolve_supplementary_urls(assets, doi)
-            failures = [
-                {
-                    "kind": "supplementary",
-                    "reason": "supplementary_url_unresolved",
-                    "source_href": a.get("source_href"),
-                    "message": a.get("not_archived_reason"),
-                }
-                for a in assets
-                if a.get("archive_state") == "not_archived"
-            ]
+            from ._frontiers_assets import discover_frontiers_supplementary
+
+            assets, failures = discover_frontiers_supplementary(client, assets, doi)
     if not verified and not failures:
         failures = [{"kind": "supplementary", "reason": "identity_unverified"}]
     return RawFulltextPayload(
@@ -908,6 +915,7 @@ def finish_attached_supplementary(client, result, downloaded_assets, failures):
         for asset in result.assets:
             if (
                 not asset.get("path")
+                and not _unresolved_frontiers_asset(result, asset)
                 and html_asset_identity_key(asset) not in failed_urls
             ):
                 result.asset_failures.append(
@@ -1022,7 +1030,9 @@ def fetch_provider_supplementary(
             {
                 **asset,
                 "archive_state": "not_archived",
-                "not_archived_reason": "Downloads were not requested or artifact storage is disabled.",
+                "not_archived_reason": asset["not_archived_reason"]
+                if _unresolved_frontiers_asset(result, asset)
+                else "Downloads were not requested or artifact storage is disabled.",
             }
             for asset in assets
         ]

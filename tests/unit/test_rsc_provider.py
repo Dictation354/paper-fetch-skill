@@ -5,11 +5,11 @@ from unittest.mock import Mock
 import pytest
 
 from paper_fetch.auth import browser_auth_provider_names
-from paper_fetch.errors import ProviderFailure
 from paper_fetch.http import HttpTransport, RequestFailure
 from paper_fetch.provider_catalog import provider_for_source, provider_routes
 from paper_fetch.providers import rsc
 from paper_fetch.providers._pdf_common import PdfFetchFailure
+from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.browser_runtime.types import (
     BrowserFetchedHtml,
     BrowserRuntimeConfig,

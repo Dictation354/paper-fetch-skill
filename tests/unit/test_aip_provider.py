@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -385,17 +384,12 @@ def test_aip_article_source_tracks_pdf_fallback_payload() -> None:
     client = AipClient(None, {})
     payload = RawFulltextPayload(
         provider="aip",
-        content=replace(
-            ProviderContent(
-                route_kind="pdf_fallback",
-                source_url=f"https://pubs.aip.org/doi/pdf/{AIP_STRUCTURE_DOI}",
-                content_type="application/pdf",
-                body=b"%PDF-1.7",
-                markdown_text="# PDF text",
-            ),
+        content=ProviderContent(
+            route_kind="pdf_fallback",
             source_url=f"https://pubs.aip.org/doi/pdf/{AIP_STRUCTURE_DOI}",
             content_type="application/pdf",
             body=b"%PDF-1.7",
+            markdown_text="# PDF text",
         ),
     )
 
@@ -428,17 +422,12 @@ def test_aip_download_related_assets_contract_marker(monkeypatch, tmp_path) -> N
         {"doi": AIP_STRUCTURE_DOI},
         RawFulltextPayload(
             provider="aip",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=AIP_STRUCTURE_LANDING,
-                    content_type="text/html",
-                    body=b"<html></html>",
-                    markdown_text="# AIP",
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=AIP_STRUCTURE_LANDING,
                 content_type="text/html",
                 body=b"<html></html>",
+                markdown_text="# AIP",
             ),
         ),
         tmp_path,

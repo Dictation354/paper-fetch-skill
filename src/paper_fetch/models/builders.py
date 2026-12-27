@@ -353,8 +353,7 @@ def article_from_structure(
     abstract_lines: list[str],
     abstract_sections: Sequence[ExtractedAbstractBlock | Mapping[str, Any] | Section]
     | None = None,
-    body_lines: list[str],
-    body_sections: Sequence[Section] | None = None,
+    body_sections: Sequence[Section],
     figure_entries: Sequence[Mapping[str, Any]],
     table_entries: Sequence[Mapping[str, Any]],
     supplement_entries: Sequence[Mapping[str, Any]],
@@ -367,25 +366,15 @@ def article_from_structure(
     quality_flags: Sequence[str] | None = None,
     inline_figure_keys: Sequence[str] | None = None,
     inline_table_keys: Sequence[str] | None = None,
-    allow_downgrade_from_diagnostics: bool = False,
 ) -> tuple[ArticleModel, Mapping[str, Any]]:
     _check_access_diagnostics(
         metadata, availability_diagnostics, abstract_sections, abstract_lines
     )
     article_metadata = build_metadata(metadata)
-    if body_sections is None:
-        explicit_abstracts = _abstract_sections_from_blocks(
-            abstract_sections
-        ) or _abstract_sections_from_lines(abstract_lines)
-        sections = [
-            *explicit_abstracts,
-            *lines_to_sections(body_lines, fallback_heading="", preserve_images=True),
-        ]
-    else:
-        sections = list(body_sections)
-        _insert_source_abstracts(
-            sections, abstract_sections or _abstract_sections_from_lines(abstract_lines)
-        )
+    sections = list(body_sections)
+    _insert_source_abstracts(
+        sections, abstract_sections or _abstract_sections_from_lines(abstract_lines)
+    )
     abstract_text = first_abstract_text(abstract_text=None, sections=sections)
     if abstract_text:
         article_metadata.abstract = abstract_text
@@ -449,7 +438,6 @@ def article_from_structure(
         quality=Quality(warnings=list(warnings or [])),
     )
     diagnostics_payload = availability_diagnostics
-    has_provider_diagnostics = diagnostics_payload is not None
     if diagnostics_payload is None:
         from ..quality.html_availability import (
             assess_structured_article_fulltext_availability,
@@ -464,8 +452,6 @@ def article_from_structure(
         semantic_losses=semantic_losses,
         extra_flags=quality_flags,
         recompute_tokens=False,
-        allow_downgrade_from_diagnostics=allow_downgrade_from_diagnostics
-        and has_provider_diagnostics,
     )
     return article, diagnostics_payload
 

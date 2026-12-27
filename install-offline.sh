@@ -611,10 +611,6 @@ verify_skill_bundle_integrity() {
     --skill-dir "$skill_dir" >/dev/null
 }
 
-check_preset_requirements() {
-  host_platform >/dev/null || die "This offline bundle supports Linux and macOS only; detected $(uname -s)."
-}
-
 check_bundle_assets() {
   require_dir "$BUNDLE_ROOT/runtime/site-packages"
   require_file "$BUNDLE_ROOT/runtime/site-packages/paper_fetch/__init__.py"
@@ -1428,7 +1424,6 @@ main() {
     "$BUNDLE_ROOT" \
     "$BUNDLE_ROOT/skills/$SKILL_NAME" \
     "bundled pre-install"
-  check_preset_requirements
   check_bundle_assets
   install_runtime_payload
 

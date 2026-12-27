@@ -145,8 +145,7 @@ class WorkflowRoutingTests(unittest.TestCase):
         self.assertIs(completed[3].value, completed[4].value)
         self.assertIsNot(completed[0].value, completed[3].value)
 
-    def test_batch_routing_skips_known_lane_and_leaves_resolution_errors_to_fetch(self):
-        known = CliBatchItem(1, "10.1111/test", "wiley", canonical_doi="10.1111/test")
+    def test_batch_routing_leaves_transient_resolution_errors_to_fetch(self):
         title = CliBatchItem(2, "A paper title", GENERIC_BATCH_LANE)
         with (
             RuntimeContext(env={}) as context,
@@ -154,8 +153,6 @@ class WorkflowRoutingTests(unittest.TestCase):
                 resolution, "resolve_paper", side_effect=ValueError("unresolved")
             ) as resolve,
         ):
-            self.assertIs(resolve_batch_item_routing(known, context=context), known)
-            resolve.assert_not_called()
             self.assertIs(resolve_batch_item_routing(title, context=context), title)
             with self.assertRaisesRegex(ValueError, "unresolved"):
                 resolution.resolve_query_with_session_cache(

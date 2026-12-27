@@ -390,7 +390,7 @@ def tandf_before_block_normalization(container: Any) -> None:
                 cell.unwrap()
         if table.find_parent(class_="hlFld-Abstract") is not None:
             block = factory.new_tag("p", attrs={"data-paper-fetch-markdown": "1"})
-            block.string = "\n".join(_render_html_list(table, level=2, retained=True))
+            block.string = "\n".join(_render_html_list(table, level=2))
             table.replace_with(block)
     _normalize_tandf_reference_controls(container)
     _decompose_matching(container)

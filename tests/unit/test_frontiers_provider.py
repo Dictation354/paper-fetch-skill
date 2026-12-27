@@ -720,13 +720,10 @@ def test_frontiers_unresolved_supplementary_asset_maps_to_landing_anchor(
     assert result["asset_failures"] == [
         {
             "kind": "supplementary",
-            "heading": "Supplementary material (Table_1.docx)",
+            "source_href": "Table_1.docx",
             "source_url": "Table_1.docx",
-            "section": "supplementary",
-            "reason": (
-                "Frontiers supplementary entry did not expose a downloadable URL."
-            ),
-            "archive_state": "not_archived",
+            "reason": "supplementary_url_unresolved",
+            "message": "Frontiers supplementary entry did not expose a downloadable URL.",
         }
     ]
     assert [call["url"] for call in transport.calls] == [XML_URL, SUPPLEMENT_API_URL]
@@ -956,7 +953,9 @@ def test_standalone_supplement_uses_known_xml_and_one_lookup(tmp_path, resolved)
         *([SUPPLEMENT_URL] if resolved else []),
     ]
     assert result.identity_verified and acquisition.representation == "xml"
-    assert len(result.asset_failures) == int(not resolved)
+    assert not result.asset_failures
+    assert len(result.discovery_failures) == int(not resolved)
+    assert result.discovery_complete is resolved
     assert bool(result.assets[0].get("path")) is resolved
 
 

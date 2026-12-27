@@ -70,17 +70,12 @@ def test_pdf_fallback_contract_uses_pdf_magic_and_annualreviews_pdf_source() -> 
     body = golden_criteria_asset(PDF_FALLBACK_DOI, "original.pdf").read_bytes()
     raw_payload = RawFulltextPayload(
         provider="annualreviews",
-        content=replace(
-            ProviderContent(
-                route_kind="pdf_fallback",
-                source_url=f"https://www.annualreviews.org/doi/pdf/{PDF_FALLBACK_DOI}",
-                content_type="application/pdf",
-                body=body,
-                markdown_text="# Annual Reviews PDF\n\nBody text",
-            ),
+        content=ProviderContent(
+            route_kind="pdf_fallback",
             source_url=f"https://www.annualreviews.org/doi/pdf/{PDF_FALLBACK_DOI}",
             content_type="application/pdf",
             body=body,
+            markdown_text="# Annual Reviews PDF\n\nBody text",
         ),
         trace=[trace_event("fulltext", "annualreviews_pdf_fallback", "ok")],
     )
@@ -238,23 +233,16 @@ def test_article_model_uses_extracted_html_title_instead_of_doi_placeholder() ->
     )
     raw_payload = RawFulltextPayload(
         provider="annualreviews",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=HTML_SOURCE_URL,
-                content_type="text/html",
-                body=html.encode("utf-8"),
-                markdown_text=markdown,
-                diagnostics={
-                    "extraction": extraction,
-                    "availability_diagnostics": extraction.get(
-                        "availability_diagnostics"
-                    ),
-                },
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=HTML_SOURCE_URL,
             content_type="text/html",
             body=html.encode("utf-8"),
+            markdown_text=markdown,
+            diagnostics={
+                "extraction": extraction,
+                "availability_diagnostics": extraction.get("availability_diagnostics"),
+            },
         ),
         trace=[trace_event("fulltext", "annualreviews_html", "ok")],
     )

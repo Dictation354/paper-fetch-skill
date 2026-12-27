@@ -509,13 +509,8 @@ class ProviderFetchResultTemplateTests(unittest.TestCase):
                 del context
                 return RawFulltextPayload(
                     provider="template",
-                    content=replace(
-                        ProviderContent(
-                            route_kind="html",
-                            source_url="https://example.test/article",
-                            content_type="text/html",
-                            body=body,
-                        ),
+                    content=ProviderContent(
+                        route_kind="html",
                         source_url="https://example.test/article",
                         content_type="text/html",
                         body=body,
@@ -546,13 +541,8 @@ class ProviderFetchResultTemplateTests(unittest.TestCase):
                 del doi, metadata, context
                 return RawFulltextPayload(
                     provider="template",
-                    content=replace(
-                        ProviderContent(
-                            route_kind="html",
-                            source_url="https://example.test/article",
-                            content_type="text/html; charset=iso-8859-1",
-                            body=body,
-                        ),
+                    content=ProviderContent(
+                        route_kind="html",
                         source_url="https://example.test/article",
                         content_type="text/html; charset=iso-8859-1",
                         body=body,

@@ -111,11 +111,9 @@ def build_ieee_html_payload(
 
     if browser_diagnostics is None:
         route_details = {"landing": dict(landing_attempt.diagnostics)}
-        fetcher = None
         trace = []
     else:
         route_details = {"browser_html": dict(browser_diagnostics)}
-        fetcher = "scrapling_ieee_html"
         trace = [
             fulltext_event(provider_name, "fail", route="html"),
             fulltext_event(provider_name, "ok", route=route),
@@ -141,7 +139,6 @@ def build_ieee_html_payload(
             **route_details,
         },
         reason=reason,
-        fetcher=fetcher,
         browser_context_seed=browser_context_seed,
         extracted_assets=extraction_assets(extraction, landing_attempt),
         trace_events=trace,

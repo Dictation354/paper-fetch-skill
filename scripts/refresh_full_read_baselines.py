@@ -36,25 +36,25 @@ def refresh(record):
     path = ROOT / record["path"]
     old = path.read_bytes()
     body = text.encode()
-    if old != body:
-        path.write_bytes(body)
     expected_path = golden_criteria_asset(fixture.doi, "expected.json")
     expected = json.loads(expected_path.read_text())
     summary = expected_summary_from_article(article)
+    result = {
+        "sample_id": record["sample_id"],
+        "changed": old != body,
+        "sha256": hashlib.sha256(body).hexdigest(),
+    }
     if any(expected.get(key) != value for key, value in summary.items()):
         for key, value in summary.items():
             if isinstance(value, dict) and isinstance(expected.get(key), dict):
                 expected[key].update(value)
             else:
                 expected[key] = value
-        expected_path.write_text(
-            json.dumps(expected, ensure_ascii=False, indent=2) + "\n"
-        )
-    return {
-        "sample_id": record["sample_id"],
-        "changed": old != body,
-        "sha256": hashlib.sha256(body).hexdigest(),
-    }
+        expected_text = json.dumps(expected, ensure_ascii=False, indent=2) + "\n"
+        expected_path.write_text(expected_text)
+    if old != body:
+        path.write_bytes(body)
+    return result
 
 
 def main():

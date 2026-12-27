@@ -358,9 +358,10 @@ def test_supplementary_metadata_failure_keeps_resolved_doi_and_collected_trace(
     event = trace_event("metadata", "crossref", "fail", code="not_supported")
     monkeypatch.setattr(resolution, "resolve_paper", lambda *a, **k: resolved)
 
-    def fail(*args, context, **kwargs):
-        context.fetch_trace.append(event)
-        raise ProviderFailure("not_supported", "No metadata route")
+    def fail(*args, **kwargs):
+        raise ProviderFailure(
+            "not_supported", "No metadata route", trace=[event, event]
+        )
 
     monkeypatch.setattr(workflow, "fetch_metadata_for_resolved_query", fail)
     with RuntimeContext(env={}, clients={}) as context:
@@ -372,8 +373,9 @@ def test_supplementary_metadata_failure_keeps_resolved_doi_and_collected_trace(
                 modes={"markdown"},
             )
     assert caught.value.doi == DOI
-    assert event in caught.value.trace
-    assert caught.value.trace
+    assert caught.value.reason == "No metadata route"
+    assert caught.value.trace[0].stage == "resolve"
+    assert caught.value.trace[1:] == [event]
 
 
 @pytest.mark.parametrize("profile,operation", [("none", "index"), ("all", "download")])

@@ -388,8 +388,6 @@ class WileyClient(BrowserWorkflowClient):
                         else {}
                     ),
                 },
-                html_failure_reason=bootstrap.html_failure_reason,
-                html_failure_message=bootstrap.html_failure_message,
                 suggested_filename=pdf_result.suggested_filename,
                 extracted_assets=pdf_fetch_result_assets(pdf_result),
                 needs_local_copy=True,

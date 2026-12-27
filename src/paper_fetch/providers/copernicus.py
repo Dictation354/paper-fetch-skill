@@ -601,7 +601,6 @@ class CopernicusClient(ProviderClient):
         self,
         attempt: CopernicusLandingAttempt,
         *,
-        xml_failure_message: str,
         warnings: list[str],
         deadline: float,
         context: RuntimeContext | None = None,
@@ -690,7 +689,6 @@ class CopernicusClient(ProviderClient):
             reason="Downloaded full text from Copernicus PDF fallback after XML was not usable.",
             suggested_filename=pdf_result.suggested_filename,
             extracted_assets=pdf_fetch_result_assets(pdf_result),
-            html_failure_message=xml_failure_message,
             warnings=[
                 *warnings,
                 *pdf_fetch_result_warnings(pdf_result),
@@ -740,15 +738,8 @@ class CopernicusClient(ProviderClient):
             for marker in attempt.events or []:
                 if marker not in state.initial_events:
                     state.initial_events.append(marker)
-            xml_failure = state.failure("xml")
-            xml_failure_message = (
-                xml_failure.message
-                if xml_failure is not None
-                else "Copernicus XML route failed."
-            )
             return self._fetch_pdf_payload(
                 attempt,
-                xml_failure_message=xml_failure_message,
                 warnings=[],
                 deadline=deadline,
                 context=context,

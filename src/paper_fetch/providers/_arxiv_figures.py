@@ -76,7 +76,6 @@ def _arxiv_asset_matches_failure(
 
 
 ARXIV_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    name="arxiv",
     key_fn=_arxiv_asset_retry_key,
     retryable_failure=is_retryable_asset_failure,
     failure_match=_arxiv_asset_matches_failure,

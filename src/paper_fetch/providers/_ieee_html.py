@@ -14,7 +14,8 @@ from ..extraction.html.parsing import choose_parser
 from ..extraction.markdown_render.sections import (
     mark_source_selectors,
     render_source_sections,
-    source_section_payload,
+    source_section_diagnostics,
+    source_section_markdown,
     source_selector,
 )
 from ..markdown.citations import normalize_inline_citation_markdown
@@ -484,7 +485,8 @@ def _extract_ieee_html(
             )
         )
     body_sections = [s for s in sections if s.kind != "abstract"]
-    markdown_text, payload = source_section_payload(sections, title=None)
+    markdown_text = source_section_markdown(sections, title=None)
+    payload = source_section_diagnostics(sections, body_sections, title=None)
     cleaned_html = str(article)
     extracted_assets = extract_scoped_html_assets(
         cleaned_html, source_url, asset_profile="body"

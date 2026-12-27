@@ -478,7 +478,7 @@ def test_assembly_boundary_keeps_abstract_from_extracted_blocks():
             metadata={"doi": DOI},
             doi=DOI,
             abstract_lines=[ABSTRACT],
-            body_lines=[],
+            body_sections=[],
             figure_entries=[],
             table_entries=[],
             supplement_entries=[],

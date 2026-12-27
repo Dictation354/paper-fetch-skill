@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest import mock
 
-from paper_fetch.errors import ProviderFailure
+from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
@@ -80,7 +80,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     with mock.patch.object(
                         resolution, "resolve_paper", return_value=resolved
                     ):
-                        envelope = _fetch_paper(
+                        envelope = paper_fetch.fetch_paper(
                             resolved.query,
                             modes={"article", "markdown"},
                             strategy=FetchStrategy(),
@@ -152,7 +152,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
                     )
                     resolve.return_value = resolved
                     with tempfile.TemporaryDirectory() as tmpdir:
-                        envelope = _fetch_paper(
+                        envelope = paper_fetch.fetch_paper(
                             doi,
                             modes={"article"},
                             strategy=FetchStrategy(),
@@ -216,7 +216,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
             with tempfile.TemporaryDirectory() as tmpdir:
-                envelope = _fetch_paper(
+                envelope = paper_fetch.fetch_paper(
                     resolved.query,
                     modes={"article"},
                     strategy=FetchStrategy(asset_profile="none"),
@@ -283,7 +283,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmpdir:
                 preview_path = Path(tmpdir) / "figure-preview.png"
                 preview_path.write_bytes(b"preview")
-                envelope = _fetch_paper(
+                envelope = paper_fetch.fetch_paper(
                     resolved.query,
                     modes={"article"},
                     strategy=FetchStrategy(),
@@ -362,7 +362,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmpdir:
                 preview_path = Path(tmpdir) / "figure-preview.png"
                 preview_path.write_bytes(b"preview")
-                envelope = _fetch_paper(
+                envelope = paper_fetch.fetch_paper(
                     resolved.query,
                     modes={"article"},
                     strategy=FetchStrategy(),
@@ -440,7 +440,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            result = _probe_has_fulltext(
+            result = paper_fetch.probe_has_fulltext(
                 "10.1000/license",
                 context=RuntimeContext(
                     clients={
@@ -472,7 +472,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            result = _probe_has_fulltext(
+            result = paper_fetch.probe_has_fulltext(
                 "10.1000/fulltext",
                 context=RuntimeContext(
                     clients={
@@ -503,7 +503,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            result = _probe_has_fulltext(
+            result = paper_fetch.probe_has_fulltext(
                 "10.1016/test",
                 context=RuntimeContext(
                     clients={
@@ -545,7 +545,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            result = _probe_has_fulltext(
+            result = paper_fetch.probe_has_fulltext(
                 "10.48550/arxiv.2605.06663",
                 context=RuntimeContext(
                     clients={
@@ -576,7 +576,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            result = _probe_has_fulltext(
+            result = paper_fetch.probe_has_fulltext(
                 "https://example.test/article",
                 context=RuntimeContext(
                     transport=FixtureHtmlTransport(
@@ -608,7 +608,7 @@ class ServiceProbeAndAssetTests(unittest.TestCase):
             confidence=1.0,
         )
         with mock.patch.object(resolution, "resolve_paper", return_value=resolved):
-            result = _probe_has_fulltext(
+            result = paper_fetch.probe_has_fulltext(
                 "10.1007/test",
                 context=RuntimeContext(
                     transport=FixtureHtmlTransport(

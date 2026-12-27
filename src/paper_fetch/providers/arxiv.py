@@ -272,7 +272,6 @@ class ArxivClient(ProviderClient):
             source_url=final_url,
             content_type=content_type,
             body=body,
-            fetcher=browser.config.backend,
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.merged_metadata,
@@ -344,7 +343,6 @@ class ArxivClient(ProviderClient):
             source_url=final_url,
             content_type=PDF_MIME_TYPE,
             body=pdf_result.pdf_bytes,
-            fetcher=browser.config.backend,
             markdown_text=pdf_result.markdown_text,
             merged_metadata=abstract_metadata,
             diagnostics={
@@ -357,7 +355,6 @@ class ArxivClient(ProviderClient):
             reason="Downloaded full text from arXiv PDF fallback after arXiv official HTML was not usable.",
             suggested_filename=pdf_result.suggested_filename,
             extracted_assets=pdf_fetch_result_assets(pdf_result),
-            html_failure_message=previous_failure_message,
             warnings=[
                 *pdf_fetch_result_warnings(pdf_result),
                 "Full text was extracted from arXiv PDF fallback after arXiv official HTML was not usable.",

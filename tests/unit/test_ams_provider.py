@@ -20,7 +20,6 @@ from paper_fetch.quality.assets import build_asset_quality_summary
 from paper_fetch.tracing import trace_event
 from tests.support._atypon_browser_workflow_provider_support import (
     AtyponBrowserWorkflowProviderTestCase,
-    _payload_events,
     _typed_raw_payload,
     fulltext_pdf_bytes,
 )
@@ -120,7 +119,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             article = client.to_article_model(self._metadata(), raw_payload)
 
         self.assertEqual(raw_payload.content.route_kind, "html")
-        self.assertEqual(raw_payload.content.fetcher, "scrapling")
+        self.assertEqual(raw_payload.content.diagnostics["html_fetcher"], "scrapling")
         self.assertEqual(article.source, "ams_html")
         self.assertIn(
             trace_facts(trace_event("fulltext", "ams_html", "ok")),
@@ -210,7 +209,7 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
         self.assertEqual(article.source, "ams_pdf")
         self.assertIn(
             trace_facts(trace_event("fulltext", "ams_pdf_fallback", "ok")),
-            trace_facts(_payload_events(raw_payload)),
+            trace_facts(raw_payload.trace),
         )
 
     def test_ams_old_style_doi_builds_html_candidate_and_uses_explicit_pdf_candidates(

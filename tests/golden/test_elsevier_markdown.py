@@ -10,6 +10,7 @@ import pytest
 
 from paper_fetch.extraction.markdown_render.tables import render_table_block
 from paper_fetch.models.builders import article_from_markdown, article_from_structure
+from paper_fetch.models.schema import Section
 from paper_fetch.providers import (
     _article_markdown_elsevier_document as elsevier_document,
 )
@@ -172,7 +173,14 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
             abstract_lines=[],
-            body_lines=["A short body paragraph keeps the article renderable."],
+            body_sections=[
+                Section(
+                    "",
+                    2,
+                    "body",
+                    "A short body paragraph keeps the article renderable.",
+                )
+            ],
             figure_entries=[],
             table_entries=[],
             supplement_entries=[],
@@ -343,7 +351,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Formula image regression"},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=[],
             body_sections=structure.body_sections,
             abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
@@ -397,7 +404,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=[],
             body_sections=structure.body_sections,
             abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
@@ -526,7 +532,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": structure.title},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=[],
             body_sections=structure.body_sections,
             abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,
@@ -650,7 +655,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
             metadata={"doi": doi, "title": "Elsevier Golden Fixture"},
             doi=doi,
             abstract_lines=structure.abstract_lines,
-            body_lines=[],
             body_sections=structure.body_sections,
             abstract_sections=structure.abstract_sections,
             figure_entries=structure.figure_entries,

@@ -35,6 +35,7 @@ from . import _elsevier_html
 from ._asset_retry import (
     AssetRetryPolicy,
     assets_for_network_retry,
+    is_retryable_asset_failure,
     merge_asset_failures,
     merge_asset_retry_results,
 )
@@ -48,10 +49,6 @@ from ._elsevier_xml_rules import (
     classify_elsevier_asset_kind,
     infer_elsevier_asset_group_key,
 )
-from ._retry_categories import (
-    DEFAULT_RETRYABLE_ASSET_ERROR_CATEGORIES,
-    NETWORK_RETRYABLE_REASON_TOKENS,
-)
 from .base import (
     RawFulltextPayload,
 )
@@ -61,14 +58,12 @@ if TYPE_CHECKING:
 
 
 _ELSEVIER_RETRYABLE_BODY_ASSET_TYPES = frozenset({"image", "table_asset"})
-_ELSEVIER_RETRYABLE_ASSET_ERROR_CATEGORIES = DEFAULT_RETRYABLE_ASSET_ERROR_CATEGORIES
 _ELSEVIER_NON_RETRYABLE_ASSET_REASON_TOKENS = (
     "unsupported asset url scheme",
     "non-http",
     "non http",
     *ASSET_BLOCKING_REASON_TOKENS,
 )
-_ELSEVIER_RETRYABLE_ASSET_REASON_TOKENS = NETWORK_RETRYABLE_REASON_TOKENS
 
 
 def build_elsevier_object_url(attachment_eid: str) -> str:
@@ -245,8 +240,6 @@ def _elsevier_asset_retry_key(item: Mapping[str, Any]) -> tuple[Any, ...]:
 
 
 def _elsevier_retryable_body_asset_failure(failure: Mapping[str, Any]) -> bool:
-    if failure.get("status") is not None:
-        return False
     asset_type = normalize_text(str(failure.get("asset_type") or "")).lower()
     if asset_type not in _ELSEVIER_RETRYABLE_BODY_ASSET_TYPES:
         return False
@@ -272,13 +265,7 @@ def _elsevier_retryable_body_asset_failure(failure: Mapping[str, Any]) -> bool:
     ):
         return False
 
-    error_category = normalize_text(str(failure.get("error_category") or "")).lower()
-    if error_category:
-        return error_category in _ELSEVIER_RETRYABLE_ASSET_ERROR_CATEGORIES
-
-    if not reason:
-        return False
-    return any(token in reason for token in _ELSEVIER_RETRYABLE_ASSET_REASON_TOKENS)
+    return is_retryable_asset_failure(failure)
 
 
 def _elsevier_body_asset_matches_failure(
@@ -312,7 +299,6 @@ def _elsevier_body_asset_matches_failure(
 
 
 ELSEVIER_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    name="elsevier",
     key_fn=_elsevier_asset_retry_key,
     retryable_failure=_elsevier_retryable_body_asset_failure,
     failure_match=_elsevier_body_asset_matches_failure,

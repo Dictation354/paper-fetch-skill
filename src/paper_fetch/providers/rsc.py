@@ -8,12 +8,12 @@ from functools import partial
 from typing import Any
 from urllib.parse import quote
 
-from ..errors import ProviderFailure
 from ..extraction.html._metadata import parse_html_metadata
 from ..extraction.html.availability_policy import AvailabilityPolicy
 from ..extraction.html.landing import LandingHtmlFetchResult
 from ..extraction.html.provider_rules import ProviderHtmlRules
 from ..metadata.types import ProviderMetadata
+from ..providers.base import ProviderFailure
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import (
     CONFIRMED_PAYWALL,

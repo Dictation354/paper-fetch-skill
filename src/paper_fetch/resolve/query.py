@@ -19,14 +19,13 @@ from ..arxiv_id import (
 )
 from ..config import build_publisher_user_agent, build_runtime_env
 from ..elsevier_identifiers import extract_elsevier_pii_from_url
-from ..errors import ProviderFailure
 from ..extraction.html.landing import LandingHtmlFetchResult, fetch_landing_html
 from ..html_lookup import is_html_lookup_challenge_title, is_usable_html_lookup_title
 from ..http import HttpTransport, RequestFailure, decode_json_object_response
 from ..mdpi_url import mdpi_doi_from_landing_url
 from ..metadata.crossref import CrossrefLookupClient
 from ..metadata.types import CrossrefMetadata
-from ..providers.base import map_request_failure
+from ..providers.base import ProviderFailure, map_request_failure
 from ..publication_dates import publication_years
 from ..publisher_identity import (
     DOI_PATTERN,
@@ -551,12 +550,27 @@ def _resolve_arxiv(normalized_query: str) -> ResolvedQuery | None:
 
 
 def _resolve_doi(
-    normalized_query: str, direct_doi: str, crossref: CrossrefLookupClient
+    normalized_query: str,
+    direct_doi: str,
+    crossref: CrossrefLookupClient,
+    context: RuntimeContext | None,
 ) -> ResolvedQuery:
     provider_hint = infer_provider_from_signals(doi=direct_doi)
     if provider_hint is None:
+        from ..providers.registry import LazyProviderClients
+        from ..workflow.session_cache import fetch_crossref_metadata_with_session_cache
+
         try:
-            crossref_metadata = crossref.fetch_metadata({"doi": direct_doi})
+            # Injected providers own their metadata, independently of resolver lookups.
+            if context is not None and (
+                context.clients is None
+                or isinstance(context.clients, LazyProviderClients)
+            ):
+                crossref_metadata = fetch_crossref_metadata_with_session_cache(
+                    direct_doi, crossref_client=crossref, context=context
+                )
+            else:
+                crossref_metadata = crossref.fetch_metadata({"doi": direct_doi})
         except ProviderFailure:
             crossref_metadata = None
         provider_hint = infer_provider_from_signals(
@@ -901,5 +915,14 @@ def resolve_query(
             normalized_query, active_transport, active_env, crossref, context
         )
     if doi := extract_doi(normalized_query):
-        return _resolve_doi(normalized_query, doi, crossref)
+        return _resolve_doi(
+            normalized_query,
+            doi,
+            crossref,
+            context
+            if context
+            and active_transport is context.transport
+            and active_env is context.env
+            else None,
+        )
     return _resolve_title(request, crossref, context)

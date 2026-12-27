@@ -72,21 +72,16 @@ def _render_article_markdown(doi: str) -> str:
     )
     payload = RawFulltextPayload(
         provider="tandf",
-        content=replace(
-            ProviderContent(
-                route_kind="html",
-                source_url=source_url,
-                content_type="text/html",
-                body=html_text.encode("utf-8"),
-                markdown_text=markdown,
-                diagnostics={
-                    "extraction": extraction,
-                    "availability_diagnostics": extraction["availability_diagnostics"],
-                },
-            ),
+        content=ProviderContent(
+            route_kind="html",
             source_url=source_url,
             content_type="text/html",
             body=html_text.encode("utf-8"),
+            markdown_text=markdown,
+            diagnostics={
+                "extraction": extraction,
+                "availability_diagnostics": extraction["availability_diagnostics"],
+            },
         ),
         trace=[trace_event("fulltext", "tandf_html", "ok")],
     )

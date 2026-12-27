@@ -2,11 +2,9 @@ from __future__ import annotations
 
 import tempfile
 import unittest
-from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from paper_fetch.errors import ProviderFailure
 from paper_fetch.providers import (
     elsevier as elsevier_provider,
 )
@@ -16,6 +14,7 @@ from paper_fetch.providers import (
 from paper_fetch.providers.base import (
     PreparedFetchResultPayload,
     ProviderContent,
+    ProviderFailure,
     RawFulltextPayload,
 )
 from paper_fetch.resolve.query import ResolvedQuery
@@ -175,34 +174,24 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         }
         xml_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/example",
-                    content_type="text/xml",
-                    body=b"<xml />",
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/example",
                 content_type="text/xml",
                 body=b"<xml />",
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         pdf_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="pdf_fallback",
-                    source_url="https://api.elsevier.com/content/article/doi/example.pdf",
-                    content_type="application/pdf",
-                    body=fulltext_pdf_bytes(),
-                    reason="Downloaded full text from the official Elsevier API PDF fallback.",
-                    markdown_text="# Elsevier PDF Article\n\n## Results\n\n"
-                    + "Body text " * 80,
-                ),
+            content=ProviderContent(
+                route_kind="pdf_fallback",
                 source_url="https://api.elsevier.com/content/article/doi/example.pdf",
                 content_type="application/pdf",
                 body=fulltext_pdf_bytes(),
+                reason="Downloaded full text from the official Elsevier API PDF fallback.",
+                markdown_text="# Elsevier PDF Article\n\n## Results\n\n"
+                + "Body text " * 80,
                 needs_local_copy=True,
             ),
         )
@@ -291,17 +280,12 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         }
         xml_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="official",
-                    source_url="https://api.elsevier.com/content/article/doi/example",
-                    content_type="text/xml",
-                    body=b"<xml />",
-                    reason="Downloaded full text from the official Elsevier API.",
-                ),
+            content=ProviderContent(
+                route_kind="official",
                 source_url="https://api.elsevier.com/content/article/doi/example",
                 content_type="text/xml",
                 body=b"<xml />",
+                reason="Downloaded full text from the official Elsevier API.",
             ),
         )
         client = elsevier_provider.ElsevierClient(
@@ -480,13 +464,8 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 }
                 raw_payload = RawFulltextPayload(
                     provider=provider_name,
-                    content=replace(
-                        ProviderContent(
-                            route_kind="html",
-                            source_url=resolved.landing_url,
-                            content_type="text/html",
-                            body=b"<html></html>",
-                        ),
+                    content=ProviderContent(
+                        route_kind="html",
                         source_url=resolved.landing_url,
                         content_type="text/html",
                         body=b"<html></html>",
@@ -593,13 +572,8 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
                 }
                 raw_payload = RawFulltextPayload(
                     provider=provider_name,
-                    content=replace(
-                        ProviderContent(
-                            route_kind="html",
-                            source_url=resolved.landing_url,
-                            content_type="text/html",
-                            body=b"<html></html>",
-                        ),
+                    content=ProviderContent(
+                        route_kind="html",
                         source_url=resolved.landing_url,
                         content_type="text/html",
                         body=b"<html></html>",
@@ -665,18 +639,13 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         }
         raw_payload = RawFulltextPayload(
             provider="elsevier",
-            content=replace(
-                ProviderContent(
-                    route_kind="pdf_fallback",
-                    source_url=f"{resolved.landing_url}.pdf",
-                    content_type="application/pdf",
-                    body=fulltext_pdf_bytes(),
-                    markdown_text="# Elsevier PDF Article\n\n## Results\n\n"
-                    + "Body text " * 80,
-                ),
+            content=ProviderContent(
+                route_kind="pdf_fallback",
                 source_url=f"{resolved.landing_url}.pdf",
                 content_type="application/pdf",
                 body=fulltext_pdf_bytes(),
+                markdown_text="# Elsevier PDF Article\n\n## Results\n\n"
+                + "Body text " * 80,
                 needs_local_copy=True,
             ),
             trace=[
@@ -759,18 +728,13 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
         }
         raw_payload = RawFulltextPayload(
             provider="springer",
-            content=replace(
-                ProviderContent(
-                    route_kind="pdf_fallback",
-                    source_url=f"{resolved.landing_url}.pdf",
-                    content_type="application/pdf",
-                    body=b"%PDF-1.7 fake",
-                    markdown_text="# Nature PDF Article\n\n## Results\n\n"
-                    + "Body text " * 80,
-                ),
+            content=ProviderContent(
+                route_kind="pdf_fallback",
                 source_url=f"{resolved.landing_url}.pdf",
                 content_type="application/pdf",
                 body=b"%PDF-1.7 fake",
+                markdown_text="# Nature PDF Article\n\n## Results\n\n"
+                + "Body text " * 80,
                 needs_local_copy=True,
             ),
             trace=[

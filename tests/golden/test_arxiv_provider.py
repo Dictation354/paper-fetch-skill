@@ -348,7 +348,12 @@ class ArxivProviderTests(unittest.TestCase):
                         metadata["pdf_url"],
                     ],
                 )
-                self.assertIn("html:", raw_payload.content.html_failure_message)
+                self.assertIn(
+                    "html:",
+                    raw_payload.content.diagnostics["pdf_fallback"][
+                        "previous_failure_message"
+                    ],
+                )
 
                 result = client.fetch_result(
                     metadata["doi"], metadata, None, asset_profile="body"
@@ -1032,9 +1037,7 @@ class ArxivProviderTests(unittest.TestCase):
             canonical_arxiv_html_url("2605.06663v1"),
         )
         lines: list[str] = []
-        render_container_markdown(
-            article_node, lines, level=2, section_content_selectors=()
-        )
+        render_container_markdown(article_node, lines, level=2)
         markdown = "\n".join(lines)
         rendered = article_from_markdown(
             source="arxiv_html",

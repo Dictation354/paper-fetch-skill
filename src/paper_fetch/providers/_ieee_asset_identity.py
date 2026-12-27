@@ -131,7 +131,6 @@ def _ieee_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
 
 
 IEEE_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    name="ieee",
     key_fn=_ieee_asset_retry_key,
     retryable_failure=is_retryable_asset_failure,
 )

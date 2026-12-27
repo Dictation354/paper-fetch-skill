@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import unittest
-from dataclasses import replace
 from unittest import mock
 
 from paper_fetch import service as paper_fetch
@@ -302,20 +301,14 @@ class RegressionSampleTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="wiley",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=landing_url,
-                    content_type="text/html",
-                    body=html.encode("utf-8"),
-                    markdown_text=markdown,
-                    merged_metadata=dict(metadata),
-                    diagnostics={"extraction": info},
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=landing_url,
                 content_type="text/html",
                 body=html.encode("utf-8"),
+                markdown_text=markdown,
                 merged_metadata=metadata,
+                diagnostics={"extraction": info},
             ),
             trace=[trace_event("fulltext", "wiley_html", "ok")],
         )
@@ -341,20 +334,14 @@ class RegressionSampleTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="tandf",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=landing_url,
-                    content_type="text/html",
-                    body=html.encode("utf-8"),
-                    markdown_text=markdown,
-                    merged_metadata=dict(metadata),
-                    diagnostics={"extraction": info},
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=landing_url,
                 content_type="text/html",
                 body=html.encode("utf-8"),
+                markdown_text=markdown,
                 merged_metadata=metadata,
+                diagnostics={"extraction": info},
             ),
             trace=[trace_event("fulltext", "tandf_html", "ok")],
         )
@@ -711,17 +698,12 @@ class RegressionSampleTests(unittest.TestCase):
         }
         raw_payload = RawFulltextPayload(
             provider="science",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=SCIENCE_SAMPLE.landing_url,
-                    content_type="text/html",
-                    body=science_html.encode("utf-8"),
-                    markdown_text=markdown_text,
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=SCIENCE_SAMPLE.landing_url,
                 content_type="text/html",
                 body=science_html.encode("utf-8"),
+                markdown_text=markdown_text,
             ),
             trace=[trace_event("fulltext", "science_html", "ok")],
         )
@@ -776,20 +758,14 @@ class RegressionSampleTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="wiley",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=WILEY_SAMPLE.landing_url,
-                    content_type="text/html",
-                    body=wiley_html.encode("utf-8"),
-                    markdown_text=markdown_text,
-                    merged_metadata=dict(metadata),
-                    diagnostics={"extraction": extraction_info},
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=WILEY_SAMPLE.landing_url,
                 content_type="text/html",
                 body=wiley_html.encode("utf-8"),
+                markdown_text=markdown_text,
                 merged_metadata=metadata,
+                diagnostics={"extraction": extraction_info},
             ),
             trace=[trace_event("fulltext", "wiley_html", "ok")],
         )
@@ -852,17 +828,12 @@ class RegressionSampleTests(unittest.TestCase):
         }
         raw_payload = RawFulltextPayload(
             provider="wiley",
-            content=replace(
-                ProviderContent(
-                    route_kind="pdf_fallback",
-                    source_url=f"https://api.wiley.com/onlinelibrary/tdm/v1/articles/{WILEY_PDF_FALLBACK_SAMPLE.doi}",
-                    content_type="application/pdf",
-                    body=b"%PDF-1.4\n",
-                    markdown_text=markdown_text,
-                ),
+            content=ProviderContent(
+                route_kind="pdf_fallback",
                 source_url=f"https://api.wiley.com/onlinelibrary/tdm/v1/articles/{WILEY_PDF_FALLBACK_SAMPLE.doi}",
                 content_type="application/pdf",
                 body=b"%PDF-1.4\n",
+                markdown_text=markdown_text,
                 needs_local_copy=True,
             ),
             trace=[
@@ -921,20 +892,14 @@ class RegressionSampleTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="pnas",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=PNAS_SAMPLE.landing_url,
-                    content_type="text/html",
-                    body=pnas_html.encode("utf-8"),
-                    markdown_text=markdown_text,
-                    merged_metadata=dict(metadata),
-                    diagnostics={"extraction": extraction_info},
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=PNAS_SAMPLE.landing_url,
                 content_type="text/html",
                 body=pnas_html.encode("utf-8"),
+                markdown_text=markdown_text,
                 merged_metadata=metadata,
+                diagnostics={"extraction": extraction_info},
             ),
             trace=[trace_event("fulltext", "pnas_html", "ok")],
         )

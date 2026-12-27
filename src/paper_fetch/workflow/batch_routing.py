@@ -6,8 +6,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from ..arxiv_id import arxiv_id_from_query, canonical_arxiv_doi
-from ..errors import ProviderFailure
 from ..provider_catalog import provider_batch_concurrency
+from ..providers.base import ProviderFailure
 from ..publisher_identity import (
     extract_doi,
     infer_provider_from_doi,
@@ -67,8 +67,6 @@ def resolve_batch_item_routing(
 ) -> CliBatchItem:
     """Resolve generic inputs once for both scheduling and DOI deduplication."""
 
-    if item.lane_key != GENERIC_BATCH_LANE:
-        return item
     try:
         resolved = resolve_query_with_session_cache(item.query, context=context)
     except ProviderFailure as exc:

@@ -14,7 +14,13 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 ### Provider contract
 
-`RawFulltextPayload.content` 必须是 `ProviderContent`，构造器负责检查。组装后返回的 `ProviderFetchResult.content` 允许为空。最终结果由统一 acceptance 判定。route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
+`RawFulltextPayload.content` 必须是 `ProviderContent`，构造器负责检查。组装后返回的 `ProviderFetchResult.content` 允许为空。最终结果由统一 acceptance 判定。
+
+HTML 容器按 provider 已确认的来源范围渲染，保留独立图注、列表和章节边界。只需 Markdown 时调用 `source_section_markdown`。已有正文 Section 列表时可直接传给 `source_section_diagnostics`，需要完整字典时用 `source_section_payload`。XML 结构组装直接传 `body_sections`，保留各节的语言和来源选择器。
+
+浏览器主文档由 `BrowserPagePolicy.document_hosts` 限定。共享跟踪器先核对最终 URL，`document_matches(final_url, html, doi)` 再验证站点身份。PNAS 先发请求，再尝试正文页和页面 fetch。Wiley 等默认依次尝试正文页、页面 fetch 和请求。
+
+route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
 
 静态目录统一校验名称、来源、顺序、身份和规则键冲突。按需调用 `provider_bundle(name)` 加载并缓存实现，注册测试检查各工厂唯一性。直接引用 client 时从具体 provider 模块导入。`ProviderSpec` 只保存可描述的 catalog 事实，运行 callable 不进入 CLI provider catalog 或其它公开序列化 payload。
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest import mock
 
-from paper_fetch.errors import ProviderFailure
+from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
@@ -143,7 +143,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as tmpdir:
                 asset_path = Path(tmpdir) / "science-figure.png"
                 asset_path.write_bytes(b"science-figure")
-                envelope = _fetch_paper(
+                envelope = paper_fetch.fetch_paper(
                     "10.1126/science.aeg3511",
                     modes={"article", "markdown"},
                     strategy=FetchStrategy(asset_profile="body"),
@@ -450,7 +450,7 @@ class ServiceBrowserWorkflowTests(unittest.TestCase):
                         asset_path.write_bytes(
                             f"{case['provider_name']}-figure".encode()
                         )
-                        envelope = _fetch_paper(
+                        envelope = paper_fetch.fetch_paper(
                             case["doi"],
                             modes={"article", "markdown"},
                             strategy=FetchStrategy(asset_profile=case["asset_profile"]),

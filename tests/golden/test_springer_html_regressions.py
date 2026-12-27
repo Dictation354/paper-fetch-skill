@@ -3,7 +3,6 @@ from __future__ import annotations
 import re
 import tempfile
 import unittest
-from dataclasses import replace
 from pathlib import Path
 
 from paper_fetch.artifacts import ArtifactStore
@@ -78,39 +77,29 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="springer",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=source_url,
-                    content_type="text/html",
-                    body=html_text.encode("utf-8"),
-                    markdown_text=extraction_payload["markdown_text"],
-                    body_sections=extraction_payload.get("body_sections"),
-                    extracted_assets=extracted_assets,
-                    merged_metadata=merged_metadata,
-                    diagnostics={
-                        "availability_diagnostics": diagnostics.to_dict(),
-                        "extraction": {
-                            "abstract_text": normalize_text(
-                                abstract_sections[0]["text"]
-                            )
-                            if abstract_sections
-                            else None,
-                            "abstract_sections": abstract_sections,
-                            "section_hints": list(extraction_payload["section_hints"]),
-                            "extracted_authors": list(
-                                extraction_payload.get("extracted_authors") or []
-                            ),
-                            "references": list(
-                                extraction_payload.get("references") or []
-                            ),
-                        },
-                    },
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=source_url,
                 content_type="text/html",
                 body=html_text.encode("utf-8"),
+                markdown_text=extraction_payload["markdown_text"],
+                body_sections=extraction_payload.get("body_sections"),
+                extracted_assets=extracted_assets,
                 merged_metadata=merged_metadata,
+                diagnostics={
+                    "availability_diagnostics": diagnostics.to_dict(),
+                    "extraction": {
+                        "abstract_text": normalize_text(abstract_sections[0]["text"])
+                        if abstract_sections
+                        else None,
+                        "abstract_sections": abstract_sections,
+                        "section_hints": list(extraction_payload["section_hints"]),
+                        "extracted_authors": list(
+                            extraction_payload.get("extracted_authors") or []
+                        ),
+                        "references": list(extraction_payload.get("references") or []),
+                    },
+                },
             ),
             trace=[trace_event("fulltext", "springer_html", "ok")],
         )
@@ -502,36 +491,28 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="springer",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=source_url,
-                    content_type="text/html",
-                    body=html_text.encode("utf-8"),
-                    markdown_text=extraction_payload["markdown_text"],
-                    body_sections=extraction_payload.get("body_sections"),
-                    extracted_assets=extracted_assets,
-                    merged_metadata=merged_metadata,
-                    diagnostics={
-                        "availability_diagnostics": diagnostics.to_dict(),
-                        "extraction": {
-                            "abstract_text": normalize_text(
-                                abstract_sections[0]["text"]
-                            )
-                            if abstract_sections
-                            else None,
-                            "abstract_sections": abstract_sections,
-                            "section_hints": list(extraction_payload["section_hints"]),
-                            "extracted_authors": list(
-                                extraction_payload.get("extracted_authors") or []
-                            ),
-                        },
-                    },
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=source_url,
                 content_type="text/html",
                 body=html_text.encode("utf-8"),
+                markdown_text=extraction_payload["markdown_text"],
+                body_sections=extraction_payload.get("body_sections"),
+                extracted_assets=extracted_assets,
                 merged_metadata=merged_metadata,
+                diagnostics={
+                    "availability_diagnostics": diagnostics.to_dict(),
+                    "extraction": {
+                        "abstract_text": normalize_text(abstract_sections[0]["text"])
+                        if abstract_sections
+                        else None,
+                        "abstract_sections": abstract_sections,
+                        "section_hints": list(extraction_payload["section_hints"]),
+                        "extracted_authors": list(
+                            extraction_payload.get("extracted_authors") or []
+                        ),
+                    },
+                },
             ),
             trace=[trace_event("fulltext", "springer_html", "ok")],
         )
@@ -602,36 +583,28 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         )
         raw_payload = RawFulltextPayload(
             provider="springer",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url=source_url,
-                    content_type="text/html",
-                    body=html_text.encode("utf-8"),
-                    markdown_text=extraction_payload["markdown_text"],
-                    body_sections=extraction_payload.get("body_sections"),
-                    extracted_assets=extracted_assets,
-                    merged_metadata=merged_metadata,
-                    diagnostics={
-                        "availability_diagnostics": diagnostics.to_dict(),
-                        "extraction": {
-                            "abstract_text": normalize_text(
-                                abstract_sections[0]["text"]
-                            )
-                            if abstract_sections
-                            else None,
-                            "abstract_sections": abstract_sections,
-                            "section_hints": list(extraction_payload["section_hints"]),
-                            "extracted_authors": list(
-                                extraction_payload.get("extracted_authors") or []
-                            ),
-                        },
-                    },
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url=source_url,
                 content_type="text/html",
                 body=html_text.encode("utf-8"),
+                markdown_text=extraction_payload["markdown_text"],
+                body_sections=extraction_payload.get("body_sections"),
+                extracted_assets=extracted_assets,
                 merged_metadata=merged_metadata,
+                diagnostics={
+                    "availability_diagnostics": diagnostics.to_dict(),
+                    "extraction": {
+                        "abstract_text": normalize_text(abstract_sections[0]["text"])
+                        if abstract_sections
+                        else None,
+                        "abstract_sections": abstract_sections,
+                        "section_hints": list(extraction_payload["section_hints"]),
+                        "extracted_authors": list(
+                            extraction_payload.get("extracted_authors") or []
+                        ),
+                    },
+                },
             ),
             trace=[trace_event("fulltext", "springer_html", "ok")],
         )

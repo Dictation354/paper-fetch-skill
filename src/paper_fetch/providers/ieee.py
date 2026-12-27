@@ -361,7 +361,6 @@ class IeeeClient(ProviderClient):
         self,
         landing_attempt: ieee_metadata.IeeeLandingAttempt,
         *,
-        html_failure_message: str,
         warnings: list[str],
         context: RuntimeContext,
         html_trace_events: list[TraceEvent] | None = None,
@@ -502,7 +501,6 @@ class IeeeClient(ProviderClient):
                 else "Downloaded full text from the IEEE Xplore direct PDF fallback route."
             ),
             suggested_filename=pdf_result.suggested_filename,
-            html_failure_message=html_failure_message,
             needs_local_copy=True,
             warnings=[*payload_warnings, *pdf_fetch_result_warnings(pdf_result)],
             trace_events=[
@@ -594,19 +592,9 @@ class IeeeClient(ProviderClient):
 
         def run_pdf(state: ProviderWaterfallState) -> _RawFulltextPayload:
             nonlocal pdf_failure_diagnostics
-            html_failure = state.failure("html")
-            browser_html_failure = state.failure("browser_html")
-            html_failure_message = (
-                html_failure.message
-                if html_failure is not None
-                else "IEEE dynamic HTML route failed."
-            )
-            if browser_html_failure is not None:
-                html_failure_message = f"{html_failure_message} Browser HTML fallback: {browser_html_failure.message}"
             try:
                 return self._fetch_pdf_payload(
                     landing_attempt,
-                    html_failure_message=html_failure_message,
                     warnings=[],
                     context=runtime_context,
                     html_trace_events=state.events,

@@ -69,6 +69,14 @@
 
 | 原调用或配置 | 迁移方式 |
 | --- | --- |
+| `paper_fetch.errors.ProviderFailure` | 从 `paper_fetch.providers.base` 导入 `ProviderFailure`。 |
+| `RuntimeContext.fetch_trace` | 从返回结果或异常的 `trace` 读取事件。 |
+| `RuntimeContext.refresh_browser_profiles()` | 浏览器会话测试直接使用 `BrowserSessions.refresh_browser_profiles()`，在所属线程刷新。 |
+| `markdown_render.sections` 转发的图像属性常量 | 从 `markdown_render.figures` 导入 `INLINE_FIGURE_SRC_ATTR` 和 `INLINE_FIGURE_ALT_ATTR`。 |
+| `ProviderContent.fetcher`、`html_failure_reason`、`html_failure_message` | 从路线 diagnostics、trace 与 warnings 读取获取方式及失败信息。浏览器引导结果继续携带回退原因和消息。 |
+| HTML 渲染的 `retained`、`section_content_selectors` 和 `skip_first_heading` | 在 provider 内选好 DOM 后调用 `render_source_sections` 或 `render_container_markdown`。 |
+| `article_from_structure(body_lines=...)` | 传入源序 `body_sections: Sequence[Section]`。此入口不再接收 `allow_downgrade_from_diagnostics`。 |
+| `BrowserAssetPolicy.load_image`、`AssetRetryPolicy.name` | 请求优先取图设置 `image_request_first=True`。重试策略只配置匹配与重试规则。 |
 | `ProviderRouteSpec.order` | 直接按优先级排列 `ProviderSpec.routes`，catalog 仍输出从零开始的序号。 |
 | `request_headers_provider` | 请求头通过 `headers` 传入。HTTP 请求与流式下载共享参数合并逻辑，显式值优先于 policy 和默认值，限流与瞬时错误各有独立重试预算。 |
 | `_provider_fetch_result`、Science 的 `scoped_asset_extractor` 包装 | 分别调用客户端的 `fetch_result` 和 Atypon 的 `extract_scoped_html_assets`。 |
@@ -123,7 +131,7 @@
 
 #### 增量 batch runner 与 provider lane
 
-批量任务统一调用 `paper_fetch.workflow.batch_runner.run_batch()`。调度器使用同步线程池和 `concurrent.futures.wait`。身份解析完成后按论文分组，代表项执行元数据与路由、全文获取和渲染。等待 profile 时，工作线程保留所属 lane 的名额并让出全局执行名额，恢复后仍在原线程使用浏览器。
+批量任务统一调用 `paper_fetch.workflow.batch_runner.run_batch()`。调度器使用同步线程池和 `concurrent.futures.wait`。仅对路由未定的输入派发身份解析任务，全已知时跳过该轮。按输入序号合并结果后，以未取消的首项为代表按 DOI 分组，代表项执行元数据与路由、全文获取和渲染。等待 profile 时，工作线程保留所属 lane 的名额并让出全局执行名额，恢复后仍在原线程使用浏览器。
 
 - CLI 与 runner 共用批次并发范围 `1..16`。批量抓取按 provider 分配名额，实际并发篇数取批次设置与 provider 限额的较小值。没有必需浏览器路线的 provider 默认限 8 篇，含必需浏览器路线的 provider 默认限 1 篇，Wiley 显式限 1 篇。HTTP 同主机请求和单篇资产下载各自使用独立限额。每批只读取一次各 provider 的固定限额。调度器按 lane 排队，从可执行队首中选择输入序号最小的一项。启用逐项取消时仍检查排队中的输入。
 - `run_batch()` 默认保留结果载荷。仅 CLI 批量抓取阶段设置 `retain_payload=False`，完成回调取得完整结果并分发给重复输入，调度器保存的终态清空 `value` 和 `error`。身份解析及 `resolve/check` 保留载荷。
@@ -258,7 +266,7 @@ provider fulltext 内部链路统一接收同一个 `RuntimeContext`：workflow 
 
 ### 8. Runtime / Artifact / Cache 边界
 
-`RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、trace、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 在复用和续跑过滤后按需创建子上下文。按规范 DOI 分组后释放重复项的解析上下文，代表项保留解析缓存。同组输入只读共享本批次的获取结果，各自生成终态记录和回执。
+`RuntimeContext` 是单次抓取的运行时 owner。根 context 拥有并关闭 transport，batch child 借用线程安全 transport 与不可变 env，独立持有 clients、session、CookieJar、预算、timing、diagnostics、缓存和提交屏障。同名 client 并发只构造一次，工厂失败由占位 client 隔离。`BatchExecutionSession` 在复用和续跑过滤后按需创建子上下文。按规范 DOI 分组后释放重复项的解析上下文，代表项保留解析缓存。同组输入只读共享本批次的获取结果，各自生成终态记录和回执。
 
 - `parse_cache` 按内容摘要、parser 与配置缓存派生结构；同键工厂原子执行一次。未命中时深拷贝一次存入缓存并返回新建对象，命中时返回独立副本。`session_cache` 复用 resolution、metadata 与 landing probe 结果；缓存只存在于当前 context。默认写入时 `set_session_cache()` 深拷贝一次并返回 `None`，`cached_call()` 未命中时返回新建的原对象，命中时返回独立副本。`copy_value=False` 允许共享对象。
 - browser provider 经 `browser_runtime` facade（`api`、`html_fetcher`、`readiness`、`telemetry`）使用平台对应的后端。Linux x86_64 和 Windows x86_64 上的 AMS 使用 Byparr，其他组合使用 Scrapling Chromium。同出版社各阶段复用 context，每阶段管理自己的 page。浏览器对象绑定所属线程，由每个请求独立的 `BrowserSessions` 管理 manager 创建、profile 冲突、复用、诊断和出版社切换。每篇抓取结束后先在所属线程释放关联页面、manager 和 profile 锁，再清理 parse/session cache，最后关闭自有 transport。存在其他线程会话或正在关闭的 manager 时保留句柄并 fence 提交，等待 worker 收敛。`RuntimeContext` 的浏览器会话方法统一委托给该 `BrowserSessions` owner。成功、失败与协作取消共用关闭路径，详见 [浏览器 runtime](../browser-runtime.md)。
@@ -283,6 +291,8 @@ service facade
 ### 1. resolve
 
 `resolve_paper()` 把 DOI / URL / 标题输入标准化成 `ResolvedQuery`，产出 `query_kind`、`doi`、`landing_url`、`provider_hint`、`candidates`、`title`。Python API structured `title` / `authors` / `year` 以结构化 request 进入 resolver：Crossref bibliographic search 只使用 title，authors 局部按完整姓名/首字母/仅姓氏给出 1.0/0.8/0.5 证据并一对一匹配，明确姓名冲突为零，公共去重 key 不变；year 消费候选 publication_dates 中明确发表年份并排除 created 后参与加权消歧。DOI cleanup 保留宽松输入清理后用 `idutils` 校验/规范化；标题候选用 token Jaccard + `rapidfuzz.fuzz.ratio` 评分，confidence threshold 和 ambiguity margin 控制。候选不够确定时保留 `candidates`，由上层返回 `ambiguous`，不猜测性继续抓取。
+
+未知前缀 DOI 解析成功后，同一请求的正文、附件和全文探测复用 `CROSSREF_METADATA_KEY` 下按规范 DOI 保存的 Crossref 元数据。失败不写缓存。独立解析、注入客户端、不同请求环境和 NCBI 专用请求独立处理。
 
 ### 2. routing signal
 

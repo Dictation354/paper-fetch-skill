@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 import urllib.parse
-from dataclasses import fields, replace
+from dataclasses import fields
 
 from paper_fetch.extraction.html.provider_rules import availability_rules_for_provider
 from paper_fetch.provider_catalog import PROVIDER_CATALOG
@@ -595,17 +595,12 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
         """
         raw_payload = RawFulltextPayload(
             provider="science",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url="https://www.science.org/doi/full/10.1126/example",
-                    content_type="text/html",
-                    body=html.encode("utf-8"),
-                    markdown_text="# Example\n\n## Results\n\n" + "Body text " * 120,
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url="https://www.science.org/doi/full/10.1126/example",
                 content_type="text/html",
                 body=html.encode("utf-8"),
+                markdown_text="# Example\n\n## Results\n\n" + "Body text " * 120,
             ),
             trace=[trace_event("fulltext", "science_html", "ok")],
         )

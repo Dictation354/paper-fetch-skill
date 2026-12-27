@@ -295,10 +295,7 @@ def fetch_browser_html(
             document_request_diagnostics,
         ) = _install_page_diagnostic_listeners(page, trace)
 
-        owned_tracker = _OwnedDocumentTracker(
-            hosts=set(page_policy.document_hosts),
-            page_policy=page_policy,
-        )
+        owned_tracker = _OwnedDocumentTracker(page_policy)
         owned_tracker.install(page, page_diagnostic_listeners)
         route_handler = _install_page_route_filter(
             page,

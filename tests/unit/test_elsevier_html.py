@@ -42,14 +42,35 @@ def test_candidates_prefer_known_pii_and_pdf_belongs_to_current_article():
     )
 
 
-def test_main_response_matches_url_pii_and_doi():
-    source = f'<meta name="citation_doi" content="{DOI}">'
-    assert html.main_document_matches(URL, URL, source, DOI)
-    assert not html.main_document_matches(URL, URL, source, "10.1016/other")
-    assert not html.main_document_matches(
-        URL, URL.replace(PII, "S0034425726001392"), source, DOI
+def test_main_document_requires_matching_url_host_pii_and_doi():
+    from types import SimpleNamespace
+
+    from paper_fetch.providers._registry import browser_page_policy
+    from paper_fetch.providers.browser_runtime.html_documents import (
+        _OwnedDocumentTracker,
     )
-    assert not html.main_document_matches(URL, URL, "<html></html>", DOI)
+
+    tracker = _OwnedDocumentTracker(browser_page_policy("elsevier"))
+    request = object()
+    page = SimpleNamespace(request=request, url=URL)
+    tracker.requests[id(request)] = request
+    tracker.finished_requests.add(id(request))
+    tracker.responses.append(page)
+    source = f'<meta name="citation_doi" content="{DOI}">'
+
+    def selected(final_url=URL, html_text=source, doi=DOI):
+        return tracker.select_response(
+            None, final_url=final_url, html=html_text, doi=doi
+        )
+
+    assert selected(URL + "#results") is page
+    assert selected(URL.replace(PII, "S0034425726001392")) is None
+    assert selected(doi="10.1016/other") is None
+    assert selected(html_text="<html></html>") is None
+    page.url = URL.replace("www.sciencedirect.com", "example.org")
+    assert selected(page.url) is None
+    page.url = "https://www.sciencedirect.com/"
+    assert selected(page.url) is None
 
 
 def test_backend_and_profile_are_isolated_from_pnas(monkeypatch, tmp_path):

@@ -6,7 +6,6 @@ import tempfile
 import threading
 import time
 import unittest
-from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
@@ -450,7 +449,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         self.assertEqual(kwargs["options"].readiness_budget_seconds, 60.0)
         self.assertIsNotNone(payload.content)
         assert payload.content is not None
-        self.assertEqual(payload.content.fetcher, "scrapling")
+        self.assertEqual(payload.content.diagnostics["html_fetcher"], "scrapling")
         self.assertIn(
             trace_facts(trace_event("fulltext", "wiley_html", "ok")),
             trace_facts(
@@ -2070,33 +2069,27 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         client = SpringerClient(transport, {})
         raw_payload = RawFulltextPayload(
             provider="springer",
-            content=replace(
-                ProviderContent(
-                    route_kind="html",
-                    source_url="https://link.springer.com/article/10.1000/example",
-                    content_type="text/html",
-                    body=b"<html></html>",
-                    extracted_assets=[
-                        {
-                            "kind": "figure",
-                            "heading": "Figure 1",
-                            "caption": "Body figure",
-                            "url": figure_url,
-                            "section": "body",
-                        },
-                        {
-                            "kind": "supplementary",
-                            "heading": "Download PDF",
-                            "caption": "",
-                            "url": "https://link.springer.com/content/pdf/10.1000/example.pdf",
-                            "section": "supplementary",
-                        },
-                    ],
-                    merged_metadata={"doi": "10.1000/example"},
-                ),
+            content=ProviderContent(
+                route_kind="html",
                 source_url="https://link.springer.com/article/10.1000/example",
                 content_type="text/html",
                 body=b"<html></html>",
+                extracted_assets=[
+                    {
+                        "kind": "figure",
+                        "heading": "Figure 1",
+                        "caption": "Body figure",
+                        "url": figure_url,
+                        "section": "body",
+                    },
+                    {
+                        "kind": "supplementary",
+                        "heading": "Download PDF",
+                        "caption": "",
+                        "url": "https://link.springer.com/content/pdf/10.1000/example.pdf",
+                        "section": "supplementary",
+                    },
+                ],
                 merged_metadata={"doi": "10.1000/example"},
             ),
         )

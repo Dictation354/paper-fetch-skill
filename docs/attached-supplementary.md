@@ -1,6 +1,6 @@
 # 随文附件离线验证
 
-[回放测试](../tests/golden/test_attached_supplementary.py) 从提供方能力声明核对全部 20 个来源，覆盖 22 篇论文。下表为各篇随文文件数。每篇分别核对源对象归属、下载地址、成功归档和首项下载失败。成功时核对模型往返、Markdown 路径、来源哈希与文件 SHA-256，再删除一份文件确认验收失败。模拟下载失败时保留其余文件并检查失败记录。所有行均通过这两种交付场景。
+[回放测试](../tests/golden/test_attached_supplementary.py) 从提供方能力声明核对全部 21 个来源，覆盖 23 篇论文。下表为各篇随文文件数。每篇分别核对源对象归属、下载地址、成功归档和首项下载失败。成功时核对模型往返、Markdown 路径、来源哈希与文件 SHA-256，再删除一份文件确认验收失败。模拟下载失败时保留其余文件并检查失败记录。所有行均通过这两种交付场景。
 
 | 来源 | DOI | 文件数 | 发现证据 |
 | --- | --- | ---: | --- |
@@ -25,8 +25,11 @@
 | arXiv | 10.48550/arxiv.0811.2625v2 | 2 | 指定版本的摘要页和 ancillary 目录 |
 | Copernicus | 10.5194/acp-24-1-2024 | 1 | XML |
 | PLOS | 10.1371/journal.pone.0218513 | 18 | XML |
+| Cambridge | 10.1017/s030500092400045x | 1 | 原始 HTML 附件标签页的下载链接 |
 | Frontiers | 10.3389/fmars.2023.1101972 | 1 | 原始 XML 与 supplemental-data 响应 |
 
-原始页面、XML、接口响应和文件均来自仓库的 [golden_criteria 存档](../tests/fixtures/golden_criteria)。16 个已有资产回放来源用存档的目标清单比对地址。新增的 arXiv、IOP、Frontiers、RSC 从原始目录、控件或响应独立取预期。Elsevier 每篇按当前提供方范围计入一个作者接受稿对象和一份补充文件，接受稿使用已存档的文件字节。
+原始页面、XML、接口响应和文件均来自仓库的 [golden_criteria 存档](../tests/fixtures/golden_criteria)。16 个已有资产回放来源用存档的目标清单比对地址。新增的 arXiv、IOP、Frontiers、RSC、Cambridge 从原始目录、控件或响应独立取预期。Elsevier 每篇按当前提供方范围计入一个作者接受稿对象和一份补充文件，接受稿使用已存档的文件字节。
+
+Frontiers 的同篇变体只将 supplemental-data 响应替换成空列表。独立附件和随文附件在索引与下载模式下都记录 `supplementary_url_unresolved`，保留 XML 原始链接与原因，发现状态为 `incomplete`，不计入下载失败。
 
 文件传输使用离线模拟响应和真实临时目录，未请求出版商服务。Springer 的扩展数据图片由既有图片回放核对，表中只统计附件文件。CLI 退出码、正文保留、跨批次复用和断点恢复见[归档集成测试](../tests/integration/test_cli_archive.py)。使用规则见[命令行契约](cli.md#独立补充材料任务)。

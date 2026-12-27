@@ -274,8 +274,8 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             return self._payload_from_context_request(image_url, budget=budget)
 
         payload = (
-            policy.load_image(request, article, fetch)
-            if policy.load_image
+            request() or article() or fetch()
+            if policy.image_request_first
             else article() or fetch() or request()
         )
         if payload is not None:

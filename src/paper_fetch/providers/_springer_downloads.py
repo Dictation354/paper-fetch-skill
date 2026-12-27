@@ -59,7 +59,6 @@ def _springer_asset_retry_key(asset: Mapping[str, Any]) -> tuple[Any, ...]:
 
 
 SPRINGER_ASSET_RETRY_POLICY = AssetRetryPolicy(
-    name="springer",
     key_fn=_springer_asset_retry_key,
     retryable_failure=is_retryable_asset_failure,
 )

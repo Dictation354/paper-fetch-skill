@@ -62,7 +62,7 @@ class BrowserPagePolicy:
     review_http_status: Callable[..., HtmlExtractionFailure | None] | None = None
     finish_http_review: Callable[..., tuple[Any, list[str]]] | None = None
     document_hosts: tuple[str, ...] = ()
-    document_matches: Callable[[str, str, str, str], bool] | None = None
+    document_matches: Callable[[str, str, str], bool] | None = None
     prepare_browser_page: Callable[..., Mapping[str, Any] | None] | None = None
     extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
     scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
@@ -104,7 +104,7 @@ class BrowserAssetPolicy:
     image_navigation: Literal["commit", "wait_target", "domcontentloaded"] = (
         "domcontentloaded"
     )
-    load_image: Callable[..., Any] | None = None
+    image_request_first: bool = False
     annotate_downloads: Callable[..., None] | None = None
 
 

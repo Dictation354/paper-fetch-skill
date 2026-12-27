@@ -251,7 +251,6 @@ def test_ieee_bad_gateway_reaches_existing_browser_pdf_route(monkeypatch, number
     with RuntimeContext(env={}, transport=transport) as context:
         payload = client._fetch_pdf_payload(
             attempt,
-            html_failure_message="HTML unavailable",
             warnings=[],
             context=context,
         )
