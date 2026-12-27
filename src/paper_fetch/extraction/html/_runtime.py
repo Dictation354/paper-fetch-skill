@@ -42,13 +42,12 @@ from ...publisher_identity import extract_doi as extract_doi_from_text
 from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
 from .provider_rules import (
-    cleanup_policy_for_profile as cleanup_policy_for_profile,
+    COMMON_FRONT_MATTER_FOOTER_PREFIXES,
+    normalize_noise_profile,
+    provider_html_rules,
 )
 from .provider_rules import (
-    front_matter_exact_texts_for_profile,
-    front_matter_footer_prefixes,
-    front_matter_publication_keywords_for_profile,
-    normalize_noise_profile,
+    cleanup_policy_for_profile as cleanup_policy_for_profile,
 )
 from .provider_rules import (
     should_drop_html_element as should_drop_html_element,
@@ -436,7 +435,7 @@ def _looks_like_equation_label_block(text: str) -> bool:
 def _front_matter_publication_keywords(noise_profile: str | None) -> set[str]:
     return {
         *FRONT_MATTER_PUBLICATION_KEYWORDS,
-        *front_matter_publication_keywords_for_profile(noise_profile),
+        *provider_html_rules(noise_profile).front_matter.publication_keywords,
     }
 
 
@@ -526,15 +525,17 @@ def _looks_like_front_matter_block(
             for prefix in ARTICLE_TYPE_FRONT_MATTER_PREFIXES:
                 if compact_text.startswith(re.sub(r"\s+", "", prefix)):
                     return True
-    if any(lowered.startswith(prefix) for prefix in front_matter_footer_prefixes()):
+    if any(
+        lowered.startswith(prefix) for prefix in COMMON_FRONT_MATTER_FOOTER_PREFIXES
+    ):
         return True
     if allow_byline and _looks_like_front_matter_byline(normalized):
         return True
     if any(pattern.match(normalized) for pattern in COMMON_FRONT_MATTER_LINE_PATTERNS):
         return True
-    return lowered in front_matter_exact_texts_for_profile(
+    return lowered in provider_html_rules(
         noise_profile
-    ) or _looks_like_publication_watermark(
+    ).front_matter.exact_texts or _looks_like_publication_watermark(
         normalized,
         noise_profile=noise_profile,
     )

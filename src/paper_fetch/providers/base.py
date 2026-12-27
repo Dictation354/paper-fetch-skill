@@ -190,18 +190,19 @@ class ProviderClient:
         context: RuntimeContext,
     ) -> RawFulltextPayload:
         content = raw_payload.content
-        payload_content_type = content.content_type
-        content_type = normalize_text(payload_content_type).lower()
-        if "html" not in content_type:
+        if "html" not in content.content_type.lower():
             return raw_payload
-        if normalize_text(content.markdown_text):
+        if raw_payload._markdown_attempted is content or normalize_text(
+            content.markdown_text
+        ):
             return raw_payload
 
         from ..extraction.html import decode_html
+        from ..quality.access_boundary import propagate_paywall
 
         html_text = decode_html(
             bytes(content.body or b""),
-            content_type=payload_content_type,
+            content_type=content.content_type,
         ).strip()
         if not html_text:
             return raw_payload
@@ -209,11 +210,13 @@ class ProviderClient:
         try:
             markdown_text, extraction = self.html_to_markdown(
                 html_text,
-                content.source_url,
+                content.source_url or str(metadata.get("landing_page_url") or ""),
                 metadata=metadata,
                 context=context,
             )
         except Exception as exc:
+            propagate_paywall(exc)
+            raw_payload._markdown_attempted = content
             raw_payload.warnings.append(
                 f"{self.name} HTML-to-Markdown conversion failed after full-text retrieval: {exc}"
             )
@@ -221,6 +224,7 @@ class ProviderClient:
 
         markdown_text = str(markdown_text or "").strip()
         if not markdown_text:
+            raw_payload._markdown_attempted = content
             raw_payload.warnings.append(
                 f"{self.name} HTML-to-Markdown conversion did not produce usable Markdown."
             )
@@ -229,10 +233,10 @@ class ProviderClient:
         diagnostics = dict(content.diagnostics)
         if extraction:
             extraction_payload = dict(extraction)
-            diagnostics.setdefault("extraction", extraction_payload)
+            diagnostics["extraction"] = extraction_payload
             availability = extraction_payload.get("availability_diagnostics")
             if isinstance(availability, Mapping):
-                diagnostics.setdefault("availability_diagnostics", dict(availability))
+                diagnostics["availability_diagnostics"] = dict(availability)
         diagnostics.setdefault(
             "html_to_markdown",
             {

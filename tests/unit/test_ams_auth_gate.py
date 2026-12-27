@@ -18,7 +18,6 @@ from paper_fetch import (
 )
 from paper_fetch.cli import fetch_runner
 from paper_fetch.config import BROWSER_PROFILE_DIR_ENV_VAR
-from paper_fetch.delivery import contracts
 from paper_fetch.failure import FailureDiagnostics
 from paper_fetch.http import RequestCancelledError
 from paper_fetch.models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -347,7 +346,7 @@ def test_control_stdin_never_prompts(environment, monkeypatch, controlled):
     with RuntimeContext(env=environment) as runtime:
         with pytest.raises(PaperFetchFailure, match="paper-fetch auth ams"):
             fetch_runner._ensure_cli_ams_auth(
-                contracts.FetchExecutionOptions(control_stdin=controlled),
+                controlled,
                 runtime,
                 site_failure=_site_auth_required(),
             )

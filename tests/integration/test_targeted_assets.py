@@ -273,6 +273,10 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     )
     assert first.returncode == 0, first.stderr
     paper = json.loads(first.stdout)
+    manifest = Path(paper["manifest_path"])
+    manifest.write_text(
+        json.dumps(dict(json.loads(manifest.read_bytes()), schema_version=3))
+    )
     index = json.loads(Path(paper["image_index_path"]).read_text(encoding="utf-8"))
     selected = [item for item in index["assets"] if item["kind"] == "formula"]
     assert len(selected) == 3

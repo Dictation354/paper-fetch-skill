@@ -224,22 +224,21 @@ def provider_display_name(value: str) -> str:
 
 
 def canonical_author_key(name: str) -> str:
-    normalized = normalize_author_name(name)
+    return _author_key(normalize_author_name(name))
+
+
+def _author_key(normalized: str) -> str:
     if not normalized:
         return ""
     if "," in normalized:
         parts = [part.strip() for part in normalized.split(",") if part.strip()]
         if len(parts) >= 2:
             normalized = " ".join(parts[1:] + [parts[0]])
-    normalized = re.sub(r"[^a-z0-9]+", " ", normalized.lower())
-    return re.sub(r"\s+", " ", normalized).strip()
+    return re.sub(r"[\W_]+", " ", normalized.lower()).strip()
 
 
 def normalize_author_name(name: str) -> str:
-    text = (name or "").replace("\xa0", " ")
-    text = re.sub(r"[ \t\r\f\v]+", " ", text)
-    text = re.sub(r"\s+", " ", text)
-    return text.strip()
+    return " ".join((name or "").split())
 
 
 def dedupe_authors(authors: list[str]) -> list[str]:
@@ -247,7 +246,7 @@ def dedupe_authors(authors: list[str]) -> list[str]:
     seen: set[str] = set()
     for author in authors:
         normalized_author = normalize_author_name(author)
-        key = canonical_author_key(normalized_author)
+        key = _author_key(normalized_author)
         if not key or key in seen:
             continue
         seen.add(key)

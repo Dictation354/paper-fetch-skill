@@ -207,7 +207,3 @@ class WorkflowRoutingTests(unittest.TestCase):
         self.assertEqual(
             transport.calls[0]["headers"]["Accept-Language"], "en-US,en;q=0.9"
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

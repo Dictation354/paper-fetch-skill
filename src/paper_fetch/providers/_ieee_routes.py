@@ -27,7 +27,9 @@ IEEE_ROUTES = (
         requires_pdf_conversion=True,
         concurrency=1,
     ),
-    ProviderRouteSpec(name="direct_landing", kind="metadata", transport="http"),
+    ProviderRouteSpec(
+        name="direct_landing", kind="metadata", transport="http", timeout_seconds=90
+    ),
     ProviderRouteSpec(
         name="browser_landing",
         kind="metadata",

@@ -596,9 +596,7 @@ def test_small_formula_policy_reaches_readiness_and_canvas(size) -> None:
         ) as warm,
         mock.patch.object(fetcher, "_payload_from_page_fetch_url", return_value=None),
         mock.patch.object(fetcher, "_payload_from_context_request", return_value=None),
-        mock.patch.object(
-            fetcher, "_payload_from_navigation_response", return_value=None
-        ),
+        mock.patch.object(page, "goto", return_value=None) as navigate,
     ):
         result = fetcher._fetch_with_page(
             page,
@@ -607,7 +605,7 @@ def test_small_formula_policy_reaches_readiness_and_canvas(size) -> None:
             allow_small_formula=True,
         )
     assert result["dimensions"] == {"width": width, "height": height}
-    assert page.goto.call_args.kwargs["wait_until"] == "commit"
+    assert navigate.call_args.kwargs["wait_until"] == "commit"
     assert warm.call_args.kwargs["allow_small_formula"] is True
     assert page.evaluate.call_args_list[0].args[1] == [80, 80, url, True, False]
     assert page.evaluate.call_args_list[1].args[1] == [url, 80, 80, True, False]

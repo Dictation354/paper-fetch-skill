@@ -32,7 +32,6 @@ from paper_fetch.workflow.acceptance import (
     OutputAcceptanceStatus,
     OverallAcceptanceStatus,
     ProvenanceAcceptanceStatus,
-    _route_acceptance_satisfied,
     evaluate_fetch_acceptance,
     fetch_acceptance_json_schema,
     parse_fetch_acceptance_report,
@@ -80,94 +79,30 @@ def test_catalog_acceptance_policy_mutation_changes_runtime_decision(
     assert report.overall == OverallAcceptanceStatus.DEGRADED
 
 
-def test_route_acceptance_policies_use_their_matching_public_facet() -> None:
-    asset_summary = AssetAcceptanceSummary(
-        requested=True,
-        profile="body",
-        audited=True,
-        expected=1,
-        discovered=1,
-        attempted=1,
-        local=1,
-        full_size=1,
+@pytest.mark.parametrize(
+    ("provider", "route", "source"),
+    [
+        ("crossref", "metadata", "crossref_meta"),
+        ("wiley", "browser_html", "wiley_browser"),
+        ("elsevier", "xml_api", "elsevier_xml"),
+        ("elsevier", "pdf_api", "elsevier_pdf"),
+    ],
+)
+def test_route_acceptance_uses_catalog_evidence(provider, route, source):
+    envelope = _envelope("metadata_only" if provider == "crossref" else "fulltext")
+    envelope.source = envelope.article.source = source
+    envelope.acquisition = envelope.article.acquisition = (
+        provider_catalog_module.acquisition_for_provider_route(provider, route)
     )
-    report = evaluate_fetch_acceptance(
-        _envelope(),
-        asset_profile="body",
-        asset_summary=asset_summary,
-    )
-    common = {
-        "identity": report.identity,
-        "content": report.content,
-        "asset": report.asset,
-    }
-
-    assert _route_acceptance_satisfied(
-        "metadata_identity",
-        acquisition=AcquisitionProvenance(
-            provider="crossref",
-            route="metadata",
-            representation="metadata",
-            transport="api",
-        ),
-        **common,
-    )
-    assert _route_acceptance_satisfied(
-        "provider_html_body",
-        acquisition=AcquisitionProvenance(
-            provider="example",
-            route="html",
-            representation="html",
-            transport="http",
-        ),
-        **common,
-    )
-    assert _route_acceptance_satisfied(
-        "structured_xml_body",
-        acquisition=AcquisitionProvenance(
-            provider="example",
-            route="xml",
-            representation="xml",
-            transport="http",
-        ),
-        **common,
-    )
-    assert _route_acceptance_satisfied(
-        "validated_pdf",
-        acquisition=AcquisitionProvenance(
-            provider="example",
-            route="pdf",
-            representation="pdf",
-            transport="http",
-        ),
-        **common,
-    )
-    assert _route_acceptance_satisfied(
-        "validated_asset",
-        acquisition=AcquisitionProvenance(
-            provider="example",
-            route="asset",
-            representation="xml",
-            transport="http",
-        ),
-        **common,
-    )
-    assert not _route_acceptance_satisfied(
-        "future_unrecognized_policy",
-        acquisition=AcquisitionProvenance(
-            provider="example",
-            route="future",
-            representation="xml",
-            transport="http",
-        ),
-        **common,
-    )
+    report = evaluate_fetch_acceptance(envelope, asset_profile="none")
+    assert report.provenance.status == ProvenanceAcceptanceStatus.COMPLETE
 
 
-def test_validated_asset_requires_local_or_audited_not_applicable_evidence() -> None:
+def test_asset_facet_is_independent_of_source_acceptance() -> None:
     no_local = evaluate_fetch_acceptance(
         _envelope(),
         asset_profile="body",
+        require_local_body_assets=True,
         asset_summary=AssetAcceptanceSummary(
             requested=True,
             profile="body",
@@ -189,27 +124,10 @@ def test_validated_asset_requires_local_or_audited_not_applicable_evidence() -> 
             expected=0,
         ),
     )
-    acquisition = AcquisitionProvenance(
-        provider="example",
-        route="assets",
-        representation="xml",
-        transport="http",
-    )
-
-    assert not _route_acceptance_satisfied(
-        "validated_asset",
-        acquisition=acquisition,
-        identity=no_local.identity,
-        content=no_local.content,
-        asset=no_local.asset,
-    )
-    assert _route_acceptance_satisfied(
-        "validated_asset",
-        acquisition=acquisition,
-        identity=not_applicable.identity,
-        content=not_applicable.content,
-        asset=not_applicable.asset,
-    )
+    assert no_local.asset.status != AssetAcceptanceStatus.COMPLETE
+    assert not_applicable.asset.status == AssetAcceptanceStatus.NOT_APPLICABLE
+    for report in (no_local, not_applicable):
+        assert report.provenance.status == ProvenanceAcceptanceStatus.COMPLETE
 
 
 @pytest.mark.parametrize(

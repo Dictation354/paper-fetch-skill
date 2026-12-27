@@ -2301,10 +2301,6 @@ exec /bin/mv "$@"
             self.assertIn("detected Python 3.12.1 (cp312)", result.stderr)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @pytest.mark.parametrize("target", ["linux", "macos"])
 @pytest.mark.parametrize(
     "mode,expected",

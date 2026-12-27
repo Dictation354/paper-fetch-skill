@@ -123,9 +123,3 @@ def annotate_wiley_preview(
         browser_backend=browser_backend,
         provider="wiley",
     )
-
-
-def annotate_downloads(assets):
-    for saved in assets:
-        if saved.get("kind") == "figure" and saved.get("download_tier") == "preview":
-            annotate_wiley_preview(saved, None, recovered=True, browser_attempted=False)

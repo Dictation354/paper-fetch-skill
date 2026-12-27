@@ -103,3 +103,56 @@ def test_jsonld_fallback_reuses_meta_dom(monkeypatch):
     html = '<script type="application/ld+json">{"@type":"Article","author":"Ada Lovelace"}</script>'
     assert pipeline(html) == ["Ada Lovelace"]
     assert len(parses) == 1
+
+
+def test_mixed_script_authors_retain_source_spelling_order_and_identity():
+    from paper_fetch.extraction.html._metadata import (
+        merge_html_metadata,
+        parse_html_metadata,
+    )
+    from paper_fetch.resolve.query import _candidate_author_keys
+
+    names = ["王芳", "张伟", "Αθηνά", "García, Ana", "Ana García", "王芳", "محمد علي"]
+    html = "".join(f'<meta name="citation_author" content="{name}">' for name in names)
+    parsed = parse_html_metadata(html, "https://example.test/")
+    result = merge_html_metadata({"authors": ["王芳"]}, parsed)
+    assert result["authors"] == [names[i] for i in (0, 1, 2, 3, 6)]
+    assert _candidate_author_keys(result) == {
+        "王芳",
+        "张伟",
+        "αθηνά",
+        "ana garcía",
+        "محمد علي",
+    }
+
+
+def test_acs_completed_empty_extraction_skips_fallback_and_old_payload_can_rescan():
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.providers.acs import AcsClient
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.browser_workflow.article import (
+        merge_provider_owned_authors,
+    )
+
+    client = AcsClient(HttpTransport(), {})
+    extraction = {"extracted_authors": [], "extracted_assets": []}
+    content = ProviderContent(
+        route_kind="html",
+        source_url="https://pubs.acs.org/",
+        content_type="text/html",
+        body='<meta name="citation_author" content="张伟">'.encode(),
+        diagnostics={"extraction": extraction},
+    )
+    raw = RawFulltextPayload(provider="acs", content=content)
+    assert merge_provider_owned_authors({}, raw, client) == {}
+    assert client.inventory_for_profile(extraction, "all") == []
+    from paper_fetch.providers.wiley import WileyClient
+
+    wiley = WileyClient(HttpTransport(), {})
+    assert merge_provider_owned_authors({}, raw, wiley) == {}
+    assert wiley.inventory_for_profile(extraction, "all") is None
+    extraction["extracted_authors"] = None
+    assert merge_provider_owned_authors({}, raw, client)["authors"] == ["张伟"]
+    extraction.clear()
+    assert client.inventory_for_profile(extraction, "all") is None
+    assert merge_provider_owned_authors({}, raw, client)["authors"] == ["张伟"]

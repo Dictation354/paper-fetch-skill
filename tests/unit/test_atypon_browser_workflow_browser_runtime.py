@@ -176,7 +176,3 @@ class AtyponBrowserWorkflowBrowserRuntimeTests(unittest.TestCase):
             warmed.seed["browser_final_url"],
             "https://onlinelibrary.wiley.com/doi/10.1111/test",
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

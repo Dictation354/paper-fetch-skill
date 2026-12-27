@@ -50,7 +50,3 @@ class CopernicusProviderCatalogTests(unittest.TestCase):
             _candidate_urls(DOI, templates=provider_pdf_path_templates("copernicus")),
             [PDF_URL],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

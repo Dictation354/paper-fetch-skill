@@ -22,7 +22,6 @@ from ...tracing import TraceEvent, acquisition_fallback_used
 from ...utils import normalize_text
 from .models import (
     AssetAcceptanceFacet,
-    AssetAcceptanceStatus,
     ContentAcceptanceFacet,
     ContentAcceptanceStatus,
     IdentityAcceptanceFacet,
@@ -102,7 +101,6 @@ def _route_acceptance_satisfied(
     acquisition: AcquisitionProvenance,
     identity: IdentityAcceptanceFacet,
     content: ContentAcceptanceFacet,
-    asset: AssetAcceptanceFacet,
 ) -> bool:
     """Evaluate the compiled route contract against the matching facet only."""
 
@@ -123,18 +121,6 @@ def _route_acceptance_satisfied(
         return (
             representation == "pdf"
             and content.status == ContentAcceptanceStatus.FULLTEXT
-        )
-    if policy == "validated_asset":
-        return bool(
-            asset.requested
-            and (
-                (asset.status == AssetAcceptanceStatus.COMPLETE and asset.local > 0)
-                or (
-                    asset.status == AssetAcceptanceStatus.NOT_APPLICABLE
-                    and asset.audited
-                    and asset.expected == 0
-                )
-            )
         )
     # Catalog extensions are fail-closed until this versioned evaluator knows
     # which public facet constitutes sufficient evidence.
@@ -165,7 +151,6 @@ def _provenance_facet(
             acquisition=acquisition,
             identity=identity,
             content=content,
-            asset=asset,
         )
         if source_provider is not None:
             acquisition_consistent = source_provider == acquisition.provider

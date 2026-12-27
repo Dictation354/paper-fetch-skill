@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import tempfile
-import unittest
 from pathlib import Path
 from unittest import mock
 
@@ -526,10 +525,6 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
             asset_warnings,
             ["MDPI related assets could not be downloaded (1 failed)."],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_mdpi_nested_reading_column_keeps_article_text_and_removes_companion_controls():

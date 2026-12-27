@@ -16,9 +16,9 @@ from filelock import FileLock
 from platformdirs import user_runtime_path
 
 from .config import APP_NAME
-from .extraction.html.assets.dom import preview_dimensions_are_acceptable
 from .models.schema import ArticleModel, AssetProfile, AssetQualitySummary
 from .publication_dates import citation_date
+from .quality.assets import build_asset_quality_summary, preview_asset_is_accepted
 from .reason_codes import PDF_FALLBACK
 from .tracing import TraceEvent, download_event, extend_trace
 from .utils import (
@@ -460,7 +460,7 @@ class ArtifactStore:
                 if normalize_text(asset.get("download_tier")).lower() == "preview"
             ]
             preview_accepted_count = sum(
-                1 for asset in preview_assets if _preview_asset_accepted(asset)
+                1 for asset in preview_assets if preview_asset_is_accepted(asset)
             )
             preview_fallback_count = len(preview_assets) - preview_accepted_count
             if preview_accepted_count:
@@ -504,7 +504,6 @@ class ArtifactStore:
     ) -> AssetQualitySummary:
         """Audit files before deciding whether native formula images are local."""
 
-        from .quality.assets import build_asset_quality_summary
         from .quality.formulas import audit_formula_images
 
         summary = build_asset_quality_summary(
@@ -525,17 +524,6 @@ class ArtifactStore:
         article.quality.asset_summary = summary
         audit_formula_images(article)
         return summary
-
-
-def _preview_asset_accepted(asset: Mapping[str, Any]) -> bool:
-    if bool(asset.get("preview_accepted")):
-        return True
-    try:
-        width = int(asset.get("width") or 0)
-        height = int(asset.get("height") or 0)
-    except (TypeError, ValueError):
-        return False
-    return preview_dimensions_are_acceptable(width, height)
 
 
 def _payload_naming_metadata(

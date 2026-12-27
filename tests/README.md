@@ -42,7 +42,9 @@ PYTHONPATH=src .venv/bin/python -m pytest tests/golden -q
 `test-evidence.json` 是内部 v2 台账：每个模块声明默认分类，仅不同契约的测试
 使用 `overrides`，新增普通测试无需逐函数登记。收集时直接应用分类；独立的
 `test_evidence_ledger_integrity` 检查失效模块、例外和跨模块模板引用。
-每次 pytest 调用由主进程校验 fixture 目录、来源和摘要，将已验证的目录与资产角色传给各 worker。每个 worker 继续审计收集期读取、共享 fixture、进程内缓存和跨 worker 构建缓存。
+显式指定的路径全部位于 `tests/unit` 时，pytest 主进程跳过 Unit 禁止读取的真实全文 HTML、XML 和 Markdown 摘要，并将这些记录排除在可用目录之外。目录、文件和 node ID 可混用。真实片段和允许的场景样本仍校验摘要，来源声明、冲突、拒绝名单和合成来源提升检查仍生效。默认运行、混合路径、integration、golden 和独立目录验证执行完整校验。
+
+主进程将已验证的目录与资产角色传给各 worker。每个 worker 继续审计收集期读取、共享 fixture、进程内缓存和跨 worker 构建缓存。
 台账中模块默认的 `mechanism` 条目可省略 `reason`，表示仅验证最小片段、边界 mock 或流程契约。具体机制覆盖项必须写明理由，显式空理由无效。证据仅覆盖各项 `scope` 声明的机制，不能证明出版社原文完整性。
 来源读取只证明使用了什么证据，不替代数值、对象归属、顺序和位置断言。
 

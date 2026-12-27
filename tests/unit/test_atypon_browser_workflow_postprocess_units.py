@@ -287,10 +287,3 @@ class AtyponBrowserWorkflowPostprocessUnitTests(unittest.TestCase):
         self.assertIn("**Table 1.** Complex grouped values.", markdown)
         self.assertIn("- Group: Group A; Values: Alpha / Beta", markdown)
         self.assertNotIn("| Group | Values |", markdown)
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-if __name__ == "__main__":
-    unittest.main()

@@ -377,10 +377,6 @@ class InstallerSmokeTests(unittest.TestCase):
         self.assertEqual(payload["skill_root"], str(target))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @pytest.mark.parametrize("project", [False, True])
 @pytest.mark.parametrize("verification_fails", [False, True])
 def test_codex_scope_migration_upgrade_and_uninstall(

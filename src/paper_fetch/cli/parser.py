@@ -172,7 +172,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument(
         "--preset",
-        choices=("temporary_read", "cacheable_read", "archive"),
+        choices=("temporary_read", "archive"),
         default="temporary_read",
         help="Fill omitted options for temporary reading or text archiving.",
     )
@@ -231,7 +231,7 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         "--manifest",
         default=None,
         help=(
-            "Additional single-paper schema-v3 manifest path. Every result also has an independent manifest; batch mode uses --batch-results."
+            "Additional single-paper schema-v4 manifest path. Every result also has an independent manifest; batch mode uses --batch-results."
         ),
     )
     parser.add_argument(

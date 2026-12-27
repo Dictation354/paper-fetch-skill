@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.fixture_catalog import CATALOG, FixtureRecord, fixture_catalog
+from tests.fixture_catalog import CATALOG, FixtureRecord, build_fixture_catalog
 from tests.paths import REPO_ROOT
 
 LEDGER = REPO_ROOT / "tests/test-evidence.json"
@@ -263,9 +263,17 @@ def pytest_addoption(parser):
     )
 
 
-def _load_verified_catalog():
+def _load_verified_catalog(config):
+    unit_only = config.args_source == pytest.Config.ArgsSource.ARGS and all(
+        (config.invocation_params.dir / arg.split("::", 1)[0])
+        .resolve()
+        .is_relative_to(REPO_ROOT / "tests/unit")
+        for arg in config.args
+    )
     try:
-        fixture_catalog()
+        verified = build_fixture_catalog(unit_only=unit_only)
+        CATALOG.clear()
+        CATALOG.update(verified)
     except ValueError as exc:
         raise pytest.UsageError(str(exc)) from exc
     # Captured entities deliberately use .bin; use the provenance's media
@@ -308,7 +316,7 @@ def pytest_configure(config):
             CATALOG[record.fixture_path] = record
         ASSET_ROLES.update(config.workerinput["asset_roles"])
     else:
-        _load_verified_catalog()
+        _load_verified_catalog(config)
 
     ledger_path = Path(config.getoption("--test-evidence-manifest") or LEDGER)
     ledger = json.loads(ledger_path.read_text())

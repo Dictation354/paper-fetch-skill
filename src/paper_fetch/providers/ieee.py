@@ -500,7 +500,6 @@ class IeeeClient(ProviderClient):
                 if fetcher != "direct_http"
                 else "Downloaded full text from the IEEE Xplore direct PDF fallback route."
             ),
-            suggested_filename=pdf_result.suggested_filename,
             needs_local_copy=True,
             warnings=[*payload_warnings, *pdf_fetch_result_warnings(pdf_result)],
             trace_events=[
@@ -807,18 +806,28 @@ def _landing_identity(html: str, url: str, number: str) -> LandingIdentity:
     return LandingIdentity(_parse_landing_metadata(html), matches)
 
 
+class _IeeePagePolicy(BrowserPagePolicy):
+    summarize = staticmethod(summarize_visible_html)
+
+    def missing_title(self, html):
+        return ""
+
+
+class _IeeeAssetPolicy(BrowserAssetPolicy):
+    accepts_control_alias = staticmethod(media_control_matches)
+
+    def retry_for(self, scope, default):
+        return IEEE_ASSET_RETRY_POLICY
+
+
 PROVIDER_BUNDLE = ProviderBundle(
     navigate_pdf=handle_stamp_pdf,
-    browser_page_policy=BrowserPagePolicy(
-        summarize_page=summarize_visible_html,
-    ),
-    browser_asset_policy=BrowserAssetPolicy(
+    browser_page_policy=_IeeePagePolicy(),
+    browser_asset_policy=_IeeeAssetPolicy(
         supplement_link=partial(page_link, missing_link=find_ieee_missing_link),
         prepare_control=visible_control,
-        control_matches=media_control_matches,
         click_supplements="serial",
         annotate_preview=annotate_ieee_preview,
-        retry_policy=IEEE_ASSET_RETRY_POLICY,
     ),
     client_factory=IeeeClient,
     catalog=_PROVIDER_DEFINITION.catalog,

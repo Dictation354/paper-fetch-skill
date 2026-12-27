@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
-from ...publisher_identity import extract_doi_from_url, normalize_doi
+from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
 from .._registry import BrowserPagePolicy
 from .telemetry import (
@@ -92,11 +92,7 @@ class _OwnedDocumentTracker:
             and urllib.parse.urlsplit(current_url).hostname
             in self.page_policy.document_hosts
             and target_doi
-            and (
-                self.page_policy.document_matches(final_url, html, target_doi)
-                if self.page_policy.document_matches is not None
-                else normalize_doi(extract_doi_from_url(current_url)) == target_doi
-            )
+            and self.page_policy.accepts_document(final_url, html, target_doi)
         ):
             return current_response
         return response

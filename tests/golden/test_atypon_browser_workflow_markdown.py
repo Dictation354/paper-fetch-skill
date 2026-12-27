@@ -726,7 +726,3 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             ),
             visible_markdown(markdown),
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

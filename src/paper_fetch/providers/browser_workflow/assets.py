@@ -24,7 +24,7 @@ from .._asset_retry import (
     merge_asset_failures,
     merge_asset_retry_results,
 )
-from .._registry import browser_asset_policy, browser_page_policy
+from .._registry import browser_page_policy
 
 if TYPE_CHECKING:
     from .client import BrowserWorkflowClient
@@ -322,10 +322,8 @@ def _merge_download_attempt_results(
     initial: Mapping[str, Any],
     retry: Mapping[str, Any],
     *,
-    provider: str = "",
+    policy: AssetRetryPolicy = BROWSER_WORKFLOW_ASSET_RETRY_POLICY,
 ) -> dict[str, list[dict[str, Any]]]:
-    capabilities = browser_asset_policy(provider)
-    policy = capabilities.retry_policy or BROWSER_WORKFLOW_ASSET_RETRY_POLICY
     merged_downloads = merge_asset_retry_results(
         list(initial.get("assets") or []),
         list(retry.get("assets") or []),
@@ -336,7 +334,7 @@ def _merge_download_attempt_results(
         list(retry.get("asset_failures") or []),
         policy=policy,
     )
-    if capabilities.retry_policy is not None:
+    if policy is not BROWSER_WORKFLOW_ASSET_RETRY_POLICY:
         resolved_keys = {policy.key_fn(asset) for asset in merged_downloads}
         unresolved_failures = [
             failure

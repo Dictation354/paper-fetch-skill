@@ -125,6 +125,33 @@ def _abstract_only_xml_fixture(*, body: str = "<body/>", back: str = "") -> byte
 
 
 class CopernicusProviderTests(unittest.TestCase):
+    def test_pdf_fallback_keeps_explicit_diagnostics_and_asset_failures(self):
+        from paper_fetch.providers._payloads import build_provider_payload
+
+        raw = build_provider_payload(
+            provider="copernicus",
+            route_kind="pdf_fallback",
+            source_url=PDF_URL,
+            content_type="application/pdf",
+            body=b"",
+            markdown_text=_article_body_text(),
+            diagnostics={
+                "availability_diagnostics": {
+                    "accepted": False,
+                    "reason": "publisher_paywall",
+                    "content_kind": "abstract_only",
+                    "hard_negative_signals": ["publisher_paywall"],
+                }
+            },
+        )
+        failures = [{"kind": "figure", "reason": "unavailable"}]
+        article = CopernicusClient(RecordingTransport({}), {}).to_article_model(
+            {"doi": DOI, "abstract": "Summary"}, raw, asset_failures=failures
+        )
+        self.assertEqual(article.quality.content_kind, "abstract_only")
+        self.assertEqual(article.quality.asset_failures, failures)
+        self.assertEqual(article.source, "copernicus_pdf")
+
     def test_doi_org_landing_url_keeps_doi_slash_unescaped(self) -> None:
         client = CopernicusClient(RecordingTransport({}), {})
 
@@ -996,10 +1023,6 @@ class CopernicusProviderTests(unittest.TestCase):
         )
         self.assertFalse(preview.get("full_size_url"))
         self.assertEqual(preview["provenance"], ["official_full_size_not_exposed"])
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_source_positions_roles_languages_and_links_survive_delivery():

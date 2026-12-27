@@ -86,7 +86,6 @@ from .commands import (
     BatchFetchCommand,
     CliUsageError,
     SingleFetchCommand,
-    SupportsControlStdin,
 )
 from .manifest_io import (
     _write_single_failure_manifest,
@@ -119,7 +118,7 @@ def _confirm_auth_on_stderr(prompt: str, context: RuntimeContext) -> None:
 
 
 def _ensure_cli_ams_auth(
-    options: SupportsControlStdin,
+    control_stdin: bool,
     context: RuntimeContext,
     *,
     site_failure: PaperFetchFailure | None = None,
@@ -127,7 +126,7 @@ def _ensure_cli_ams_auth(
 ) -> None:
     context.raise_if_cancelled()
     env = context.env or {}
-    interactive = not options.control_stdin and sys.stdin.isatty()
+    interactive = not control_stdin and sys.stdin.isatty()
     previous_digest = None
     if site_failure is None:
         try:
@@ -198,7 +197,7 @@ def _ensure_cli_query_auth(
     if lane in {"ams", "generic"}:
         resolved = resolve_query_with_session_cache(query, context=context)
         if provider_lane_from_resolved(resolved) == "ams":
-            _ensure_cli_ams_auth(options, context)
+            _ensure_cli_ams_auth(options.control_stdin, context)
     context.set_session_cache(("cli", "auth-checked", query), True)
 
 
@@ -256,7 +255,10 @@ def run_single_fetch(
         ):
             raise
         _ensure_cli_ams_auth(
-            options, context, site_failure=exc, auth_failures=auth_failures
+            options.control_stdin,
+            context,
+            site_failure=exc,
+            auth_failures=auth_failures,
         )
         context.reset_request_deadline()
         context.browser_deadline_monotonic = None
@@ -299,7 +301,7 @@ def _run_batch_item(
             if (failure := auth_failures.get(path)) is not None:
                 raise failure
             try:
-                _ensure_cli_ams_auth(options, context)
+                _ensure_cli_ams_auth(options.control_stdin, context)
             except Exception as exc:
                 if not isinstance(exc, RequestCancelledError) or isinstance(
                     exc, AuthCancelledError
@@ -488,7 +490,6 @@ def run_batch_fetch(
                     active_run_id,
                     effective_tool_version,
                     deps,
-                    archive_index,
                     emit_receipt,
                 )
 
@@ -584,7 +585,7 @@ def _resolve_fetch_output_dir(
     configured = options.output_plan.output_dir
     if configured is not None:
         base_dir = configured
-    elif options.preset in {"cacheable_read", "archive"}:
+    elif options.preset == "archive":
         base_dir = resolve_cli_download_dir(runtime_env)
     else:
         base_dir = Path(tempfile.mkdtemp(prefix="paper-fetch-read-"))

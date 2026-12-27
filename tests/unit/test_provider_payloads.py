@@ -28,7 +28,6 @@ def test_build_provider_payload_populates_typed_content_and_trace() -> None:
         merged_metadata={"doi": "10.1234/example"},
         diagnostics={"pdf_fallback": {"fetcher": "direct_http"}},
         reason="Downloaded PDF fallback.",
-        suggested_filename="article.pdf",
         warnings=["fallback warning"],
         trace_events=[trace_event("fulltext", "example_pdf", "ok")],
         needs_local_copy=True,
@@ -40,7 +39,6 @@ def test_build_provider_payload_populates_typed_content_and_trace() -> None:
     assert payload.content.markdown_text == "# Example"
     assert payload.content.merged_metadata == {"doi": "10.1234/example"}
     assert payload.content.diagnostics == {"pdf_fallback": {"fetcher": "direct_http"}}
-    assert payload.content.suggested_filename == "article.pdf"
     assert payload.warnings == ["fallback warning"]
     assert trace_facts(
         [

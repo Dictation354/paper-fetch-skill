@@ -59,7 +59,3 @@ class FormulaConversionTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0)
         self.assertEqual(process.stdout, "latex\ufffd\n")
         self.assertEqual(process.stderr, "err\ufffd\n")
-
-
-if __name__ == "__main__":
-    unittest.main()

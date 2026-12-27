@@ -315,7 +315,3 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             markdown.index("## Structured Abstract"), markdown.index("## Abstract")
         )
         self.assertLess(markdown.index("## Abstract"), markdown.index("## Main Text"))
-
-
-if __name__ == "__main__":
-    unittest.main()

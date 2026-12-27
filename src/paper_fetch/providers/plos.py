@@ -49,10 +49,10 @@ from ._article_markdown_jats import parse_jats_xml
 from ._definitions import PROVIDER_DEFINITIONS
 from ._jats_body import JatsExtraction, assess_jats_body_availability
 from ._payloads import (
+    article_from_provider_payload,
     build_provider_payload,
     fetch_jats_pdf_fallback,
     pdf_fallback_artifacts,
-    xml_article_from_payload,
 )
 from ._registry import ProviderBundle, ProviderRenderPolicy
 from .base import (
@@ -880,7 +880,7 @@ class PlosClient(ProviderClient):
         del context
         route = normalize_text(raw_payload.content.route_kind).lower()
         source: SourceKind = "plos_pdf" if route == PDF_FALLBACK else "plos_xml"
-        return xml_article_from_payload(
+        return article_from_provider_payload(
             metadata,
             raw_payload,
             source=source,

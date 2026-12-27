@@ -36,10 +36,6 @@ class SessionCacheTests(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_cache_miss_copies_once_and_returns_original():
     from copy import deepcopy
     from unittest.mock import patch

@@ -151,7 +151,3 @@ class PublisherWaterfallTests(unittest.TestCase):
         self.assertEqual(
             [str(call["url"]) for call in transport.calls], [doi_url, pii_url]
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -37,7 +37,6 @@ from ..workflow.acceptance import FetchAcceptanceReport
 from ..workflow.batch_routing import expected_doi_from_query
 from ..workflow.rendering import rewrite_markdown_asset_links
 from ..workflow.types import PaperFetchFailure
-from .archive import ArchiveIndex
 from .contracts import (
     FetchExecutionOptions,
     FetchOutputConflict,
@@ -96,7 +95,6 @@ class CliManifestBuildContext:
     run_id: UUID
     tool_version: str
     deps: ManifestBuilderDependencies
-    archive_index: ArchiveIndex | None = None
     emit_receipt: Callable[[str], None] | None = None
 
 
@@ -363,19 +361,22 @@ def _manifest_output_artifacts(
                 expected_sha256=hashes.get(result.saved_markdown_path),
             )
         )
-    for diagnostic in result.envelope.diagnostic_artifacts:
-        path = str(diagnostic.get("path") or "").strip()
-        if not path:
-            continue
-        artifacts.append(
-            ManifestOutputArtifactSpec(
-                path=path,
-                kind="diagnostic",
-                route=str(diagnostic.get("route") or "") or None,
-                failure_code=str(diagnostic.get("failure_code") or "") or None,
-            )
+    return tuple(artifacts) + _diagnostic_specs(result.envelope.diagnostic_artifacts)
+
+
+def _diagnostic_specs(
+    items: Sequence[Mapping[str, Any]],
+) -> tuple[ManifestOutputArtifactSpec, ...]:
+    return tuple(
+        ManifestOutputArtifactSpec(
+            path=path,
+            kind="diagnostic",
+            route=str(item.get("route") or "") or None,
+            failure_code=str(item.get("failure_code") or "") or None,
         )
-    return tuple(artifacts)
+        for item in items
+        if (path := str(item.get("path") or "").strip())
+    )
 
 
 def _build_cli_manifest_record(
@@ -451,16 +452,7 @@ def _build_cli_manifest_record(
         candidate_count = (
             len(error.candidates) if isinstance(error, PaperFetchFailure) else 0
         )
-        artifacts = tuple(
-            ManifestOutputArtifactSpec(
-                path=str(item.get("path")),
-                kind="diagnostic",
-                route=str(item.get("route") or "") or None,
-                failure_code=str(item.get("failure_code") or "") or None,
-            )
-            for item in diagnostic_artifacts
-            if str(item.get("path") or "").strip()
-        )
+        artifacts = _diagnostic_specs(diagnostic_artifacts)
 
     delivery_dir = run_receipt_directory(context.output_dir, context.run_id) / str(
         attempt.index
@@ -495,7 +487,7 @@ def _build_cli_manifest_record(
         attempt=attempt.attempt,
         query=attempt.query,
         request_parameters=parameters,
-        **acceptance_request(options, attempt.query),
+        **acceptance_request(parameters, attempt.query),
         preflight=preflight,
         envelope=envelope,
         error=manifest_error,
@@ -537,7 +529,6 @@ def _build_cli_manifest_record(
     _write_cli_receipt(
         record,
         delivery_dir,
-        archive_index=context.archive_index,
         emit=None
         if plan.output_is_explicit and plan.output == "-"
         else context.emit_receipt,
@@ -549,13 +540,10 @@ def _write_cli_receipt(
     record: ManifestRecord,
     delivery_dir: Path,
     *,
-    archive_index: ArchiveIndex | None = None,
     emit: Callable[[str], None] | None = None,
 ) -> None:
     path = delivery_dir / "manifest.json"
     write_manifest_record(path, record, overwrite=True)
-    if archive_index is not None:
-        archive_index.committed(path)
     receipt_line = (
         json.dumps(receipt_from_record(record, path), ensure_ascii=False) + "\n"
     )
@@ -597,12 +585,12 @@ def _validate_single_manifest_target(path: str, result: SingleFetchResult) -> No
         )
 
 
-def acceptance_request(options: FetchExecutionOptions, query: str) -> dict[str, Any]:
-    strategy = options.strategy
+def acceptance_request(parameters: Mapping[str, Any], query: str) -> dict[str, Any]:
+    strategy = parameters["strategy"]
     return dict(
         expected_doi=expected_doi_from_query(query),
-        asset_profile=strategy.asset_profile,
-        requested_outputs=compute_output_modes(options.output_plan),
-        require_local_body_assets=strategy.require_local_body_assets,
-        require_full_size_body_assets=strategy.require_full_size_body_assets,
+        asset_profile=strategy["asset_profile"],
+        requested_outputs=set(parameters["modes"]),
+        require_local_body_assets=strategy["require_local_body_assets"],
+        require_full_size_body_assets=strategy["require_full_size_body_assets"],
     )

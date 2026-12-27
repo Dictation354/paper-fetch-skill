@@ -1341,7 +1341,7 @@ class CliTests(unittest.TestCase):
                 "10.1016/test",
                 "--save-markdown",
                 "--preset",
-                "cacheable_read",
+                "archive",
             ]
             try:
                 with (

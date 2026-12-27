@@ -16,8 +16,7 @@ from .asset_fields import (
     best_url_from_srcset,
 )
 from .provider_rules import (
-    provider_display_formula_selectors,
-    provider_formula_container_tokens,
+    provider_html_rules,
 )
 from .shared import class_tokens as _class_tokens
 
@@ -83,21 +82,33 @@ def display_formula_identity_tokens_for_profile(
 ) -> tuple[str, ...]:
     return (
         *GENERIC_DISPLAY_FORMULA_IDENTITY_TOKENS,
-        *(provider_formula_container_tokens(noise_profile) if noise_profile else ()),
+        *(
+            provider_html_rules(noise_profile).formula.container_tokens
+            if noise_profile
+            else ()
+        ),
     )
 
 
 def formula_container_tokens_for_profile(noise_profile: str | None) -> tuple[str, ...]:
     return (
         *GENERIC_FORMULA_CONTAINER_TOKENS,
-        *(provider_formula_container_tokens(noise_profile) if noise_profile else ()),
+        *(
+            provider_html_rules(noise_profile).formula.container_tokens
+            if noise_profile
+            else ()
+        ),
     )
 
 
 def display_formula_selectors_for_profile(noise_profile: str | None) -> tuple[str, ...]:
     return (
         *GENERIC_DISPLAY_FORMULA_SELECTORS,
-        *(provider_display_formula_selectors(noise_profile) if noise_profile else ()),
+        *(
+            provider_html_rules(noise_profile).formula.display_selectors
+            if noise_profile
+            else ()
+        ),
     )
 
 

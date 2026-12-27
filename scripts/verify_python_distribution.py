@@ -40,6 +40,7 @@ _REQUIRED_PACKAGE_PATHS = {
     "paper_fetch/resources/formula/package.json",
     "paper_fetch/resources/journal_routes/journal-routes-v1.json",
     "paper_fetch/resources/manifest/manifest-record-v3.schema.json",
+    "paper_fetch/resources/manifest/manifest-record-v4.schema.json",
 }
 _REQUIRED_SKILL_PATHS = {
     "share/paper-fetch-skill/skills/paper-fetch-skill/SKILL.md",

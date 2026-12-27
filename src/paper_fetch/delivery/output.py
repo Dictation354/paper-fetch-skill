@@ -46,7 +46,7 @@ from .manifest_io import (
 def _persistent_paper(options: FetchExecutionOptions) -> bool:
     plan = options.output_plan
     return options.target == "paper" and (
-        plan.output_dir is not None or options.preset in {"cacheable_read", "archive"}
+        plan.output_dir is not None or options.preset == "archive"
     )
 
 
@@ -115,7 +115,7 @@ def deliver_output(
             supplementary_operation=ManifestRequest(
                 query=query, parameters=parameters
             ).supplementary_operation,
-            **acceptance_request(options, query),
+            **acceptance_request(parameters, query),
         )
         doi = normalize_doi(acceptance.identity.doi)
         grade = paper_grade(acceptance)

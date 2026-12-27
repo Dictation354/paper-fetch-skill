@@ -792,7 +792,3 @@ class ProviderManagedFallbackServiceTests(unittest.TestCase):
             ),
             trace_facts(article.trace),
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

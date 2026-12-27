@@ -156,10 +156,6 @@ class FixtureProvenanceTests(unittest.TestCase):
         self.assertEqual(missing, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_deduplicated_capture_aliases_resolve_to_the_recorded_entity():
     from tests.golden_criteria import golden_criteria_asset
 
@@ -205,3 +201,37 @@ def test_primary_replay_binding_identifies_its_acquisition():
             for row in records
         ), sample["doi"]
     assert bindings
+
+
+def test_unit_catalog_excludes_unchecked_full_sources(monkeypatch):
+    from pathlib import Path
+
+    full = fixture_catalog()
+    skipped = {
+        name
+        for name, record in full.items()
+        if record.origin_kind == "real_replay"
+        and name.startswith(CANONICAL_FIXTURE_PREFIXES)
+        and "/_scenarios/" not in name
+        and name.endswith((".html", ".xml", ".md"))
+        and record.absolute_path.is_file()
+    }
+    assert skipped
+    reads = set()
+    read = Path.read_bytes
+
+    def track(path):
+        reads.add(path.relative_to(REPO_ROOT).as_posix())
+        return read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", track)
+    unit = build_fixture_catalog(unit_only=True)
+    assert full.keys() - unit.keys() == skipped
+    assert reads.isdisjoint(skipped)
+    assert all(
+        name in reads
+        for name, record in unit.items()
+        if record.origin_kind in {"real_excerpt", "real_replay"}
+        and name.endswith((".html", ".xml", ".md"))
+        and record.absolute_path.is_file()
+    )

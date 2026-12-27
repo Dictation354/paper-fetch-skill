@@ -14,7 +14,7 @@ from ..workflow.types import FetchStrategy
 FetchTarget = Literal["paper", "supplementary"]
 IncludeRefsMode = Literal["none", "top10", "all"]
 OutputFormat = Literal["markdown", "json", "both"]
-PresetName = Literal["temporary_read", "cacheable_read", "archive"]
+PresetName = Literal["temporary_read", "archive"]
 ProgressMode = Literal["auto", "text", "jsonl", "none"]
 
 

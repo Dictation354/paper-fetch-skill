@@ -778,10 +778,6 @@ class ElsevierMarkdownTests(unittest.TestCase):
         self._assert_real_elsevier_display_formula_renders_as_formula_block()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_elsevier_original_mathml_sample_has_no_independent_formula_supplements() -> (
     None
 ):
@@ -792,13 +788,6 @@ def test_elsevier_original_mathml_sample_has_no_independent_formula_supplements(
     assert refs
     assert not [a for a in refs if a["asset_type"] == "supplementary"]
     assert not [a for a in refs if a.get("object_type") == "ALTIMG"]
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_persisted_supplementary_appendices_keep_each_source_entry_once():

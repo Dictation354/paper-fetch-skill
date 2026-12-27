@@ -49,7 +49,6 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
     diagnostics: Mapping[str, Any] | None = None,
     reason: str | None = None,
     browser_context_seed: Mapping[str, Any] | None = None,
-    suggested_filename: str | None = None,
     extracted_assets: list[dict[str, Any]] | None = None,
     warnings: list[str] | None = None,
     trace_events: list[TraceEvent] | tuple[TraceEvent, ...] | None = None,
@@ -69,7 +68,6 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
         diagnostics=dict(diagnostics or {}),
         reason=reason,
         browser_context_seed=dict(browser_context_seed or {}),
-        suggested_filename=suggested_filename,
         extracted_assets=[dict(item) for item in (extracted_assets or [])],
         needs_local_copy=needs_local_copy,
     )
@@ -142,7 +140,6 @@ def fetch_jats_pdf_fallback(
             PDF_FALLBACK: {"candidates": [candidate]},
         },
         reason=f"Downloaded full text from the {label} {pdf_label} after XML was not usable.",
-        suggested_filename=result.suggested_filename,
         extracted_assets=pdf_fetch_result_assets(result),
         warnings=[
             *pdf_fetch_result_warnings(result),
@@ -184,7 +181,7 @@ def pdf_fallback_artifacts(
     )
 
 
-def xml_article_from_payload(
+def article_from_provider_payload(
     metadata: Mapping[str, Any],
     raw_payload: RawFulltextPayload,
     *,
@@ -195,7 +192,7 @@ def xml_article_from_payload(
     asset_failures: list[Mapping[str, Any]] | None,
     prepare_sections: Callable[..., list[Section] | None] | None = None,
 ):
-    """Assemble retained XML sections and extraction evidence without reparsing."""
+    """Assemble XML sections or PDF Markdown with the retained provider evidence."""
     from ..extraction.html.assets import merge_extracted_and_downloaded_assets
     from ..models.builders import article_from_markdown, metadata_only_article
 
@@ -239,12 +236,17 @@ def xml_article_from_payload(
     sections = content.body_sections
     if prepare_sections:
         sections = prepare_sections(content, assets, doi)
+    availability = content.diagnostics.get("availability_diagnostics")
     article = article_from_markdown(
         source=source,
         metadata=article_metadata,
         doi=doi or None,
         markdown_text=markdown_text,
         body_sections=sections,
+        availability_diagnostics=availability
+        if isinstance(availability, Mapping)
+        else None,
+        allow_downgrade_from_diagnostics=isinstance(availability, Mapping),
         quality_flags=diagnostics.get("quality_flags"),
         abstract_sections=abstract_sections
         if isinstance(abstract_sections, list)
@@ -262,9 +264,9 @@ def xml_article_from_payload(
 
 
 __all__ = [
+    "article_from_provider_payload",
     "build_provider_payload",
     "fetch_jats_pdf_fallback",
     "pdf_fallback_artifacts",
     "provider_failure_diagnostics",
-    "xml_article_from_payload",
 ]

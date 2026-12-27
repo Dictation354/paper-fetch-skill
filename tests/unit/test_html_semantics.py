@@ -80,7 +80,3 @@ class HtmlSemanticsTests(unittest.TestCase):
         self.assertTrue(looks_like_reference_href("/article#bib12"))
         self.assertFalse(looks_like_reference_anchor(anchors[6]))
         self.assertFalse(looks_like_reference_href("#fig1"))
-
-
-if __name__ == "__main__":
-    unittest.main()

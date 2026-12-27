@@ -17,6 +17,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.fixture_catalog import is_canonical_source
+
 UNIT_NODE: str | None = None
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -59,11 +61,7 @@ def audit(event: str, args: tuple) -> None:
             ".md",
             ".bin",
         } and path.is_relative_to(FIXTURES):
-            if (
-                "_scenarios" not in path.parts
-                and ("golden_criteria" in path.parts or "block" in path.parts)
-                and not _is_excerpt(path)
-            ):
+            if is_canonical_source(path) and not _is_excerpt(path):
                 reject("canonical full-paper source read")
 
 

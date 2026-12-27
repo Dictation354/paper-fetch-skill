@@ -54,7 +54,3 @@ class LandingHtmlFetchTests(unittest.TestCase):
         self.assertEqual(result.final_url, "https://publisher.example/article")
         self.assertEqual(result.html_text, "<html><title>Article</title></html>")
         self.assertEqual(result.metadata["landing_page_url"], result.final_url)
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -987,7 +987,3 @@ class HtmlAvailabilityTests(unittest.TestCase):
             self.assertNotIn(name, getattr(providers_package, "__all__", ()))
             with self.assertRaises(AttributeError):
                 getattr(providers_package, name)
-
-
-if __name__ == "__main__":
-    unittest.main()

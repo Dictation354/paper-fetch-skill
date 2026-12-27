@@ -1,7 +1,6 @@
 """PNAS document replacement and candidate readiness in a real offline browser."""
 
 import json
-from dataclasses import replace
 
 import pytest
 
@@ -22,8 +21,11 @@ def test_pnas_uses_completed_document_and_waits_for_each_candidate(
     monkeypatch, tmp_path, scenario
 ):
     # Keep all network interception in this offline context.
-    page_policy = replace(pnas.PROVIDER_BUNDLE.browser_page_policy, empty_request=None)
-    monkeypatch.setattr(html_fetcher, "browser_page_policy", lambda name: page_policy)
+    monkeypatch.setattr(
+        type(pnas.PROVIDER_BUNDLE.browser_page_policy),
+        "route_blocker",
+        lambda self, trace: None,
+    )
     doi = "10.1073/example"
     url = f"https://www.pnas.org/doi/full/{doi}"
     alternate = f"https://www.pnas.org/doi/{doi}"

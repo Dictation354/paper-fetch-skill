@@ -154,7 +154,13 @@ def fixture_catalog() -> dict[str, FixtureRecord]:
     return CATALOG
 
 
-def build_fixture_catalog() -> dict[str, FixtureRecord]:
+def is_canonical_source(path: Path) -> bool:
+    return "_scenarios" not in path.parts and (
+        "golden_criteria" in path.parts or "block" in path.parts
+    )
+
+
+def build_fixture_catalog(*, unit_only: bool = False) -> dict[str, FixtureRecord]:
     from tests.support.fixture_provenance import rejected_source_hashes
 
     @cache
@@ -167,15 +173,25 @@ def build_fixture_catalog() -> dict[str, FixtureRecord]:
         existing = catalog.get(record.fixture_path)
         if existing and existing.origin_kind != record.origin_kind:
             raise ValueError(f"Conflicting asset origins: {record.fixture_path}")
-        if (
-            record.origin_kind in {"real_replay", "real_excerpt"}
-            and record.absolute_path.suffix in {".html", ".xml", ".md"}
-            and record.absolute_path.is_file()
-        ):
+        catalog[record.fixture_path] = record
+
+    for path, record in list(catalog.items()):
+        if record.origin_kind in {
+            "real_replay",
+            "real_excerpt",
+        } and record.absolute_path.suffix in {".html", ".xml", ".md"}:
+            if (
+                unit_only
+                and record.origin_kind == "real_replay"
+                and is_canonical_source(record.absolute_path)
+            ):
+                del catalog[path]
+                continue
+            if not record.absolute_path.is_file():
+                continue
             digest = source_digest(record.absolute_path)
             if digest in rejected:
                 raise ValueError(
                     f"Disproven real source ({rejected[digest]}): {record.fixture_path}"
                 )
-        catalog[record.fixture_path] = record
     return catalog

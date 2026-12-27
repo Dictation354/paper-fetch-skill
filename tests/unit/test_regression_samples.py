@@ -12,10 +12,6 @@ class RegressionSampleTests(unittest.TestCase):
                 self.assertGreaterEqual(sample.year, 2020)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_capture_url_matching_preserves_non_signature_identity():
     from tests.support.acquired_publisher_inputs import capture_url_identity
 

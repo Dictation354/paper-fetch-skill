@@ -4,7 +4,6 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from paper_fetch import artifacts as paper_fetch_artifacts
 from paper_fetch import service as paper_fetch
 from paper_fetch.arxiv_id import (
     canonical_arxiv_abs_url,
@@ -19,6 +18,7 @@ from paper_fetch.providers import (
     _arxiv_source_assets,
 )
 from paper_fetch.providers.base import ProviderFailure
+from paper_fetch.quality.assets import preview_asset_is_accepted
 from paper_fetch.resolve.query import resolve_query
 from paper_fetch.runtime import RuntimeContext
 from tests.golden_criteria import (
@@ -226,12 +226,8 @@ class ArxivProviderTests(unittest.TestCase):
     ) -> None:
         self.assertTrue(preview_dimensions_are_acceptable(997, 187))
         self.assertFalse(preview_dimensions_are_acceptable(40, 30))
-        self.assertTrue(
-            paper_fetch_artifacts._preview_asset_accepted({"width": 997, "height": 187})
-        )
-        self.assertFalse(
-            paper_fetch_artifacts._preview_asset_accepted({"width": 40, "height": 30})
-        )
+        self.assertTrue(preview_asset_is_accepted({"width": 997, "height": 187}))
+        self.assertFalse(preview_asset_is_accepted({"width": 40, "height": 30}))
 
     def test_source_archive_shared_member_is_published_once_and_fanned_out(
         self,
@@ -423,10 +419,6 @@ class TestArxivAncillaryAssets(unittest.TestCase):
         self.assertEqual(
             result["asset_failures"][0]["reason"], "arxiv_ancillary_discovery_failed"
         )
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_compact_author_list_keeps_names_after_affiliation_superscripts():

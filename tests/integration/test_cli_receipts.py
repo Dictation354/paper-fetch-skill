@@ -389,7 +389,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     receipt = receipts[4]
     assert receipt["doi"] == doi and receipt["index"] == 5
-    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 3
+    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 4
 
     from paper_fetch.delivery import lookup as lookup_delivery
 
@@ -501,7 +501,7 @@ def test_concurrent_cli_auth_rechecks_actual_profile_and_opens_once(tmp_path):
         fetch_runner.authenticate_provider_profile = authenticate
         print('ready', flush=True)
         with RuntimeContext(env={BROWSER_PROFILE_DIR_ENV_VAR: sys.argv[1]}) as runtime:
-            fetch_runner._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
+            fetch_runner._ensure_cli_ams_auth(False, runtime)
         print('done', flush=True)
     """
     first = _auth_process(script, profile)
@@ -563,7 +563,7 @@ def test_cli_auth_wait_can_be_cancelled_without_fetching(tmp_path, waiting_for_h
             cancel_check=lambda: deadline is not None and time.monotonic() > deadline,
         ) as runtime:
             try:
-                fetch_runner._ensure_cli_ams_auth(SimpleNamespace(control_stdin=False), runtime)
+                fetch_runner._ensure_cli_ams_auth(False, runtime)
             except RequestCancelledError:
                 print('cancelled', flush=True)
             else:
@@ -744,7 +744,7 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
                     "unknown_image": 1,
                 }
             )
-        assert record["schema_version"] == 3 and receipt["schema_version"] == 2
+        assert record["schema_version"] == 4 and receipt["schema_version"] == 2
 
     historical = None
     for doi in dois:

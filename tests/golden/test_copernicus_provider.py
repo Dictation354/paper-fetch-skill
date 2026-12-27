@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import re
-import unittest
 
 from tests.golden_corpus import (
     build_article_from_fixture,
@@ -9,10 +8,6 @@ from tests.golden_corpus import (
 )
 
 DOI = "10.5194/acp-24-1-2024"
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_real_acp_figure_and_numbered_equations() -> None:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import shlex
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 
@@ -168,7 +169,6 @@ def test_supported_python_and_native_macos_matrix_remains_explicit() -> None:
     posix = release_matrix(posix=True)["include"]
     assert len(posix) == 8
     assert posix == [row for row in includes if row["os"] != "windows-latest"]
-    assert release_matrix("8.0.0")["include"] == includes
 
     verify = _workflow("verify.yml")
     python_versions = verify["jobs"]["python-boundaries"]["strategy"]["matrix"][
@@ -199,14 +199,26 @@ def test_python_boundaries_build_once_then_smoke_core_and_full() -> None:
     assert set(matrix) == {"python-version"}
     boundary = next(s for s in _steps(job) if "pytest" in s.get("run", ""))
     assert boundary["if"] == "matrix.python-version == '3.14'"
-    assert boundary["run"].count("tests/unit/") == 6
+    paths = {arg for arg in shlex.split(boundary["run"]) if arg.startswith("tests/")}
+    assert paths == {
+        "tests/unit/test_acquisition_provenance.py",
+        "tests/unit/test_config.py",
+        "tests/unit/test_cli_delivery.py",
+        "tests/unit/test_models_render.py",
+        "tests/unit/test_provider_catalog.py",
+        "tests/unit/test_table_grid.py",
+    }
     assert all("if" not in s for s in _steps(job) if "wheel" in s.get("run", ""))
 
     commands = [str(step.get("run") or "") for step in _steps(job)]
-    assert sum("uv build --wheel" in command for command in commands) == 1
-    smoke = next(command for command in commands if "wheel[full]" in command)
-    assert "for install_kind in core full" in smoke
-    assert "python -m venv" in smoke
+    assert sum(command.count("uv build --wheel") for command in commands) == 1
+    installs = set()
+    for command in commands:
+        for line in command.splitlines():
+            if "pip install" in line and "wheel" in line:
+                installs.update(arg for arg in shlex.split(line) if "wheel" in arg)
+    assert installs == {"$wheel", "$wheel[full]"}
+    assert any("python -m venv" in command for command in commands)
 
 
 def test_dependency_snapshot_upload_preserves_hidden_component_files() -> None:
@@ -219,3 +231,25 @@ def test_dependency_snapshot_upload_preserves_hidden_component_files() -> None:
         )
     )
     assert upload["with"]["include-hidden-files"] is True
+
+
+def test_formula_action_cache_is_platform_specific():
+    name = "./.github/actions/setup-formula-haskell"
+    steps = _load(REPO_ROOT / name / "action.yml")["runs"]["steps"]
+    assert steps[0]["with"]["ghc-version"] == "9.14.2"
+    assert steps[0]["with"]["cabal-version"] == "3.18.2.0"
+    key = steps[1]["with"]["key"]
+    assert "runner.os" in key and "runner.arch" in key and "inputs.cache-os" in key
+    for workflow in ("offline.yml", "verify.yml"):
+        uses = [
+            step
+            for job in _workflow(workflow)["jobs"].values()
+            for step in _steps(job)
+            if step.get("uses") == name
+        ]
+        assert len(uses) == 2
+        if workflow == "offline.yml":
+            assert any(
+                "ubuntu-24.04" in step.get("with", {}).get("cache-os", "")
+                for step in uses
+            )

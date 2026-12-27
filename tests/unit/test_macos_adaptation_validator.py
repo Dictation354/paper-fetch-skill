@@ -246,7 +246,3 @@ class MacosAdaptationValidatorTests(unittest.TestCase):
             "release.single_source_revision must be true",
             diagnostics,
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

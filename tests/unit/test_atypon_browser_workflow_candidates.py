@@ -654,7 +654,3 @@ class AtyponBrowserWorkflowCandidateTests(unittest.TestCase):
                 f"https://www.pnas.org/doi/{PNAS_SAMPLE.doi}",
             ],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

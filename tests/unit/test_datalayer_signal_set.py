@@ -182,7 +182,3 @@ class DatalayerSignalSetTests(unittest.TestCase):
                 "wiley_page_tertiary_abs",
             ],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

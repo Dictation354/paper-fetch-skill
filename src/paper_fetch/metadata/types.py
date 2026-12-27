@@ -10,7 +10,6 @@ from typing_extensions import TypedDict
 
 from ..publication_dates import PublicationDate
 from ..utils import (
-    canonical_author_key,
     choose_public_landing_page_url,
     dedupe_authors,
     normalize_text,
@@ -95,21 +94,14 @@ def _metadata_value_is_empty(value: Any) -> bool:
 
 
 def _metadata_values(value: Any) -> list[Any]:
-    if isinstance(value, list):
-        values = list(value)
-    elif isinstance(value, tuple):
-        values = list(value)
-    else:
-        values = [value]
+    values = value if isinstance(value, list | tuple) else [value]
     return [item for item in values if not _metadata_value_is_empty(item)]
 
 
 def _metadata_explicit_blank(value: Any) -> bool:
     if isinstance(value, str):
         return not normalize_text(value)
-    if isinstance(value, list | tuple):
-        return bool(value) and not _metadata_values(value)
-    if isinstance(value, Mapping):
+    if isinstance(value, list | tuple | Mapping):
         return bool(value) and not _metadata_values(value)
     return value is not None and _metadata_value_is_empty(safe_text(value))
 
@@ -141,8 +133,6 @@ def _metadata_scalarize(value: Any, *, preserve_blank: bool = False) -> str | No
 
 
 def _metadata_unique_key(field: str, value: Any) -> Any:
-    if field == "authors" and isinstance(value, str):
-        return ("author", canonical_author_key(value))
     if field == "fulltext_links" and isinstance(value, Mapping):
         url = normalize_text(value.get("url")).lower()
         if url:
@@ -166,6 +156,10 @@ def _metadata_unique_key(field: str, value: Any) -> Any:
 def _concat_unique_metadata_values(field: str, *groups: Any) -> list[Any]:
     result: list[Any] = []
     seen: set[Any] = set()
+    if field == "authors":
+        return dedupe_authors(
+            [str(item) for group in groups for item in _metadata_values(group)]
+        )
     for group in groups:
         for value in _metadata_values(group):
             candidate = normalize_text(value) if isinstance(value, str) else value
@@ -176,8 +170,6 @@ def _concat_unique_metadata_values(field: str, *groups: Any) -> list[Any]:
                 continue
             seen.add(key)
             result.append(candidate)
-    if field == "authors":
-        return dedupe_authors([str(item) for item in result])
     return result
 
 

@@ -18,7 +18,9 @@ provider 模块导出不可变的 `PROVIDER_BUNDLE`，直接传入 `definition.c
 
 HTML 容器按 provider 已确认的来源范围渲染，保留独立图注、列表和章节边界。只需 Markdown 时调用 `source_section_markdown`。已有正文 Section 列表时可直接传给 `source_section_diagnostics`，需要完整字典时用 `source_section_payload`。XML 结构组装直接传 `body_sections`，保留各节的语言和来源选择器。
 
-浏览器主文档由 `BrowserPagePolicy.document_hosts` 限定。共享跟踪器先核对最终 URL，`document_matches(final_url, html, doi)` 再验证站点身份。PNAS 先发请求，再尝试正文页和页面 fetch。Wiley 等默认依次尝试正文页、页面 fetch 和请求。
+站点专用行为在适配器模块的私有策略子类中覆写，实例仍由 `ProviderBundle` 注册。各执行阶段见[迁移表](migration-v9.md)。
+
+浏览器主文档由 `BrowserPagePolicy.document_hosts` 限定。共享跟踪器先核对最终 URL，`accepts_document(final_url, html, doi)` 再验证站点身份。PNAS 先发请求，再尝试正文页和页面 fetch。Wiley 等默认依次尝试正文页、页面 fetch 和请求。
 
 route/source trace 必须来自真实 acquisition；失败应使用现有 `ProviderFailure` 和 reason code。不要在 provider 内复制全局 retry、cache、browser、asset、acceptance 或 Markdown 渲染状态机。
 
@@ -44,8 +46,10 @@ route/source trace 必须来自真实 acquisition；失败应使用现有 `Provi
 在已有的 provider 声明中配置浏览器和 PDF 行为，保持按需加载。
 
 - `ProviderBrowserProfile` 中的 `blocked_resource_types` 和 `supplementary_index_wait_seconds` 分别指定资源阻断类型和附件索引等待时间。
-- `BrowserPagePolicy.body_selectors` 声明正文容器。可选的 `body_probe` 在同一轮 DOM 求值中运行。页面准备回调接收 `page`、`timeout_ms` 与可选的 `cancel_check`。HTTP 状态复核与正文验收后的处理分别使用 `review_http_status` 和 `finish_http_review`。
-- `BrowserAssetPolicy` 声明图片加载、预览标记和附件调度。附件回调按阶段匹配。IEEE 的 `control_matches` 只校验现有控件，AIP 的 `request_matches` 只校验点击后的请求。Science 和 PNAS 用 `download_filename` 同时验证 DOI 与文件名。浏览器操作留在页面所属线程。
+- 用 `provider_html_rules(name)` 的 `.formula`、`.assets`、`.front_matter` 读取站点规则。固定页脚前缀使用 `COMMON_FRONT_MATTER_FOOTER_PREFIXES`。
+- 浏览器工作流将 `extracted_authors` 列表视为已提取，空列表也生效。缺字段或值为 `None` 时才调用作者回退提取器。ACS 用 `reuse_asset_inventory` 复用资产清单，两者互相独立。Springer 独立流程仍允许从占位空列表回退。
+- `BrowserPagePolicy.body_selectors` 声明正文容器。可选的 `body_probe` 在同一轮 DOM 求值中运行。页面准备回调接收 `page`、`timeout_ms` 与可选的 `cancel_check`。HTTP 状态复核与正文验收后的处理分别使用 `review_status` 和 `finish_http_review`。
+- `BrowserAssetPolicy` 声明图片加载、预览标记和附件调度。附件回调按阶段匹配。IEEE 的 `accepts_control_alias` 只校验现有控件，AIP 的 `accepts_request_alias` 只校验点击后的请求。Science 和 PNAS 用 `download_filename` 同时验证 DOI 与文件名。浏览器操作留在页面所属线程。
 - 只需 HTML 和来源 URL 的附件提取器使用 `AssetExtractor` 签名，作为静态方法挂在 client 的 `supplementary_extractor` 上。需要额外页面、XML 身份或特定 DOM 输入的来源保留独立发现步骤。Elsevier 附件索引优先读取 `coredata`，也接受根直属 DOI。参考文献 DOI 不参与验证。缺少身份时沿用落地页回退，明确冲突时立即停止。
 - 需要整页提取资产时，客户端提供 `page_asset_extractor`。生成图片索引和下载资产都优先使用它，未配置时按区域提取。显式传入的下载清单优先，包括空清单。通用组装调用 `extraction.html.assets.extract_scoped_html_assets`，带 `source_order` 的图片和公式按来源顺序合并。附件选区传入空字符串表示无附件，省略时使用正文范围。文章组装的 `asset_rescan` 默认是 `never`。`sections` 仅在有来源章节结构时允许重扫，`html` 也覆盖缺少章节的 HTML。
 - 直接 HTTP 获取 PDF 时用 `PdfRequestContext.for_http` 传递身份和运行时预算。浏览器路线的 `browser_pdf_mode` 默认是 `auto`。`browser` 跳过预热和引导页，`seeded_browser` 在没有 Cookie 时保留引导页。两种模式均禁用 HTTP 回退。站点特有的候选解析、导航、下载和失败字段由客户端或 bundle 回调实现。

@@ -157,7 +157,6 @@ def resume_record(
     _write_cli_receipt(
         record,
         run_receipt_directory(context.output_dir, active_run_id) / str(item.index),
-        archive_index=context.archive_index,
         emit=context.emit_receipt,
     )
     return record

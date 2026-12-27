@@ -66,9 +66,7 @@ TARGET_ARTIFACTS = (
 )
 
 
-def release_matrix(
-    version: str | None = None, *, posix: bool = False
-) -> dict[str, list[dict[str, str]]]:
+def release_matrix(*, posix: bool = False) -> dict[str, list[dict[str, str]]]:
     runners = {
         "linux": "ubuntu-latest",
         "macos": "macos-15",
@@ -96,17 +94,7 @@ def installer_asset_names() -> frozenset[str]:
     return frozenset(installer for _target, _artifact, installer in TARGET_ARTIFACTS)
 
 
-def target_evidence_names() -> frozenset[str]:
-    return frozenset(
-        {
-            f"paper-fetch-evidence-{target}.{suffix}"
-            for target, _artifact, _installer in TARGET_ARTIFACTS
-            for suffix in ("dependency-manifest.json", "sbom.cdx.json")
-        }
-    )
-
-
-def stable_asset_names(version: str) -> frozenset[str]:
+def stable_input_paths(version: str) -> set[Path]:
     normalized_version = version.strip()
     if (
         not normalized_version
@@ -114,47 +102,17 @@ def stable_asset_names(version: str) -> frozenset[str]:
         or "\\" in normalized_version
     ):
         raise ValueError(f"Invalid project version: {version!r}")
-    return installer_asset_names()
-
-
-def stable_input_names(version: str) -> frozenset[str]:
-    normalized_version = version.strip()
-    python_assets = {
-        f"paper_fetch_skill-{normalized_version}-py3-none-any.whl",
-        f"paper_fetch_skill-{normalized_version}.tar.gz",
-    }
-    return frozenset(
-        {
-            "dependency-manifest.json",
-            *installer_asset_names(),
-            *target_evidence_names(),
-            *python_assets,
-        }
-    )
-
-
-def stable_input_mapping(version: str) -> dict[Path, str]:
-    normalized_version = version.strip()
-    mapping = {
-        Path("python", f"paper_fetch_skill-{normalized_version}-py3-none-any.whl"): (
-            f"paper_fetch_skill-{normalized_version}-py3-none-any.whl"
-        ),
-        Path("python", f"paper_fetch_skill-{normalized_version}.tar.gz"): (
-            f"paper_fetch_skill-{normalized_version}.tar.gz"
-        ),
-        Path("dependencies", "dependency-manifest.json"): ("dependency-manifest.json"),
+    paths = {
+        Path("python", f"paper_fetch_skill-{normalized_version}-py3-none-any.whl"),
+        Path("python", f"paper_fetch_skill-{normalized_version}.tar.gz"),
+        Path("dependencies", "dependency-manifest.json"),
     }
     for target, artifact, installer in TARGET_ARTIFACTS:
-        mapping[Path("offline", artifact, installer)] = installer
+        directory = Path("offline", artifact)
+        paths.add(directory / installer)
         for suffix in ("dependency-manifest.json", "sbom.cdx.json"):
-            evidence = f"paper-fetch-evidence-{target}.{suffix}"
-            mapping[Path("offline", artifact, evidence)] = evidence
-    expected = stable_input_names(version)
-    if set(mapping.values()) != set(expected):
-        raise AssertionError(
-            "Stable release source mapping drifted from asset inventory"
-        )
-    return mapping
+            paths.add(directory / f"paper-fetch-evidence-{target}.{suffix}")
+    return paths
 
 
 def _format_set_difference(
@@ -273,9 +231,8 @@ def prepare_stable_release(
 ) -> frozenset[str]:
     source_files = _regular_files(input_root)
     _assert_unique_basenames(source_files)
-    expected_mapping = stable_input_mapping(version)
     actual = {str(relative) for relative in source_files}
-    expected = {str(relative) for relative in expected_mapping}
+    expected = {str(relative) for relative in stable_input_paths(version)}
     if actual != expected:
         raise ValueError(
             "Stable release inputs are not the exact expected nested set: "
@@ -286,19 +243,16 @@ def prepare_stable_release(
 
     output_dir.mkdir(parents=True, mode=0o755)
     try:
-        public_names = stable_asset_names(version)
-        for relative, basename in sorted(
-            expected_mapping.items(), key=lambda item: item[1]
-        ):
-            if basename in public_names:
-                _copy_exclusive(source_files[relative], output_dir / basename)
-        expected_names = public_names
-        write_checksums(output_dir, expected_names)
+        public_names = installer_asset_names()
+        for relative, path in source_files.items():
+            if relative.name in public_names:
+                _copy_exclusive(path, output_dir / relative.name)
+        write_checksums(output_dir, public_names)
         _fsync_directory_best_effort(output_dir)
     except BaseException:
         shutil.rmtree(output_dir, ignore_errors=True)
         raise
-    return expected_names
+    return public_names
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -310,9 +264,6 @@ def _parser() -> argparse.ArgumentParser:
     )
     matrix.add_argument(
         "--posix", action="store_true", help="include only Linux and macOS targets"
-    )
-    matrix.add_argument(
-        "--version", help="accepted for compatibility with the release workflow"
     )
     stable = subparsers.add_parser(
         "prepare-stable",
@@ -328,7 +279,7 @@ def _parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = _parser().parse_args()
     if args.command == "matrix":
-        print(json.dumps(release_matrix(args.version, posix=args.posix)))
+        print(json.dumps(release_matrix(posix=args.posix)))
         return 0
     expected = prepare_stable_release(
         input_root=args.input_root,

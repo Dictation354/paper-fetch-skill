@@ -175,7 +175,24 @@ class BrowserWorkflowClient(ProviderClient):
         return provider_display_name(self.name)
 
     asset_rescan: Literal["never", "sections", "html"] = "never"
+
+    reuse_asset_inventory = False
     page_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
+
+    def inventory_for_profile(
+        self, extraction: Any, profile: AssetProfile
+    ) -> list[dict[str, Any]] | None:
+        from ...extraction.html.assets import filter_assets_for_profile
+
+        if (
+            self.reuse_asset_inventory
+            and isinstance(extraction, Mapping)
+            and "extracted_assets" in extraction
+        ):
+            return filter_assets_for_profile(
+                extraction["extracted_assets"], asset_profile=profile
+            )
+        return None
 
     def _direct_http_asset_mode(self, seed: Mapping[str, Any]) -> bool:
         return False
@@ -511,6 +528,10 @@ class BrowserWorkflowClient(ProviderClient):
         normalized_doi = normalize_doi(str(metadata.get("doi") or doi or ""))
         if not normalized_doi:
             return empty_asset_results()
+        if assets is None:
+            assets = self.inventory_for_profile(
+                content.diagnostics.get("extraction"), asset_profile
+            )
         html_text = (
             decode_html(content.body, content_type=content.content_type)
             if assets is None
@@ -594,17 +615,11 @@ class BrowserWorkflowClient(ProviderClient):
         context: RuntimeContext | None = None,
     ):
         context = self._runtime_context(context)
-        profile = self.require_profile()
-        provider_metadata = cast(ProviderMetadata, metadata)
         return browser_workflow_article_from_payload(
             self,
             cast(
                 ProviderMetadata,
-                merge_provider_owned_authors(
-                    provider_metadata,
-                    raw_payload,
-                    fallback_extractor=profile.fallback_author_extractor,
-                ),
+                merge_provider_owned_authors(metadata, raw_payload, self),
             ),
             raw_payload,
             downloaded_assets=downloaded_assets,

@@ -803,7 +803,3 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
             "This is a preview of subscription content",
             article.to_ai_markdown(max_tokens="full_text"),
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

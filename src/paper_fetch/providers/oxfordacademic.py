@@ -596,7 +596,6 @@ class OxfordAcademicClient(ProviderClient):
                     },
                 },
                 reason="Downloaded full text from the Oxford Academic public PDF fallback route.",
-                suggested_filename=pdf_result.suggested_filename,
                 extracted_assets=pdf_fetch_result_assets(pdf_result),
                 needs_local_copy=True,
                 warnings=[

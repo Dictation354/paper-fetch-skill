@@ -371,7 +371,7 @@ def test_lookup_verifies_historical_files_and_fetch_ignores_legacy_envelope(tmp_
     )
     sidecar = papers / fixture.name
     shutil.copyfile(fixture, sidecar)
-    with _batch_process(tmp_path, "--preset", "cacheable_read") as (_, _, _, completed):
+    with _batch_process(tmp_path, "--preset", "archive") as (_, _, _, completed):
         _, receipts = completed(0)
     assert (tmp_path / "fetches").read_text().splitlines() == [historical, damaged]
     assert list(papers.rglob("*.fetch-envelope.json")) == [sidecar]
@@ -379,6 +379,9 @@ def test_lookup_verifies_historical_files_and_fetch_ignores_legacy_envelope(tmp_
     assert all("reused_from_manifest" not in receipt for receipt in receipts.values())
     assert "Legacy-only cached text." not in Path(receipts[1]["body_path"]).read_text()
 
+    history = Path(receipts[1]["manifest_path"])
+    legacy = dict(json.loads(history.read_bytes()), schema_version=3)
+    history.write_text(json.dumps(legacy))
     sections = Path(receipts[2]["section_index_path"])
     sections.write_bytes(b"!" + sections.read_bytes()[1:])
     lookup = subprocess.run(
@@ -400,6 +403,7 @@ def test_lookup_verifies_historical_files_and_fetch_ignores_legacy_envelope(tmp_
         timeout=15,
     )
     assert lookup.returncode == 1, lookup.stderr
+    assert json.loads(history.read_bytes()) == legacy
     hit, miss = map(json.loads, lookup.stdout.splitlines())
     for key in ("body_path", "section_index_path", "manifest_path", "image_index_path"):
         assert hit[key] == receipts[1][key]
@@ -775,6 +779,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
     assert asset["size"] == len(asset_bytes)
     assert asset["sha256"] == hashlib.sha256(asset_bytes).hexdigest()
     legacy = old[2]
+    legacy["schema_version"] = 3
     legacy["output_artifacts"] = [
         item for item in legacy["output_artifacts"] if item["kind"] != "local_asset"
     ]
@@ -798,6 +803,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         completed,
     ):
         no_overwrite, conflict_receipts = completed(1)
+    assert all(record["schema_version"] == 4 for record in no_overwrite)
     assert no_overwrite[5]["record_status"] == "failed"
     conflict = conflict_receipts[6]
     assert conflict["error"]["status"] == "output_conflict"

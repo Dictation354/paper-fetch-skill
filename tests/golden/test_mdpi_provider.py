@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import unittest
 from urllib.parse import urljoin
 
 import pytest
@@ -516,10 +515,6 @@ class MdpiProviderTests(AtyponBrowserWorkflowProviderTestCase):
 
         self.assertTrue(pdf_path.is_file())
         self.assertGreater(pdf_path.stat().st_size, 100_000)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 @pytest.mark.parametrize("historical", [False, True])

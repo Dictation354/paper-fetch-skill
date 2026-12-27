@@ -50,7 +50,3 @@ class ImagePayloadDetectionTests(unittest.TestCase):
         body = b"<html><body><svg></svg><p>Just a moment...</p></body></html>"
 
         self.assertEqual(image_mime_type_from_bytes(body), "")
-
-
-if __name__ == "__main__":
-    unittest.main()

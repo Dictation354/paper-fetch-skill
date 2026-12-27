@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Mapping
-from dataclasses import replace
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, cast
 
 from ...extraction.html.assets import (
@@ -18,7 +17,6 @@ from ...models.builders import article_from_markdown, metadata_only_article
 from ...models.quality import coerce_asset_failure_diagnostics
 from ...models.schema import AssetProfile, Section, SourceKind
 from ...publisher_identity import normalize_doi
-from ...quality.access_boundary import propagate_paywall
 from ...reason_codes import ABSTRACT_ONLY, PDF_FALLBACK
 from ...runtime import RuntimeContext
 from ...tracing import (
@@ -29,7 +27,6 @@ from ...utils import dedupe_authors, extend_unique, normalize_text
 from ..base import RawFulltextPayload
 from .assets import _cached_browser_workflow_assets
 from .html_extraction import (
-    _cached_browser_workflow_markdown,
     rewrite_inline_figure_links,
 )
 
@@ -74,11 +71,7 @@ def _prepend_leading_body_markdown(markdown_text: str, lead_body: str | None) ->
 
 
 def _normalized_authors(values: Any) -> list[str]:
-    return [
-        normalize_text(str(item))
-        for item in (values or [])
-        if normalize_text(str(item))
-    ]
+    return [name for item in values or [] if (name := normalize_text(str(item)))]
 
 
 def _title_is_doi(title: str | None, doi: str | None) -> bool:
@@ -123,17 +116,18 @@ def _merge_extracted_title(
 def merge_provider_owned_authors(
     metadata: Mapping[str, Any],
     raw_payload: RawFulltextPayload,
-    *,
-    fallback_extractor: Callable[[str], list[str]] | None = None,
+    client: BrowserWorkflowClient,
 ) -> dict[str, Any]:
     article_metadata = dict(metadata)
     content = raw_payload.content
     extraction = content.diagnostics.get("extraction")
-    extracted_authors = _normalized_authors(
-        extraction.get("extracted_authors") if isinstance(extraction, Mapping) else []
+    fallback_extractor = client.require_profile().fallback_author_extractor
+    authors = (
+        extraction.get("extracted_authors") if isinstance(extraction, Mapping) else None
     )
+    extracted_authors = _normalized_authors(authors)
     if (
-        not extracted_authors
+        authors is None
         and fallback_extractor is not None
         and "html" in normalize_text(content.content_type).lower()
     ):
@@ -159,7 +153,9 @@ def browser_workflow_article_from_payload(
     context: RuntimeContext | None = None,
 ):
     context = client._runtime_context(context)
-    content = raw_payload.content
+    content = client.ensure_html_markdown(
+        raw_payload, metadata, context=context
+    ).content
     warnings = list(raw_payload.warnings)
     trace = list(raw_payload.trace)
     doi = normalize_doi(metadata.get("doi"))
@@ -172,35 +168,6 @@ def browser_workflow_article_from_payload(
         else list(downloaded_assets or [])
     )
     content_type = content.content_type.lower()
-
-    if not content.markdown_text and "html" in content_type:
-        html_text = content.body.decode("utf-8", errors="replace").strip()
-        if html_text:
-            try:
-                markdown_text, extraction = _cached_browser_workflow_markdown(
-                    client,
-                    html_text,
-                    content.source_url or str(metadata.get("landing_page_url") or ""),
-                    metadata=metadata,
-                    context=context,
-                )
-            except HtmlExtractionFailure as exc:
-                propagate_paywall(exc)
-                warnings.append(
-                    f"{client.name} HTML content was not usable ({exc.message})."
-                )
-            else:
-                diagnostics_payload = dict(content.diagnostics)
-                diagnostics_payload["extraction"] = extraction
-                diagnostics = extraction.get("availability_diagnostics")
-                if diagnostics is not None:
-                    diagnostics_payload["availability_diagnostics"] = diagnostics
-                raw_payload.content = replace(
-                    content,
-                    markdown_text=markdown_text,
-                    diagnostics=diagnostics_payload,
-                )
-                content = raw_payload.content
 
     markdown_text = client.article_markdown(content)
     structured = content.diagnostics.get("extraction")

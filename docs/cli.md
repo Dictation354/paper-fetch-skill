@@ -34,7 +34,7 @@ paper-fetch check --query-file queries.txt --batch-concurrency 4
 
 ## 主输出
 
-fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v3 manifest、回执、章节和图片索引及必要诊断保存至独立系统临时目录。使用 `lookup` 查看已交付全文。目录在命令退出后保留，由用户或系统清理。显式 --output-dir、资产范围和格式优先。
+fetch 默认为 temporary_read。完整 Markdown、逐篇 schema-v4 manifest、回执、章节和图片索引及必要诊断保存至独立系统临时目录。使用 `lookup` 查看已交付全文。目录在命令退出后保留，由用户或系统清理。显式 --output-dir、资产范围和格式优先。
 
 单篇 `--output -` 按 --format 输出正文；显式文件 --output 则保存正文并返回 JSON 回执。--format 为 markdown、json 或 both；文件输出同时保存可供阅读的 Markdown。--include-refs 默认为 all；--max-tokens 默认为 full_text，可显式指定数值。未显式 --output 时，在输出目录生成安全命名的主文件。
 
@@ -47,13 +47,13 @@ paper-fetch fetch --query "$doi" --format json --output article.json > receipt.j
 
 ### 持久目录归档
 
-指定 `--output-dir` 或使用 `cacheable_read`、`archive` 预设时，单篇和批量正文默认先抓取。新结果为完整全文时直接交付。新结果降级、仅有摘要或元数据，或抓取失败时，同一目录中更高等级的历史全文可回退交付。同级采用本次结果，同级历史候选按原始获取时间排序。
+指定 `--output-dir` 或使用 `archive` 预设时，单篇和批量正文默认先抓取。新结果为完整全文时直接交付。新结果降级、仅有摘要或元数据，或抓取失败时，同一目录中更高等级的历史全文可回退交付。同级采用本次结果，同级历史候选按原始获取时间排序。
 
 历史候选需匹配已确认的 DOI、格式、渲染和资产范围，并通过正文、索引、主文件和本地资产的大小与 SHA-256 校验。要求另存 Markdown 或启用正文资产验收时，候选也需满足相应条件。旧 v3 manifest 沿用已有文件和审计哈希。缺失、损坏或主文件已被新版替换的候选会被跳过。
 
 同名主文件可在文件锁内自动原子更新，条件是同 DOI 的历史 manifest 证明文件归属且当前字节与记录一致。手工改动、身份不明或校验失败的文件沿用冲突处理，显式 `--overwrite` 可授权覆盖。摘要或元数据遇到已有主文件时单独落盘。新抓的随文资产保存在本次逐篇结果目录，历史正文继续引用其原有资产。单篇显式 `--output` 导出本次抓取结果。
 
-历史回退视为交付成功，退出 0。回执的正文、索引、验收与产物路径对应历史全文。v2 回执和 v3 manifest 的可选 `archive_fallback` 保存来源 manifest、run/record ID、原始获取时间、本次 `attempt.json` 的路径、本次内容状态和验收等级，以及结构化错误。通过 `attempt.json` 可定位本次抓取结果及诊断。
+历史回退视为交付成功，退出 0。回执的正文、索引、验收与产物路径对应历史全文。v2 回执和 v4 manifest 的可选 `archive_fallback` 保存来源 manifest、run/record ID、原始获取时间、本次 `attempt.json` 的路径、本次内容状态和验收等级，以及结构化错误。通过 `attempt.json` 可定位本次抓取结果及诊断。
 
 ### 回执
 
@@ -81,7 +81,7 @@ Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保�
 
 建库以逐篇回执或最终批次 JSONL 为入口，依次按 DOI、已验证且唯一的规范 URL、manifest 路径识别记录，并保留实际获取状态。普通目录扫描排除 `.paper-fetch-results`，避免重复计入正文快照。
 
-无需整批完成即可恢复身份、正文、章节与图片索引及诊断路径。manifest schema v3 由 `paper_fetch.manifest` 统一生成（打包 JSON Schema 为 `manifest-record-v3.schema.json`），顶层包含 run_id、record_id、index、attempt、request、request_fingerprint、record_status、acceptance（schema v3）、trace、warnings、error 和 output_artifacts；原始 query 与请求参数从 `record.request` 读取，身份、DOI、来源、acquisition、语义损失、资产摘要和原因码统一从 `record.acceptance` 读取，不在顶层重复镜像。
+无需整批完成即可恢复身份、正文、章节与图片索引及诊断路径。manifest schema v4 由 `paper_fetch.manifest` 统一生成（打包 JSON Schema 为 `manifest-record-v4.schema.json`），顶层包含 run_id、record_id、index、attempt、request、request_fingerprint、record_status、acceptance（schema v3）、trace、warnings、error 和 output_artifacts；原始 query 与请求参数从 `record.request` 读取，身份、DOI、来源、acquisition、语义损失、资产摘要和原因码统一从 `record.acceptance` 读取，不在顶层重复镜像。
 
 ## 按 DOI 复用项目正文
 
@@ -90,7 +90,7 @@ paper-fetch lookup --doi DOI --output-dir ./papers --output-dir ./archive
 paper-fetch lookup --query-file dois.txt --output-dir ./papers
 ```
 
-`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 schema-v3 manifest。按原始获取时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。历史回退和续跑复用不改变正文的获取时间。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
+`lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 v3 或 v4 manifest。按原始获取时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。历史回退和续跑复用不改变正文的获取时间。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
 
 `lookup` 命中表示正文已核验，`target_satisfied` 仍按原请求的严格目标判断。仅在命中且该值为 `false` 时，回执增加 `lookup.fulltext_verified=true`。来源支持随文附件、资产范围为 `all` 且缺少附件验收记录时，另有 `lookup.target_reason=supplementary_evidence_missing`。已有附件失败记录时查看 `acceptance.asset_summary.supplementary`。查询不改写归档，也不放宽 `--reuse-existing` 或 `--resume-run` 的校验。
 
@@ -128,7 +128,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurr
 
 多篇用 `--query-file`，UTF-8 文本每行一个查询。`fetch --batch-concurrency` 可设为 1–16，默认 1。同一 provider 的并发篇数取批次设置与 provider 限额的较小值。该限额通常为 8 篇，含必需浏览器路线的 provider 和 Wiley 各限 1 篇。
 
-按规范 DOI 去重抓取，每个输入有独立的 index、query 和 manifest。逐篇回执按完成顺序输出，最终汇总按输入顺序原子保存 schema-v3 记录。默认路径是 `<output-dir>/batch-results.<run_id>.jsonl`。可用 `--batch-results` 指定路径，已存在时需传入新路径或显式使用 `--overwrite`。有未满足目标的项时退出 1。批量入口使用输出目录和汇总路径，单篇的 `--output` 与 `--manifest` 仅适用于单篇。
+按规范 DOI 去重抓取，每个输入有独立的 index、query 和 manifest。逐篇回执按完成顺序输出，最终汇总按输入顺序原子保存 schema-v4 记录。默认路径是 `<output-dir>/batch-results.<run_id>.jsonl`。可用 `--batch-results` 指定路径，已存在时需传入新路径或显式使用 `--overwrite`。有未满足目标的项时退出 1。批量入口使用输出目录和汇总路径，单篇的 `--output` 与 `--manifest` 仅适用于单篇。
 
 每篇论文在所属线程关闭浏览器并释放 profile 锁。正文、辅助导航和随文资产共用本篇的会话及预算。下一篇启动自己的 context，并读取其出版社 profile 中保存的登录态。
 
@@ -143,7 +143,7 @@ paper-fetch fetch --query-file queries.txt --output-dir ./papers --resume-run "$
 
 跨多个输出目录查找历史正文可在 `lookup --query-file` 中重复指定 `--output-dir`。
 
-单篇、批量 stdout 和 `lookup` 的 v2 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。旧 v3 manifest 中缺省的计数按零读回。可选的 `acceptance.formula_summary` 按文章内实际使用的公式对象统计。`native_image` 是已确认的原生图片数，`native_image_local` 是其中通过本地验收的数量，`conversion_fallback` 是结构化表达转换回退数，`unknown_image` 是来源无法确认的图片数。v3 manifest 的对应字段为 `acceptance.content.formula_summary`。旧记录缺少来源证据时保持原等级。查看公式图时，在 `image_index_path` 中按正文的 `body_positions` 选择已有 `asset_id`。
+单篇、批量 stdout 和 `lookup` 的 v2 紧凑回执均从最终 manifest 的 `acceptance.content.semantic_losses` 投影两个计数。`acceptance.formula_fallback_count` 表示使用替代表达的公式数，`acceptance.formula_missing_count` 表示缺失公式数。旧 v3 manifest 中缺省的计数按零读回。可选的 `acceptance.formula_summary` 按文章内实际使用的公式对象统计。`native_image` 是已确认的原生图片数，`native_image_local` 是其中通过本地验收的数量，`conversion_fallback` 是结构化表达转换回退数，`unknown_image` 是来源无法确认的图片数。v4 manifest 的对应字段为 `acceptance.content.formula_summary`。旧记录缺少来源证据时保持原等级。查看公式图时，在 `image_index_path` 中按正文的 `body_positions` 选择已有 `asset_id`。
 
 紧凑回执分别按 `target_satisfied` 和 `acceptance.has_fulltext` 统计目标满足数与全文数。最终 manifest 的全文字段是 `acceptance.content.has_fulltext`。
 
@@ -163,11 +163,12 @@ print("manifest fulltext", sum(r["acceptance"]["content"]["has_fulltext"] is Tru
 PY
 ```
 
-## 任务预设
+## 两个抓取预设与五种任务用法
+
+五种任务用法和旧参数对照见[迁移说明](migration-v9.md)。
 
 - `temporary_read` 默认写入独立临时目录，正文图片按需下载。
 - `archive` 将新结果写入持久目录，可显式选择 `body` 或 `all` 归档图片或材料。
-- `cacheable_read` 是兼容预设，使用与 `archive` 相同的默认输出目录。
 
 独立 check 对应可读性分诊；query-file 与 archive 组合对应批量归档。预设只填未指定选项。
 
@@ -182,7 +183,7 @@ paper-fetch fetch-assets --query DOI --asset-url https://example.org/figure.png
 
 AMS 用 `fetch-assets --query` 时通过元数据定位官方 HTTPS 页面，在已授权浏览器中验证论文身份后发现图片。已有本地索引可直接用 `--manifest`。该模式只按索引选择图片，即使索引不完整或选择器未命中也不会重读正文。详细结果中的 `discovery_complete` 沿用索引记录，缺少该字段时为 `false`。
 
-`--manifest` 与 `--query` 互斥。`--asset-id`、`--asset-url` 可重复，或使用 `--kind {formula,figure,table}`，三种选择器互斥。每个独立来源对象都有自己的稳定 ID，按论文身份、资产类型和来源键生成。同一 URL 可以对应多幅图。`--asset-id` 单选该对象，`--asset-url` 按来源顺序返回全部匹配对象，各项保留自己的图注、正文位置和下载结果。旧 manifest 中已有的 ID 仍可使用。`fetch-assets` 从 v3 manifest 恢复论文身份和已有图片索引。一次选择多图时，先复用本地文件，再将同篇缺图交给出版社下载器批量处理。默认文件保存在本次调用的系统临时目录，进程退出后仍可访问。用 `--output-dir` 指定存放位置。
+`--manifest` 与 `--query` 互斥。`--asset-id`、`--asset-url` 可重复，或使用 `--kind {formula,figure,table}`，三种选择器互斥。每个独立来源对象都有自己的稳定 ID，按论文身份、资产类型和来源键生成。同一 URL 可以对应多幅图。`--asset-id` 单选该对象，`--asset-url` 按来源顺序返回全部匹配对象，各项保留自己的图注、正文位置和下载结果。旧 manifest 中已有的 ID 仍可使用。`fetch-assets` 从 v3 或 v4 manifest 恢复论文身份和已有图片索引。一次选择多图时，先复用本地文件，再将同篇缺图交给出版社下载器批量处理。默认文件保存在本次调用的系统临时目录，进程退出后仍可访问。用 `--output-dir` 指定存放位置。
 
 公式图、插图和表格图匹配到 `images.json` 中的资产后，该项带有 `body_positions`。每个 `{line, column}` 从 1 开始，指向落盘 Markdown 图片标记的起点。远程 URL 和改写后的本地链接均可匹配，重复出现时记录全部位置。按正文行范围选取已有 `asset_id`，再用原 manifest 补取。
 
@@ -201,7 +202,7 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 
 续传时，`--reuse-manifest` 接受同 DOI 的单篇附件 manifest，或已审计全部资产的正文 manifest。工具重新发现当前附件清单，按文件核对 SHA-256，只下载缺失、损坏或无校验记录的项。跨目录时将核验通过的文件复制到新输出目录。若在原目录更新已有 Markdown，按现有覆盖规则显式传入 `--overwrite`。
 
-独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，三个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
+独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，两个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
 
 支持独立附件的 [21 个来源](attached-supplementary.md) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
 
@@ -211,7 +212,7 @@ Springer 回退到正文 PDF 时复用已取得的同篇 HTML 发现材料。PDF
 
 独立附件的文本进度显示 `scope=supplementary`。仅索引时显示发现数，下载时显示落盘数与发现数，有失败时另列失败数。
 
-独立附件任务在 v3 manifest 的 `acceptance.asset` 和 v2 回执的 `acceptance.asset_summary` 中可提供 `discovery_status`。`complete` 表示完成发现且有合格材料，`empty` 表示确认无附件，`peer_review_only` 表示官方附件区只有规则排除的同行评审文件，`incomplete` 表示发现未能完成。旧 manifest 和旧缓存缺字段时按未知处理。`empty` 和 `peer_review_only` 的获取结果为 `no_result`。
+独立附件任务在 v4 manifest 的 `acceptance.asset` 和 v2 回执的 `acceptance.asset_summary` 中可提供 `discovery_status`。`complete` 表示完成发现且有合格材料，`empty` 表示确认无附件，`peer_review_only` 表示官方附件区只有规则排除的同行评审文件，`incomplete` 表示发现未能完成。旧 manifest 和旧缓存缺字段时按未知处理。`empty` 和 `peer_review_only` 的获取结果为 `no_result`。
 
 ## 主输出与 Artifact
 
@@ -349,4 +350,4 @@ paper-fetch auth wiley
 
 ## 默认目录
 
-临时阅读使用独立系统临时目录。`archive` 和 `cacheable_read` 使用 `PAPER_FETCH_DOWNLOAD_DIR` 或用户数据目录。`--output-dir` 优先。新版 `fetch` 获取正文并交付逐篇产物。历史正文通过 `lookup` 从 v3 manifest 验证读取。
+临时阅读使用独立系统临时目录。`archive` 使用 `PAPER_FETCH_DOWNLOAD_DIR` 或用户数据目录。`--output-dir` 优先。新版 `fetch` 获取正文并交付逐篇产物。历史正文通过 `lookup` 从 v3 或 v4 manifest 验证读取。

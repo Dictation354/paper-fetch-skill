@@ -90,7 +90,6 @@ class ProviderContent:
     diagnostics: dict[str, Any] = field(default_factory=dict)
     reason: str | None = None
     browser_context_seed: dict[str, Any] = field(default_factory=dict)
-    suggested_filename: str | None = None
     extracted_assets: list[dict[str, Any]] = field(default_factory=list)
     needs_local_copy: bool = False
     route_name: str | None = None
@@ -126,6 +125,8 @@ class RawFulltextPayload:
     trace: list[TraceEvent] = field(default_factory=list)
 
     def __post_init__(self) -> None:
+        # Per-payload state stays outside the serialized dataclass fields.
+        self._markdown_attempted: ProviderContent | None = None
         if not isinstance(self.content, ProviderContent):
             raise TypeError("content must be ProviderContent")
 

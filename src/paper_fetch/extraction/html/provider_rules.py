@@ -252,26 +252,6 @@ def availability_rules_for_provider(provider: str | None) -> AvailabilityPolicy:
     return provider_html_rules(provider).availability
 
 
-def formula_rules_for_provider(provider: str | None) -> ProviderFormulaRules:
-    return provider_html_rules(provider).formula
-
-
-def asset_rules_for_provider(provider: str | None) -> ProviderAssetRules:
-    return provider_html_rules(provider).assets
-
-
-def provider_formula_container_tokens(noise_profile: str | None) -> tuple[str, ...]:
-    return formula_rules_for_provider(noise_profile).container_tokens
-
-
-def provider_display_formula_selectors(noise_profile: str | None) -> tuple[str, ...]:
-    return formula_rules_for_provider(noise_profile).display_selectors
-
-
-def provider_supplementary_text_tokens(noise_profile: str | None) -> tuple[str, ...]:
-    return asset_rules_for_provider(noise_profile).supplementary_text_tokens
-
-
 @functools.lru_cache(maxsize=32)
 def cleanup_policy_for_profile(noise_profile: str | None = None) -> CleanupPolicy:
     rules = provider_html_rules(noise_profile)
@@ -287,28 +267,8 @@ def cleanup_policy_for_profile(noise_profile: str | None = None) -> CleanupPolic
     )
 
 
-def front_matter_rules_for_profile(
-    noise_profile: str | None,
-) -> ProviderFrontMatterRules:
-    return provider_html_rules(noise_profile).front_matter
-
-
 def normalize_noise_profile(noise_profile: str | None) -> str:
     return provider_html_rules(noise_profile).noise_profile
-
-
-def front_matter_footer_prefixes() -> tuple[str, ...]:
-    return COMMON_FRONT_MATTER_FOOTER_PREFIXES
-
-
-def front_matter_exact_texts_for_profile(noise_profile: str | None) -> tuple[str, ...]:
-    return front_matter_rules_for_profile(noise_profile).exact_texts
-
-
-def front_matter_publication_keywords_for_profile(
-    noise_profile: str | None,
-) -> tuple[str, ...]:
-    return front_matter_rules_for_profile(noise_profile).publication_keywords
 
 
 __all__ = [
@@ -337,19 +297,10 @@ __all__ = [
     "ProviderFormulaRules",
     "ProviderFrontMatterRules",
     "ProviderHtmlRules",
-    "asset_rules_for_provider",
     "availability_rules_for_provider",
     "cleanup_policy_for_profile",
-    "formula_rules_for_provider",
-    "front_matter_exact_texts_for_profile",
-    "front_matter_footer_prefixes",
-    "front_matter_publication_keywords_for_profile",
-    "front_matter_rules_for_profile",
     "normalize_noise_profile",
-    "provider_display_formula_selectors",
-    "provider_formula_container_tokens",
     "provider_html_rules",
-    "provider_supplementary_text_tokens",
 ]
 
 

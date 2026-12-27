@@ -11,8 +11,8 @@ from bs4 import BeautifulSoup, Tag
 
 from ..extraction.html.front_matter import ARTICLE_TYPE_FRONT_MATTER_PREFIXES
 from ..extraction.html.provider_rules import (
+    COMMON_FRONT_MATTER_FOOTER_PREFIXES,
     availability_rules_for_provider,
-    front_matter_footer_prefixes,
 )
 from ..extraction.html.section_scan import SectionScanState, SectionStateName
 from ..extraction.html.semantics import (
@@ -194,7 +194,9 @@ def _looks_like_front_matter_paragraph(text: str, *, title: str | None = None) -
             for prefix in ARTICLE_TYPE_FRONT_MATTER_PREFIXES:
                 if compact_text.startswith(re.sub(r"\s+", "", prefix)):
                     return True
-    if any(lowered.startswith(prefix) for prefix in front_matter_footer_prefixes()):
+    if any(
+        lowered.startswith(prefix) for prefix in COMMON_FRONT_MATTER_FOOTER_PREFIXES
+    ):
         return True
     return any(token in lowered for token in _FRONT_MATTER_PARAGRAPH_TOKENS)
 

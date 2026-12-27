@@ -584,8 +584,9 @@ def test_asset_summary_round_trips_through_current_model() -> None:
     assert restored.asset_summary == summary
 
 
-def test_provider_preview_failure_policy_does_not_change_other_assets():
+def test_provider_preview_failure_policy_does_not_change_other_assets(tmp_path):
     from paper_fetch.models.builders import _asset_from_entry
+    from paper_fetch.providers._errors import ProviderArtifacts
     from paper_fetch.quality.assets import preview_asset_is_accepted
 
     for provider in ("wiley", "oxfordacademic", "science", None):
@@ -607,3 +608,54 @@ def test_provider_preview_failure_policy_does_not_change_other_assets():
             asset = _asset_from_entry(entry, kind=kind, heading_fallback="Asset")
             assert asset.preview_accepted is expected
             assert preview_asset_is_accepted(asset) is expected
+            if not expected:
+                entry["preview_accepted"] = True
+                assert not _asset_from_entry(
+                    entry, kind=kind, heading_fallback="Asset"
+                ).preview_accepted
+            if kind == "figure" and provider:
+                warnings, events = [], []
+                ArtifactStore.from_download_dir(
+                    tmp_path, artifact_mode="all"
+                ).apply_provider_artifacts(
+                    provider_name=provider,
+                    artifacts=ProviderArtifacts(assets=[entry]),
+                    asset_profile="body",
+                    warnings=warnings,
+                    events=events,
+                )
+                assert bool(warnings) is not expected
+                suffix = "preview" if expected else "preview_fallback"
+                assert events[-1].component == f"{provider}_assets_{suffix}"
+                summary = build_asset_quality_summary(
+                    [asset], asset_profile="body", archive_enabled=False
+                )
+                assert summary.diagnostics[0].preview_accepted is expected
+
+
+def test_asset_integer_roundtrip():
+    from paper_fetch.models.builders import _asset_from_entry
+    from paper_fetch.models.codec import article_from_payload
+
+    for value, expected in [
+        (0, 0),
+        ("0", 0),
+        ("42", 42),
+        (None, None),
+        ("", None),
+        (-1, None),
+        ("bad", None),
+    ]:
+        fields = dict.fromkeys(("width", "height", "downloaded_bytes"), value)
+        asset = _asset_from_entry(fields, kind="figure", heading_fallback="Asset")
+        model = ArticleModel(
+            doi=None, source="wiley_browser", metadata=Metadata(), assets=[asset]
+        )
+        payload = model.to_dict()
+        payload["assets"][0].update(fields)
+        for item in (
+            asset,
+            article_from_payload(model.to_dict()).assets[0],
+            article_from_payload(payload).assets[0],
+        ):
+            assert (item.width, item.height, item.downloaded_bytes) == (expected,) * 3

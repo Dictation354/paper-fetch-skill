@@ -102,8 +102,7 @@ def _record_candidate_failure(
     if isinstance(exc, BrowserRuntimeFailure):
         candidate_failure = exc
         candidate_failure.details.setdefault("browser_runtime_trace", trace)
-        if page_policy.review_http_status is not None:
-            candidate_failure.details.setdefault("trace", trace)
+        page_policy.record_failure(candidate_failure.details, trace)
         candidate_failure.details.setdefault(
             "stage",
             "navigation",
@@ -300,7 +299,7 @@ def fetch_browser_html(
         route_handler = _install_page_route_filter(
             page,
             active_blocked_resource_types=active_blocked_resource_types,
-            empty_request=page_policy.empty_request,
+            block_url=page_policy.route_blocker(trace),
             trace=trace,
         )
         return owned_tracker

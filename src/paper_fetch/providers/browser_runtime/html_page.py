@@ -504,10 +504,10 @@ def _install_page_route_filter(
     page: Any,
     *,
     active_blocked_resource_types: set[str],
-    empty_request: Callable[[str], bool] | None,
+    block_url: Callable[[str], bool] | None,
     trace: dict[str, Any],
 ) -> Callable[[Any], None] | None:
-    if not (active_blocked_resource_types or empty_request):
+    if not (active_blocked_resource_types or block_url):
         return None
     observed_blocked_resource_types: set[str] = set()
 
@@ -516,19 +516,13 @@ def _install_page_route_filter(
             resource_type = normalize_text(
                 str(route.request.resource_type or "")
             ).lower()
-            sidebar_metrics = bool(
-                empty_request and empty_request(str(route.request.url or ""))
-            )
-            if resource_type in active_blocked_resource_types or sidebar_metrics:
+            blocked_url = bool(block_url and block_url(str(route.request.url or "")))
+            if resource_type in active_blocked_resource_types or blocked_url:
                 trace["blocked_request_count"] = (
                     int(trace.get("blocked_request_count") or 0) + 1
                 )
                 observed_blocked_resource_types.add(resource_type)
                 trace["blocked_request_types"] = sorted(observed_blocked_resource_types)
-                if sidebar_metrics:
-                    trace["blocked_sidebar_metrics_count"] = (
-                        int(trace.get("blocked_sidebar_metrics_count") or 0) + 1
-                    )
                 route.abort()
                 return
             route.continue_()

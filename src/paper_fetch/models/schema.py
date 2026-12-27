@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from copy import copy
 from dataclasses import InitVar, dataclass, field
 from typing import Any, Literal
 
@@ -103,7 +104,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 45
+EXTRACTION_REVISION = 46
 
 
 @dataclass
@@ -474,6 +475,7 @@ class FetchEnvelope:
     def __post_init__(self) -> None:
         self.acquisition = coerce_acquisition_provenance(self.acquisition)
         if self.article is not None:
+            self.article = copy(self.article)
             self.quality = self.article.quality
             if self.acquisition is None:
                 self.acquisition = self.article.acquisition
@@ -484,8 +486,16 @@ class FetchEnvelope:
                     "FetchEnvelope and ArticleModel acquisition provenance must match."
                 )
             self.article.trace = self.trace
-            if not self.diagnostics:
-                self.diagnostics = dict(self.article.diagnostics)
+        self.diagnostics = dict(
+            self.diagnostics or (self.article.diagnostics if self.article else {})
+        )
+        inventory = self.diagnostics.pop("attached_supplementary", None)
+        springer = self.diagnostics.pop("springer_supplementary", None)
+        if inventory is None:
+            inventory = springer
+        if self.supplementary is None and inventory is not None:
+            self.supplementary = SupplementaryResult(**inventory)
+        if self.article is not None:
             self.article.diagnostics = self.diagnostics
 
 

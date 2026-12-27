@@ -44,6 +44,10 @@ PNAS、Annual Reviews、Science、AIP、AMS 和 ACS 可在附件串行点击期�
 
 `BrowserSessions` 管理每个请求的 manager、profile 冲突、出版社切换、诊断与关闭。正文、辅助导航和随文资产共用本篇的原生 context，请求完成后由所属线程关闭页面和 context，再释放 profile 锁。下一篇重新打开对应的持久 profile。暂停阻止继续派发，取消封锁提交。`RuntimeContext` 管理 transport 和请求内缓存。
 
+浏览器工作流和 Oxford Academic 直接组装文章时都使用 `ensure_html_markdown()`。同一载荷的同一个 `ProviderContent` 转换失败或返回空文本时只尝试一次。替换内容后重新判断。尝试状态只在当前载荷内生效，不写入归档。确认付费墙后立即传播访问失败。
+
+`readiness_probe()` 接收请求 DOI 和成功响应的 URL。附件索引不传正文身份。Wiley 仍须连续两次得到相同的摘要指纹。首轮下载的预览和回退预览共用 `annotate_preview`，IEEE 只在存在原图失败记录时追加恢复证据。Wiley 和 Oxford Academic 明确记录的图片回退即使达到尺寸阈值也会保留降级警告。
+
 bundle 的 `BrowserAssetPolicy` 显式声明附件点击和 figure page 能力、调度与 preview hooks；`BrowserPagePolicy` 承担页面复核。共享执行代码按能力调用 provider adapter，保持既有候选顺序、并发和重试。单个 HTML 候选执行与文档诊断收集分别封装，页面准备回调统一接收取消入口。
 
 所有 provider 由原生 profile owner 管理持久上下文、出版社归属与目录锁；认证、预检、正文及资产共享相同目录。

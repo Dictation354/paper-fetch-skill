@@ -26,6 +26,7 @@ from .markdown import (
 )
 from .quality import (
     apply_quality_assessment,
+    coerce_asset_integer,
     coerce_asset_provenance,
     coerce_asset_timing,
 )
@@ -63,14 +64,6 @@ def local_asset_link(value: Any) -> str | None:
     if normalized.startswith(("http://", "https://", "//")):
         return None
     return normalized
-
-
-def _optional_int(value: Any) -> int | None:
-    try:
-        integer = int(value)
-    except (TypeError, ValueError):
-        return None
-    return integer if integer >= 0 else None
 
 
 def _asset_provenance(entry: Mapping[str, Any]) -> list[str]:
@@ -111,10 +104,7 @@ def _asset_from_entry(
     source_path = safe_text(entry.get("source_path")) or None
     source_href = safe_text(entry.get("source_href")) or None
     preview_accepted = bool(entry.get("preview_accepted"))
-    if (
-        normalize_text(entry.get("download_tier")).lower() == "preview"
-        and not preview_accepted
-    ):
+    if normalize_text(entry.get("download_tier")).lower() == "preview":
         from ..quality.assets import preview_asset_is_accepted
 
         preview_accepted = preview_asset_is_accepted(entry)
@@ -134,9 +124,9 @@ def _asset_from_entry(
         source_path=source_path,
         source_href=source_href,
         content_type=safe_text(entry.get("content_type")) or None,
-        downloaded_bytes=_optional_int(entry.get("downloaded_bytes")),
-        width=_optional_int(entry.get("width")),
-        height=_optional_int(entry.get("height")),
+        downloaded_bytes=coerce_asset_integer(entry.get("downloaded_bytes")),
+        width=coerce_asset_integer(entry.get("width")),
+        height=coerce_asset_integer(entry.get("height")),
         preview_accepted=preview_accepted,
         browser_backend=safe_text(entry.get("browser_backend")) or None,
         final_fetcher=safe_text(entry.get("final_fetcher")) or None,

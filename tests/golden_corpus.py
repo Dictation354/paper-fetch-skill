@@ -596,6 +596,7 @@ def _build_browser_workflow_article(fixture: GoldenCorpusFixture):
                 client=client,
                 context=context,
                 asset_profile="body",
+                assets=client.inventory_for_profile(extraction, "body"),
             )
         downloaded_assets = _captured_body_assets(fixture, plan.body_assets)
     raw_payload = RawFulltextPayload(

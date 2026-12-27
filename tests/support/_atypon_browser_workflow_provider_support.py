@@ -116,7 +116,6 @@ def _typed_raw_payload(
     extraction: Mapping[str, object] | None = None,
     availability_diagnostics: Mapping[str, object] | None = None,
     browser_context_seed: Mapping[str, object] | None = None,
-    suggested_filename: str | None = None,
 ) -> RawFulltextPayload:
     diagnostics: dict[str, object] = {}
     if extraction is not None:
@@ -133,7 +132,6 @@ def _typed_raw_payload(
             markdown_text=markdown_text,
             diagnostics=diagnostics,
             browser_context_seed=dict(browser_context_seed or {}),
-            suggested_filename=suggested_filename,
         ),
         trace=events or [],
     )

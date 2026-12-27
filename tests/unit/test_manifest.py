@@ -126,7 +126,7 @@ def test_complete_record_derives_identity_acceptance_trace_and_artifacts() -> No
         ),
     )
 
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 3
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 4
     assert record.record_status == ManifestRecordStatus.COMPLETED
     assert record.request.query == "  DOI:10.1000/ACCEPTANCE — 气候响应  "
     assert record.acceptance.identity.doi == "10.1000/acceptance"
@@ -373,7 +373,7 @@ def test_packaged_json_schema_is_current_and_validates_round_trip_payload() -> N
     Draft202012Validator(schema).validate(record.to_dict())
     assert schema["properties"]["index"]["minimum"] == 1
     assert schema["properties"]["attempt"]["minimum"] == 1
-    assert schema["properties"]["schema_version"]["const"] == 3
+    assert schema["properties"]["schema_version"]["const"] == 4
 
 
 @pytest.mark.parametrize("field", ["schema_version", "request_fingerprint"])
@@ -390,3 +390,42 @@ def test_index_and_attempt_are_one_based() -> None:
         overrides = {field: 0}
         with pytest.raises(ValidationError):
             _build_success(**overrides)
+
+
+@pytest.mark.parametrize("attempt", [None, "explicit"])
+def test_v3_trace_is_normalized_without_changing_archive(attempt):
+    from importlib.resources import files
+
+    from paper_fetch.models.codec import article_from_payload, envelope_from_payload
+
+    payload = _build_success().to_dict()
+    payload["schema_version"] = 3
+    event = payload["trace"][0]
+    event.update(span_id="legacy", parent_span_id="parent", attempt_id=attempt)
+    resource = files("paper_fetch.resources.manifest").joinpath(
+        "manifest-record-v3.schema.json"
+    )
+    Draft202012Validator(json.loads(resource.read_text())).validate(payload)
+    record = parse_manifest_record(payload)
+    current = record.to_dict()
+    assert current["schema_version"] == 4
+    assert current["trace"][0]["attempt_id"] == (attempt or "legacy")
+    assert not {"span_id", "parent_span_id"}.intersection(current["trace"][0])
+    assert payload["schema_version"] == 3 and event["span_id"] == "legacy"
+    assert current["request_fingerprint"] == payload["request_fingerprint"]
+    assert current["record_id"] == payload["record_id"]
+    for model, decode in [
+        (_envelope(), envelope_from_payload),
+        (_envelope().article, article_from_payload),
+    ]:
+        old = model.to_dict()
+        old["trace"] = [event]
+        assert decode(old).to_dict()["trace"] == current["trace"][:1]
+    for invalid in [
+        dict(schema_version=5),
+        dict(request_fingerprint="0" * 64),
+        dict(trace=[dict(event, span_id=1)]),
+        dict(record_status="failed"),
+    ]:
+        with pytest.raises(ValidationError):
+            parse_manifest_record({**payload, **invalid})

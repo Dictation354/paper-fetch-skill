@@ -251,7 +251,7 @@ def run_fetch_assets_command(command: FetchAssetsCommand) -> int:
                 output_dir=output_dir,
                 overwrite=command.overwrite,
                 runtime=runtime,
-                before_network=(lambda: _ensure_cli_ams_auth(command, runtime))
+                before_network=(lambda: _ensure_cli_ams_auth(False, runtime))
                 if state.provider == "ams"
                 else None,
             )

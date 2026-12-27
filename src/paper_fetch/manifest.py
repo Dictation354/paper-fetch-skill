@@ -39,10 +39,10 @@ from .workflow.acceptance import (
     evaluate_fetch_acceptance,
 )
 
-MANIFEST_RECORD_SCHEMA_VERSION = 3
-MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v3.schema.json"
+MANIFEST_RECORD_SCHEMA_VERSION = 4
+MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v4.schema.json"
 MANIFEST_RECORD_SCHEMA_ID = (
-    "https://paper-fetch.local/schema/manifest-record-v3.schema.json"
+    "https://paper-fetch.local/schema/manifest-record-v4.schema.json"
 )
 
 
@@ -113,7 +113,7 @@ DEFAULT_MANIFEST_BUILDER_DEPENDENCIES = ManifestBuilderDependencies()
 
 
 class _ManifestModel(BaseModel):
-    # Within v3, readers ignore additive fields they do not understand.
+    # Within a schema version, readers ignore additive fields they do not understand.
     model_config = ConfigDict(extra="ignore", frozen=True, from_attributes=True)
 
 
@@ -152,9 +152,7 @@ class ManifestTraceEvent(_ManifestModel):
     message: str | None = None
     provider: str | None = None
     route: str | None = None
-    span_id: str | None = None
     attempt_id: str | None = None
-    parent_span_id: str | None = None
     attempt: int | None = Field(default=None, ge=1)
     http_status: int | None = None
     error_category: str | None = None
@@ -165,6 +163,11 @@ class ManifestTraceEvent(_ManifestModel):
     started_at: float | None = None
     finished_at: float | None = None
     duration_ms: float | None = None
+
+
+class _V3TraceEvent(ManifestTraceEvent):
+    span_id: str | None = None
+    parent_span_id: str | None = None
 
 
 class ManifestError(_ManifestModel):
@@ -237,7 +240,7 @@ class ManifestArchiveFallback(_ManifestModel):
 class ManifestRecord(_ManifestModel):
     """One versioned fetch result record."""
 
-    schema_version: Literal[3]
+    schema_version: Literal[4]
     tool_version: str = Field(min_length=1)
     run_id: UUID
     record_id: UUID
@@ -606,7 +609,18 @@ def build_manifest_record(
 
 
 def parse_manifest_record(payload: Mapping[str, Any]) -> ManifestRecord:
-    """Load manifest schema v3; additive unknown fields are ignored."""
+    """Validate historical trace fields before applying the shared record checks."""
+    if isinstance(payload, Mapping) and payload.get("schema_version") == 3:
+        payload = dict(payload, schema_version=4)
+        if isinstance(payload.get("trace"), (list, tuple)):
+            events = []
+            for entry in payload["trace"]:
+                old = _V3TraceEvent.model_validate(entry)
+                event = old.model_dump(exclude={"span_id", "parent_span_id"})
+                if old.attempt_id is None:
+                    event["attempt_id"] = old.span_id
+                events.append(event)
+            payload["trace"] = events
 
     return ManifestRecord.model_validate(payload)
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Literal
 from uuid import UUID
 
 from ..delivery.contracts import (
@@ -20,13 +20,6 @@ class CliUsageError(ValueError):
     def __init__(self, message: str, *, command: str | None = None) -> None:
         super().__init__(message)
         self.command = command
-
-
-class SupportsControlStdin(Protocol):
-    """Protocol for execution options carrying cooperative stdin control mode."""
-
-    @property
-    def control_stdin(self) -> bool: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,7 +72,6 @@ class FetchAssetsCommand:
     output_dir: str | None = None
     compact: bool = False
     overwrite: bool = False
-    control_stdin: bool = False
 
 
 @dataclass(frozen=True, slots=True)

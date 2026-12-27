@@ -123,7 +123,7 @@ def supplementary_server(monkeypatch, request):
 @pytest.mark.parametrize(
     "supplementary_server", ["springer", "oxfordacademic"], indirect=True
 )
-@pytest.mark.parametrize("preset", ["temporary_read", "cacheable_read", "archive"])
+@pytest.mark.parametrize("preset", [None, "temporary_read", "archive"])
 def test_cli_single_downloads_only_material_and_writes_index(
     supplementary_server, tmp_path, capsys, preset
 ):
@@ -136,8 +136,7 @@ def test_cli_single_downloads_only_material_and_writes_index(
                 metadata["doi"],
                 "--target",
                 "supplementary",
-                "--preset",
-                preset,
+                *(["--preset", preset] if preset else []),
                 "--output-dir",
                 str(tmp_path),
                 "--format",

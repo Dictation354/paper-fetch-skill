@@ -353,7 +353,6 @@ class ArxivClient(ProviderClient):
                 }
             },
             reason="Downloaded full text from arXiv PDF fallback after arXiv official HTML was not usable.",
-            suggested_filename=pdf_result.suggested_filename,
             extracted_assets=pdf_fetch_result_assets(pdf_result),
             warnings=[
                 *pdf_fetch_result_warnings(pdf_result),

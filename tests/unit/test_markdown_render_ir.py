@@ -270,7 +270,3 @@ class MarkdownRenderIrTests(unittest.TestCase):
     def test_ordered_list(self):
         items = MarkdownList(items=["First", "Second"], ordered=True)
         self.assertEqual(render_list(items), ["1. First", "2. Second", ""])
-
-
-if __name__ == "__main__":
-    unittest.main()

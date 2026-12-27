@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 import tempfile
-import unittest
 from pathlib import Path
 from urllib.parse import urljoin
 
@@ -624,10 +623,6 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             self.assertEqual(rendered.count(f"]({asset['path']})"), 1)
         self.assertNotIn("\n## Figures\n", rendered)
         self.assertNotIn("\n## Tables\n", rendered)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_ams_inline_supplements_are_scoped_to_parent_and_deduplicated() -> None:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import time
 from collections.abc import Callable, Mapping
+from functools import cached_property
 from typing import Any
 
 from ....browser_runtime_policy import selected_backend
@@ -160,12 +161,16 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         self._min_width = min_width
         self._min_height = min_height
 
+    @cached_property
+    def _image_policy(self):
+        return browser_asset_policy(
+            self._browser_config.provider if self._browser_config is not None else ""
+        )
+
     def __call__(
         self, image_url: str, _asset: Mapping[str, Any]
     ) -> dict[str, Any] | None:
-        policy = browser_asset_policy(
-            self._browser_config.provider if self._browser_config is not None else ""
-        )
+        policy = self._image_policy
         normalized_url = normalize_text(image_url)
         if not normalized_url:
             return None
@@ -248,9 +253,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         allow_small_formula: bool = False,
         require_target_match: bool = False,
     ) -> dict[str, Any] | None:
-        policy = browser_asset_policy(
-            self._browser_config.provider if self._browser_config is not None else ""
-        )
+        policy = self._image_policy
         wait_for_image_before_body = allow_small_formula or (
             require_target_match and policy.image_navigation == "wait_target"
         )
@@ -273,11 +276,7 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
         def request():
             return self._payload_from_context_request(image_url, budget=budget)
 
-        payload = (
-            request() or article() or fetch()
-            if policy.image_request_first
-            else article() or fetch() or request()
-        )
+        payload = policy.image_payload(article, fetch, request)
         if payload is not None:
             return payload
 
@@ -312,8 +311,8 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
             if image_info is None:
                 return None
 
-        direct_payload = self._payload_from_navigation_response(
-            navigation_response, fallback_url=image_url
+        direct_payload = self._payload_from_response_body(
+            navigation_response, attempted_url=image_url
         )
         if direct_payload is not None:
             return direct_payload
@@ -421,25 +420,16 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                 canvas_error=normalize_text(str(exc)),
             )
             return None
-        return self._payload_from_response_body(
-            response, fallback_url=image_url, attempted_url=image_url
-        )
+        return self._payload_from_response_body(response, attempted_url=image_url)
 
-    def _payload_from_navigation_response(
-        self, response: Any, *, fallback_url: str
+    def _payload_from_response_body(
+        self, response: Any, *, attempted_url: str
     ) -> dict[str, Any] | None:
         if response is None:
             return None
-        return self._payload_from_response_body(
-            response, fallback_url=fallback_url, attempted_url=fallback_url
-        )
-
-    def _payload_from_response_body(
-        self, response: Any, *, fallback_url: str, attempted_url: str
-    ) -> dict[str, Any] | None:
         headers = _browser_response_headers(response)
         content_type = headers.get("content-type", "")
-        final_url = normalize_text(getattr(response, "url", "") or "") or fallback_url
+        final_url = normalize_text(getattr(response, "url", "") or "") or attempted_url
         status = _browser_response_status(response)
         try:
             body = response.body()

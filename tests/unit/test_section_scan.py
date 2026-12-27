@@ -126,7 +126,3 @@ class SectionScanStateTests(unittest.TestCase):
         self.assertEqual(state.body_paragraph_count, 3)
         self.assertEqual(state.body_run_paragraph_count, 2)
         self.assertEqual(state.body_run_char_count, 150)
-
-
-if __name__ == "__main__":
-    unittest.main()

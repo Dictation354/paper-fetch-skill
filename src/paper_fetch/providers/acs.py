@@ -69,6 +69,7 @@ class AcsClient(BrowserWorkflowClient):
     )
     name = _PROVIDER_SPEC.name
     profile = ACS_BROWSER_PROFILE
+    reuse_asset_inventory = True
 
 
 PROVIDER_BUNDLE = ProviderBundle(

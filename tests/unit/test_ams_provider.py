@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import tempfile
-import unittest
 from unittest import mock
 
 import pytest
@@ -766,10 +765,6 @@ class AmsProviderTests(AtyponBrowserWorkflowProviderTestCase):
             ],
             ["meteorology.eps", "measurements.eps"],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_ams_fig_b2_popover_is_a_rendition_of_the_download_only():

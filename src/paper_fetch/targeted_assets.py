@@ -193,8 +193,19 @@ def discover_content_images(
                 _cached_browser_workflow_assets,
             )
 
-            assets = _cached_browser_workflow_assets(
-                client, html, content.source_url, asset_profile="body", context=context
+            inventory = client.inventory_for_profile(
+                content.diagnostics.get("extraction"), "body"
+            )
+            assets = (
+                inventory
+                if inventory is not None
+                else _cached_browser_workflow_assets(
+                    client,
+                    html,
+                    content.source_url,
+                    asset_profile="body",
+                    context=context,
+                )
             )
         else:
             assets = extract_scoped_html_assets(

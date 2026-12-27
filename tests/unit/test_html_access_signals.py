@@ -294,7 +294,3 @@ class HtmlAccessSignalsTests(unittest.TestCase):
 
     def test_science_provider_reuses_quality_datalayer_pattern(self) -> None:
         self.assertIs(_science_html.AAAS_DATALAYER_PATTERN, AAAS_DATALAYER_PATTERN)
-
-
-if __name__ == "__main__":
-    unittest.main()

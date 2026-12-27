@@ -396,10 +396,3 @@ class AtyponBrowserWorkflowPostprocessTests(unittest.TestCase):
             rewritten.count("![Figure 4](downloads/pnas.example.fig04.jpeg)"), 1
         )
         self.assertNotIn("![Figure 1](downloads/pnas.example.fig04.jpeg)", rewritten)
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-if __name__ == "__main__":
-    unittest.main()

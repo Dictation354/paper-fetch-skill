@@ -715,10 +715,6 @@ class SpringerHtmlRegressionTests(unittest.TestCase):
         self.assertEqual(markdown.count("with varying dryness conditions."), 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_caption_formula_cannot_consume_the_next_springer_figure():
     html = """
     <article><div class="c-article-body"><div class="main-content"><section data-title="Results">

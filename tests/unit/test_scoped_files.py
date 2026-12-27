@@ -102,7 +102,3 @@ class ScopedFilesystemTests(unittest.TestCase):
             except OSError:
                 self.skipTest("filesystem does not support symlinks")
             self.assertIsNone(read_scoped_file(download_dir, str(linked)))
-
-
-if __name__ == "__main__":
-    unittest.main()

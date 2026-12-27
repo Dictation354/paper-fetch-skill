@@ -242,7 +242,16 @@ def extract_schema_author_names(
     for path in author_paths:
         for value in _values_at_schema_path(node, path):
             authors.extend(_schema_author_names(value))
-    return dedupe_authors(authors)
+    return authors
+
+
+def _step_authors(authors: list[str]) -> list[str]:
+    # Pipelines deduplicate the winning step. Standalone callers need the same result.
+    return (
+        authors
+        if _AUTHOR_PIPELINE_CONTEXT.get() is not None
+        else dedupe_authors(authors)
+    )
 
 
 def extract_jsonld_authors(
@@ -259,7 +268,7 @@ def extract_jsonld_authors(
             if not (jsonld_types(node) & article_types):
                 continue
             authors.extend(extract_schema_author_names(node, author_paths=author_paths))
-    return dedupe_authors(authors)
+    return _step_authors(authors)
 
 
 def extract_meta_authors(html_text: str, *, keys: set[str]) -> list[str]:
@@ -276,7 +285,7 @@ def extract_meta_authors(html_text: str, *, keys: set[str]) -> list[str]:
         candidate = normalize_text(str(meta.get("content") or ""))
         if looks_like_author_name(candidate):
             authors.append(candidate)
-    return dedupe_authors(authors)
+    return _step_authors(authors)
 
 
 def extract_property_authors(
@@ -327,7 +336,7 @@ def extract_property_authors(
             name = normalize_text(" ".join(fragments))
         if looks_like_author_name(name):
             authors.append(name)
-    return dedupe_authors(authors)
+    return _step_authors(authors)
 
 
 def extract_selector_authors(
@@ -363,7 +372,7 @@ def extract_selector_authors(
                 continue
             if looks_like_author_name(candidate):
                 authors.append(candidate)
-    return dedupe_authors(authors)
+    return _step_authors(authors)
 
 
 def _pipeline_soup_for_html(html_text: str) -> BeautifulSoup:

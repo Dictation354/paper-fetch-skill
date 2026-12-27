@@ -1,0 +1,21 @@
+name: Set up formula Haskell tools
+description: Install pinned GHC and Cabal and cache the platform-specific Cabal store
+inputs:
+  cache-os:
+    description: Override the OS key for a specific runner image
+    required: false
+runs:
+  using: composite
+  steps:
+    - name: Set up pinned Haskell toolchain
+      id: formula-haskell
+      uses: haskell-actions/setup@9f3ac506801e8cf9661c4418b85eac599d33e426 # v2.13.1
+      with:
+        ghcup-release-channel: https://raw.githubusercontent.com/haskell/ghcup-metadata/3693ffb928fa648f6c8acd35af612cfc52081524/ghcup-vanilla-0.0.9.yaml
+        ghc-version: "9.14.2"
+        cabal-version: "3.18.2.0"
+    - name: Cache Cabal formula dependencies
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.formula-haskell.outputs.cabal-store }}
+        key: cabal-${{ inputs.cache-os || runner.os }}-${{ runner.arch }}-ghc-9.14.2-texmath-0.13.5

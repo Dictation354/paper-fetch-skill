@@ -88,6 +88,10 @@ def _clicked_request_matches(url: str, target: str) -> bool:
     )
 
 
+class _AipAssetPolicy(BrowserAssetPolicy):
+    accepts_request_alias = staticmethod(_clicked_request_matches)
+
+
 PROVIDER_BUNDLE = ProviderBundle(
     browser_page_policy=BrowserPagePolicy(
         extract_source_markdown=_aip_html.extract_source_markdown,
@@ -108,9 +112,7 @@ PROVIDER_BUNDLE = ProviderBundle(
   }
 """,
     ),
-    browser_asset_policy=BrowserAssetPolicy(
-        click_supplements="during_body", request_matches=_clicked_request_matches
-    ),
+    browser_asset_policy=_AipAssetPolicy(click_supplements="during_body"),
     client_factory=AipClient,
     catalog=_PROVIDER_SPEC,
     html_rules=ProviderHtmlRules(

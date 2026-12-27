@@ -393,19 +393,14 @@ class ResolveQueryTests(unittest.TestCase):
     def test_url_with_embedded_doi_and_provider_hint_skips_landing_fetch(self) -> None:
         transport = RecordingTransport({})
 
-        result = resolve_query.resolve_query(
-            "https://www.science.org/doi/full/10.1126/science.adp0212",
-            transport=transport,
-            env={},
-        )
-
-        self.assertEqual(result.query_kind, "url")
-        self.assertEqual(result.doi, "10.1126/science.adp0212")
-        self.assertEqual(result.provider_hint, "science")
-        self.assertEqual(
-            result.landing_url,
-            "https://www.science.org/doi/full/10.1126/science.adp0212",
-        )
+        for route in ("full", "epdf"):
+            url = f"https://www.science.org/doi/{route}/10.1126/science.adp0212"
+            result = resolve_query.resolve_query(url, transport=transport, env={})
+            self.assertEqual(result.query_kind, "url")
+            self.assertEqual(result.doi, "10.1126/science.adp0212")
+            self.assertEqual(result.provider_hint, "science")
+            self.assertEqual(result.landing_url, url)
+            self.assertEqual(result.confidence, 1.0)
         self.assertEqual(transport.calls, [])
 
     def test_frontiers_url_strips_route_suffix_and_skips_landing_fetch(self) -> None:
@@ -914,29 +909,28 @@ class ResolveQueryTests(unittest.TestCase):
         self.assertEqual(context.exception.code, "error")
         self.assertIn("Failed to fetch landing page", context.exception.message)
 
-    def test_url_query_with_embedded_doi_falls_back_to_doi_when_landing_page_is_blocked(
-        self,
-    ) -> None:
-        class FailingTransport(RecordedStreamTransport):
-            def request(self, *args, **kwargs):
-                raise resolve_query.RequestFailure(
-                    403,
-                    "HTTP 403 for https://www.science.org/doi/epdf/10.1126/science.adp0212",
-                )
+    def test_url_query_keeps_unknown_doi_when_landing_page_is_blocked(self):
+        from unittest.mock import patch
 
-        result = resolve_query.resolve_query(
-            "https://www.science.org/doi/epdf/10.1126/science.adp0212",
-            transport=FailingTransport(),
-            env={},
-        )
-
-        self.assertEqual(result.query_kind, "url")
-        self.assertEqual(result.doi, "10.1126/science.adp0212")
-        self.assertEqual(
-            result.landing_url,
-            "https://www.science.org/doi/epdf/10.1126/science.adp0212",
-        )
-        self.assertEqual(result.provider_hint, "science")
+        url = "https://example.org/doi/10.5555/article"
+        with (
+            patch.object(
+                resolve_query,
+                "fetch_landing_html",
+                side_effect=RequestFailure(403, "blocked"),
+            ) as fetch,
+            patch.object(
+                resolve_query,
+                "infer_provider_from_signals",
+                wraps=resolve_query.infer_provider_from_signals,
+            ) as infer,
+        ):
+            result = resolve_query.resolve_query(url, env={})
+        fetch.assert_called_once()
+        infer.assert_called_once()
+        self.assertEqual(result.doi, "10.5555/article")
+        self.assertEqual(result.landing_url, url)
+        self.assertIsNone(result.provider_hint)
         self.assertEqual(result.confidence, 1.0)
 
     def test_url_query_does_not_swallow_programming_errors(self) -> None:
@@ -1315,7 +1309,3 @@ def test_resolver_environment_precedence(monkeypatch, explicit, context_env, exp
     with RuntimeContext(env=context_env) as context:
         resolve_query.resolve_query("10.3390/rs18101673", env=explicit, context=context)
     assert captured == [expected]
-
-
-if __name__ == "__main__":
-    unittest.main()

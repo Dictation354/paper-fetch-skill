@@ -318,7 +318,3 @@ class ProviderStatusTests(unittest.TestCase):
                 self.assertEqual(result.status, "ready")
                 self.assertTrue(result.available)
                 self.assertTrue(all(check.status == "ok" for check in result.checks))
-
-
-if __name__ == "__main__":
-    unittest.main()

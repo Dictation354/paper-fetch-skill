@@ -333,7 +333,3 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertIn(
             table_1_image_url, [asset.get("url") for asset in extracted_assets]
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

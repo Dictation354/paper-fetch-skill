@@ -8,16 +8,16 @@ from dataclasses import replace
 from typing import Any
 
 from ..extraction.html.assets import browser_asset_recovery_allowed
-from ..extraction.html.landing import LandingRedirectLimitExceeded, fetch_landing_html
+from ..extraction.html.landing import fetch_landing_html
 from ..extraction.html.signals import detect_html_block, summarize_html
 from ..failure import FailureDiagnostics
-from ..http import HttpRequestPolicy, RequestFailure
+from ..http import RequestFailure
 from ..http.headers import header_value
+from ..http.provider_policy import provider_request_policy
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall, raise_for_paywall
-from ..reason_codes import ERROR, NO_RESULT, NOT_SUPPORTED
+from ..reason_codes import NO_RESULT, NOT_SUPPORTED
 from ..runtime import RuntimeContext
-from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..utils import choose_public_landing_page_url, normalize_text
 from . import _ieee_metadata as ieee_metadata
 from . import _ieee_url as ieee_url
@@ -66,12 +66,10 @@ def fetch_ieee_landing_attempt(
             landing_url,
             transport=client.transport,
             headers=client._landing_headers(),
-            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
-            max_redirects=MAX_IEEE_LANDING_REDIRECTS,
-            raise_on_redirect_limit=True,
-            retry_on_transient=True,
-            request_policy=HttpRequestPolicy(
-                cooldown_scope="provider:ieee:direct_landing",
+            request_policy=replace(
+                provider_request_policy("ieee", "direct_landing"),
+                max_redirects=MAX_IEEE_LANDING_REDIRECTS,
+                retry_on_rate_limit=False,
                 body_access_provider="ieee",
             ),
         )
@@ -91,12 +89,6 @@ def fetch_ieee_landing_attempt(
         )
         if detected is not None:
             raise ProviderFailure(detected.reason, detected.message)
-    except LandingRedirectLimitExceeded:
-        direct_diagnostics = {"direct_reason": "redirect_limit_exceeded"}
-        direct_failure = ProviderFailure(
-            ERROR,
-            f"IEEE landing retrieval exceeded {MAX_IEEE_LANDING_REDIRECTS} redirects.",
-        )
     except RequestFailure as exc:
         raise_for_paywall(
             exc.body,

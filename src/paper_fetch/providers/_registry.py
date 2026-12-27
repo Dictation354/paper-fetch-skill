@@ -52,20 +52,69 @@ class ProviderRenderPolicy:
 class BrowserPagePolicy:
     body_selectors: tuple[str, ...] = ()
     body_probe: str = ""
-    abstract_fingerprint: Callable[..., tuple[str, str] | None] | None = None
     snapshot: Literal["main", "default"] = "default"
-    summarize_page: Callable[[str], str] | None = None
     restore_document: Callable[..., str] | None = None
-    empty_request: Callable[[str], bool] | None = None
-    readiness_per_candidate: bool = False
-    complete_article: Callable[..., str] | None = None
-    review_http_status: Callable[..., HtmlExtractionFailure | None] | None = None
     finish_http_review: Callable[..., tuple[Any, list[str]]] | None = None
     document_hosts: tuple[str, ...] = ()
-    document_matches: Callable[[str, str, str], bool] | None = None
     prepare_browser_page: Callable[..., Mapping[str, Any] | None] | None = None
     extract_source_markdown: Callable[..., tuple[str, dict[str, Any]]] | None = None
     scoped_asset_extractor: Callable[..., list[dict[str, Any]]] | None = None
+
+    def summarize(self, html: str, /) -> str:
+        from ..extraction.html.signals import summarize_html
+
+        return summarize_html(html)
+
+    def missing_title(self, html: str) -> str:
+        from bs4 import BeautifulSoup
+
+        from ..quality.html_availability import choose_parser, extract_page_title
+
+        return extract_page_title(BeautifulSoup(html, choose_parser())) or ""
+
+    def accepts_document(self, url: str, html: str, doi: str, /) -> bool:
+        from ..publisher_identity import extract_doi_from_url, normalize_doi
+
+        return normalize_doi(extract_doi_from_url(url)) == doi
+
+    def route_blocker(self, trace: dict[str, Any]) -> Callable[[str], bool] | None:
+        return None
+
+    def readiness_deadline(
+        self, current: float | None, budget: float | None
+    ) -> float | None:
+        import time
+
+        if current is None and budget is not None:
+            return time.monotonic() + max(0.0, budget)
+        return current
+
+    def readiness_probe(
+        self, args: dict[str, Any], doi: str | None, response_url: str | None
+    ) -> Callable[[Any], bool] | None:
+        return None
+
+    def finish_body(
+        self,
+        page: Any,
+        *,
+        deadline: float,
+        cancel_check: Callable[[], None] | None = None,
+    ) -> str | None:
+        return None
+
+    def review_status(
+        self,
+        detect: Callable[..., HtmlExtractionFailure | None],
+        diagnostics: dict[str, Any],
+        *,
+        status: int | None,
+        **evidence: Any,
+    ) -> HtmlExtractionFailure | None:
+        return detect(status)
+
+    def record_failure(self, details: dict[str, Any], trace: dict[str, Any]) -> None:
+        pass
 
 
 class PreviewAssetAnnotator(Protocol):
@@ -84,28 +133,39 @@ class BrowserAssetPolicy:
     """Provider-declared capabilities consumed by shared browser execution."""
 
     click_supplements: Literal["serial", "during_body"] | None = None
-    supplement_failure_prefix: str = "supplement_click"
     supplement_link: Callable[..., tuple[Any, bool]] | None = None
     prepare_control: Callable[..., Any] | None = None
     supplement_activate: Callable[..., None] | None = None
-    control_matches: Callable[[str, list[str]], bool] | None = None
-    request_matches: Callable[[str, str], bool] | None = None
     download_filename: Callable[[str, str], str] | None = None
     supplement_budget_ms: int | None = None
     figure_page_discovery: bool = True
     preview_fallback: bool = True
     # A selector requests direct-original priority and owner-thread preloading.
     preload_figure_selector: str | None = None
-    retry_supplementary: bool = True
     annotate_preview: PreviewAssetAnnotator | None = None
-    retry_policy: AssetRetryPolicy | None = None
     small_formula_images: bool = False
     target_match_kinds: tuple[str, ...] = ()
     image_navigation: Literal["commit", "wait_target", "domcontentloaded"] = (
         "domcontentloaded"
     )
-    image_request_first: bool = False
-    annotate_downloads: Callable[..., None] | None = None
+
+    click_failure_prefix = "supplement_click"
+
+    def accepts_control_alias(self, url: str, targets: list[str]) -> bool:
+        return False
+
+    def accepts_request_alias(self, url: str, target: str) -> bool:
+        return False
+
+    def image_payload(
+        self, article: Callable, fetch: Callable, request: Callable
+    ) -> Any:
+        return article() or fetch() or request()
+
+    def retry_for(
+        self, scope: str, default: AssetRetryPolicy
+    ) -> AssetRetryPolicy | None:
+        return default
 
 
 def browser_page_policy(provider: str) -> BrowserPagePolicy:

@@ -2,7 +2,7 @@ from paper_fetch.cli import commands, parser
 
 
 def test_presets_fill_only_omitted_cli_options():
-    for preset in ("temporary_read", "cacheable_read", "archive"):
+    for preset in ("temporary_read", "archive"):
         raw = ["fetch", "--query", "paper", "--preset", preset]
         command = parser.parse_cli_command(raw)
         assert isinstance(command, commands.SingleFetchCommand)
@@ -31,7 +31,7 @@ def test_presets_fill_only_omitted_cli_options():
 
 
 def test_supplementary_presets_default_to_downloads_and_preserve_explicit_options():
-    for preset in ("temporary_read", "cacheable_read", "archive"):
+    for preset in ("temporary_read", "archive"):
         for flags, expected in [
             ([], ("all", "markdown-assets")),
             (["--asset-profile=none"], ("none", "markdown-assets")),
@@ -50,3 +50,12 @@ def test_supplementary_presets_default_to_downloads_and_preserve_explicit_option
             assert isinstance(command, commands.SingleFetchCommand)
             options = command.options
             assert (options.asset_profile, options.artifact_mode) == expected
+
+
+def test_retired_preset_is_rejected():
+    import pytest
+
+    with pytest.raises(SystemExit):
+        parser.parse_cli_command(
+            ["fetch", "--query", "paper", "--preset", "cacheable_read"]
+        )

@@ -696,7 +696,7 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 #### `PAPER_FETCH_DOWNLOAD_DIR`
 
 - 覆盖默认下载目录。
-- `archive` 和 `cacheable_read` 默认使用该目录。`temporary_read` 使用独立系统临时目录。
+- `archive` 默认使用该目录。`temporary_read` 使用独立系统临时目录。
 - 显式 --output-dir 优先，目录同时承接主输出与所选资产。
 
 #### `XDG_DATA_HOME`

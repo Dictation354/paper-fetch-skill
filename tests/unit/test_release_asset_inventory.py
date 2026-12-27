@@ -7,15 +7,37 @@ import pytest
 from scripts.prepare_release_assets import (
     _fsync_directory_best_effort,
     prepare_stable_release,
-    stable_asset_names,
-    stable_input_mapping,
 )
 
 VERSION = "5.6.1"
 
 
 def _write_stable_inputs(root: Path, version: str = VERSION) -> None:
-    for relative in stable_input_mapping(version):
+    paths = {
+        Path(f"python/paper_fetch_skill-{version}-py3-none-any.whl"),
+        Path(f"python/paper_fetch_skill-{version}.tar.gz"),
+        Path("dependencies/dependency-manifest.json"),
+    }
+    for platform, arch, suffix in (
+        ("Linux", "x86_64", ".sh"),
+        ("macOS", "arm64", ".tar.gz"),
+        ("Windows", "x86_64", ".exe"),
+    ):
+        for minor in [14] if platform == "Windows" else range(11, 15):
+            directory = Path(f"offline/offline-{platform}-3.{minor}")
+            target = f"{platform.lower()}-{arch}-cp3{minor}"
+            installer = (
+                "paper-fetch-skill-windows-x86_64-setup.exe"
+                if platform == "Windows"
+                else f"paper-fetch-skill-offline-{target}{suffix}"
+            )
+            paths.add(directory / installer)
+            paths.add(
+                directory / f"paper-fetch-evidence-{target}.dependency-manifest.json"
+            )
+            paths.add(directory / f"paper-fetch-evidence-{target}.sbom.cdx.json")
+    assert len(paths) == 30
+    for relative in paths:
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(f"payload:{relative.as_posix()}\n".encode())
@@ -46,7 +68,12 @@ def test_stable_assets_are_exactly_flattened_and_checksums_use_basenames(
         version=version,
     )
 
-    assert expected == stable_asset_names(version)
+    installers = {
+        path.name: path
+        for path in (input_root / "offline").glob("*/*")
+        if path.suffix != ".json"
+    }
+    assert expected == installers.keys()
     assert len(expected) == 9
     assert sum("macos" in name for name in expected) == 4
     assert {path.name for path in output_dir.iterdir()} == {
@@ -58,7 +85,7 @@ def test_stable_assets_are_exactly_flattened_and_checksums_use_basenames(
     assert set(checksums) == set(expected)
     assert all("/" not in name and "\\" not in name for name in checksums)
     for name, digest in checksums.items():
-        assert digest == hashlib.sha256((output_dir / name).read_bytes()).hexdigest()
+        assert digest == hashlib.sha256(installers[name].read_bytes()).hexdigest()
 
 
 def test_directory_fsync_is_best_effort_when_platform_rejects_directory_open(
@@ -107,3 +134,11 @@ def test_stable_asset_input_rejects_missing_extra_and_basename_collision(
         )
 
     assert not output_dir.exists()
+
+
+@pytest.mark.parametrize("version", [" ", "../bad", r"bad\version"])
+def test_release_rejects_invalid_version(tmp_path, version):
+    with pytest.raises(ValueError, match="Invalid project version"):
+        prepare_stable_release(
+            input_root=tmp_path, output_dir=tmp_path / "release", version=version
+        )

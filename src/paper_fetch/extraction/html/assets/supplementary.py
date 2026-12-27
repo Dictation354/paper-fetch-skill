@@ -10,7 +10,7 @@ from bs4 import BeautifulSoup, Tag
 
 from ....utils import normalize_text
 from ..parsing import choose_parser
-from ..provider_rules import provider_supplementary_text_tokens
+from ..provider_rules import provider_html_rules
 from ..shared import source_selector
 
 GENERIC_SUPPLEMENTARY_TEXT_TOKENS = (
@@ -47,7 +47,11 @@ def supplementary_text_tokens_for_profile(
 ) -> tuple[str, ...]:
     return (
         *GENERIC_SUPPLEMENTARY_TEXT_TOKENS,
-        *(provider_supplementary_text_tokens(noise_profile) if noise_profile else ()),
+        *(
+            provider_html_rules(noise_profile).assets.supplementary_text_tokens
+            if noise_profile
+            else ()
+        ),
     )
 
 

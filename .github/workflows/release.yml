@@ -72,7 +72,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "source_sha=$source_sha" >> "$GITHUB_OUTPUT"
-          matrix="$(python3 scripts/prepare_release_assets.py matrix --version "$version")"
+          matrix="$(python3 scripts/prepare_release_assets.py matrix)"
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   package:

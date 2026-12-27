@@ -768,7 +768,9 @@ class ModelsRenderTests(unittest.TestCase):
         )
         self.assertIs(envelope.quality, article.quality)
         self.assertIs(envelope.quality.warnings, article.quality.warnings)
-        self.assertIs(envelope.trace, article.trace)
+        self.assertEqual(envelope.trace, article.trace)
+        self.assertIs(envelope.trace, envelope.article.trace)
+        self.assertIsNot(envelope.article, article)
         self.assertIs(
             envelope.quality.token_estimate_breakdown,
             article.quality.token_estimate_breakdown,
@@ -1997,3 +1999,44 @@ def test_front_matter_preserves_markdown_escape_round_trip():
     heading = BeautifulSoup(MarkdownIt().render(rendered), "html.parser").h1
     assert heading.get_text() == "Allele (HLA)-DRB1*01:01"
     assert heading.find("em", string="-DRB1*01:01") is not None
+
+
+def test_supplementary_inventory_belongs_to_envelope_only():
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.schema import FetchEnvelope
+    from tests.support.workflow_acceptance import _envelope
+
+    for key in ("attached_supplementary", "springer_supplementary"):
+        for diagnostics in ({}, {"other": "preserved"}):
+            article = _envelope().article
+            article.diagnostics = {
+                key: {"assets": [], "discovery_complete": True},
+                **diagnostics,
+            }
+            before = article.to_dict()
+            envelope = FetchEnvelope(
+                doi=article.doi, source=article.source, article=article
+            )
+            assert article.to_dict() == before
+            payload = envelope.to_dict()
+            assert payload["diagnostics"] == diagnostics
+            assert envelope.article.diagnostics == diagnostics
+            assert payload["supplementary"]["discovery_complete"]
+            assert envelope_from_payload(payload).to_dict() == payload
+
+
+def test_insufficient_body_rejection_is_independent_of_word_count():
+    from tests.support.workflow_acceptance import _envelope
+
+    for count in (39, 40, 41, 10000):
+        article = _envelope().article
+        quality.apply_quality_assessment(
+            article,
+            availability_diagnostics={
+                "accepted": False,
+                "reason": "insufficient_body",
+                "body_metrics": {"word_count": count},
+            },
+            allow_downgrade_from_diagnostics=True,
+        )
+        assert article.quality.content_kind == "abstract_only"

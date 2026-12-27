@@ -530,6 +530,8 @@ def annotate_ieee_preview(
     recovered: bool,
     browser_attempted: bool,
 ) -> None:
+    if original is None:
+        return
     browser_failure = original if browser_attempted else None
     browser_backend = normalize_text(
         str(
@@ -539,10 +541,10 @@ def annotate_ieee_preview(
         )
     )
     attempts: list[dict[str, Any]] = []
-    full_attempts = (original or {}).get("recovery_attempts")
+    full_attempts = original.get("recovery_attempts")
     if full_attempts:
         attempts.extend(full_attempts)
-    elif original is not None:
+    else:
         attempts.append(_attempt_from_failure("direct", original))
     if browser_failure is not None and not full_attempts:
         attempts.append(

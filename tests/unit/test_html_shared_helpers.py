@@ -36,9 +36,7 @@ from paper_fetch.extraction.html.formula_rules import (
 from paper_fetch.extraction.html.provider_rules import (
     availability_rules_for_provider,
     cleanup_policy_for_profile,
-    provider_display_formula_selectors,
     provider_html_rules,
-    provider_supplementary_text_tokens,
 )
 from paper_fetch.extraction.html.semantics import classify_html_paragraph
 from paper_fetch.extraction.html.tables import render_table_markdown
@@ -1715,18 +1713,8 @@ Learn more
             rules.availability.overrides,
             availability_rules_for_provider("springer_nature").overrides,
         )
-        self.assertEqual(
-            rules.formula.display_selectors,
-            provider_display_formula_selectors("springer_nature"),
-        )
-        self.assertEqual(
-            rules.assets.supplementary_text_tokens,
-            provider_supplementary_text_tokens("springer_nature"),
-        )
-        self.assertEqual(
-            rules.availability.overrides,
-            availability_rules_for_provider("springer_nature").overrides,
-        )
+        self.assertTrue(rules.formula.display_selectors)
+        self.assertTrue(rules.assets.supplementary_text_tokens)
 
     def test_front_matter_publication_keywords_keep_atypon_browser_workflow_provider_scoped(
         self,

@@ -240,6 +240,16 @@ def _dedupe_strings(values: Sequence[str] | None) -> list[str]:
     )
 
 
+def coerce_asset_integer(value: Any) -> int | None:
+    if not isinstance(value, (str, int)) or isinstance(value, bool):
+        return None
+    try:
+        integer = int(value)
+    except ValueError:
+        return None
+    return integer if integer >= 0 else None
+
+
 def coerce_asset_provenance(value: Any) -> list[str]:
     """Normalize additive asset provenance."""
 
@@ -511,9 +521,9 @@ def _word_count(text: str) -> int:
 def _article_body_quality_metrics(article: ArticleModel) -> BodyQualityMetrics:
     body_sections = filtered_body_sections(article.sections)
     body_chunks = [
-        strip_markdown_images(section.text)
+        text
         for section in body_sections
-        if strip_markdown_images(section.text)
+        if (text := strip_markdown_images(section.text))
     ]
     body_text = normalize_text("\n\n".join(body_chunks))
     abstract_text = first_abstract_text(
@@ -636,8 +646,6 @@ def _has_weak_body_structure(metrics: BodyQualityMetrics) -> bool:
 
 def _diagnostics_require_downgrade(
     diagnostics: Mapping[str, Any] | None,
-    *,
-    body_metrics: BodyQualityMetrics,
 ) -> bool:
     if not isinstance(diagnostics, Mapping):
         return False
@@ -652,11 +660,7 @@ def _diagnostics_require_downgrade(
     reason = normalize_text(diagnostics.get("reason")).lower()
     if reason in _QUALITY_DOWNGRADE_REASONS:
         return True
-    if _diagnostics_access_gate_detected(diagnostics):
-        return True
-    if reason == QUALITY_FLAG_INSUFFICIENT_BODY and body_metrics.word_count <= 40:
-        return True
-    return False
+    return _diagnostics_access_gate_detected(diagnostics)
 
 
 def _refresh_article_quality(
@@ -844,10 +848,7 @@ def apply_quality_assessment(
     if (
         allow_downgrade_from_diagnostics
         and QUALITY_FLAG_RETAINED_SOURCE_SECTIONS not in flags
-        and _diagnostics_require_downgrade(
-            availability_diagnostics,
-            body_metrics=body_metrics,
-        )
+        and _diagnostics_require_downgrade(availability_diagnostics)
     ):
         raw_target_kind = normalize_text(
             (availability_diagnostics or {}).get("content_kind")
@@ -903,6 +904,7 @@ __all__ = [
     "classify_article_content",
     "classify_content",
     "coerce_asset_failure_diagnostics",
+    "coerce_asset_integer",
     "coerce_asset_provenance",
     "coerce_asset_quality_summary",
     "coerce_asset_timing",

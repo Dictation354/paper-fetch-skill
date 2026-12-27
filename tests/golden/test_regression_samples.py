@@ -1010,7 +1010,3 @@ class RegressionSampleTests(unittest.TestCase):
                 for warning in article.quality.warnings
             )
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -783,21 +783,18 @@ def _resolve_url(
         )
 
     direct_doi = direct_url_doi(normalized_query)
-    if direct_doi:
-        direct_provider_hint = infer_provider_from_signals(
-            landing_urls=[normalized_query],
+    direct_provider_hint = infer_provider_from_signals(
+        landing_urls=[normalized_query], doi=direct_doi
+    )
+    if direct_doi and direct_provider_hint is not None:
+        return ResolvedQuery(
+            query=normalized_query,
+            query_kind="url",
             doi=direct_doi,
+            landing_url=normalized_query,
+            provider_hint=direct_provider_hint,
+            confidence=1.0,
         )
-        if direct_provider_hint is not None:
-            return ResolvedQuery(
-                query=normalized_query,
-                query_kind="url",
-                doi=direct_doi,
-                landing_url=normalized_query,
-                provider_hint=direct_provider_hint,
-                confidence=1.0,
-            )
-    direct_provider_hint = infer_provider_from_signals(landing_urls=[normalized_query])
     if direct_provider_hint == "elsevier":
         elsevier_pii = extract_elsevier_pii_from_url(normalized_query)
         if elsevier_pii:
@@ -828,16 +825,12 @@ def _resolve_url(
         )
     except RequestFailure as exc:
         if direct_doi:
-            provider_hint = infer_provider_from_signals(
-                landing_urls=[normalized_query],
-                doi=direct_doi,
-            )
             return ResolvedQuery(
                 query=normalized_query,
                 query_kind="url",
                 doi=direct_doi,
                 landing_url=normalized_query,
-                provider_hint=provider_hint,
+                provider_hint=direct_provider_hint,
                 confidence=1.0,
             )
         landing_failure = exc
@@ -870,15 +863,12 @@ def _resolve_url(
                 provider_hint="rsc",
             )
     if landing_fetch is None:
-        if landing_failure is not None:
-            raise map_request_failure(
-                landing_failure, provider="resolver", stage="identity"
-            ).with_updates(
-                code=ERROR,
-                message=f"Failed to fetch landing page: {landing_failure}",
-            ) from landing_failure
-        raise ProviderFailure(
-            ERROR, f"Failed to fetch landing page: {landing_failure}"
+        assert landing_failure is not None
+        raise map_request_failure(
+            landing_failure, provider="resolver", stage="identity"
+        ).with_updates(
+            code=ERROR,
+            message=f"Failed to fetch landing page: {landing_failure}",
         ) from landing_failure
     return _resolve_landing_metadata(
         normalized_query, landing_fetch, direct_doi, crossref

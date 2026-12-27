@@ -232,7 +232,3 @@ class HtmlCitationsTests(unittest.TestCase):
         normalized = normalize_inline_citation_markdown("word !")
 
         self.assertEqual(normalized, "word!")
-
-
-if __name__ == "__main__":
-    unittest.main()

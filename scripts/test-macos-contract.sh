@@ -57,7 +57,7 @@ case "$REPO_DIR" in
       DEGRADED_CHECKOUT=1
       VALIDATOR_ONLY=1
       warn "Repository is on a Windows-mounted filesystem: $REPO_DIR"
-      warn "Running validator-only; clone under the WSL Linux filesystem for symlink, mode, case, and fake-Darwin pytest evidence."
+      warn "Running validator-only; clone under the WSL Linux filesystem for portable symlink, mode and case checks. Native macOS evidence requires macos-15."
     fi
     ;;
 esac

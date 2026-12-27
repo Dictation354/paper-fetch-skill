@@ -85,8 +85,30 @@ def _activate_attachment(page, link, remaining_ms):
         )
 
 
+class _PnasPagePolicy(BrowserPagePolicy):
+    def route_blocker(self, trace):
+        def block(url):
+            if not _is_sidebar_metrics_url(url):
+                return False
+            key = "blocked_sidebar_metrics_count"
+            trace[key] = trace.get(key, 0) + 1
+            return True
+
+        return block
+
+    def readiness_deadline(self, current, budget):
+        return (
+            super().readiness_deadline(None, budget) if budget is not None else current
+        )
+
+
+class _PnasAssetPolicy(BrowserAssetPolicy):
+    def image_payload(self, article, fetch, request):
+        return request() or article() or fetch()
+
+
 PROVIDER_BUNDLE = ProviderBundle(
-    browser_asset_policy=BrowserAssetPolicy(
+    browser_asset_policy=_PnasAssetPolicy(
         preview_fallback=False,
         supplement_budget_ms=180_000,
         click_supplements="during_body",
@@ -94,10 +116,9 @@ PROVIDER_BUNDLE = ProviderBundle(
         supplement_link=partial(page_link, exact_href=True),
         supplement_activate=_activate_attachment,
         target_match_kinds=("*",),
-        image_request_first=True,
         small_formula_images=True,
     ),
-    browser_page_policy=BrowserPagePolicy(
+    browser_page_policy=_PnasPagePolicy(
         extract_source_markdown=_pnas_html.extract_source_markdown,
         scoped_asset_extractor=_pnas_html.scoped_asset_extractor,
         body_selectors=(
@@ -108,8 +129,6 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         snapshot="main",
         body_probe="""readText = node => node.textContent; paragraphs = "p, [role='paragraph']";""",
-        empty_request=_is_sidebar_metrics_url,
-        readiness_per_candidate=True,
         document_hosts=("pnas.org", "www.pnas.org"),
     ),
     client_factory=PnasClient,

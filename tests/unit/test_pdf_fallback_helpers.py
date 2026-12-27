@@ -1647,7 +1647,3 @@ def test_pdf_byte_transport_is_recorded_at_the_branch_that_obtains_bytes(
     )
     assert captured[-1]["bytes_transport"] == "browser_download"
     assert captured[-1]["final_url"] == Download.url
-
-
-if __name__ == "__main__":
-    unittest.main()

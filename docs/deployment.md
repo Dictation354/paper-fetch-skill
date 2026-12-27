@@ -275,7 +275,7 @@ Windows 覆盖凭据输入及实际 DACL、Ghostscript 安装/卸载与 UAC 取�
 
 Unix 和 Windows 安装器从 `installer/manifest.json` 读取技能名称、受管标记和 `runtime.env_keys`。Unix 的 shell 配置、激活脚本和运行时共用这份变量清单。两端写入 `offline.env` 时排除指向配置文件自身的 `PAPER_FETCH_ENV_FILE`。Unix 卸载时若缺少 Python 或安装清单，仍可通过内置标记清理用户集成。
 
-当前发布脚本统一使用 `TARGET_ARTIFACTS` 中的九个目标。`matrix --posix` 只输出 Linux 和 macOS 的八个目标，工作流先校验源码版本。Python 3.11 运行完整 unit，3.14 另跑六个边界测试文件，两者均验证 core/full wheel 安装。`matrix --version` 保留工作流调用方式，历史标签使用各自的发布脚本。
+当前发布脚本统一使用 `TARGET_ARTIFACTS` 中的九个目标。`matrix --posix` 只输出 Linux 和 macOS 的八个目标，工作流先校验源码版本。Python 3.11 运行完整 unit，3.14 另跑六个边界测试文件，两者均验证 core/full wheel 安装。`matrix` 直接输出完整矩阵，`prepare-stable --version` 继续校验发布版本。
 
 验证离线包：
 

@@ -2292,14 +2292,6 @@ class TestArxivAncillaryAssets(unittest.TestCase):
                     )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_registered_article_frontmatter_order_and_bibliography_controls():
     from bs4 import BeautifulSoup
 

@@ -435,7 +435,7 @@
         "scope": "cli"
       }
     },
-    "tests/unit/test_cli_manifest_v3.py": {
+    "tests/unit/test_cli_manifest.py": {
       "default": {
         "kind": "mechanism",
         "scope": "cli manifest v3"

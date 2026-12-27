@@ -138,17 +138,14 @@ def _try_official_provider(
     *,
     doi: str | None,
     metadata: Mapping[str, Any],
-    provider_name: str | None,
+    provider_name: str,
     strategy: FetchStrategy,
     artifact_store: ArtifactStore,
     context: RuntimeContext,
     outputs: _ProviderAttemptOutputs,
 ) -> ArticleModel | None:
     events = outputs.events
-    if not doi or not provider_name or not is_official_provider(provider_name):
-        return None
-    if not provider_allowed(provider_name, strategy):
-        extend_trace(events, [fulltext_event(provider_name, "skipped")])
+    if not doi:
         return None
 
     provider_client = context.get_clients().get(provider_name)

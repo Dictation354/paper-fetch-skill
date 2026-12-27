@@ -131,13 +131,15 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 | `auth` | 打开有头浏览器完成人工登录/机构认证，保存至原生持久 profile |
 | `update` | 检查、校验并升级官方 GitHub Release 安装包 |
 
-### 5 类任务预设与工作流
+### 两个预设与五种任务用法
+
+[9.0.0 迁移说明](docs/migration-v9.md)列出接口变更和历史归档读取规则。
 
 `fetch` 的 `--preset` 仅补全未显式传入的参数，显式命令行选项始终优先（完整矩阵见 [`presets.md`](skills/paper-fetch-skill/references/presets.md) 与 [`docs/cli.md`](docs/cli.md)）：
 
 - **`temporary_read`（`fetch` 默认）**：将完整正文、回执、章节与图片索引及诊断保存到独立的系统临时目录（退出后保留），默认跳过正文图片下载，适合一次性阅读。
-- **`cacheable_read`**：兼容预设，使用与 `archive` 相同的默认输出目录。
-- **`archive`**：将新结果保存到持久目录。需要正文图表时加 `--asset-profile body`，连同补充材料一起归档用 `--asset-profile all`。
+- **持久目录阅读**：使用 `fetch --preset archive --query DOI` 保存到默认持久目录。
+- **单篇归档**：使用 `fetch --preset archive --query DOI --output-dir DIR` 指定目录。需要正文图表时加 `--asset-profile body`，连同补充材料一起归档用 `--asset-profile all`。
 - **批量可读性分诊**：使用 `paper-fetch check --query-file ...` 预先筛选一批条目的全文可用性。
 - **批量本地归档**：使用 `paper-fetch fetch --preset archive --query-file ... --output-dir ...` 批量抓取，显式为每批指定独立的 `--batch-results` 与 stdout 文件。
 
@@ -217,7 +219,7 @@ paper-fetch fetch \
 - **带受管 YAML front matter 的论文 Markdown**：记录 `title`、`authors`、`journal`、`doi`、`publication_dates`、`source`、`acquisition`（`provider`/`route`/`representation`/`transport`/`fallback_used`）及 `has_fulltext`、`content_kind`、`has_abstract`、`token_estimate`；正文按源结构恢复摘要、章节、表格、公式、figure caption 和 references。
 - **版本化紧凑回执（`paper-fetch/receipt`，`schema_version=2`）**：每条请求进入终态时均在 `.paper-fetch-results/<run_id>/<index>/receipt.json` 原子保存（`--output -` 时同样保留），顶层提供论文身份、`status`、`target_satisfied`、七分面 `acceptance`、`body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 及稳定原因码。取得全文（含降级全文）退出 `0`，仅摘要/元数据或失败退出 `1`，参数错误退出 `2`。
 - **章节与图片位置索引**：`sections.json` 提供从 `1` 起算的正文行号范围（供按章定位精读）；`images.json` 记录图片候选及 Markdown 正文内的 `{line, column}` 位置 `body_positions`（供按阅读段落调用 `fetch-assets` 补图）。
-- **逐篇 `manifest.json`（schema v3）与脱敏诊断**：完整保留请求参数、验收详情、各阶段耗时 `trace` 与脱敏错误上下文。
+- **逐篇 `manifest.json`（schema v4，兼读 v3）与脱敏诊断**：完整保留请求参数、验收详情、各阶段耗时 `trace` 与脱敏错误上下文。
 
 项目面向使用者与宿主提供两个主要入口（Python 包亦导出 `fetch_paper`、`resolve_paper` 等底层编程接口供库集成）：
 

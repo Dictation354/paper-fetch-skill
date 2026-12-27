@@ -401,10 +401,6 @@ class SpringerHtmlTableTests(unittest.TestCase):
         self.assertEqual(attempt.inline_table_assets, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SpringerOriginalFirstTests(unittest.TestCase):
     def test_original_first_and_figure_page_recovery_share_file_budget(self):
         from paper_fetch.asset_budget import AssetBudget

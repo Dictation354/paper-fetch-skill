@@ -59,7 +59,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 trace_event("fulltext", "pnas", "abstract_only"),
                 trace_event("fulltext", "pnas_pdf_fallback", "ok"),
             ],
-            suggested_filename="archive.pdf",
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -159,7 +158,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
                 trace_event("fulltext", "science", "abstract_only"),
                 trace_event("fulltext", "science_pdf_fallback", "ok"),
             ],
-            suggested_filename="science-paywall.pdf",
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:

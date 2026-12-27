@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 
@@ -38,55 +39,48 @@ def _decode_manifest(payload: bytes) -> ManifestRecord | None:
         return None
 
 
+@dataclass(frozen=True)
+class _ArchiveEntry:
+    state: tuple[int, ...]
+    record: ManifestRecord | None
+    dois: frozenset[str]
+    names: frozenset[str]
+
+
 class ArchiveIndex:
     """One output root. Refresh filesystem facts before each candidate selection."""
 
     def __init__(self, root: Path):
         self.root = root
         self._lock = Lock()
-        self._states: dict[Path, tuple[int, ...]] = {}
-        self._records: dict[Path, ManifestRecord] = {}
-        self._dois: dict[str, set[Path]] = {}
-        self._names: dict[str, set[Path]] = {}
+        self._entries: dict[Path, _ArchiveEntry] = {}
 
-    def _keys(
-        self, record: ManifestRecord
-    ) -> Iterator[tuple[dict[str, set[Path]], str]]:
-        for doi in reading_dois(normalize_doi(record.acceptance.identity.doi)):
-            yield self._dois, doi
-        for artifact in record.output_artifacts:
-            if (
-                artifact.kind.startswith("primary_")
-                or artifact.kind == "saved_markdown"
-            ):
-                yield self._names, Path(artifact.path).name
-
-    def _remove(self, path: Path) -> None:
-        self._states.pop(path, None)
-        if record := self._records.pop(path, None):
-            for index, key in self._keys(record):
-                index[key].discard(path)
-
-    def _update(self, path: Path, st: os.stat_result) -> None:
+    def _update(self, path: Path, st: os.stat_result) -> _ArchiveEntry | None:
         state = st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
-        if self._states.get(path) == state:
-            return
-        self._remove(path)
+        entry = self._entries.get(path)
+        if entry and entry.state == state:
+            return entry
         manifest = read_scoped_file(self.root, str(path))
         if not manifest:
-            return
-        self._states[path] = state
+            self._entries.pop(path, None)
+            return None
         record = _decode_manifest(manifest[1])
-        if record is None:
-            return
-        self._records[path] = record
-        for index, key in self._keys(record):
-            index.setdefault(key, set()).add(path)
-
-    def committed(self, path: Path) -> None:
-        with self._lock:
-            if scoped := _scoped_file_stat(self.root, str(path)):
-                self._update(*scoped)
+        entry = _ArchiveEntry(
+            state,
+            record,
+            frozenset(reading_dois(normalize_doi(record.acceptance.identity.doi)))
+            if record
+            else frozenset(),
+            frozenset(
+                Path(a.path).name
+                for a in record.output_artifacts
+                if a.kind.startswith("primary_") or a.kind == "saved_markdown"
+            )
+            if record
+            else frozenset(),
+        )
+        self._entries[path] = entry
+        return entry
 
     def candidates(
         self, *, doi: str | None = None, name: str = ""
@@ -94,18 +88,21 @@ class ArchiveIndex:
         with self._lock:
             seen: set[Path] = set()
             candidates = []
-            index, key = (self._dois, doi) if doi else (self._names, name)
             for file in (self.root / ".paper-fetch-results").glob("*/*/manifest.json"):
                 scoped = _scoped_file_stat(self.root, str(file))
                 if scoped is None:
                     continue
                 path, info = scoped
                 seen.add(path)
-                self._update(path, info)
-                if path in index.get(key, ()):
-                    candidates.append((self._records[path], path))
-            for stale in self._states.keys() - seen:
-                self._remove(stale)
+                entry = self._update(path, info)
+                if (
+                    entry
+                    and entry.record
+                    and (doi in entry.dois if doi else name in entry.names)
+                ):
+                    candidates.append((entry.record, path))
+            for stale in self._entries.keys() - seen:
+                del self._entries[stale]
             return candidates
 
 

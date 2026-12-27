@@ -23,7 +23,6 @@ from ..extraction.html.assets import (
     SUPPLEMENTARY_KIND,
     AssetDownloadOptions,
     download_assets,
-    merge_extracted_and_downloaded_assets,
     split_body_and_supplementary_assets,
 )
 from ..extraction.html.landing import (
@@ -40,9 +39,8 @@ from ..http import (
 )
 from ..http.headers import header_value
 from ..http.transport import request_timeout_limit
-from ..models.builders import article_from_markdown, metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
-from ..models.schema import AssetProfile, SourceKind
+from ..models.schema import AssetProfile
 from ..provider_catalog import (
     compile_route_execution_policy_for_kind,
     provider_domains,
@@ -86,9 +84,9 @@ from ._article_markdown_copernicus import (
 )
 from ._definitions import PROVIDER_DEFINITIONS
 from ._payloads import (
+    article_from_provider_payload,
     build_provider_payload,
     pdf_fallback_artifacts,
-    xml_article_from_payload,
 )
 from ._pdf_common import (
     PdfFetchFailure,
@@ -687,7 +685,6 @@ class CopernicusClient(ProviderClient):
                 }
             },
             reason="Downloaded full text from Copernicus PDF fallback after XML was not usable.",
-            suggested_filename=pdf_result.suggested_filename,
             extracted_assets=pdf_fetch_result_assets(pdf_result),
             warnings=[
                 *warnings,
@@ -911,72 +908,18 @@ class CopernicusClient(ProviderClient):
         context: RuntimeContext | None = None,
     ):
         del context
-        content = raw_payload.content
-        route = normalize_text(content.route_kind).lower()
-        if route == "xml":
-            return xml_article_from_payload(
-                metadata,
-                raw_payload,
-                source="copernicus_xml",
-                provider_label="Copernicus",
-                empty_warning="Copernicus XML retrieval did not produce usable Markdown.",
-                downloaded_assets=downloaded_assets,
-                asset_failures=asset_failures,
-            )
-
-        merged_metadata = content.merged_metadata
-        article_metadata = dict(
-            merged_metadata if isinstance(merged_metadata, Mapping) else metadata
+        route = normalize_text(raw_payload.content.route_kind).lower()
+        return article_from_provider_payload(
+            metadata,
+            raw_payload,
+            source="copernicus_pdf" if route == PDF_FALLBACK else "copernicus_xml",
+            provider_label="Copernicus",
+            empty_warning="Copernicus XML retrieval did not produce usable Markdown."
+            if route == "xml"
+            else "Copernicus retrieval did not produce usable Markdown.",
+            downloaded_assets=downloaded_assets,
+            asset_failures=asset_failures,
         )
-        doi = normalize_doi(
-            str(article_metadata.get("doi") or metadata.get("doi") or "")
-        )
-        trace = list(
-            raw_payload.trace or [fulltext_event(self.name, "ok", route="xml")]
-        )
-        warnings = list(raw_payload.warnings)
-        if asset_failures:
-            warnings.append(
-                f"Copernicus related assets were only partially downloaded ({len(asset_failures)} failed)."
-            )
-
-        source: SourceKind = "copernicus_xml"
-        if route == PDF_FALLBACK:
-            source = "copernicus_pdf"
-
-        markdown_text = str(content.markdown_text or "")
-        if not markdown_text:
-            warnings.append("Copernicus retrieval did not produce usable Markdown.")
-            return metadata_only_article(
-                source=source,
-                metadata=article_metadata,
-                doi=doi or None,
-                warnings=warnings,
-                trace=trace,
-            )
-        extracted_assets = list(content.extracted_assets)
-        assets = merge_extracted_and_downloaded_assets(
-            extracted_assets, list(downloaded_assets or [])
-        )
-        availability_diagnostics = (
-            dict(content.diagnostics.get("availability_diagnostics") or {})
-            if isinstance(content.diagnostics.get("availability_diagnostics"), Mapping)
-            else None
-        )
-        article = article_from_markdown(
-            source=source,
-            metadata=article_metadata,
-            doi=doi or None,
-            markdown_text=markdown_text,
-            assets=assets,
-            warnings=warnings,
-            trace=trace,
-            availability_diagnostics=availability_diagnostics,
-            allow_downgrade_from_diagnostics=True,
-        )
-        if asset_failures:
-            article.quality.asset_failures = [dict(item) for item in asset_failures]
-        return article
 
     describe_artifacts = pdf_fallback_artifacts
 

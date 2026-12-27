@@ -1189,7 +1189,10 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     )
     captured_timeout: list[float] = []
 
-    def body_readiness(_page, _publisher, *, timeout_seconds):
+    def body_readiness(
+        _page, _publisher, *, timeout_seconds, requested_doi, response_url
+    ):
+        assert requested_doi == config.doi
         captured_timeout.append(timeout_seconds)
         return SimpleNamespace(attempted=True, ready=False)
 

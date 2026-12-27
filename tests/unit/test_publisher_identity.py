@@ -389,7 +389,3 @@ class PublisherIdentityTests(unittest.TestCase):
 
         self.assertEqual(unversioned.status, "match")
         self.assertTrue(mismatched_version.mismatch)
-
-
-if __name__ == "__main__":
-    unittest.main()

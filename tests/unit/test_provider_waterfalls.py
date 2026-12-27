@@ -1366,7 +1366,6 @@ class PublisherWaterfallTests(unittest.TestCase):
                     body=fulltext_pdf_bytes(),
                     markdown_text=f"# {WILEY_PDF_SAMPLE.title}\n\n## Results\n\n"
                     + "Body text " * 120,
-                    suggested_filename="article.pdf",
                     needs_local_copy=True,
                 ),
             )
@@ -1681,10 +1680,3 @@ class PublisherWaterfallTests(unittest.TestCase):
 
         self.assertEqual(parse_xml.call_count, 1)
         self.assertEqual(article.source, "elsevier_xml")
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-if __name__ == "__main__":
-    unittest.main()

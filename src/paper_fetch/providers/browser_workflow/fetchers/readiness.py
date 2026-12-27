@@ -12,7 +12,6 @@ from typing import Any
 
 from ....http import RequestCancelledError
 from ....provider_catalog import provider_body_text_thresholds
-from ....publisher_identity import normalize_doi
 from ....utils import normalize_text
 from ..._registry import browser_page_policy
 from ...browser_runtime.navigation import call_browser_operation
@@ -159,7 +158,6 @@ def wait_for_atypon_body_dom_ready(
     started_at = time.monotonic()
     operation_deadline = started_at + timeout_budget_seconds
     previous_ready_fingerprint = ""
-    previous_abstract_fingerprint = None
     owner_sync = (
         getattr(page, "_sync", None)
         if inspect.iscoroutinefunction(
@@ -173,9 +171,7 @@ def wait_for_atypon_body_dom_ready(
         "minChars": min_chars,
         "provider": normalized_provider,
     }
-    doi = normalize_doi(requested_doi) if policy.abstract_fingerprint else ""
-    if doi:
-        probe_args["doi"] = doi
+    stable_abstract = policy.readiness_probe(probe_args, requested_doi, response_url)
     last_result = BodyDomReadinessResult(
         attempted=True,
         ready=False,
@@ -209,17 +205,8 @@ def wait_for_atypon_body_dom_ready(
             return replace(current, ready=False)
         if current.blocking_reason:
             return current
-        abstract_fingerprint = (
-            policy.abstract_fingerprint(payload, doi=doi, response_url=response_url)
-            if doi and policy.abstract_fingerprint and isinstance(payload, Mapping)
-            else None
-        )
-        if (
-            abstract_fingerprint is not None
-            and abstract_fingerprint == previous_abstract_fingerprint
-        ):
+        if stable_abstract and stable_abstract(payload):
             return replace(current, abstract_only=True)
-        previous_abstract_fingerprint = abstract_fingerprint
         if current.ready and current.fingerprint:
             if current.fingerprint == previous_ready_fingerprint:
                 return current

@@ -17,10 +17,6 @@ WINDOWS_OFFLINE_BUILD = REPO_ROOT / "scripts" / "build-offline-package-windows.p
 WINDOWS_INNO_INSTALLER = REPO_ROOT / "installer" / "paper-fetch-skill.iss"
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OfflineInstallTests(unittest.TestCase):
     def test_linux_installer_does_not_call_playwright_browser_install(self) -> None:
         linux_script = LINUX_INSTALLER.read_text(encoding="utf-8")
@@ -57,8 +53,9 @@ class OfflineInstallTests(unittest.TestCase):
         self.assertNotIn("fpgen", script)
         self.assertIn('-LogPath "', script)
         self.assertIn('" -Action Install', script)
-        self.assertIn("RestoreOfflineEnv;\n    RunPostInstallHelper;", script)
-        self.assertIn("RunPostInstallHelper;\n    PrepareBrowsers;", script)
+        self.assertRegex(
+            script, r"RestoreOfflineEnv;\s+RunPostInstallHelper;\s+PrepareBrowsers;"
+        )
         self.assertIn("--prepare-browsers --non-interactive --result", script)
         self.assertNotIn("Pos('Byparr: ready'", script)
         self.assertNotIn("OptionalBrowser", script)

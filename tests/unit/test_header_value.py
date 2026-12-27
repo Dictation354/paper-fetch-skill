@@ -19,7 +19,3 @@ class HeaderValueTests(unittest.TestCase):
         self.assertEqual(
             header_value({"x-other": "1"}, "content-type", "text/html"), "text/html"
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

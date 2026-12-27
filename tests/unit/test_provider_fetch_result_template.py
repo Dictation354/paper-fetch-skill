@@ -689,5 +689,45 @@ class ProviderFetchResultTemplateTests(unittest.TestCase):
         self.assertEqual(result.provider, "template")
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_html_conversion_attempt_is_bound_to_content(monkeypatch):
+    from unittest.mock import Mock
+
+    from paper_fetch.providers.oxfordacademic import OxfordAcademicClient
+    from paper_fetch.providers.wiley import WileyClient
+
+    for client in (WileyClient(None, {}), OxfordAcademicClient(None, {})):
+        convert = Mock(side_effect=[ValueError("invalid"), ("", {})])
+        monkeypatch.setattr(client, "html_to_markdown", convert)
+        raw = _payload()
+        raw.content = replace(
+            raw.content,
+            markdown_text=None,
+            content_type="text/html; charset=iso-8859-1",
+            body=b"Caf\xe9",
+        )
+        client.to_article_model({}, raw)
+        client.ensure_html_markdown(raw, {}, context=RuntimeContext())
+        assert convert.call_count == 1
+        assert convert.call_args.args[0] == "Café"
+        raw.content = replace(raw.content, body=b"new")
+        client.to_article_model({}, raw)
+        client.to_article_model({}, raw)
+        assert convert.call_count == 2
+
+
+def test_html_conversion_propagates_confirmed_paywall(monkeypatch):
+    from unittest.mock import Mock
+
+    import pytest
+
+    from paper_fetch.providers.wiley import WileyClient
+    from paper_fetch.quality.access_boundary import CONFIRMED_PAYWALL, paywall_failure
+
+    client = WileyClient(None, {})
+    failure = paywall_failure({CONFIRMED_PAYWALL: {"confirmed": True}})
+    monkeypatch.setattr(client, "html_to_markdown", Mock(side_effect=failure))
+    raw = _payload()
+    raw.content = replace(raw.content, markdown_text=None)
+    with pytest.raises(ProviderFailure) as caught:
+        client.to_article_model({}, raw)
+    assert caught.value is failure

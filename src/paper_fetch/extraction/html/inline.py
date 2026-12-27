@@ -33,7 +33,6 @@ def _node_name(node: Any) -> str:
 def html_inline_tokens(
     node: Any,
     *,
-    text_style: str | None = None,
     citation_payload_from_node: CitationPayloadFn | None = None,
     raw_markdown_from_node: RawMarkdownFn | None = None,
     drop_node: DropNodeFn | None = None,
@@ -44,9 +43,7 @@ def html_inline_tokens(
     if isinstance(node, Comment):
         return []
     if _is_navigable_string(node):
-        fragment = wrap_html_inline_text_fragment(
-            escape_markdown_text(str(node)), text_style
-        )
+        fragment = escape_markdown_text(str(node))
         return [TextToken(fragment)] if fragment else []
     if node is None or not hasattr(node, "children"):
         return []
@@ -73,7 +70,6 @@ def html_inline_tokens(
         if raw_markdown:
             return [RawMarkdownToken(raw_markdown)]
 
-    name = _node_name(node)
     if node.get("data-paper-fetch-markdown") is not None:
         return [RawMarkdownToken(node.get_text("\n\n", strip=False))]
     if name in {"code", "monospace"}:
@@ -158,7 +154,6 @@ def html_inline_tokens(
         return [token] if token is not None else []
     return html_inline_child_tokens(
         node,
-        text_style=text_style,
         citation_payload_from_node=citation_payload_from_node,
         raw_markdown_from_node=raw_markdown_from_node,
         drop_node=drop_node,
@@ -169,7 +164,6 @@ def html_inline_tokens(
 def html_inline_child_tokens(
     node: Any,
     *,
-    text_style: str | None = None,
     citation_payload_from_node: CitationPayloadFn | None = None,
     raw_markdown_from_node: RawMarkdownFn | None = None,
     drop_node: DropNodeFn | None = None,
@@ -180,7 +174,6 @@ def html_inline_child_tokens(
         tokens.extend(
             html_inline_tokens(
                 child,
-                text_style=text_style,
                 citation_payload_from_node=citation_payload_from_node,
                 raw_markdown_from_node=raw_markdown_from_node,
                 drop_node=drop_node,
@@ -194,7 +187,6 @@ def render_html_inline_node(
     node: Any,
     *,
     policy: InlineTextPolicy = "body",
-    text_style: str | None = None,
     citation_payload_from_node: CitationPayloadFn | None = None,
     raw_markdown_from_node: RawMarkdownFn | None = None,
     drop_node: DropNodeFn | None = None,
@@ -204,7 +196,6 @@ def render_html_inline_node(
     return render_inline_tokens(
         html_inline_tokens(
             node,
-            text_style=text_style,
             citation_payload_from_node=citation_payload_from_node,
             raw_markdown_from_node=raw_markdown_from_node,
             drop_node=drop_node,

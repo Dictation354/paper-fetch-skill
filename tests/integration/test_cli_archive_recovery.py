@@ -109,6 +109,10 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
     first = json.loads(capsys.readouterr().out)
     assert first["acceptance"]["asset_summary"]["local"] == 1
     assert requested == [["a.csv", "b.csv"]]
+    if previous == "intact":
+        legacy = dict(json.loads(extra.read_bytes()), schema_version=3)
+        extra.write_text(json.dumps(legacy))
+        Path(first["manifest_path"]).write_bytes(extra.read_bytes())
     if previous == "tampered":
         (old / "a.csv").write_bytes(b"changed")
     if previous == "missing_hash":

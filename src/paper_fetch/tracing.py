@@ -20,9 +20,7 @@ class TraceEvent:
     message: str | None = None
     provider: str | None = None
     route: str | None = None
-    span_id: str | None = None
     attempt_id: str | None = None
-    parent_span_id: str | None = None
     attempt: int | None = None
     http_status: int | None = None
     error_category: str | None = None
@@ -44,9 +42,7 @@ def trace_event(
     message: str | None = None,
     provider: str | None = None,
     route: str | None = None,
-    span_id: str | None = None,
     attempt_id: str | None = None,
-    parent_span_id: str | None = None,
     attempt: int | None = None,
     http_status: int | None = None,
     error_category: str | None = None,
@@ -67,9 +63,7 @@ def trace_event(
         message=normalize_text(message) or None,
         provider=normalize_text(provider).lower() or None,
         route=normalize_text(route).lower() or None,
-        span_id=normalize_text(span_id) or None,
         attempt_id=normalize_text(attempt_id) or None,
-        parent_span_id=normalize_text(parent_span_id) or None,
         attempt=(attempt if isinstance(attempt, int) and attempt > 0 else None),
         http_status=http_status,
         error_category=normalize_text(error_category).lower() or None,

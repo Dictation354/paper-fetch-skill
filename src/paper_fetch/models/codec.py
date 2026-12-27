@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from typing import Any, cast
 
 from ..acquisition import coerce_acquisition_provenance
 from ..publication_dates import normalize_publication_dates
 from ..tracing import TraceEvent
 from ..utils import normalize_reference_raw, normalize_text
-from .quality import coerce_asset_provenance, coerce_asset_timing
+from .quality import coerce_asset_integer, coerce_asset_provenance, coerce_asset_timing
 from .schema import (
     ArticleModel,
     Asset,
@@ -59,12 +59,15 @@ def trace_from_payload(value: Any) -> list[TraceEvent]:
         not isinstance(entry, Mapping) for entry in value
     ):
         raise ValueError("trace must be a list of structured TraceEvent objects")
-    return [TraceEvent(**dict(entry)) for entry in value]
-
-
-def _coerce_cached_int(value: Any) -> int | None:
-    text = str(value or "")
-    return int(text) if text.isdigit() else None
+    events = []
+    for entry in value:
+        fields = dict(entry)
+        span = fields.pop("span_id", None)
+        fields.pop("parent_span_id", None)
+        if fields.get("attempt_id") is None:
+            fields["attempt_id"] = span
+        events.append(TraceEvent(**fields))
+    return events
 
 
 def quality_from_payload(value: Mapping[str, Any] | None) -> Quality:
@@ -132,9 +135,9 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
                 source_path=normalize_text(entry.get("source_path")) or None,
                 source_href=normalize_text(entry.get("source_href")) or None,
                 content_type=normalize_text(entry.get("content_type")) or None,
-                downloaded_bytes=_coerce_cached_int(entry.get("downloaded_bytes")),
-                width=_coerce_cached_int(entry.get("width")),
-                height=_coerce_cached_int(entry.get("height")),
+                downloaded_bytes=coerce_asset_integer(entry.get("downloaded_bytes")),
+                width=coerce_asset_integer(entry.get("width")),
+                height=coerce_asset_integer(entry.get("height")),
                 preview_accepted=bool(entry["preview_accepted"]),
                 browser_backend=normalize_text(entry.get("browser_backend")) or None,
                 final_fetcher=normalize_text(entry.get("final_fetcher")) or None,
@@ -218,15 +221,24 @@ def model_to_payload(
     model: Metadata | Quality | ArticleModel | FetchEnvelope,
 ) -> dict[str, Any]:
     """Encode the public model, omitting bibliography group introductions when absent."""
-    payload = asdict(model)
+    if isinstance(model, FetchEnvelope) and model.article is not None:
+        payload = asdict(replace(model, article=None))
+        content = model.article
+        payload["article"] = {
+            "doi": content.doi,
+            "source": content.source,
+            "metadata": asdict(content.metadata),
+            "sections": [asdict(item) for item in content.sections],
+            "references": [asdict(item) for item in content.references],
+            "assets": [asdict(item) for item in content.assets],
+        }
+    else:
+        payload = asdict(model)
     article = payload if isinstance(model, ArticleModel) else payload.get("article")
     if article:
         for reference in article["references"]:
             if reference["group_intro"] is None:
                 del reference["group_intro"]
-    if isinstance(model, FetchEnvelope) and payload["article"] is not None:
-        for key in ("quality", "acquisition", "trace", "diagnostics"):
-            payload["article"].pop(key)
     if isinstance(model, FetchEnvelope) and (supplementary := payload["supplementary"]):
         if not supplementary["discovery_failures"]:
             del supplementary["discovery_failures"]

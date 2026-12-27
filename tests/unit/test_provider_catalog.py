@@ -4,7 +4,6 @@ import json
 import unittest
 from dataclasses import asdict
 from typing import get_args
-from unittest import mock
 
 from paper_fetch import publisher_identity, utils
 from paper_fetch.extraction.html.provider_rules import (
@@ -52,6 +51,7 @@ from paper_fetch.provider_contracts import (
 from paper_fetch.providers import _springer_pdf, html_springer_nature
 from paper_fetch.providers._registry import provider_bundle
 from paper_fetch.providers.registry import build_clients
+from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.runtime import RuntimeContext
 from paper_fetch.workflow import fulltext, routing
 
@@ -424,34 +424,15 @@ class ProviderCatalogTests(unittest.TestCase):
             provider_body_text_thresholds("ams"), DEFAULT_BODY_TEXT_THRESHOLDS
         )
 
-    def test_fulltext_provider_attempt_skips_non_official_catalog_provider(
-        self,
-    ) -> None:
-        provider = mock.Mock()
-        provider.fetch_result.side_effect = AssertionError(
-            "non-official providers should not enter fulltext provider attempts"
-        )
-
-        warnings: list[str] = []
-        events: list[str] = []
-
-        article = fulltext._try_official_provider(
-            doi="10.5555/example",
-            metadata={},
-            provider_name="crossref",
-            strategy=fulltext.FetchStrategy(),
-            artifact_store=object(),
-            context=RuntimeContext(clients={"crossref": provider}),
-            outputs=fulltext._ProviderAttemptOutputs(
-                warnings=warnings,
-                events=events,
-            ),
-        )
-
-        self.assertIsNone(article)
-        provider.fetch_result.assert_not_called()
-        self.assertEqual(warnings, [])
-        self.assertEqual(events, [])
+    def test_fulltext_candidates_exclude_non_official_and_disallowed_providers(self):
+        for selected in ("crossref", "wiley"):
+            candidates = fulltext._ranked_fulltext_provider_candidates(
+                resolved=ResolvedQuery("10.1002/example", "doi", doi="10.1002/example"),
+                metadata={"provider": selected},
+                selected_provider=selected,
+                strategy=fulltext.FetchStrategy(preferred_providers=["acs"]),
+            )
+            self.assertEqual(candidates, [])
 
     def test_catalog_preserves_publisher_doi_domain_inference(self) -> None:
         self.assertEqual(
@@ -582,7 +563,3 @@ class ProviderCatalogTests(unittest.TestCase):
             ],
             [("elsevier", "domain"), ("springer", "publisher"), ("wiley", "doi")],
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -2,7 +2,7 @@
 
 ## 回执与验收
 
-文件交付的 stdout 每篇一行 `paper-fetch/receipt` v2。相同回执与 v3 manifest 存放于 `.paper-fetch-results/<run_id>/<index>/`。批量汇总按输入顺序记录 v3 manifest。单篇 `--manifest PATH` 提供额外副本。
+文件交付的 stdout 每篇一行 `paper-fetch/receipt` v2。相同回执与 v4 manifest 存放于 `.paper-fetch-results/<run_id>/<index>/`。批量汇总按输入顺序记录 v4 manifest。单篇 `--manifest PATH` 提供额外副本。
 
 - `index`、`query`、`identity` 和 `doi` 对应请求和识别结果。
 - `status` 表示任务生命周期，`target_satisfied` 表示交付是否满足目标，`error` 给出结构化错误。
@@ -23,7 +23,7 @@
 
 普通持久目录正文请求先抓取，再比较结果等级。完整全文优先于降级全文，同级采用本次结果。历史候选按 DOI、输出格式、渲染与资产范围筛选，校验正文、索引、主文件和本地资产的大小和 SHA-256，同级历史候选优先原始获取时间最新的一份。同名主文件可在同 DOI 的历史 manifest 证明文件归属且哈希一致时更新。手工更改、归属不明或校验失败的同名文件遵循覆盖冲突规则。摘要或元数据写入本次结果目录，保留已有主文件。显式 `--output` 导出本次结果。
 
-历史回退后的回执、索引和验收指向已校验的正文。v2 回执与 v3 manifest 的可选 `archive_fallback` 记录历史 manifest、原始获取时间及本次尝试的 manifest、内容等级和错误。`lookup` 按原始获取时间查找未截断的已交付全文。`--resume-run` 依据原请求指纹和文件校验复用已完成项，并用 `resumed_from` 记录来源。
+历史回退后的回执、索引和验收指向已校验的正文。v2 回执与 v4 manifest 的可选 `archive_fallback` 记录历史 manifest、原始获取时间及本次尝试的 manifest、内容等级和错误。`lookup` 按原始获取时间查找未截断的已交付全文。`--resume-run` 依据原请求指纹和文件校验复用已完成项，并用 `resumed_from` 记录来源。
 
 ## 退出码
 

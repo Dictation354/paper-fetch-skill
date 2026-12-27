@@ -255,7 +255,3 @@ class FetchCommonTests(unittest.TestCase):
             )
 
         self.assertEqual(output_path.name, "gcb16414-sup-0001-FigureS1.docx")
-
-
-if __name__ == "__main__":
-    unittest.main()

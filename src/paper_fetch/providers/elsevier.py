@@ -762,6 +762,10 @@ class ElsevierClient(BrowserWorkflowClient):
         ), None
 
 
+class _ElsevierPagePolicy(BrowserPagePolicy):
+    accepts_document = staticmethod(_elsevier_html.main_document_matches)
+
+
 PROVIDER_BUNDLE = ProviderBundle(
     browser_pdf_mode="seeded_browser",
     browser_asset_policy=BrowserAssetPolicy(
@@ -770,12 +774,11 @@ PROVIDER_BUNDLE = ProviderBundle(
         click_supplements="serial",
         target_match_kinds=("*",),
     ),
-    browser_page_policy=BrowserPagePolicy(
+    browser_page_policy=_ElsevierPagePolicy(
         prepare_browser_page=mathjax.prepare_browser_page,
         body_selectors=("#body",),
         snapshot="main",
         document_hosts=("sciencedirect.com", "www.sciencedirect.com"),
-        document_matches=_elsevier_html.main_document_matches,
     ),
     render_policy=ProviderRenderPolicy(finalize_markdown=_finalize_elsevier_markdown),
     client_factory=ElsevierClient,

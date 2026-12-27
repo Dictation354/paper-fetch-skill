@@ -285,7 +285,6 @@ def _fetch_official_pdf_payload(
         body=pdf_result.pdf_bytes,
         markdown_text=pdf_result.markdown_text,
         reason="Downloaded full text from the official Elsevier API PDF fallback.",
-        suggested_filename=pdf_result.suggested_filename,
         extracted_assets=pdf_fetch_result_assets(pdf_result),
         warnings=pdf_fetch_result_warnings(pdf_result),
         trace_events=[

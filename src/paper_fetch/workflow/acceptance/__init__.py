@@ -33,7 +33,6 @@ from .models import (
 from .models import (
     SupplementaryAcceptance as SupplementaryAcceptance,
 )
-from .provenance import _route_acceptance_satisfied as _route_acceptance_satisfied
 
 __all__ = [
     "FETCH_ACCEPTANCE_SCHEMA_VERSION",

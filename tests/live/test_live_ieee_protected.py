@@ -197,7 +197,3 @@ class LiveIeeeProtectedAssetTests(unittest.TestCase):
         except Exception:
             self._test_artifact_dir = str(output_dir)
             raise
-
-
-if __name__ == "__main__":
-    unittest.main()

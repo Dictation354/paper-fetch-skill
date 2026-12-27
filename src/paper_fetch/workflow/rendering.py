@@ -28,7 +28,6 @@ from ..models.schema import (
     FetchEnvelope,
     OutputMode,
     RenderOptions,
-    SupplementaryResult,
 )
 from ..provider_catalog import default_asset_profile_for_source
 from ..publication_dates import citation_date
@@ -381,20 +380,13 @@ def build_fetch_envelope(
         article.quality = copy(article.quality)
         article.quality.warnings = warnings
     metadata = article.metadata if "metadata" in modes else None
-    diagnostics = dict(article.diagnostics)
-    inventory = diagnostics.pop("attached_supplementary", None)
-    if inventory is None:
-        inventory = diagnostics.pop("springer_supplementary", None)
     envelope = FetchEnvelope(
         doi=article.doi,
         source=public_source_for_article(article),
         acquisition=article.acquisition,
         trace=list(article.trace),
         quality=article.quality,
-        diagnostics=diagnostics,
-        supplementary=SupplementaryResult(**inventory)
-        if inventory is not None
-        else None,
+        diagnostics=article.diagnostics,
         article=article if "article" in modes else None,
         markdown=markdown,
         metadata=metadata,

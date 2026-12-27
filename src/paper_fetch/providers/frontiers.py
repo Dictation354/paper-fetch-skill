@@ -32,9 +32,9 @@ from ._frontiers_routes import (
 )
 from ._frontiers_xml import _fetch_xml_payload
 from ._payloads import (
+    article_from_provider_payload,
     fetch_jats_pdf_fallback,
     pdf_fallback_artifacts,
-    xml_article_from_payload,
 )
 from ._registry import ProviderBundle
 from .base import (
@@ -247,7 +247,7 @@ class FrontiersClient(ProviderClient):
         source: SourceKind = (
             "frontiers_pdf" if route == PDF_FALLBACK else "frontiers_xml"
         )
-        article = xml_article_from_payload(
+        article = article_from_provider_payload(
             metadata,
             raw_payload,
             source=source,

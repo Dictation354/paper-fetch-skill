@@ -150,7 +150,3 @@ class HtmlSemanticsTests(unittest.TestCase):
             with self.subTest(heading=text):
                 self.assertEqual(markdown_heading_category(text), "auxiliary")
         self.assertEqual(markdown_heading_category("Results"), "body_heading")
-
-
-if __name__ == "__main__":
-    unittest.main()

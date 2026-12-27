@@ -1058,3 +1058,72 @@ def test_reference_list_classes_on_main_text_keep_the_source_paragraphs(
             s.kind == "body" and value in visible_markdown(s.text)
             for s in article.sections
         )
+
+
+def test_acs_inventory_is_shared_across_article_download_and_image_index(
+    monkeypatch, tmp_path
+):
+    from unittest.mock import Mock
+
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.providers import _acs_html, acs
+    from paper_fetch.providers.browser_runtime.types import BrowserFetchedHtml
+    from paper_fetch.providers.browser_workflow import client as workflow
+    from paper_fetch.providers.browser_workflow.html_extraction import (
+        _browser_workflow_html_payload,
+    )
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import discover_content_images
+
+    fixture, doc = _source("10.1021/jacs.6c10062")
+    url = fixture.source_url
+    expected = [img["src"] for img in doc.select(".fig-section img,.fig-graphic img")]
+    assert len(expected) == 6
+    link = doc.select_one('a[href*="ja6c10062_si_001"]')
+    client = acs.AcsClient(HttpTransport(), {})
+    metadata = {"doi": fixture.doi}
+    html = fixture.raw_path.read_text()
+    scan = Mock(wraps=_acs_html.scoped_asset_extractor)
+    monkeypatch.setattr(_acs_html, "scoped_asset_extractor", scan)
+    monkeypatch.setattr(
+        client, "extract_asset_html_scopes", lambda *_: pytest.fail("rescanned ACS")
+    )
+    markdown, extraction = client.extract_markdown(html, url, metadata=metadata)
+    raw = _browser_workflow_html_payload(
+        client,
+        BrowserFetchedHtml(url, url, html, 200, {}, None, "", {}),
+        markdown_text=markdown,
+        extraction=extraction,
+        fetcher="browser",
+    )
+    monkeypatch.setattr(client, "_direct_http_asset_mode", lambda seed: True)
+    monkeypatch.setattr(
+        workflow,
+        "download_browser_backed_related_assets",
+        lambda plan, *args, **kwargs: plan,
+    )
+    with RuntimeContext(env={}, asset_profile="all") as context:
+        article = client.to_article_model(metadata, raw, context=context)
+        article = article_from_payload(article.to_dict())
+        assert [a.source_href for a in article.assets if a.kind == "figure"] == expected
+        assert [a.section for a in article.assets if a.kind == "figure"] == [
+            "abstract"
+        ] + ["body"] * 5
+        images = discover_content_images(
+            raw.content, provider="acs", client=client, context=context
+        )
+        assert [a["source_href"] for a in images] == expected
+        for profile in ("body", "all"):
+            plan = client._download_browser_backed_related_assets(
+                fixture.doi,
+                metadata,
+                raw,
+                tmp_path,
+                asset_profile=profile,
+                context=context,
+            )
+            assert [a["source_href"] for a in plan.body_assets] == expected
+            assert [a["url"] for a in plan.supplementary_assets] == (
+                [urljoin(url, link["href"])] if profile == "all" else []
+            )
+    scan.assert_called_once()

@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextvars import copy_context
 from dataclasses import dataclass, replace
-from functools import partial
+from functools import cached_property, partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -81,6 +81,16 @@ class BrowserAssetRecoveryContext:
     concurrency: int = DEFAULT_ASSET_DOWNLOAD_CONCURRENCY
     image_fetcher_factory: Callable[..., Any] | None = None
 
+    @cached_property
+    def policy(self) -> BrowserAssetPolicy:
+        return browser_asset_policy(self.provider)
+
+    @cached_property
+    def body_retry(self):
+        policy = self.policy.retry_for("body", BROWSER_WORKFLOW_ASSET_RETRY_POLICY)
+        assert policy is not None
+        return policy
+
 
 def plan_browser_asset_download(
     *,
@@ -127,15 +137,17 @@ def retry_failed_browser_assets(
     _raise_if_cancelled(recovery.runtime_context)
     if recovery.runtime is None:
         return previous
-    policy = browser_asset_policy(recovery.provider)
+    policy = recovery.policy
     failed_body_assets = _assets_matching_download_failures(
         plan.body_assets,
         previous["asset_failures"],
         retry_scope="body",
-        policy=policy.retry_policy,
+        policy=recovery.body_retry,
     )
     failed_supplementary_assets = []
-    if policy.retry_supplementary:
+    if supplementary_policy := policy.retry_for(
+        "supplementary", BROWSER_WORKFLOW_ASSET_RETRY_POLICY
+    ):
         failed_supplementary_assets = _assets_matching_download_failures(
             plan.supplementary_assets,
             [
@@ -147,7 +159,7 @@ def retry_failed_browser_assets(
                 )
             ],
             retry_scope="supplementary",
-            policy=policy.retry_policy,
+            policy=supplementary_policy,
         )
     if not failed_body_assets and not failed_supplementary_assets:
         return previous
@@ -178,7 +190,7 @@ def retry_failed_browser_assets(
         deps=deps,
     )
     return _merge_download_attempt_results(
-        previous, retry_result, provider=recovery.provider
+        previous, retry_result, policy=recovery.body_retry
     )
 
 
@@ -193,8 +205,7 @@ def download_browser_backed_related_assets(
     result = run_browser_asset_download_attempt(plan, recovery, deps=deps)
     if result["asset_failures"]:
         result = retry_failed_browser_assets(plan, result, recovery, deps=deps)
-    policy = browser_asset_policy(recovery.provider)
-    key = (policy.retry_policy or BROWSER_WORKFLOW_ASSET_RETRY_POLICY).key_fn
+    key = recovery.body_retry.key_fn
     source_order: dict[tuple[Any, ...], int] = {}
     for index, asset in enumerate([*plan.body_assets, *plan.supplementary_assets]):
         source_order.setdefault(key(asset), index)
@@ -302,8 +313,9 @@ def _build_attempt_figure_page_fetcher(
     deps: BrowserWorkflowDeps,
     attempt_seed: dict[str, Any],
     attempt_seed_lock: threading.Lock,
-    wait_for_selector: str | None,
 ) -> Callable[[str], tuple[str, str] | None]:
+    wait_for_selector = recovery.policy.preload_figure_selector
+
     def fetch(figure_page_url: str) -> tuple[str, str] | None:
         if recovery.runtime is None:
             return None
@@ -361,7 +373,6 @@ def _download_body_assets(
     plan: BrowserAssetDownloadPlan,
     recovery: BrowserAssetRecoveryContext,
     *,
-    policy: BrowserAssetPolicy,
     attempt_seed_snapshot: Callable[[], dict[str, Any]],
     figure_page_fetcher: Callable[[str], tuple[str, str] | None] | None,
     document_fetcher: Any,
@@ -372,6 +383,7 @@ def _download_body_assets(
     if not plan.body_assets:
         return empty_asset_results()
 
+    policy = recovery.policy
     body_assets = plan.body_assets
     active_figure_page_fetcher = figure_page_fetcher
     if recovery.runtime is not None and policy.preload_figure_selector:
@@ -423,14 +435,19 @@ def _download_body_assets(
             candidate_builder=full_candidate_builder,
         ),
     )
-    if policy.annotate_downloads:
-        policy.annotate_downloads(merged_result["assets"])
-    if policy.annotate_preview is None or not policy.preview_fallback:
+    if policy.annotate_preview is None:
+        return merged_result
+    for saved in merged_result["assets"]:
+        if saved.get("download_tier") == "preview":
+            policy.annotate_preview(
+                saved, None, recovered=True, browser_attempted=False
+            )
+    if not policy.preview_fallback:
         return merged_result
     full_failures = merged_result["asset_failures"]
     if not full_failures:
         return merged_result
-    retry_policy = policy.retry_policy or BROWSER_WORKFLOW_ASSET_RETRY_POLICY
+    retry_policy = recovery.body_retry
 
     def original_failure(asset):
         return next(
@@ -476,7 +493,7 @@ def _download_body_assets(
                 and browser_asset_recovery_allowed(**_asset_failure_details(original)),
             )
     return _merge_download_attempt_results(
-        merged_result, preview_result, provider=recovery.provider
+        merged_result, preview_result, policy=recovery.body_retry
     )
 
 
@@ -484,7 +501,6 @@ def _download_supplementary_assets(
     plan: BrowserAssetDownloadPlan,
     recovery: BrowserAssetRecoveryContext,
     *,
-    policy: BrowserAssetPolicy,
     attempt_seed_snapshot: Callable[[], dict[str, Any]],
     document_fetcher: Any,
     options: AssetDownloadOptions,
@@ -495,7 +511,7 @@ def _download_supplementary_assets(
         return empty_asset_results()
 
     seed_snapshot = attempt_seed_snapshot()
-    click = recovery.runtime is not None and bool(policy.click_supplements)
+    click = recovery.runtime is not None and bool(recovery.policy.click_supplements)
     if click and document_fetcher is None:
         return {
             "assets": [],
@@ -529,7 +545,7 @@ def run_browser_asset_download_attempt(
     *,
     deps: BrowserWorkflowDeps,
 ) -> dict[str, list[dict[str, Any]]]:
-    policy = browser_asset_policy(recovery.provider)
+    policy = recovery.policy
     _raise_if_cancelled(recovery.runtime_context)
     attempt_seed = merge_browser_context_seeds(recovery.browser_context_seed)
     attempt_seed_lock = threading.Lock()
@@ -544,7 +560,6 @@ def run_browser_asset_download_attempt(
             deps,
             attempt_seed,
             attempt_seed_lock,
-            policy.preload_figure_selector,
         )
         if policy.figure_page_discovery
         else None
@@ -633,7 +648,6 @@ def run_browser_asset_download_attempt(
         _download_supplementary_assets,
         plan,
         recovery,
-        policy=policy,
         attempt_seed_snapshot=attempt_seed_snapshot,
         document_fetcher=file_document_fetcher,
         options=options,
@@ -643,7 +657,6 @@ def run_browser_asset_download_attempt(
         _download_body_assets,
         plan,
         recovery,
-        policy=policy,
         attempt_seed_snapshot=attempt_seed_snapshot,
         figure_page_fetcher=figure_page_fetcher,
         document_fetcher=image_document_fetcher,

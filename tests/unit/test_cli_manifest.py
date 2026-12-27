@@ -193,7 +193,7 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
     body = output_path.read_bytes()
     assert record.run_id == RUN_ID
     assert record.record_id == RECORD_ID
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 3
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 4
     assert record.tool_version == "3.1.0"
     assert record.started_at == STARTED_AT
     assert record.completed_at == COMPLETED_AT
@@ -1685,8 +1685,7 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     assert not index.candidates(doi=version)
     assert read.call_count == 4
     write_manifest_record(path, record)
-    index.committed(path)
-    assert read.call_count == 5
+    assert read.call_count == 4
     assert index.candidates(doi=doi) == [(record, path)]
     assert read.call_count == 5
 

@@ -934,10 +934,6 @@ exit 73
                     self.assertFalse(outside.exists())
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 @pytest.mark.parametrize(
     "mode", ["linux-default", "macos-default", "bound", "override"]
 )

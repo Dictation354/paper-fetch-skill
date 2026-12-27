@@ -168,7 +168,6 @@ def run_provider_waterfall(
         attempt_started_epoch = time.time()
         provider_name = str(getattr(client, "name", "") or "") or None
         attempt_id = f"{provider_name or 'provider'}:{step.label}:{attempt_index}"
-        span_id = attempt_id
         route_name = step.route_name or step.label
         try:
             payload = step.run(state)
@@ -195,7 +194,6 @@ def run_provider_waterfall(
                             message=exc.message,
                             provider=provider_name,
                             route=route_name,
-                            span_id=span_id,
                             attempt_id=attempt_id,
                             attempt=attempt_index,
                             http_status=exc.diagnostics.http_status,
@@ -243,7 +241,6 @@ def run_provider_waterfall(
                     "ok",
                     provider=provider_name,
                     route=successful_route_name,
-                    span_id=span_id,
                     attempt_id=attempt_id,
                     attempt=attempt_index,
                     started_at=attempt_started_epoch,

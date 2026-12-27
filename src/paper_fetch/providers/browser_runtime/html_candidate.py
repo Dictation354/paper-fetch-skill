@@ -7,17 +7,13 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from bs4 import BeautifulSoup
-
 from ...extraction.html.signals import (
     HtmlExtractionFailure,
     detect_html_block,
     html_failure_message,
-    summarize_html,
 )
 from ...page_diagnostics import PageDiagnosticRequest
 from ...quality.access_boundary import raise_for_paywall
-from ...quality.html_availability import choose_parser, extract_page_title
 from ...quality.html_signals import looks_like_abstract_redirect
 from ...reason_codes import (
     REDIRECTED_TO_ABSTRACT,
@@ -114,7 +110,7 @@ def _complete_lightweight_seed_candidate(
         title = normalize_text(str(candidate.page.title() or ""))
     except Exception:
         title = ""
-    summary = (candidate.page_policy.summarize_page or summarize_html)(html)
+    summary = candidate.page_policy.summarize(html)
     detected = detect_html_block(
         title,
         summary,
@@ -176,8 +172,9 @@ def _wait_for_body(
     readiness_deadline: float | None,
 ) -> bool:
     evidence = {}
-    if candidate.page_policy.abstract_fingerprint and not candidate.supplementary_index:
-        evidence["requested_doi"] = candidate.config.doi
+    doi = candidate.config.doi
+    if doi and not candidate.supplementary_index:
+        evidence["requested_doi"] = doi
         if _browser_response_status(candidate.response, zero_as_none=False) == 200:
             evidence["response_url"] = _diagnostic_event_attr(candidate.response, "url")
     body_readiness = wait_for_browser_html_readiness(
@@ -249,17 +246,17 @@ def _prepare_article_page(
             candidate_trace=candidate.diagnostics,
             runtime_context=candidate.runtime_context,
         )
-        complete_article = candidate.page_policy.complete_article
         article_completion = None
-        if complete_article is not None and access_document is not None and body_ready:
-            article_completion = complete_article(
+        if access_document is not None and body_ready:
+            article_completion = candidate.page_policy.finish_body(
                 candidate.page,
                 deadline=deadline,
                 cancel_check=candidate.runtime_context.raise_if_cancelled
                 if candidate.runtime_context
                 else None,
             )
-            candidate.diagnostics["article_completion"] = article_completion
+            if article_completion is not None:
+                candidate.diagnostics["article_completion"] = article_completion
         try:
             html, title, final_url = _capture_browser_html(
                 candidate.page,
@@ -272,8 +269,8 @@ def _prepare_article_page(
             if article_completion != "timed_out" or access_document is None:
                 raise
             html, title, final_url = access_document
-    if not title and candidate.page_policy.summarize_page is None:
-        title = extract_page_title(BeautifulSoup(html, choose_parser())) or ""
+    if not title:
+        title = candidate.page_policy.missing_title(html)
     return html, title, final_url, deadline
 
 
@@ -309,10 +306,7 @@ def _review_html_access(
             return HtmlExtractionFailure(reason, html_failure_message(reason))
         return detected
 
-    review = candidate.page_policy.review_http_status
-    if review is None:
-        return detect(status)
-    return review(
+    return candidate.page_policy.review_status(
         detect,
         candidate.diagnostics,
         status=status,
@@ -344,12 +338,9 @@ def _complete_full_html_candidate(
     Mapping[str, Any] | None,
     float | None,
 ]:
-    if readiness_budget_seconds is not None and (
-        readiness_deadline is None or candidate.page_policy.readiness_per_candidate
-    ):
-        readiness_deadline = time.monotonic() + max(
-            0.0, float(readiness_budget_seconds)
-        )
+    readiness_deadline = candidate.page_policy.readiness_deadline(
+        readiness_deadline, readiness_budget_seconds
+    )
     body_ready = _wait_for_body(
         candidate,
         wait_seconds,
@@ -377,7 +368,7 @@ def _complete_full_html_candidate(
         html=html,
         deadline=deadline,
     )
-    summary = (candidate.page_policy.summarize_page or summarize_html)(html)
+    summary = candidate.page_policy.summarize(html)
     context_seed = _build_session_context_seed(
         candidate.browser_context,
         page=candidate.page,

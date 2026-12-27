@@ -2130,10 +2130,6 @@ class ProviderRequestOptionsTests(unittest.TestCase):
         )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_access_boundary_scope_is_explicit_and_independent_of_cooldown():
     from paper_fetch.http import HttpRequestPolicy, provider_request_policy
 

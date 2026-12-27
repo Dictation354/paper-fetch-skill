@@ -216,9 +216,9 @@ def first_abstract_text(
 ) -> str:
     section_abstract = next(
         (
-            strip_markdown_images(section.text)
+            text
             for section in abstract_sections(sections)
-            if strip_markdown_images(section.text)
+            if (text := strip_markdown_images(section.text))
         ),
         "",
     )
@@ -576,10 +576,10 @@ def _strip_leading_explicit_abstract_paragraphs(
         return section
 
     abstract_paragraphs = [
-        normalize_text(strip_markdown_images(paragraph))
+        text
         for candidate in explicit_abstract_sections
         for paragraph in re.split(r"\n\s*\n", candidate.text)
-        if normalize_text(strip_markdown_images(paragraph))
+        if (text := normalize_text(strip_markdown_images(paragraph)))
     ]
     if not abstract_paragraphs:
         return section

@@ -1909,6 +1909,8 @@ def test_ieee_probe_merge_preserves_same_caption_figures(tmp_path, fetcher):
 
 
 def test_ieee_merge_resolves_only_matching_image_failure():
+    from paper_fetch.providers.ieee import IEEE_ASSET_RETRY_POLICY
+
     first = {
         "kind": "figure",
         "heading": "-",
@@ -1927,7 +1929,7 @@ def test_ieee_merge_resolves_only_matching_image_failure():
                 }
             ]
         },
-        provider="ieee",
+        policy=IEEE_ASSET_RETRY_POLICY,
     )
     assert result["asset_failures"] == [second]
 

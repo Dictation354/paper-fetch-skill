@@ -1010,10 +1010,6 @@ refers to the tie.</ce:para>
         self.assertNotIn("## Additional Figures", markdown)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 def test_elsevier_mathml_altimg_does_not_create_supplements_from_either_representation() -> (
     None
 ):
@@ -1066,10 +1062,6 @@ def test_supplement_identity_survives_asset_order_and_article_rendering(tmp_path
         markdown = article.to_ai_markdown(max_tokens="full_text", asset_profile="all")
         assert f"[Supporting DOCX]({tmp_path / 'methods.docx'})" in markdown
         assert f"[Supporting PDF]({tmp_path / 'data.pdf'})" in markdown
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def test_elsevier_download_diagnostics_survive_structure_and_article():

@@ -330,7 +330,3 @@ class HtmlAvailabilityTests(unittest.TestCase):
         self,
     ) -> None:
         self._assert_accepted_browser_workflow_case("pnas")
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -405,7 +405,3 @@ class ConfigTests(unittest.TestCase):
                     provider="science",
                     doi="10.1126/science.ady3136",
                 )
-
-
-if __name__ == "__main__":
-    unittest.main()

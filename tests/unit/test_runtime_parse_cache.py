@@ -123,7 +123,3 @@ class RuntimeParseCacheTests(unittest.TestCase):
             ),
             shared_payload,
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

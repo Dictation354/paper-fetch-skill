@@ -190,13 +190,7 @@ def parse_html_metadata(html_text: str, source_url: str) -> HtmlMetadata:
                     return html.unescape(value)
         return None
 
-    authors = dedupe_authors(
-        [
-            normalize_text(value)
-            for value in parser.meta.get("citation_author", [])
-            if normalize_text(value)
-        ]
-    )
+    authors = dedupe_authors(parser.meta.get("citation_author", []))
     doi = extract_doi_from_meta(parser.meta) or extract_doi_from_text(
         parser.canonical_url or ""
     )
@@ -290,17 +284,13 @@ def merge_html_metadata(
         normalize_text(str(html_metadata.get("abstract") or base.get("abstract") or ""))
         or None
     )
-    base_authors = [
-        normalize_text(str(item))
-        for item in (base.get("authors") or [])
-        if normalize_text(str(item))
-    ]
-    html_authors = [
-        normalize_text(str(item))
-        for item in (html_metadata.get("authors") or [])
-        if normalize_text(str(item))
-    ]
-    merged["authors"] = dedupe_authors(base_authors + html_authors)
+    merged["authors"] = dedupe_authors(
+        [
+            str(item)
+            for layer in (base, html_metadata)
+            for item in layer.get("authors") or []
+        ]
+    )
     merged["keywords"] = list(
         dict.fromkeys(
             normalize_text(str(item))

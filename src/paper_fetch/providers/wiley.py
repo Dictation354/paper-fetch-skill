@@ -63,7 +63,6 @@ from ._waterfall import (
 from ._wiley_asset_policy import (
     _wiley_control,
     activate_wiley_supplement,
-    annotate_downloads,
     annotate_wiley_preview,
 )
 from ._wiley_http_review import (
@@ -388,7 +387,6 @@ class WileyClient(BrowserWorkflowClient):
                         else {}
                     ),
                 },
-                suggested_filename=pdf_result.suggested_filename,
                 extracted_assets=pdf_fetch_result_assets(pdf_result),
                 needs_local_copy=True,
             ),
@@ -700,8 +698,45 @@ class WileyClient(BrowserWorkflowClient):
         )
 
 
+class _WileyPagePolicy(BrowserPagePolicy):
+    def readiness_probe(self, args, doi, response_url):
+        normalized = normalize_doi(doi)
+        if not normalized:
+            return None
+        args["doi"] = normalized
+        previous = None
+
+        def stable(payload):
+            nonlocal previous
+            current = (
+                wiley_abstract_fingerprint(
+                    payload, doi=normalized, response_url=response_url
+                )
+                if isinstance(payload, Mapping)
+                else None
+            )
+            matched = current is not None and current == previous
+            previous = current
+            return matched
+
+        return stable
+
+    finish_body = staticmethod(_wiley_html.complete_article)
+    review_status = staticmethod(review_http_status)
+
+    def record_failure(self, details, trace):
+        details.setdefault("trace", trace)
+
+
+class _WileyAssetPolicy(BrowserAssetPolicy):
+    click_failure_prefix = "wiley_supplement"
+
+    def retry_for(self, scope, default):
+        return None if scope == "supplementary" else default
+
+
 PROVIDER_BUNDLE = ProviderBundle(
-    browser_page_policy=BrowserPagePolicy(
+    browser_page_policy=_WileyPagePolicy(
         extract_source_markdown=_wiley_html.extract_source_markdown,
         prepare_browser_page=mathjax.prepare_browser_page,
         scoped_asset_extractor=_wiley_html.extract_scoped_html_assets,
@@ -712,24 +747,18 @@ PROVIDER_BUNDLE = ProviderBundle(
         ),
         snapshot="main",
         body_probe=WILEY_ABSTRACT_PROBE,
-        abstract_fingerprint=wiley_abstract_fingerprint,
         restore_document=_wiley_html.recover_document_mathml,
-        complete_article=_wiley_html.complete_article,
-        review_http_status=review_http_status,
         finish_http_review=finish_http_review,
     ),
-    browser_asset_policy=BrowserAssetPolicy(
+    browser_asset_policy=_WileyAssetPolicy(
         figure_page_discovery=False,
-        supplement_failure_prefix="wiley_supplement",
         supplement_link=partial(page_link, select=_wiley_control),
         supplement_activate=activate_wiley_supplement,
         click_supplements="serial",
-        retry_supplementary=False,
         annotate_preview=annotate_wiley_preview,
         small_formula_images=True,
         target_match_kinds=("figure",),
         image_navigation="wait_target",
-        annotate_downloads=annotate_downloads,
     ),
     client_factory=WileyClient,
     catalog=_PROVIDER_SPEC,

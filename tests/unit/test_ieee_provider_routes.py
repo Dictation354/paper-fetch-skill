@@ -1551,3 +1551,50 @@ def test_ieee_browser_body_wait_obeys_limit_and_request_deadline(
 
     assert error.value.diagnostics.stage == "dom_readiness"
     assert clock[0] == wait_seconds
+
+
+@pytest.mark.parametrize(
+    "hops,status,requests", [(8, 200, 9), (9, 200, 9), (0, 503, 3), (0, 429, 1)]
+)
+def test_landing_transport_budget(monkeypatch, hops, status, requests):
+    from paper_fetch.http import HttpTransport
+    from tests.support.http_cache import FakeHTTPResponse
+
+    transport = HttpTransport()
+    client = IeeeClient(transport, {})
+    url = "https://doi.org/10.1109/example"
+    calls = []
+
+    def request(method, current, **options):
+        assert options["timeout"].connect_timeout == 90
+        calls.append(current)
+        if len(calls) <= hops:
+            return FakeHTTPResponse(
+                b"",
+                current,
+                status=302,
+                headers={
+                    "Location": f"https://ieeexplore.ieee.org/document/{len(calls)}"
+                },
+            )
+        return FakeHTTPResponse(b"<html>Article</html>", current, status=status)
+
+    monkeypatch.setattr(transport._pool, "request", request)
+    monkeypatch.setattr(transport, "sleep_with_cancel", lambda seconds: None)
+    monkeypatch.setattr(transport, "remote_url_policy", mock.Mock())
+    build = mock.Mock()
+    monkeypatch.setattr(_ieee_landing, "build_ieee_landing_attempt", build)
+
+    def fetch():
+        return client._fetch_landing_attempt(
+            "10.1109/example", {"landing_page_url": url}
+        )
+
+    if hops == 8:
+        assert fetch() is build.return_value
+        assert build.call_args.kwargs["response_url"].endswith("/8")
+    else:
+        with pytest.raises(ieee_provider.ProviderFailure):
+            fetch()
+        build.assert_not_called()
+    assert len(calls) == requests

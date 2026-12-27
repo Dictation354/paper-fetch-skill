@@ -503,7 +503,3 @@ class FormulaConversionTests(unittest.TestCase):
         self.assertEqual(result.backend, "texmath")
         self.assertEqual(result.status, "failed")
         self.assertEqual(result.error, "texmath missing")
-
-
-if __name__ == "__main__":
-    unittest.main()

@@ -611,7 +611,3 @@ class LivePublisherTests(unittest.TestCase):
             trace_facts(trace_event("fulltext", "elsevier_html", "ok")),
             trace_facts(article.trace),
         )
-
-
-if __name__ == "__main__":
-    unittest.main()

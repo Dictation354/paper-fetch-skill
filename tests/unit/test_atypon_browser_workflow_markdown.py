@@ -809,7 +809,3 @@ class AtyponBrowserWorkflowMarkdownTests(unittest.TestCase):
             markdown,
         )
         self.assertNotIn("<sup>2016</sup>", markdown)
-
-
-if __name__ == "__main__":
-    unittest.main()

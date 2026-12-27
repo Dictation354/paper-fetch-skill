@@ -108,13 +108,52 @@ class OfflinePackageBuildTests(unittest.TestCase):
             "create_self_extracting_installer",
         )
 
-        self.assertIn(
-            "distributions(path=[str(site_packages)])",
-            manifest_block,
+        import sys
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        code = manifest_block.split("<<'PY'", 1)[1].split("\nPY\n", 1)[0]
+        with TemporaryDirectory() as root:
+            staging = Path(root)
+            node = staging / "runtime/node"
+            node.mkdir(parents=True)
+            (node / "node-runtime.json").write_text("{}")
+            info = staging / "runtime/site-packages/browser-1.dist-info"
+            info.mkdir(parents=True)
+            (info / "METADATA").write_text("Name: browser\nVersion: 1\n")
+            args = [
+                "-",
+                root,
+                "1.0",
+                "revision",
+                "linux",
+                "x86_64",
+                "cp314",
+                "",
+                str(REPO_ROOT / "installer/manifest.json"),
+                '{"name":"paper-fetch-skill"}',
+                '{"browser":"1"}',
+            ]
+            with patch.object(sys, "argv", args):
+                exec(code, {})
+                manifest = json.loads((staging / "offline-manifest.json").read_text())
+                args[-1] = '{"browser":"2"}'
+                with self.assertRaises(SystemExit):
+                    exec(code, {})
+        self.assertEqual(manifest["schema_version"], 3)
+        self.assertEqual(
+            manifest["target"],
+            dict(platform="linux", arch="x86_64", python_tag="cp314"),
         )
-        self.assertIn(
-            '"package_versions": resolved_browser_versions',
-            manifest_block,
+        self.assertEqual(manifest["skill_bundle"], {"name": "paper-fetch-skill"})
+        components = manifest["components"]
+        self.assertEqual(components["python_runtime"], "runtime/site-packages")
+        self.assertEqual(components["command_wrappers"], "bin")
+        self.assertEqual(components["browser"]["browser_binary"], "not_bundled")
+        self.assertEqual(components["browser"]["package_versions"], {"browser": "1"})
+        self.assertFalse(
+            {"source_snapshot", "wheelhouse_count", "playwright_browsers"}
+            & components.keys()
         )
 
     def test_posix_package_build_creates_installed_runtime_package(self) -> None:
@@ -128,7 +167,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn("$bin/paper-fetch", script)
         self.assertIn("$bin/paper-fetch-install-formula-tools", script)
         self.assertIn("-m compileall", script)
-        self.assertNotIn("copy_source_snapshot", script)
         self.assertNotIn("source_snapshot", script)
         self.assertNotIn("cleanup_legacy_mcp.py", script)
         self.assertNotIn("legacy_cleanup.py", script)
@@ -143,35 +181,14 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn(r"\sum\limits_{i}^{n}x^{i}", script)
         self.assertIn('"$npm_bin" ci --omit=dev --silent', script)
         self.assertIn("mathml_to_latex_cli.mjs", script)
-        self.assertNotIn(
-            "paper-fetch bundled MathML-to-LaTeX compatibility launcher", script
-        )
 
     def test_posix_manifest_and_readme_document_browser_backend_policy(self) -> None:
         script = BUILD_OFFLINE_PACKAGE.read_text(encoding="utf-8")
-        manifest_block = script[
-            script.index("payload = {") : script.index(
-                '(staging / "offline-manifest.json")'
-            )
-        ]
-
-        self.assertIn('"schema_version": 3', manifest_block)
-        self.assertIn('"skill_bundle": skill_bundle', manifest_block)
-        self.assertIn('"python_runtime": "runtime/site-packages"', manifest_block)
-        self.assertIn('"command_wrappers": "bin"', manifest_block)
-        self.assertIn('"browser": browser_component', manifest_block)
-        self.assertIn('"browser_binary": "not_bundled"', script)
-        self.assertIn('"platform": target_platform', manifest_block)
-        self.assertIn('"arch": target_arch', manifest_block)
         self.assertIn("README.offline.md", script)
-        self.assertIn("On Linux x86_64, AMS uses Byparr.", script)
+        self.assertIn("Byparr", script)
         self.assertIn("PAPER_FETCH_BROWSER_HEADLESS=false", script)
         self.assertNotIn("CLOAKBROWSER_", script)
         self.assertNotIn("PAPER_FETCH_BROWSER_USER_AGENT", script)
-        self.assertNotIn('"source_snapshot"', manifest_block)
-        self.assertNotIn('"wheelhouse_count"', manifest_block)
-        self.assertIn("macos_offline_name_prefix", script)
-        self.assertNotIn('"playwright_browsers"', manifest_block)
 
     def test_macos_build_contract_declares_arm64_minimum_os_and_relocatable_formula_bundle(
         self,
@@ -194,17 +211,11 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn('MACOS_MINIMUM_OS_VERSION="15.0"', script)
         self.assertIn("macos:arm64", target_block)
         self.assertIn("detect_python_arch", target_block)
-        self.assertIn("standard GIL CPython", target_block)
+        self.assertIn("detect_python_tag", target_block)
         self.assertIn('sysconfig.get_config_var("Py_GIL_DISABLED")', script)
         self.assertIn('"SOABI"', script)
-        self.assertIn(
-            "does not match the target host architecture",
-            target_block,
-        )
-        self.assertIn(
-            "Offline macOS package build currently targets Apple Silicon arm64 only",
-            target_block,
-        )
+        self.assertIn('"$python_arch" = "$arch"', target_block)
+        self.assertIn("macos:x86_64) die", target_block)
         for tag in ("cp311", "cp312", "cp313", "cp314"):
             self.assertIn(tag, script)
         self.assertIn(
@@ -212,7 +223,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
             script,
         )
         self.assertIn('"minimum_os_version"', manifest_block)
-        self.assertIn("minimum_os_version = sys.argv[7] or None", manifest_block)
         self.assertIn("stage_macos_formula_library", formula_block)
         self.assertIn("otool -L", formula_block)
         self.assertIn('install_name_tool -id "@rpath/$name"', formula_block)
@@ -236,9 +246,12 @@ class OfflinePackageBuildTests(unittest.TestCase):
             script,
         )
         self.assertIn('codesign --verify --strict "$driver_node"', script)
-        self.assertLess(
-            script.index('sign_macos_browser_drivers "$staging" "$target_platform"'),
-            script.index('write_manifest_and_checksums \\\n    "$staging"'),
+        calls = re.findall(
+            r"(?m)^\s*(sign_macos_browser_drivers|write_manifest_and_checksums)\s+",
+            script,
+        )
+        self.assertEqual(
+            calls, ["sign_macos_browser_drivers", "write_manifest_and_checksums"]
         )
 
     def test_macos_offline_verifier_uses_zsh_and_native_formula_checks(
@@ -254,7 +267,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn('lipo -archs "$path"', script)
         self.assertIn('otool -L "$canonical"', script)
         self.assertIn('codesign --verify --strict "$path"', script)
-        self.assertIn("non-relocatable dependency", script)
+        self.assertRegex(script, r"/\*\)\s+die\b")
         self.assertIn("LC_RPATH", script)
         self.assertIn("verify_macos_macho_dependencies", script)
         self.assertIn('"$node" --version', script)
@@ -277,7 +290,6 @@ class OfflinePackageBuildTests(unittest.TestCase):
 
         self.assertIn("shasum -a 256", script)
         self.assertIn("sha256sum", script)
-        self.assertNotIn('sed -i "s|__CLOAKBROWSER_HEADLESS__', script)
         self.assertNotIn("sed -i", script)
 
     def test_posix_offline_verifier_uses_browser_runtime_smoke(self) -> None:
@@ -291,12 +303,10 @@ class OfflinePackageBuildTests(unittest.TestCase):
         self.assertIn("INSTALLER_PATH", script)
         self.assertIn('--install-dir "$INSTALL_ROOT"', script)
         self.assertIn("runtime/site-packages/paper_fetch", script)
-        self.assertIn("Offline install should not include the source tree", script)
-        self.assertIn(
-            "Offline install should not expose a generic Python wrapper", script
-        )
-        self.assertIn("Offline install should not include the build wheelhouse", script)
-        self.assertIn("Purge did not remove the install directory", script)
+        for directory in ("src", "tests", "wheelhouse", "dist"):
+            self.assertIn(f'! -d "$INSTALL_ROOT/{directory}"', script)
+        self.assertIn('! -e "$INSTALL_ROOT/bin/python"', script)
+        self.assertIn('! -e "$INSTALL_ROOT"', script)
         self.assertIn("verify_runtime_package_installation", script)
         self.assertIn("INVISIBLE_PLAYWRIGHT_CACHE_DIR", script)
         self.assertIn("assert engine_status()[0]", script)
@@ -373,7 +383,7 @@ class OfflinePackageBuildTests(unittest.TestCase):
             "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
         )
         self.assertNotIn("[string]$EmbeddedPythonVersion", script)
-        digest_check = script.index("CPython embeddable archive SHA-256 mismatch")
+        digest_check = script.index("$actualSha256 -cne $EmbeddedPythonSha256")
         extraction = script.index("Expand-Archive -LiteralPath $archive")
         self.assertLess(digest_check, extraction)
         self.assertIn("expected_sha256 = $EmbeddedPythonSha256", script)
@@ -393,11 +403,11 @@ class OfflinePackageBuildTests(unittest.TestCase):
             "9bf8badad59783459f85a1e6203f0c8257bb9554927ca2fa6df5f74850bdcf78",
         )
         self.assertEqual(component["license"], "LGPL-3.0-or-later")
-        digest_check = script.index("UninsIS DLL SHA-256 mismatch")
+        digest_check = script.index("$dllDigest -ne $UninsISDllSha256")
         compile_call = script.index("Build-InnoInstaller -Staging $staging")
         self.assertLess(digest_check, compile_call)
         self.assertIn("Get-VerifiedUninsISDigests", script)
-        self.assertIn("UninsIS license SHA-256 mismatch", script)
+        self.assertIn("$licenseDigest -ne $UninsISLicenseSha256", script)
         self.assertIn("setup_components = [ordered]@{", script)
         self.assertIn("expected_sha256 = $UninsISDllSha256", script)
         self.assertIn("actual_sha256 = $UninsISActualSha256", script)
@@ -429,20 +439,29 @@ class OfflinePackageBuildTests(unittest.TestCase):
 
         self.assertIn("paper-fetch.cmd", wrapper_block)
         self.assertNotIn("paper-fetch-mcp.cmd", wrapper_block)
-        self.assertIn('command_wrappers = "bin"', manifest_block)
-        self.assertIn("browser = [ordered]@{", manifest_block)
-        self.assertIn("package_versions = $browserVersions", manifest_block)
+        fields = dict(re.findall(r"(?m)^\s*(\w+)\s*=\s*([^\n]+)", manifest_block))
+        self.assertEqual(fields["command_wrappers"].strip(), '"bin"')
+        self.assertEqual(fields["browser"].strip(), "[ordered]@{")
+        verified_versions = re.search(
+            r"(?m)^\s*(\$\w+)\s*=.*verify_browser_package_versions", script
+        )
+        self.assertIsNotNone(verified_versions)
+        self.assertEqual(fields["package_versions"].strip(), verified_versions[1])
+        self.assertTrue(
+            {
+                "project_wheels",
+                "wheelhouse_count",
+                "source_snapshot",
+                "inno_setup",
+                "playwright_browsers",
+            }.isdisjoint(fields)
+        )
         self.assertIn("$OfflineEnvKeys", script)
         self.assertIn("$InstallerManifest.runtime.env_keys", script)
         self.assertIn('Where-Object { $_ -ne "PAPER_FETCH_ENV_FILE" }', script)
         self.assertIn("PAPER_FETCH_BROWSER_HEADLESS", script)
         self.assertNotIn("CLOAKBROWSER_", script)
         self.assertNotIn("PAPER_FETCH_BROWSER_USER_AGENT", script)
-        self.assertNotIn("project_wheels", manifest_block)
-        self.assertNotIn("wheelhouse_count", manifest_block)
-        self.assertNotIn("source_snapshot", manifest_block)
-        self.assertNotIn("inno_setup", manifest_block)
-        self.assertNotIn("playwright_browsers", manifest_block)
 
     def test_windows_powershell_here_string_terminators_are_flush_left(self) -> None:
         script = BUILD_OFFLINE_PACKAGE_WINDOWS.read_text(encoding="utf-8")
@@ -467,7 +486,3 @@ class OfflinePackageBuildTests(unittest.TestCase):
                 re.search(r",\s*\)", script),
                 f"PowerShell trailing comma before ')' in {path.relative_to(REPO_ROOT)}",
             )
-
-
-if __name__ == "__main__":
-    unittest.main()

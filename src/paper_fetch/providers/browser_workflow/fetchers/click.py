@@ -298,7 +298,7 @@ class _AttachmentCapture:
         self.prefix = (
             "supplement_direct"
             if self.direct_target
-            else self.policy.supplement_failure_prefix
+            else self.policy.click_failure_prefix
         )
         article_url = str(self.fetcher._current_seed().get("browser_final_url") or "")
         if not article_url:
@@ -405,8 +405,7 @@ class _AttachmentCapture:
             return (
                 unquote(urlsplit(url).path.rsplit("/", 1)[-1]) == self.control_filename
             )
-        matches = self.policy.request_matches
-        return url == self.target or (matches is not None and matches(url, self.target))
+        return url == self.target or self.policy.accepts_request_alias(url, self.target)
 
     def capture_request(self, request):
         if not self.armed:
@@ -583,9 +582,8 @@ class _AttachmentCapture:
         if not raw_href:
             raise ValueError("Supplementary control has no target URL.")
         self.target = urljoin(self.click_page_url, raw_href)
-        matches = self.policy.control_matches
         if self.target not in urls and not (
-            filename_control and matches is not None and matches(self.target, urls)
+            filename_control and self.policy.accepts_control_alias(self.target, urls)
         ):
             raise ValueError("Supplementary control target changed.")
         if not filename_control:

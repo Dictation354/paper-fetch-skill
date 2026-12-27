@@ -393,7 +393,6 @@ class AtyponBrowserWorkflowProviderFallbackTests(AtyponBrowserWorkflowProviderTe
             route="pdf_fallback",
             markdown_text=f"# {title}\n\n## Results\n\n"
             + ("Wiley fallback body. " * 80),
-            suggested_filename="wiley.pdf",
         )
         mocked_pdf = mock.Mock(return_value=pdf_payload)
 
