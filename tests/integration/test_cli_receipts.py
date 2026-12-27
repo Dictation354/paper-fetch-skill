@@ -329,9 +329,39 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     assert json.loads(hit.stdout) == current
     assert len(hit.stdout.splitlines()) == 1 and not hit.stderr
 
+    def pinned(*args):
+        return subprocess.run(
+            [sys.executable, "-m", "paper_fetch.cli", "lookup", *args],
+            cwd=tmp_path,
+            env={**os.environ, "PYTHONPATH": str(REPO_ROOT / "src")},
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+
+    manifest_args = ("--manifest", current["manifest_path"])
+    assert pinned("--query-file", "queries.txt", *manifest_args).returncode == 2
+    assert (
+        pinned("--doi", doi, "--output-dir", str(project), *manifest_args).returncode
+        == 2
+    )
+    assert (
+        pinned("--doi", doi, "--output-dir", str(project), "--verify-assets").returncode
+        == 2
+    )
+    exact = pinned("--doi", doi, "--manifest", previous["manifest_path"])
+    assert exact.returncode == 0 and json.loads(exact.stdout) == {
+        **previous,
+        "lookup": {"fulltext_verified": True},
+    }
     current_body = Path(current["body_path"])
     original = current_body.read_bytes()
     current_body.write_bytes(b"!" + original[1:])
+    broken = pinned("--doi", doi, *manifest_args)
+    assert (
+        broken.returncode == 1
+        and json.loads(broken.stdout)["lookup"]["miss_reason"] == "verification_failed"
+    )
     fallback = lookup()
     assert fallback.returncode == 0, fallback.stderr
     assert json.loads(fallback.stdout) == previous

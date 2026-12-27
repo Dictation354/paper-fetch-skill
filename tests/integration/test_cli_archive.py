@@ -67,13 +67,31 @@ def archive_fetch(tmp_path, monkeypatch, capsys):
     return results, calls, invoke
 
 
-def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch):
+def pinned(receipt, capsys, code=0):
+    assert (
+        cli.main(
+            [
+                "lookup",
+                "--doi",
+                DOI,
+                "--manifest",
+                receipt["manifest_path"],
+                "--verify-assets",
+            ]
+        )
+        == code
+    )
+    return json.loads(capsys.readouterr().out)
+
+
+def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch, capsys):
     results, calls, invoke = archive_fetch
     results[DOI] = ("complete", "First body", None)
     args = ("fetch", "--query", DOI, "--reuse-existing")
     [first] = invoke(*args)
     [hit] = invoke("fetch", "--query", DOI.upper(), "--reuse-existing")
     assert calls == [DOI]
+    assert pinned(hit, capsys)["body_path"] == first["body_path"]
     assert hit["query"] == DOI.upper()
     assert hit["body_path"] == first["body_path"]
     assert hit["manifest_path"] != first["manifest_path"]
@@ -84,9 +102,20 @@ def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch):
     results[DOI] = ("complete", "With figure", None)
     [with_image] = invoke(*args, "--asset-profile", "body")
     assert "resumed_from" not in with_image
+    manifest = Path(with_image["manifest_path"])
+    original = manifest.read_bytes()
+    legacy = json.loads(original)
+    legacy["schema_version"] = 3
+    legacy["output_artifacts"] = [
+        a for a in legacy["output_artifacts"] if a["kind"] != "local_asset"
+    ]
+    manifest.write_text(json.dumps(legacy))
+    assert pinned(with_image, capsys)["lookup"]["assets"][0]["status"] == "unverified"
+    manifest.write_bytes(original)
     [again] = invoke(*args, "--asset-profile", "body")
     assert again["body_path"] == with_image["body_path"]
     (Path(with_image["manifest_path"]).parent / "figure.png").write_bytes(b"broken")
+    assert pinned(again, capsys)["lookup"]["assets"][0]["status"] == "corrupt"
     [repaired] = invoke(*args, "--asset-profile", "body")
     assert "resumed_from" not in repaired
     assert calls == [DOI, DOI, DOI]
@@ -248,7 +277,7 @@ def test_same_grade_refreshes_owned_primary(kind, archive_fetch):
 
 @pytest.mark.parametrize("new_kind", ["degraded", "abstract", "failure"])
 def test_fallback_records_attempt_and_keeps_original_lookup_time(
-    new_kind, tmp_path, archive_fetch
+    new_kind, tmp_path, archive_fetch, capsys
 ):
     results, calls, invoke = archive_fetch
     results[DOI] = ("complete", "Complete body", None)
@@ -264,6 +293,7 @@ def test_fallback_records_attempt_and_keeps_original_lookup_time(
     assert fallback["target_satisfied"] and fallback["error"] is None
     for field in ("body_path", "section_index_path", "image_index_path", "acceptance"):
         assert fallback[field] == old[field]
+    assert pinned(fallback, capsys)["archive_fallback"] == fallback["archive_fallback"]
     details = fallback["archive_fallback"]
     assert details["source_manifest_path"] == old["manifest_path"]
     assert (
@@ -512,7 +542,9 @@ def test_pnas_per_image_reuse_after_export_conflict(
     assert sorted(c["url"] for c in transport.calls) == sorted(urls)
 
 
-def test_attached_materials_gate_and_resume(archive_fetch, tmp_path, monkeypatch):
+def test_attached_materials_gate_and_resume(
+    archive_fetch, tmp_path, monkeypatch, capsys
+):
     from paper_fetch.models.schema import SupplementaryResult
 
     _, calls, invoke = archive_fetch
@@ -557,6 +589,13 @@ def test_attached_materials_gate_and_resume(archive_fetch, tmp_path, monkeypatch
         assert summary["identity_verified"] == (state != "unverified")
         assert not failed["target_satisfied"] and Path(failed["body_path"]).is_file()
         assert Path(failed["supplementary_index_path"]).is_file()
+    inventory = json.loads(
+        Path(failed["manifest_path"]).with_name("diagnostics.json").read_bytes()
+    )["diagnostics"]["supplementary_inventory"]
+    one, two = inventory["items"]
+    assert one["status"] == "verified" and one["size"] == len(b"attachment 0")
+    assert two["status"] == "failed" and two["reason"] == "http_404"
+    assert not pinned(failed, capsys)["target_satisfied"]
     state = "empty"
     [empty] = invoke(*args)
     assert (
@@ -579,6 +618,10 @@ def test_attached_materials_gate_and_resume(archive_fetch, tmp_path, monkeypatch
     [resumed] = invoke(*batch, "--resume-run", run)
     assert not calls and resumed["resumed_from"]["run_id"] == run
     (delivery / "si1.txt").unlink()
+    assert [item["status"] for item in pinned(resumed, capsys)["lookup"]["assets"]] == [
+        "verified",
+        "missing",
+    ]
     invoke(*batch, "--resume-run", run)
     assert calls == [DOI]
 

@@ -140,6 +140,16 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
     files = json.loads(Path(receipt["diagnostic_paths"][0]).read_bytes())[
         "diagnostics"
     ]["supplementary_files"]
+    inventory = json.loads(Path(receipt["diagnostic_paths"][0]).read_bytes())[
+        "diagnostics"
+    ]["supplementary_inventory"]
+    assert [i["source_url_sha256"] for i in inventory["items"]] == [
+        f["source_url_sha256"] for f in files
+    ]
+    assert all(
+        i["status"] == "verified" and i["size"] == Path(i["path"]).stat().st_size
+        for i in inventory["items"]
+    )
     assert [Path(f["path"]).name for f in files] == ["a.csv", "b.csv"]
     assert all(
         Path(f["path"]).is_relative_to(new)

@@ -220,7 +220,7 @@ def test_section_index_uses_written_body_lines_and_leaves_stdout_export_intact(
 ):
     markdown = (
         "---\n# YAML comment\ntitle: Paper\n---\n"
-        "# Paper\n\n## Main ###\nIntroduction.\n"
+        "# 论文🧪\n\n## Main ###\nIntroduction.\n"
         "````md\n## Fenced\n```\n## Still fenced\n````\n"
         "~~~text\nHidden\n------\n~~~\n"
         "\nResults\n-------\nResult text.\n\n### Detail\nLast line.\n"
@@ -232,11 +232,21 @@ def test_section_index_uses_written_body_lines_and_leaves_stdout_export_intact(
     assert cli.main(args) == 0
     receipt = json.loads(capsys.readouterr().out)
     assert Path(receipt["body_path"]).read_bytes() == markdown.encode()
-    assert json.loads(Path(receipt["section_index_path"]).read_text()) == {
+    index = json.loads(Path(receipt["section_index_path"]).read_text())
+    assert index.pop("total_lines") == 24
+    assert index.pop("total_bytes") == len(markdown.encode())
+    lines = markdown.encode().splitlines(keepends=True)
+    for section in index["sections"]:
+        start = section.pop("start_byte")
+        for key in ("end", "subtree_end"):
+            assert markdown.encode()[start : section.pop(key + "_byte")] == b"".join(
+                lines[section["start_line"] - 1 : section[key + "_line"]]
+            )
+    assert index == {
         "schema_version": 1,
         "sections": [
             {
-                "title": "Paper",
+                "title": "论文🧪",
                 "level": 1,
                 "start_line": 5,
                 "end_line": 6,
@@ -642,3 +652,60 @@ def test_persistent_body_evaluates_acceptance_once(isolated, tmp_path, monkeypat
         == 0
     )
     assert evaluate.call_count == 1
+
+
+@pytest.mark.parametrize("version", [3, 4])
+def test_pinned_manifest_scope_and_identity(isolated, tmp_path, capsys, version):
+    from paper_fetch.delivery.lookup import verify_manifest
+
+    doi = "10.1000/acceptance"
+    assert (
+        cli.main(["fetch", "--query", doi, "--output-dir", str(tmp_path / "papers")])
+        == 0
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    path = Path(receipt["manifest_path"])
+    record = dict(json.loads(path.read_bytes()), schema_version=version)
+    path.write_text(json.dumps(record))
+    assert verify_manifest(doi, path, verify_assets=False) == {
+        **receipt,
+        "lookup": {"fulltext_verified": True},
+    }
+    assert (
+        verify_manifest("10.1000/other", path, verify_assets=False)["status"]
+        == "not_found"
+    )
+    for change in (
+        {"index": 2},
+        {"run_id": str(uuid4())},
+        {"request_fingerprint": "a" * 64},
+    ):
+        path.write_text(json.dumps({**record, **change}))
+        assert verify_manifest(doi, path, verify_assets=False)["status"] == "not_found"
+    path.write_text(json.dumps(record))
+    body = Path(receipt["body_path"])
+    original = body.read_bytes()
+    body.write_bytes(original + b"!")
+    assert verify_manifest(doi, path, verify_assets=False)["status"] == "not_found"
+    body.write_bytes(original)
+    outside = tmp_path / "body.md"
+    outside.write_bytes(body.read_bytes())
+    next(a for a in record["output_artifacts"] if a["kind"] == "reading_markdown")[
+        "path"
+    ] = str(outside)
+    path.write_text(json.dumps(record))
+    assert verify_manifest(doi, path, verify_assets=False)["status"] == "not_found"
+
+
+def test_supplementary_inventory_keeps_discovery_state():
+    from paper_fetch.delivery.supplementary_reuse import supplementary_inventory
+    from paper_fetch.models.schema import SupplementaryResult
+
+    envelope = _envelope()
+    assert supplementary_inventory(envelope, [])["discovery_status"] == "not_requested"
+    for status in ("incomplete", "empty", "peer_review_only"):
+        envelope.supplementary = SupplementaryResult(
+            discovery_status=status, discovery_complete=status != "incomplete"
+        )
+        inventory = supplementary_inventory(envelope, [])
+        assert inventory["discovery_status"] == status and inventory["items"] == []

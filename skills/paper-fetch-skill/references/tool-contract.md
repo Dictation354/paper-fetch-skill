@@ -6,16 +6,17 @@
 
 - `index`、`query`、`identity` 和 `doi` 对应请求和识别结果。
 - `status` 表示任务生命周期，`target_satisfied` 表示交付是否满足目标，`error` 给出结构化错误。
-- 仅当 `lookup` 核验全文命中且 `target_satisfied=false` 时，返回 `lookup.fulltext_verified=true`。支持随文附件的来源在 `all` 范围缺少附件验收记录时，另返回 `lookup.target_reason=supplementary_evidence_missing`。已有下载失败记录时不返回该原因。原始回执和 manifest 保持不变。
+- 指定 `lookup --doi DOI --manifest PATH` 始终返回 `lookup.fulltext_verified`，失败不切换快照。可加 `--verify-assets` 检查 `lookup.assets` 的文件状态。
+- 目录查询仅当 `lookup` 核验全文命中且 `target_satisfied=false` 时，返回 `lookup.fulltext_verified=true`。支持随文附件的来源在 `all` 范围缺少附件验收记录时，另返回 `lookup.target_reason=supplementary_evidence_missing`。已有下载失败记录时不返回该原因。原始回执和 manifest 保持不变。
 - `acceptance` 表示各分面验收，含 `has_fulltext`、`has_abstract`、`asset_summary` 及两个公式计数 `formula_fallback_count` 和 `formula_missing_count`。内容范围见 `content_kind`。可选的 `acceptance.formula_summary` 按文章内实际使用的公式对象统计。`native_image` 是已确认的原生图片数，`native_image_local` 是其中通过本地验收的数量，`conversion_fallback` 是结构化表达转换回退数，`unknown_image` 是来源无法确认的图片数。
 - 未获得全文时，回执可包含按执行顺序排列的 `failure_details`，涵盖失败、仅摘要和仅元数据。每项只列出有证据的 `stage`、`provider`、`route`、`code`、`http_status`、`error_category`、`retryable` 和 `retry_after_seconds`。缺少 `retryable` 时可重试性未知。`empty_html_attempts` 和 `empty_pdf_attempts` 表示对应路线没有实际尝试。
 - 请求资产时，`acceptance.asset_summary` 中的 `full_size`、`accepted_preview`、`fallback_preview` 分别统计原图、符合验收要求的预览和降级预览。
 - `body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 和 `output_paths` 指向实际产物。章节索引以 `start_line`、`end_line` 和 `subtree_end_line` 标记正文行号。图片索引包括 `asset_id`、来源、落盘路径及可用的 `body_positions`。
 - `--asset-profile all` 的随文验收见 `acceptance.asset_summary.supplementary`。同篇发现完整且确认无附件、仅有同行评议材料或已归档全部附件时可通过。`--artifact-mode none` 仅验证索引。旧回执缺少验收字段时仍可阅读，不能作为新请求的完整证据。
 - Science 正文任务的可选字段 `eletters_path` 指向 `eletters.md`，按页面顺序保存已加载的来信与作者回复，独立于正文和附件验收。
-- 回执的 `supplementary_index_path` 指向随文清单。按 `diagnostic_paths` 找到 `diagnostics.json`，用 `diagnostics.supplementary_files` 核对来源哈希、路径与 SHA-256，用 `diagnostics.supplementary_failures` 检查失败。
+- 回执的 `supplementary_index_path` 指向随文清单。按 `diagnostic_paths` 找到 `diagnostics.json`，先核对 manifest 中的诊断文件摘要，按 `diagnostics.supplementary_inventory.discovery_status` 判断发现情况，按 `items` 的 `source_url_sha256`、`status`、`reason` 和文件事实逐项核验。旧记录用 `diagnostics.supplementary_files` 核对来源哈希、路径与 SHA-256，用 `diagnostics.supplementary_failures` 检查失败。
 - `source`、`acquisition`、`truncated` 及原因码标记来源、获取路线及交付限制。完整验收、trace 与产物 SHA-256 见逐篇 manifest。
-- `fetch-assets --compact` 返回 `paper-fetch/asset-receipt` v1，包含 DOI、状态、逐项结果 `results` 和 `details_path`。成功项有实际文件 `path`。
+- `fetch-assets --compact` 返回 `paper-fetch/asset-receipt` v1，包含 DOI、状态、逐项结果 `results` 和 `details_path`。成功项有实际文件 `path`、`size` 和 `sha256`。manifest 模式记录 `source_manifest_path` 和 `image_index_sha256`。
 
 ## 归档
 

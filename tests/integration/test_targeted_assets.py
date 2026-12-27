@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -101,7 +102,8 @@ def test_cli_fetch_assets_json_and_files_survive_process_exit(
             assert all(path.is_relative_to(details_dir) for path in paths)
         assert [item["path"] for item in details["results"]] == [str(p) for p in paths]
         assert all(
-            set(item) == {"asset_id", "path", "status"} for item in payload["results"]
+            set(item) == {"asset_id", "path", "status", "size", "sha256"}
+            for item in payload["results"]
         )
     else:
         details = payload
@@ -128,6 +130,11 @@ def test_compact_partial_receipt_keeps_per_image_failure_in_details(tmp_path):
     success, reused, failure = receipt["results"]
     assert reused["status"] == "ok" and reused["asset_id"] != success["asset_id"]
     assert Path(reused["path"]) == Path(success["path"])
+    for item in (success, reused):
+        assert (item["size"], item["sha256"]) == (
+            len(GIF),
+            hashlib.sha256(GIF).hexdigest(),
+        )
     assert success["status"] == "ok" and Path(success["path"]).read_bytes() == GIF
     assert failure == {
         "asset_id": next(
@@ -313,7 +320,7 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     ]
     formula, other_formula = receipt["results"]
     assert formula["kind"] == "formula" and formula["lines"] == [2]
-    assert set(other_formula) == {"asset_id", "path", "status"}
+    assert set(other_formula) == {"asset_id", "path", "status", "size", "sha256"}
 
     for kind, lines in (("figure", [3, 5]), ("table", [4])):
         process = run_cli(
@@ -328,6 +335,14 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
         )
         compact = compact_receipt(process, 0)
         (item,) = compact["results"]
+        for payload in (compact, read_details(compact)):
+            assert payload["source_manifest_path"] == paper["manifest_path"]
+            assert (
+                payload["image_index_sha256"]
+                == hashlib.sha256(
+                    Path(paper["image_index_path"]).read_bytes()
+                ).hexdigest()
+            )
         (full,) = read_details(compact)["results"]
         indexed = next(asset for asset in index["assets"] if asset["kind"] == kind)
         assert item == {
@@ -336,6 +351,8 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
             "lines": lines,
             "status": "ok",
             "path": full["path"],
+            "size": len(PNG),
+            "sha256": hashlib.sha256(PNG).hexdigest(),
         }
         assert full["body_positions"] == indexed["body_positions"]
         assert Path(item["path"]).read_bytes() == PNG
@@ -389,7 +406,13 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
             script=setup + CLI_ENTRY,
         )
         assert process.returncode == code, process.stderr
-        return json.loads(process.stdout)["results"]
+        payload = json.loads(process.stdout)
+        assert payload["source_manifest_path"] == paper["manifest_path"]
+        assert (
+            payload["image_index_sha256"]
+            == hashlib.sha256(path.read_bytes()).hexdigest()
+        )
+        return payload["results"]
 
     (one,) = select("--asset-id", right["asset_id"])
     assert one["anchor_key"] == "#f2" and one["body_positions"][0]["line"] == 5
@@ -406,6 +429,8 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     right["full_size_url"] = SOURCE + "/original.png"
     path.write_text(json.dumps(index))
     (old,) = select("--asset-id", "img_historical")
+    data = Path(old["path"]).read_bytes()
+    assert (old["size"], old["sha256"]) == (len(data), hashlib.sha256(data).hexdigest())
     assert old["caption"] == left["caption"] and old["status"] == "ok"
     failure_setup = (
         SETUP + f"transport.fail.update({[url, right['full_size_url']]!r})\n"

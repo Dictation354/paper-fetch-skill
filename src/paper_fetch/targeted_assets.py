@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import os
 import shutil
 import tempfile
 import threading
@@ -120,6 +121,8 @@ class AssetContext:
     browser_context_seed: dict[str, Any] = field(default_factory=dict, repr=False)
     route_kind: str = "html"
     lock: Any = field(default_factory=threading.RLock, repr=False)
+    source_manifest_path: str | None = None
+    image_index_sha256: str | None = None
     cleanup_temporary: bool = True
     _temporary: Path | None = field(default=None, repr=False)
 
@@ -133,6 +136,8 @@ class AssetContext:
             metadata=copy.deepcopy(self.metadata),
             browser_context_seed=copy.deepcopy(self.browser_context_seed),
             route_kind=self.route_kind,
+            source_manifest_path=self.source_manifest_path,
+            image_index_sha256=self.image_index_sha256,
         )
 
     def __deepcopy__(self, memo):
@@ -891,7 +896,17 @@ def _deliver_image(
                     "path": str(destination),
                 }
         path = destination
-    return {**asset, "path": str(path), "status": "ok", "source_page": source_page}
+    with path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        size = os.fstat(stream.fileno()).st_size
+    return {
+        **asset,
+        "path": str(path),
+        "status": "ok",
+        "source_page": source_page,
+        "size": size,
+        "sha256": digest,
+    }
 
 
 def fetch_selected_assets(
@@ -959,6 +974,14 @@ def fetch_selected_assets(
                 "source_url": state.source_url,
                 "discovery_complete": state.discovery_complete,
                 "results": results,
+                **(
+                    {
+                        "source_manifest_path": state.source_manifest_path,
+                        "image_index_sha256": state.image_index_sha256,
+                    }
+                    if state.source_manifest_path
+                    else {}
+                ),
                 "temporary": output_dir is None,
             }
     finally:
@@ -978,7 +1001,8 @@ def context_from_manifest(path: Path) -> AssetContext:
     index_path = Path(artifact.path)
     if not index_path.is_absolute():
         index_path = path.parent / index_path
-    data = json.loads(index_path.read_text(encoding="utf-8"))
+    index_bytes = index_path.read_bytes()
+    data = json.loads(index_bytes)
     doi = record.acceptance.identity.doi
     if data.get("doi") != doi:
         raise ValueError("Image index identity does not match manifest.")
@@ -997,6 +1021,8 @@ def context_from_manifest(path: Path) -> AssetContext:
             indexed.append(asset)
     return AssetContext(
         doi=doi,
+        source_manifest_path=str(path.absolute()),
+        image_index_sha256=hashlib.sha256(index_bytes).hexdigest(),
         provider=data["provider"],
         source_url=data["source_url"],
         assets=indexed,

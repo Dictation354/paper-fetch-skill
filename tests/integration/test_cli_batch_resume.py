@@ -783,7 +783,14 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
     legacy["output_artifacts"] = [
         item for item in legacy["output_artifacts"] if item["kind"] != "local_asset"
     ]
-    Path(receipts[3]["manifest_path"]).write_text(json.dumps(legacy))
+    from paper_fetch.delivery.lookup import verify_manifest
+
+    legacy_path = Path(receipts[3]["manifest_path"])
+    legacy_path.write_text(json.dumps(legacy))
+    checks = verify_manifest(queries[2], legacy_path, verify_assets=True)["lookup"][
+        "assets"
+    ]
+    assert len(checks) == 1 and checks[0]["status"] == "verified"
     for path in [
         receipts[4]["body_path"],
         receipts[5]["section_index_path"],

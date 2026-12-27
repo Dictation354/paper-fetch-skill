@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -123,7 +124,13 @@ def test_body_positions_skip_fences_and_escaped_images_and_normalize_unreserved_
     ],
 )
 def test_compact_asset_receipt_only_emits_valid_body_lines(tmp_path, positions, lines):
-    result = {"status": "ok", "asset_id": "img_1", "path": "figure.png"}
+    result = {
+        "status": "ok",
+        "asset_id": "img_1",
+        "path": "figure.png",
+        "size": 3,
+        "sha256": "a" * 64,
+    }
     payload = {
         "status": "ok",
         "doi": "10.1000/example",
@@ -171,6 +178,13 @@ def test_only_selected_images_are_downloaded_and_repeated_fetch_reuses_files(sel
     assert all(result["kind"] == "formula" for result in first["results"])
     assert len(first["results"]) == {"formula": 3, "url": 2, "id": 1}[selector]
     assert all(Path(result["path"]).is_file() for result in first["results"])
+    for payload in first, second:
+        for item in payload["results"]:
+            data = Path(item["path"]).read_bytes()
+            assert (item["size"], item["sha256"]) == (
+                len(data),
+                hashlib.sha256(data).hexdigest(),
+            )
     assert len(transport.requests) == count
     assert not any("fig1" in url for url in transport.requests)
     state.close()

@@ -37,9 +37,9 @@ def _verified_json(root: Path, artifact: ManifestOutputArtifact) -> dict:
     return payload if isinstance(payload, dict) else {}
 
 
-def _legacy_asset_snapshots(
-    root: Path, record: ManifestRecord, deps: ManifestBuilderDependencies
-) -> tuple[ManifestOutputArtifact, ...] | None:
+def legacy_asset_evidence(
+    root: Path, record: ManifestRecord
+) -> tuple[set[str], dict[str, dict]]:
     paths: set[str] = set()
     audits: dict[str, dict] = {}
     for artifact in record.output_artifacts:
@@ -86,6 +86,13 @@ def _legacy_asset_snapshots(
                     paths.add(asset["path"])
                     audits.setdefault(asset["path"], asset)
 
+    return paths, audits
+
+
+def _legacy_asset_snapshots(
+    root: Path, record: ManifestRecord, deps: ManifestBuilderDependencies
+) -> tuple[ManifestOutputArtifact, ...] | None:
+    paths, audits = legacy_asset_evidence(root, record)
     if len(paths) < record.acceptance.asset.local:
         return None
     snapshots = []

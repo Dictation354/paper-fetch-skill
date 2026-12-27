@@ -64,3 +64,13 @@ IEEE 的 `direct_landing` 由 HttpTransport 使用 90 秒超时，最多跟随 8
 | `stable_input_names`、`stable_input_mapping`、`stable_asset_names`、`target_evidence_names` | 用 `stable_input_paths(version)` 获取相对输入路径，公开名称使用 `installer_asset_names()` |
 
 ACS 正文提取的 `extracted_assets` 供组装、下载和图片索引复用。显式空列表表示提取已完成，缺字段的旧数据仍可按原路径发现资产。已提取的空作者列表也会跳过同页重复提取。
+
+## 已归档证据和分段阅读
+
+要复核已有引用，使用 `paper-fetch lookup --doi DOI --manifest PATH [--verify-assets]`。传标准逐篇 manifest，不能混用目录或批量查询。按 `lookup.fulltext_verified` 判断该快照能否阅读，按 `target_satisfied` 判断原请求是否满足。可选的 `lookup.assets` 单独报告文件核验结果。指定记录失败时不自动替换。
+
+以下字段均为增量字段，读取旧归档时允许缺省。无需重写历史文件。
+
+- `sections.json` v1 新增 `total_lines`、`total_bytes`，各节新增 `start_byte`、`end_byte`、`subtree_end_byte`。UTF-8 字节从 0 起算，结束位置不含在内。旧索引沿用从 1 开始、两端包含的行号。
+- 核对 manifest 中诊断文件的大小和 SHA-256，再读 `diagnostics.supplementary_inventory`。按发现状态和各项文件证据验收。旧版仍可读 `supplementary_files` 和 Markdown 清单，缺少证据时保留未知状态。
+- `fetch-assets` 详细结果和 v1 紧凑回执在成功项增加 `size`、`sha256`。从 manifest 选图时，顶层增加 `source_manifest_path` 和 `image_index_sha256`。历史结果缺少哈希时不能据此确认文件未变。

@@ -112,7 +112,23 @@ def section_index(markdown: str) -> dict[str, Any]:
             }
         )
         ancestors.append(sections[-1])
-    return {"schema_version": 1, "sections": sections}
+    offsets = [0]
+    for line in lines:
+        offsets.append(offsets[-1] + len(line.encode("utf-8")) + 1)
+    if markdown and not markdown.endswith("\n"):
+        offsets[-1] -= 1
+    for section in sections:
+        section.update(
+            start_byte=offsets[section["start_line"] - 1],
+            end_byte=offsets[section["end_line"]],
+            subtree_end_byte=offsets[section["subtree_end_line"]],
+        )
+    return {
+        "schema_version": 1,
+        "total_lines": len(lines),
+        "total_bytes": offsets[-1],
+        "sections": sections,
+    }
 
 
 def public_diagnostics(value: Any, *, compact_body_metrics: bool = False) -> Any:
@@ -356,7 +372,7 @@ def save_reading_artifacts(
                     kind="supplementary_index",
                 )
             )
-    from .supplementary_reuse import supplementary_file_details
+    from .supplementary_reuse import supplementary_file_details, supplementary_inventory
 
     files = (
         supplementary_file_details(envelope, output_dir or directory)
@@ -384,6 +400,7 @@ def save_reading_artifacts(
                     **envelope.diagnostics,
                     **({"eletters_error": eletters_error} if eletters_error else {}),
                     **({"supplementary_files": files} if files else {}),
+                    "supplementary_inventory": supplementary_inventory(envelope, files),
                     **(
                         {"supplementary_failures": material_failures}
                         if material_failures

@@ -490,11 +490,21 @@ def _build_parser_bundle() -> tuple[
         metavar="PATH",
         help="UTF-8 text file with one DOI per line (blank lines and # comments ignored).",
     )
+    location = lookup_parser.add_mutually_exclusive_group(required=True)
+    location.add_argument(
+        "--manifest",
+        type=Path,
+        help="Verify this retained manifest only (requires --doi).",
+    )
     lookup_parser.add_argument(
+        "--verify-assets",
+        action="store_true",
+        help="Also check local assets of --manifest.",
+    )
+    location.add_argument(
         "--output-dir",
         type=Path,
         action="append",
-        required=True,
         help="Project directory to search. May be repeated.",
     )
     subparsers["lookup"] = lookup_parser
@@ -758,7 +768,13 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
         doi = normalize_doi(ns.doi) if ns.doi is not None else None
         if doi is not None and not _is_doi(doi):
             raise CliUsageError("--doi requires a valid DOI.", command="lookup")
-        output_dirs = tuple(path.expanduser() for path in ns.output_dir)
+        if ns.manifest is not None and doi is None:
+            raise CliUsageError("--manifest requires --doi.", command="lookup")
+        if ns.verify_assets and ns.manifest is None:
+            raise CliUsageError(
+                "--verify-assets requires --manifest.", command="lookup"
+            )
+        output_dirs = tuple(path.expanduser() for path in ns.output_dir or ())
         if any(path.exists() and not path.is_dir() for path in output_dirs):
             raise CliUsageError("--output-dir must be a directory.", command="lookup")
         try:
@@ -773,6 +789,8 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
             doi=doi,
             output_dirs=output_dirs,
             queries=lookup_queries,
+            manifest=ns.manifest,
+            verify_assets=ns.verify_assets,
         )
 
     if command_name in {"resolve", "check"}:

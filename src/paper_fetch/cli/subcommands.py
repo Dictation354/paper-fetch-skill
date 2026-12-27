@@ -22,7 +22,7 @@ from ..browser_preflight import (
 )
 from ..catalog_payload import provider_catalog_payload
 from ..config import build_runtime_env
-from ..delivery.lookup import lookup_receipts
+from ..delivery.lookup import lookup_receipts, verify_manifest
 from ..delivery.manifest_io import _error_payload
 from ..delivery.receipts import CLI_RECEIPT_SCHEMA_VERSION, public_diagnostics
 from ..diagnostics import doctor_payload
@@ -111,7 +111,13 @@ def run_lookup_command(command: LookupCommand) -> int:
         return int(misses)
 
     assert command.doi is not None
-    result = _lookup_results(command, {command.doi})[command.doi]
+    result = (
+        verify_manifest(
+            command.doi, command.manifest, verify_assets=command.verify_assets
+        )
+        if command.manifest is not None
+        else _lookup_results(command, {command.doi})[command.doi]
+    )
     sys.stdout.write(json.dumps(result, ensure_ascii=False) + "\n")
     return int(result["status"] == "not_found")
 
@@ -174,13 +180,21 @@ def _compact_asset_receipt(
     payload: dict[str, Any], *, output_dir: str | None, state: AssetContext | None
 ) -> dict[str, Any]:
     details = public_diagnostics(payload)
+    if state and state.source_manifest_path:
+        details.update(
+            source_manifest_path=state.source_manifest_path,
+            image_index_sha256=state.image_index_sha256,
+        )
     results = []
     for original, item in zip(payload["results"], details["results"], strict=True):
         if "path" in original:
             # Local paths can contain URL punctuation and must still open on disk.
             item["path"] = original["path"]
         if item["status"] == "ok":
-            result = {key: item[key] for key in ("status", "asset_id", "path")}
+            result = {
+                key: item[key]
+                for key in ("status", "asset_id", "path", "size", "sha256")
+            }
             positions = item.get("body_positions")
             if isinstance(positions, Sequence) and not isinstance(
                 positions, (str, bytes)
@@ -208,6 +222,11 @@ def _compact_asset_receipt(
         "status": details["status"],
         "results": results,
         "details_path": None,
+        **{
+            key: details[key]
+            for key in ("source_manifest_path", "image_index_sha256")
+            if key in details
+        },
     }
     if "reason" in details:
         reason = " ".join(details["reason"].split())

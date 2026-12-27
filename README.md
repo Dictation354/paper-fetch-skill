@@ -143,7 +143,7 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 - **批量可读性分诊**：使用 `paper-fetch check --query-file ...` 预先筛选一批条目的全文可用性。
 - **批量本地归档**：使用 `paper-fetch fetch --preset archive --query-file ... --output-dir ...` 批量抓取，显式为每批指定独立的 `--batch-results` 与 stdout 文件。
 
-查找已归档全文时使用 `paper-fetch lookup --doi DOI --output-dir ./papers`。
+查找已归档全文时使用 `paper-fetch lookup --doi DOI --output-dir ./papers`。复核指定引用用 `paper-fetch lookup --doi DOI --manifest PATH`，加 `--verify-assets` 可同时检查本地资产。
 
 ## 常用命令示例
 

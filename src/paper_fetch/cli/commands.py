@@ -46,6 +46,8 @@ class BatchFetchCommand:
 class LookupCommand:
     """CLI request to look up a retained accepted receipt by DOI."""
 
+    manifest: Path | None = None
+    verify_assets: bool = False
     doi: str | None = None
     output_dirs: tuple[Path, ...] = ()
     queries: tuple[tuple[int, str], ...] = ()

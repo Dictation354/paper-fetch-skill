@@ -75,6 +75,8 @@ Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保�
 
 按 `section_index_path` 打开 `sections.json`，其中 `sections` 每项含 `title`、`level`、`start_line`、`end_line` 和 `subtree_end_line`。行号对应正文快照 `body.md`，从 1 开始，两端包含；已完成的全文结果统一提供经校验的 `body_path` 与 `section_index_path`。直属内容读到 `end_line`，含子节的整章读到 `subtree_end_line`。旧索引以之后首个同级或更高级标题的前一行作为整章末行，找不到时读到文末。Nature 的无标题引言可从 `Main` 起读。
 
+索引的 `total_lines` 和 `total_bytes` 是最终正文行数和 UTF-8 字节数。按调用方预算选章，以二进制打开 `body.md`，从 `start_byte` 读到 `end_byte`（含标题的直属内容）或 `subtree_end_byte`（含全部子节）。偏移从 0 开始，左闭右开，保留行尾换行。旧索引缺少字节范围时按行读取。
+
 ## 单篇 manifest
 
 每个输入进入终态时，在 `.paper-fetch-results/<run_id>/<index>/` 先保存可用的正文产物与独立 manifest，再原子写入 `receipt.json`。成功、失败和协作取消均有回执。文件与 stdout 使用同一份 v2 JSON。显式 `--output -` 时，回执仍落盘，stdout 交付所选格式的正文。`--manifest PATH` 可额外写指定文件。
@@ -88,11 +90,17 @@ Science 论文页已加载的 eLetters 和作者回复按页面顺序单独保�
 ```bash
 paper-fetch lookup --doi DOI --output-dir ./papers --output-dir ./archive
 paper-fetch lookup --query-file dois.txt --output-dir ./papers
+paper-fetch lookup --doi DOI --manifest PATH
+paper-fetch lookup --doi DOI --manifest PATH --verify-assets
 ```
 
 `lookup (--doi DOI | --query-file PATH) --output-dir DIR [--output-dir DIR ...]` 只读扫描各指定目录的 `.paper-fetch-results` 下逐篇 v3 或 v4 manifest。按原始获取时间从新到旧检查验收通过且未截断的全文，同一时间优先选择先传入的目录。历史回退和续跑复用不改变正文的获取时间。核验 `body.md` 与 `sections.json` 的大小和哈希，损坏或缺失时继续检查下一条。命中返回 v2 `paper-fetch/receipt`。无版本 arXiv DOI 可匹配同编号的已验收版本，回执保留实际版本。显式 `vN` 必须精确匹配。旧的 `action_required` 结果需重新通过验收才能复用。
 
-`lookup` 命中表示正文已核验，`target_satisfied` 仍按原请求的严格目标判断。仅在命中且该值为 `false` 时，回执增加 `lookup.fulltext_verified=true`。来源支持随文附件、资产范围为 `all` 且缺少附件验收记录时，另有 `lookup.target_reason=supplementary_evidence_missing`。已有附件失败记录时查看 `acceptance.asset_summary.supplementary`。查询不改写归档，也不放宽 `--reuse-existing` 或 `--resume-run` 的校验。
+固定引用用 `--doi DOI --manifest PATH`，路径须为 `DIR/.paper-fetch-results/RUN/INDEX/manifest.json`。不能同时传 `--query-file` 或 `--output-dir`。只核对该 v3/v4 记录的身份、请求指纹、正文和章节快照，支持续跑与历史回退保留的原件。成功返回 v2 回执和 `lookup.fulltext_verified=true`，退出 0。失败返回 `verification_failed`，退出 1，不换用其他记录。参数错误退出 2。
+
+仅指定快照可加 `--verify-assets`。命中后 `lookup.assets` 按本地文件报告 `path` 和 `status`，包括 `verified`、`missing`、`corrupt`、`unverified`（缺少历史证据，未知路径时可仅有数量）。该检查不改变正文退出码和原 `target_satisfied`。只有发现记录的远程图不代表本地已有文件。
+
+目录模式下，`lookup` 命中表示正文已核验，`target_satisfied` 仍按原请求的严格目标判断。仅在命中且该值为 `false` 时，回执增加 `lookup.fulltext_verified=true`。来源支持随文附件、资产范围为 `all` 且缺少附件验收记录时，另有 `lookup.target_reason=supplementary_evidence_missing`。已有附件失败记录时查看 `acceptance.asset_summary.supplementary`。查询不改写归档，也不放宽 `--reuse-existing` 或 `--resume-run` 的校验。
 
 `not_found` 仅表示没有通过校验的记录。若指定目录下缺少 `.paper-fetch-results`，出现未命中时 stderr 对每个这样的目录提示一次，请将 `--output-dir` 指向该隐藏目录的直接上级。查询不递归搜索子目录。多个目录以有效命中为先。若全部未命中，`lookup.miss_reason` 按以下顺序取值。
 
@@ -187,7 +195,7 @@ AMS 用 `fetch-assets --query` 时通过元数据定位官方 HTTPS 页面，在
 
 公式图、插图和表格图匹配到 `images.json` 中的资产后，该项带有 `body_positions`。每个 `{line, column}` 从 1 开始，指向落盘 Markdown 图片标记的起点。远程 URL 和改写后的本地链接均可匹配，重复出现时记录全部位置。按正文行范围选取已有 `asset_id`，再用原 manifest 补取。
 
-默认 stdout 返回详细 JSON。`--compact` 输出一行 JSON，包含 `schema_version=1`、`contract=paper-fetch/asset-receipt`、`doi`、总体 `status`、逐项 `results` 和 `details_path`。成功项包含 `status=ok`、`asset_id` 和绝对 `path`。失败项包含 `status=failed`、`asset_id` 或未匹配的 `selector`，以及 `reason`。总体结果为 `ok`、`partial` 或 `error`。命令级错误使用相应的错误状态和简短、脱敏的 `reason`，且 `results` 为空。无法确定 DOI 时 `doi` 为 `null`。
+默认 stdout 返回详细 JSON。`--compact` 输出一行 JSON，包含 `schema_version=1`、`contract=paper-fetch/asset-receipt`、`doi`、总体 `status`、逐项 `results` 和 `details_path`。成功项包含 `status=ok`、`asset_id` 和绝对 `path`。详细和紧凑结果均按最终交付文件记录成功项的 `size` 和 `sha256`，包括本地复用。manifest 模式还返回 `source_manifest_path` 与实际读取的 `image_index_sha256`，可与原 manifest 的图片索引摘要对照。失败项包含 `status=failed`、`asset_id` 或未匹配的 `selector`，以及 `reason`。总体结果为 `ok`、`partial` 或 `error`。命令级错误使用相应的错误状态和简短、脱敏的 `reason`，且 `results` 为空。无法确定 DOI 时 `doi` 为 `null`。
 
 使用 `--manifest PATH --compact` 时，若成功项有 `body_positions`，其回执还提供 `kind` 和去重、升序的 `lines`。紧凑模式每次调用原子保存一份独立的脱敏明细，保留完整 `body_positions`、图注和逐项诊断。`details_path` 为明细的绝对路径，跟随 `--output-dir` 或本次保留的临时目录。明细写入失败时，`details_path` 为 `null`，stderr 给出简短提示，回执仍包含实际文件路径和下载结果。
 
@@ -205,6 +213,8 @@ paper-fetch fetch --target supplementary --query DOI --reuse-manifest /path/to/m
 独立获取附件、Source Data、Extended Data 或媒体。仅 `--target supplementary` 默认下载附件，两个抓取预设均使用 `asset_profile=all`、`artifact_mode=markdown-assets`，显式参数优先。随正文取材料用 `--asset-profile all`。独立附件任务可用 `--asset-profile none` 或 `--artifact-mode none` 仅索引。回执的 `acceptance.asset_summary.supplementary` 提供 `operation`（`index` 或 `download`）、发现状态和已落盘、失败、未归档数量。独立索引完成同篇发现且有材料时退出 0。下载需要完整归档才退出 0，部分归档仍交付文件和清单。
 
 支持独立附件的 [21 个来源](attached-supplementary.md) 在正文任务使用 `--asset-profile all` 时同时验收正文和随文材料。确认无附件或仅有排除的同行评议材料可通过。有附件时须完成同篇发现并归档全部文件。身份未确认、发现不完整、下载失败或文件缺失时，`target_satisfied=false`，退出 1，保留可读正文和已下载文件。显式 `--artifact-mode none` 仅验收发现。正文图片的额外严格要求仍由原选项控制。
+
+独立和随文附件共用 `diagnostics.json` 的 `diagnostics.supplementary_inventory`。先用 manifest 对应的 `diagnostic` 记录核对大小和 SHA-256。结合 `identity_verified`、`operation` 和 `discovery_status` 区分未请求 `not_requested`、发现不完整 `incomplete`、确认无附件 `empty`、仅同行评议 `peer_review_only` 和发现完成 `complete`。按来源顺序读取 `items` 的 `name`、`source_url_sha256` 和 `status`。对 `verified` 项复核 `path`、`size`、`sha256`，对 `failed` 查看 `reason`。其余 `not_requested`、`not_archived`、`unverified` 不计入已核验文件。发现完成仍可能只有部分下载成功。
 
 回执的 `supplementary_index_path` 指向 `supplementary.md`。随文验收见 `acceptance.asset_summary.supplementary`，对应 manifest 中的 `acceptance.asset.supplementary`。从 `diagnostic_paths` 找到 `diagnostics.json`，其中 `diagnostics.supplementary_files` 记录路径、来源地址哈希和文件 SHA-256，`diagnostics.supplementary_failures` 记录发现或下载失败。未提供随文验收字段的旧交付仍可用 `lookup` 读取，无法满足新的严格 `all` 请求或跳过相应批次项。
 

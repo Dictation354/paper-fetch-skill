@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -30,7 +31,7 @@ def _asset_key(asset):
 
 def _article_files(assets, diagnostics):
     verified = {
-        item["path"]: item["sha256"]
+        item["path"]: item
         for item in diagnostics
         if item.get("kind") == "supplement"
         and item.get("status") == "available"
@@ -41,7 +42,8 @@ def _article_files(assets, diagnostics):
         {
             "source_url_sha256": key,
             "path": asset["path"],
-            "sha256": verified[asset["path"]],
+            "sha256": verified[asset["path"]]["sha256"],
+            "size": verified[asset["path"]].get("byte_count"),
         }
         for asset in assets
         if asset.get("kind") == "supplementary"
@@ -54,7 +56,7 @@ def supplementary_file_details(envelope, root):
     if envelope.supplementary is None and envelope.article:
         summary = envelope.article.quality.asset_summary
         if summary.audited and summary.profile == "all":
-            return _article_files(
+            files = _article_files(
                 [
                     asdict(a)
                     for a in envelope.article.assets
@@ -62,6 +64,12 @@ def supplementary_file_details(envelope, root):
                 ],
                 [asdict(d) for d in summary.diagnostics if d.kind == "supplement"],
             )
+            for detail in files:
+                if detail["size"] is None and (
+                    path := _scoped_file(root, detail["path"])
+                ):
+                    detail["size"] = path.stat().st_size
+            return files
     files = []
     if envelope.supplementary and envelope.supplementary.identity_verified:
         for asset in envelope.supplementary.assets:
@@ -72,10 +80,79 @@ def supplementary_file_details(envelope, root):
             if path is not None:
                 with path.open("rb") as stream:
                     digest = hashlib.file_digest(stream, "sha256").hexdigest()
+                    size = os.fstat(stream.fileno()).st_size
+                if not size or asset.get("downloaded_bytes") not in (None, size):
+                    continue
                 files.append(
-                    {"source_url_sha256": key, "path": str(path), "sha256": digest}
+                    {
+                        "source_url_sha256": key,
+                        "path": str(path),
+                        "sha256": digest,
+                        "size": size,
+                    }
                 )
     return files
+
+
+def supplementary_inventory(envelope, files):
+    result = envelope.supplementary
+    if result is None:
+        assets = (
+            [asdict(a) for a in envelope.article.assets if a.kind == "supplementary"]
+            if envelope.article
+            else []
+        )
+        requested = envelope.quality.asset_summary.profile == "all"
+        discovery = "incomplete" if requested else "not_requested"
+        failures = envelope.quality.asset_failures
+    else:
+        assets = result.assets
+        discovery = result.discovery_status or (
+            ("complete" if assets else "empty")
+            if result.discovery_complete
+            else "incomplete"
+        )
+        failures = result.asset_failures
+    verified = {(f["source_url_sha256"], f["path"]): f for f in files}
+    reasons: dict[str, set[str]] = {}
+    for failure in failures:
+        key = _asset_key(failure)
+        if key and failure.get("reason"):
+            reasons.setdefault(key, set()).add(failure["reason"])
+    items = []
+    for asset in assets:
+        key = _asset_key(asset)
+        item = {
+            "name": asset.get("heading")
+            or asset.get("filename_hint")
+            or "Supplementary Material",
+            "source_url_sha256": key or None,
+        }
+        path = asset.get("path")
+        detail = verified.get((key, str(Path(path).resolve()))) if path else None
+        if detail:
+            item.update(detail, status="verified")
+        elif key in reasons:
+            item.update(status="failed")
+            if len(reasons[key]) == 1:
+                item["reason"] = next(iter(reasons[key]))
+        else:
+            item["status"] = (
+                "unverified"
+                if path
+                else "not_requested"
+                if discovery == "not_requested"
+                else "not_archived"
+            )
+            if asset.get("not_archived_reason"):
+                item["reason"] = asset["not_archived_reason"]
+        items.append(item)
+    return {
+        "discovery_status": discovery,
+        "operation": result.operation if result else None,
+        "identity_verified": result.identity_verified if result else None,
+        "items": items,
+    }
 
 
 @dataclass

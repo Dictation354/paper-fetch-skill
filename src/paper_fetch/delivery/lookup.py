@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Iterator, Sequence
 from datetime import datetime
@@ -14,10 +15,14 @@ from ..models.tokens import TRUNCATION_WARNING
 from ..provider_catalog import accepts_attached_supplementary
 from ..publisher_identity import doi_matches_expected, normalize_doi
 from ..workflow.acceptance import IdentityAcceptanceStatus, OverallAcceptanceStatus
-from ._scoped_fs import read_scoped_file
+from ..workflow.batch_routing import expected_doi_from_query
+from ._scoped_fs import _scoped_file, read_scoped_file
+from .batch_resume import legacy_asset_evidence
 from .receipts import (
+    CLI_RECEIPT_SCHEMA_VERSION,
     reading_body_artifact,
     receipt_from_record,
+    run_receipt_directory,
     section_index_artifact,
 )
 
@@ -50,11 +55,15 @@ def reading_dois(doi: str) -> set[str]:
     }
 
 
-def accepted_reading(record: ManifestRecord) -> ManifestRecord | None:
+def accepted_reading(
+    record: ManifestRecord, *, pinned: bool = False
+) -> ManifestRecord | None:
     identity = record.acceptance.identity
     if (
-        record.reused_from_manifest is None
-        and record.archive_fallback is None
+        (
+            pinned
+            or (record.reused_from_manifest is None and record.archive_fallback is None)
+        )
         and record.acceptance.target == "paper"
         and identity.status == IdentityAcceptanceStatus.RESOLVED
         and (
@@ -169,4 +178,129 @@ def lookup_receipts(
     }
 
 
-__all__ = ["lookup_receipts"]
+def _asset_checks(root: Path, record: ManifestRecord) -> list[dict[str, Any]]:
+    evidence = {
+        a.path: (
+            a.size,
+            a.sha256
+            if a.verification_status == ArtifactVerificationStatus.VERIFIED
+            else None,
+        )
+        for a in record.output_artifacts
+        if a.kind == "local_asset"
+    }
+    asset = record.acceptance.asset
+    expected = asset.local + (asset.supplementary.local if asset.supplementary else 0)
+    if not evidence or len(evidence) < expected:
+        try:
+            paths, audits = legacy_asset_evidence(root, record)
+        except (ValueError, TypeError, AttributeError, KeyError):
+            paths, audits = set(), {}
+            if not evidence:
+                return [{"status": "unverified"}]
+        for path_text in sorted(paths):
+            if path_text in evidence:
+                continue
+            audit = audits.get(path_text, {})
+            evidence[path_text] = (
+                audit.get(
+                    "byte_count", audit.get("downloaded_bytes", audit.get("size"))
+                ),
+                audit.get("sha256"),
+            )
+    checks: list[dict[str, Any]] = []
+    for path_text, (size, digest) in evidence.items():
+        path = _scoped_file(root, path_text)
+        status = "unverified"
+        if path is None:
+            status = "missing"
+        elif digest:
+            try:
+                with path.open("rb") as stream:
+                    valid = (
+                        size is None or path.stat().st_size == size
+                    ) and hashlib.file_digest(stream, "sha256").hexdigest() == digest
+                status = "verified" if valid else "corrupt"
+            except OSError:
+                status = "missing"
+        checks.append({"path": path_text, "status": status})
+    if expected > len(checks):
+        checks.append({"status": "unverified", "count": expected - len(checks)})
+    return checks
+
+
+def verify_manifest(doi: str, path: Path, *, verify_assets: bool) -> dict[str, Any]:
+    """Check only the requested snapshot, including original files reused by this run."""
+    path = path.expanduser().absolute()
+    failure = {
+        "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
+        "contract": "paper-fetch/receipt",
+        "status": "not_found",
+        "doi": doi,
+        "manifest_path": str(path),
+        "lookup": {"fulltext_verified": False, "miss_reason": "verification_failed"},
+    }
+    archive = path.parent.parent.parent
+    if (
+        archive.name != ".paper-fetch-results"
+        or path.name != "manifest.json"
+        or ".." in path.parts
+    ):
+        return failure
+    root = archive.parent
+    opened = read_scoped_file(root, str(path))
+    if opened is None:
+        return failure
+    try:
+        record = parse_manifest_record(json.loads(opened[1]))
+        expected = expected_doi_from_query(record.request.query)
+    except ValueError:
+        return failure
+    observed = normalize_doi(record.acceptance.identity.doi)
+    if (
+        path.parent != run_receipt_directory(root, record.run_id) / str(record.index)
+        or accepted_reading(record, pinned=True) is None
+        or not doi_matches_expected(doi, observed)
+        or (expected and not doi_matches_expected(expected, observed))
+    ):
+        return failure
+    body = reading_body_artifact(record)
+    sections = section_index_artifact(record)
+    if body is None or sections is None:
+        return failure
+    owner = Path(body.path).parent
+    if record.archive_fallback:
+        source = record.archive_fallback
+        if owner / "manifest.json" != Path(
+            source.source_manifest_path
+        ) or owner.parent.name != str(source.source_run_id):
+            return failure
+    elif record.reused_from_manifest:
+        if owner / "manifest.json" != Path(record.reused_from_manifest):
+            return failure
+    elif not record.resumed_from and owner != opened[0].parent:
+        return failure
+    if owner.parent.parent != opened[0].parents[2]:
+        return failure
+    for artifact, name in ((body, "body.md"), (sections, "sections.json")):
+        if (
+            Path(artifact.path) != owner / name
+            or artifact.verification_status != ArtifactVerificationStatus.VERIFIED
+            or read_scoped_file(
+                root,
+                artifact.path,
+                expected_size=artifact.size,
+                expected_sha256=artifact.sha256,
+            )
+            is None
+        ):
+            return failure
+    receipt = _verified_receipt(record, path)
+    lookup = receipt.setdefault("lookup", {})
+    lookup["fulltext_verified"] = True
+    if verify_assets:
+        lookup["assets"] = _asset_checks(root, record)
+    return receipt
+
+
+__all__ = ["lookup_receipts", "verify_manifest"]
