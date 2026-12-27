@@ -8,6 +8,13 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.0 - 2026-12-27
+
+- **Breaking changes.** Replace the `cacheable_read` preset with `archive`. Use `attempt_id` to correlate trace events. See the [v9 migration guide](https://github.com/Dictation354/paper-fetch-skill/blob/v9.0.0/docs/migration-v9.md) for CLI and Python API changes.
+- Write manifest v4 and continue to read valid v3 records. Keep receipt v2 and acceptance report v3. Read supplementary materials from the envelope and preserve non-Latin author names. Advance the extraction revision to 46.
+- Verify a specific retained snapshot with `lookup --doi DOI --manifest PATH`. Add `--verify-assets` to check local files independently. Read sections by UTF-8 byte range.
+- Report supplementary inventory in diagnostics and include file sizes and SHA-256 digests in detailed and compact image download results. Fix Frontiers asset discovery.
+
 ## 8.5.8 - 2026-12-26
 
 - Add Cambridge Core journal support with browser HTML extraction and same-session PDF fallback. Preserve article sections, appendices, figures, image tables, and references. Recover TeX from the original navigation response when the page removes it. Use `--asset-profile all` to include attached supplementary files.

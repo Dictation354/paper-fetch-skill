@@ -8,6 +8,13 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.0 - 2026-12-27
+
+- **不兼容变更。** 将 `cacheable_read` 预设改为 `archive`，用 `attempt_id` 关联追踪事件。CLI 与 Python 接口变化见 [v9 迁移指南](https://github.com/Dictation354/paper-fetch-skill/blob/v9.0.0/docs/migration-v9.md)。
+- 新归档写入 manifest v4，继续读取合法 v3 记录。回执保持 v2，验收报告保持 v3。补充材料统一从外层交付对象读取，保留非拉丁文字作者名。提取修订号升至 46。
+- 使用 `lookup --doi DOI --manifest PATH` 核验指定正文快照，可加 `--verify-assets` 独立核验本地文件。章节索引支持按 UTF-8 字节范围读取。
+- 诊断文件新增结构化补充材料清单。定向补图的详细结果和紧凑回执均提供文件大小及 SHA-256。修复 Frontiers 资产发现问题。
+
 ## 8.5.8 - 2026-12-26
 
 - 新增 Cambridge Core 期刊论文支持。优先提取浏览器中的 HTML，必要时在同一会话获取 PDF。保留章节、附录、插图、图片表格和参考文献。页面脚本移除 TeX 时，从同次导航的原始响应恢复公式。使用 `--asset-profile all` 可同时获取补充附件。
