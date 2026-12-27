@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.1 - 2026-12-27
+
+- Guide the skill to retrieve and verify key papers after literature searches, even when the user does not explicitly request a download. Distinguish full-text evidence from abstracts and search snippets.
+- Update the locked versions of imagesize, regex, webcolors, glob and minimatch.
+
 ## 9.0.0 - 2026-12-27
 
 - **Breaking changes.** Replace the `cacheable_read` preset with `archive`. Use `attempt_id` to correlate trace events. See the [v9 migration guide](https://github.com/Dictation354/paper-fetch-skill/blob/v9.0.0/docs/migration-v9.md) for CLI and Python API changes.

@@ -8,6 +8,11 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.1 - 2026-12-27
+
+- 明确科研问答中的技能使用规则。检索到关键论文后，即使用户未明确要求下载，也应主动获取并核验全文，区分全文证据与摘要或搜索片段。
+- 更新 imagesize、regex、webcolors、glob 和 minimatch 的锁定版本。
+
 ## 9.0.0 - 2026-12-27
 
 - **不兼容变更。** 将 `cacheable_read` 预设改为 `archive`，用 `attempt_id` 关联追踪事件。CLI 与 Python 接口变化见 [v9 迁移指南](https://github.com/Dictation354/paper-fetch-skill/blob/v9.0.0/docs/migration-v9.md)。

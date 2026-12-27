@@ -1,6 +1,6 @@
 interface:
   display_name: "Paper Fetch"
-  short_description: "Fetch known papers and verify full-text availability"
-  default_prompt: "Use $paper-fetch-skill to fetch and verify the papers I provide, or check full-text availability when I request a probe."
+  short_description: "获取论文全文，核验科研问答中的文献证据与定量结果"
+  default_prompt: "使用 $paper-fetch-skill 获取并核验关键论文全文，根据原文分析研究方法、定量结果和研究结论。"
 policy:
   allow_implicit_invocation: true
