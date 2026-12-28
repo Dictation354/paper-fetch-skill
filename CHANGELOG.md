@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.2 - 2026-12-28
+
+- Fix a race that could cause concurrent publisher lookups to miss a provider on first use.
+- Update the locked versions of annotated-types, regex, webcolors and glob.
+
 ## 9.0.1 - 2026-12-27
 
 - Guide the skill to retrieve and verify key papers after literature searches, even when the user does not explicitly request a download. Distinguish full-text evidence from abstracts and search snippets.
