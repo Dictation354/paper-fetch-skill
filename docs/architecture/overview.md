@@ -70,6 +70,13 @@
 | 原调用或配置 | 迁移方式 |
 | --- | --- |
 | `paper_fetch.errors.ProviderFailure` | 从 `paper_fetch.providers.base` 导入 `ProviderFailure`。 |
+| `provider_display_names()`、`publisher_identity.PUBLISHER_PROVIDER_MAP` | 单个展示名用 `utils.provider_display_name()`。出版社别名由 `ProviderSpec.normalized_publisher_aliases` 统一规范化，冲突校验与 `provider_catalog` 的只读映射共用结果。 |
+| `providers.base.ProviderStatusCheck`、Atypon 资产提取函数的转发导出 | 分别从 `providers._errors` 和 `providers.atypon_browser_workflow.asset_scopes` 导入。 |
+| `map_request_failure` 的 `no_result_status_codes`、`no_result_messages` | 通用映射处理 404。Elsevier XML 与 PDF 在权益检查后自行处理 406 和 415。 |
+| `CleanupDecision`、`CleanupAction` | `cleanup_policy` 中的 `should_drop_availability_node`、`should_drop_html_element` 和 `should_drop_markdown_line` 直接返回布尔值。容器清理直接读取 `AvailabilityContainerRules` 的对应字段。 |
+| `BrowserSessions.close_browser()` | 调用 `RuntimeContext.close_browser()`，由当前线程关闭其拥有的会话。就绪结果从 `browser_workflow.fetchers.readiness` 导入。 |
+| `BatchItemResult.lane_key`、`finished_at` | CLI 从 `result.item.lane_key` 读取分组，排队耗时使用 `submitted_at`。交付时间由 `CliFetchOutcome` 记录。 |
+| `delivery.acceptance_payloads.expected_doi_from_query` | 从 `workflow.batch_routing` 导入，解析结果同时传给 `initial_provider_lane(query, doi)` 和 `CliBatchItem`。 |
 | `RuntimeContext.fetch_trace` | 从返回结果或异常的 `trace` 读取事件。 |
 | `RuntimeContext.refresh_browser_profiles()` | 浏览器会话测试直接使用 `BrowserSessions.refresh_browser_profiles()`，在所属线程刷新。 |
 | `markdown_render.sections` 转发的图像属性常量 | 从 `markdown_render.figures` 导入 `INLINE_FIGURE_SRC_ATTR` 和 `INLINE_FIGURE_ALT_ATTR`。 |

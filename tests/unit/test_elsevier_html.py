@@ -76,7 +76,6 @@ def test_main_document_requires_matching_url_host_pii_and_doi():
 def test_backend_and_profile_are_isolated_from_pnas(monkeypatch, tmp_path):
     env = {
         "XDG_DATA_HOME": str(tmp_path),
-        "PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling",
     }
     other = load_runtime_config(env, provider="pnas", doi="10.1073/test")
     actual = load_runtime_config(env, provider="elsevier", doi=DOI)

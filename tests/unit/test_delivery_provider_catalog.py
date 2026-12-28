@@ -120,6 +120,7 @@ def test_provider_catalog_payload_automatically_includes_discovered_changes() ->
     synthetic = replace(
         next(iter(existing_specs.values())),
         name="synthetic",
+        sources=("synthetic_html",),
         display_name="Synthetic Provider",
         official=True,
         status_order=max(spec.status_order for spec in existing_specs.values()) + 1,

@@ -54,7 +54,6 @@ from ..reason_codes import (
     ERROR,
     NO_RESULT,
     NOT_SUPPORTED,
-    OK,
     PDF_FALLBACK,
     XML_MALFORMED,
 )
@@ -83,6 +82,7 @@ from ._article_markdown_copernicus import (
     parse_copernicus_xml,
 )
 from ._definitions import PROVIDER_DEFINITIONS
+from ._errors import direct_route_status
 from ._payloads import (
     article_from_provider_payload,
     build_provider_payload,
@@ -112,10 +112,8 @@ from .base import (
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
-    build_provider_status_check,
     combine_provider_failures,
     map_request_failure,
-    summarize_capability_status,
 )
 
 _FULLTEXT_BUDGET_SECONDS = DEFAULT_FULLTEXT_TIMEOUT_SECONDS
@@ -241,23 +239,13 @@ class CopernicusClient(ProviderClient):
         self.user_agent = build_publisher_user_agent(env)
 
     def probe_status(self) -> ProviderStatusResult:
-        return summarize_capability_status(
+        return direct_route_status(
             self.name,
             official_provider=self.official_provider,
-            checks=[
-                build_provider_status_check(
-                    "xml_route",
-                    OK,
-                    "Copernicus direct NLM/JATS XML route is available without provider credentials.",
-                    details={"mode": "direct_xml"},
-                ),
-                build_provider_status_check(
-                    PDF_FALLBACK,
-                    OK,
-                    "Copernicus PDF fallback is available when XML is not usable; body/all asset requests can save exported PDF images when artifacts are enabled.",
-                    details={"mode": "direct_http_pdf"},
-                ),
-            ],
+            check_name="xml_route",
+            mode="direct_xml",
+            message="Copernicus direct NLM/JATS XML route is available without provider credentials.",
+            pdf_message="Copernicus PDF fallback is available when XML is not usable; body/all asset requests can save exported PDF images when artifacts are enabled.",
         )
 
     def _html_headers(self) -> dict[str, str]:

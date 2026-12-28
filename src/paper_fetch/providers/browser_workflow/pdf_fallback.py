@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any
 
 from ...http import PDF_MIME_TYPE
@@ -13,6 +13,7 @@ from .._pdf_common import (
     pdf_asset_output_dir,
     pdf_asset_profile_from_context,
     pdf_fetch_result_assets,
+    pdf_fetch_result_warnings,
 )
 from .._pdf_request import PdfRequestContext
 from .._registry import optional_provider_bundle
@@ -103,13 +104,7 @@ def fetch_seeded_browser_pdf_payload(
         context.raise_if_cancelled()
 
     payload_warnings = [str(item) for item in warnings or [] if str(item).strip()]
-    pdf_result_warnings = getattr(pdf_result, "warnings", [])
-    if isinstance(pdf_result_warnings, Sequence) and not isinstance(
-        pdf_result_warnings, str | bytes | bytearray
-    ):
-        payload_warnings.extend(
-            str(item) for item in pdf_result_warnings if str(item).strip()
-        )
+    payload_warnings.extend(pdf_fetch_result_warnings(pdf_result))
     if success_warning:
         payload_warnings.append(success_warning)
 

@@ -71,11 +71,6 @@ class BrowserSessions:
                 return dict(manager.diagnostics)
         return {}
 
-    def close_browser(self, runtime_context: RuntimeContext) -> None:
-        """Close browser managers owned by this runtime context."""
-
-        self.close_browser_for_current_thread(runtime_context)
-
     def close_browser_for_current_thread(self, runtime_context: RuntimeContext) -> None:
         """Close browser managers while still on their owning worker thread."""
 

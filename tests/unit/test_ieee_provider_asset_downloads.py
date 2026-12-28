@@ -1,5 +1,13 @@
 from __future__ import annotations
 
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from paper_fetch.extraction.html import assets as html_assets
+from paper_fetch.http import RequestFailure
 from paper_fetch.providers import (
     _ieee_asset_identity,
     _ieee_asset_recovery,
@@ -10,12 +18,16 @@ from paper_fetch.providers.browser_workflow.asset_download import (
     BrowserAssetRecoveryContext,
     run_browser_asset_download_attempt,
 )
+from paper_fetch.providers.ieee import IeeeClient
+from paper_fetch.runtime import RuntimeContext
 from tests.support._atypon_browser_workflow_provider_support import png_header
 from tests.support._browser_workflow_deps import browser_workflow_deps
-from tests.support._ieee_provider_support import *
+from tests.support._ieee_provider_support import (
+    _dynamic_html_with_ieee_media_assets,
+    _landing_html,
+)
+from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.transport import configure_stream_transport
-
-# ruff: noqa: F403,F405
 
 
 class IeeeProviderAssetDownloadTests(unittest.TestCase):

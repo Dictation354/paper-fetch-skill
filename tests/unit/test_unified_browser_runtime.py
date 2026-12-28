@@ -65,6 +65,7 @@ def test_native_overrides_stay_bound_without_migration(tmp_path, provider):
         provider=provider,
         doi="test",
     )
+    assert config.backend == policy.selected_backend(provider=provider)
     expected_suffix = "chromium" if config.backend == "scrapling" else ""
     assert config.profile_dir == tmp_path / "profile" / expected_suffix
     assert config.user_data_dir == tmp_path / "data" / expected_suffix

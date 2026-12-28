@@ -90,7 +90,6 @@ from .commands import (
 from .manifest_io import (
     _write_single_failure_manifest,
     emit_receipt,
-    exit_code_for_batch_results,
 )
 from .progress import FetchProgress, _cooperative_batch_cancel
 
@@ -193,7 +192,7 @@ def _ensure_cli_query_auth(
 ) -> None:
     if context.get_session_cache(("cli", "auth-checked", query)):
         return
-    lane = initial_provider_lane(query)
+    lane = initial_provider_lane(query, expected_doi_from_query(query))
     if lane in {"ams", "generic"}:
         resolved = resolve_query_with_session_cache(query, context=context)
         if provider_lane_from_resolved(resolved) == "ams":
@@ -404,8 +403,7 @@ def run_batch_fetch(
     tool_version: str | None = None,
 ) -> int:
     options = command.options
-    plan = options.output_plan
-    queries = list(command.queries)
+    queries = command.queries
     deps = manifest_deps or DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     active_run_id = run_id or deps.uuid_factory()
     requested_results_path = (
@@ -414,8 +412,7 @@ def run_batch_fetch(
         else output_dir / f"batch-results.{active_run_id}.jsonl"
     )
     effective_tool_version = tool_version or package_version()
-    overwrite = plan.overwrite
-    if requested_results_path.exists() and not overwrite:
+    if requested_results_path.exists() and not options.output_plan.overwrite:
         raise OutputOverwriteRequired(
             f"refusing to overwrite existing batch results: {requested_results_path}; "
             "pass a new --batch-results path or rerun with --overwrite"
@@ -429,15 +426,14 @@ def run_batch_fetch(
         batch=True,
     )
     controlled = options.control_stdin
-    items = [
-        CliBatchItem(
-            index=index,
-            query=query,
-            lane_key=initial_provider_lane(query),
-            canonical_doi=expected_doi_from_query(query),
+    items = []
+    for index, query in enumerate(queries, start=1):
+        doi = expected_doi_from_query(query)
+        items.append(
+            CliBatchItem(
+                index, query, initial_provider_lane(query, doi), canonical_doi=doi
+            )
         )
-        for index, query in enumerate(queries, start=1)
-    ]
     cancel_event = progress.cancel_all
     pause_event = progress.pause_event
     assert pause_event is not None
@@ -576,7 +572,7 @@ def run_batch_fetch(
         **stats,
         batch_results_path=str(requested_results_path.resolve()),
     )
-    return exit_code_for_batch_results(ordered_records)
+    return int(any(not target_satisfied(record) for record in ordered_records))
 
 
 def _resolve_fetch_output_dir(
@@ -607,11 +603,19 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
     manifest_tool_version = package_version()
     manifest_started_at = manifest_deps.clock()
     progress: FetchProgress | None = None
-    output_dir: Path | None = None
+    delivery: CliManifestBuildContext | None = None
     context: RuntimeContext | None = None
     try:
         runtime_env = build_runtime_env()
         output_dir = _resolve_fetch_output_dir(options, runtime_env)
+        delivery = CliManifestBuildContext(
+            options=options,
+            emit_receipt=emit_receipt,
+            output_dir=output_dir,
+            run_id=manifest_run_id,
+            tool_version=manifest_tool_version,
+            deps=manifest_deps,
+        )
         prepare_output_dir(output_dir)
         delivery_dir = (
             run_receipt_directory(output_dir, manifest_run_id) / "1"
@@ -641,21 +645,13 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
                 sys.stderr.write(message + "\n")
         if options.control_stdin:
             progress.start_control()
-        delivery = CliManifestBuildContext(
-            options=options,
-            emit_receipt=emit_receipt,
-            output_dir=output_dir,
-            run_id=manifest_run_id,
-            tool_version=manifest_tool_version,
-            deps=manifest_deps,
-        )
         if options.reuse_existing and (doi := expected_doi_from_query(command.query)):
             previous = reusable_papers(delivery, {doi}).get(doi)
             if previous is not None:
                 item = CliBatchItem(
                     index=1,
                     query=command.query,
-                    lane_key=initial_provider_lane(command.query),
+                    lane_key=initial_provider_lane(command.query, doi),
                     canonical_doi=doi,
                 )
                 record = progress.complete(
@@ -724,15 +720,12 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
             )
         return int(not target_satisfied(record))
     except Exception as exc:
-        if output_dir is not None:
+        if delivery is not None:
             record = _write_single_failure_manifest(
                 command,
                 exc,
-                output_dir=output_dir,
-                run_id=manifest_run_id,
-                tool_version=manifest_tool_version,
+                delivery=delivery,
                 started_at=manifest_started_at,
-                deps=manifest_deps,
                 progress=progress,
                 archive_source=_archive_after_fetch_failure(
                     options,
@@ -756,7 +749,6 @@ def run_single_fetch_command(command: SingleFetchCommand) -> int:
 def run_batch_fetch_command(command: BatchFetchCommand) -> int:
     """Execute a validated batch CLI fetch command."""
 
-    manifest_deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     try:
         runtime_env = build_runtime_env()
         output_dir = _resolve_fetch_output_dir(command.options, runtime_env)
@@ -765,7 +757,6 @@ def run_batch_fetch_command(command: BatchFetchCommand) -> int:
             command,
             output_dir=output_dir,
             runtime_env=runtime_env,
-            manifest_deps=manifest_deps,
         )
     except (OutputDirectoryError, PaperFetchFailure, ProviderFailure) as exc:
         sys.stderr.write(json.dumps(_error_payload(exc), ensure_ascii=False) + "\n")

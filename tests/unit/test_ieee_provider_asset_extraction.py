@@ -1,15 +1,29 @@
 from __future__ import annotations
 
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.providers import (
     _ieee_asset_identity,
     _ieee_html,
     _ieee_metadata,
     _ieee_supplementary,
 )
+from paper_fetch.providers import ieee as ieee_provider
 from paper_fetch.providers._asset_retry import merge_asset_retry_results
-from tests.support._ieee_provider_support import *
-
-# ruff: noqa: F403,F405
+from paper_fetch.providers.ieee import IeeeClient
+from paper_fetch.runtime import RuntimeContext
+from tests.support._ieee_provider_support import (
+    _dynamic_html_with_ieee_equation_alt_table_asset,
+    _dynamic_html_with_ieee_media_assets,
+    _landing_html,
+    _raw_ieee_html_payload,
+)
+from tests.support._paper_fetch_support import RecordingTransport
 
 
 class IeeeProviderAssetExtractionTests(unittest.TestCase):

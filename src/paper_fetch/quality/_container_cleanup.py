@@ -12,7 +12,7 @@ import soupsieve
 from bs4 import BeautifulSoup, Tag
 
 from ..common_patterns import HEADING_TAG_PATTERN
-from ..extraction.html.cleanup_policy import classify_availability_node
+from ..extraction.html.cleanup_policy import should_drop_availability_node
 from ..extraction.html.container_selectors import ARTICLE_BODY_SELECTORS
 from ..extraction.html.formula_rules import is_formula_script_node
 from ..extraction.html.provider_rules import availability_rules_for_provider
@@ -484,14 +484,13 @@ def _should_drop_node_for_mode(
         and _is_figure_media_node(node)
     ):
         return False
-    decision = classify_availability_node(
+    return should_drop_availability_node(
         node,
         rules,
         browser_workflow=mode.browser_workflow,
         matched_selector=matched_selector,
         is_mathml_script=is_formula_script_node(node),
     )
-    return decision.action == "drop"
 
 
 def clean_container(

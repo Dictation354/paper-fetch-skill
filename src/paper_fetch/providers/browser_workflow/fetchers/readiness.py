@@ -153,10 +153,9 @@ def wait_for_atypon_body_dom_ready(
         )
 
     min_chars = provider_body_text_thresholds(normalized_provider).short_body_min_chars
-    timeout_budget_seconds = max(0.0, float(timeout_seconds or 0))
     interval_ms = max(1, int(poll_interval_ms))
     started_at = time.monotonic()
-    operation_deadline = started_at + timeout_budget_seconds
+    operation_deadline = started_at + max(0.0, float(timeout_seconds or 0))
     previous_ready_fingerprint = ""
     owner_sync = (
         getattr(page, "_sync", None)
@@ -172,11 +171,6 @@ def wait_for_atypon_body_dom_ready(
         "provider": normalized_provider,
     }
     stable_abstract = policy.readiness_probe(probe_args, requested_doi, response_url)
-    last_result = BodyDomReadinessResult(
-        attempted=True,
-        ready=False,
-        provider=normalized_provider,
-    )
 
     while True:
         if callable(cancel_check):
@@ -200,7 +194,6 @@ def wait_for_atypon_body_dom_ready(
             provider=normalized_provider,
             elapsed_ms=elapsed_ms,
         )
-        last_result = current
         if time.monotonic() >= operation_deadline:
             return replace(current, ready=False)
         if current.blocking_reason:
@@ -216,21 +209,10 @@ def wait_for_atypon_body_dom_ready(
 
         remaining_seconds = operation_deadline - time.monotonic()
         if remaining_seconds <= 0:
-            if last_result.ready:
-                return replace(
-                    last_result,
-                    ready=False,
-                    elapsed_ms=max(
-                        last_result.elapsed_ms,
-                        int((time.monotonic() - started_at) * 1000),
-                    ),
-                )
             return replace(
-                last_result,
-                elapsed_ms=max(
-                    last_result.elapsed_ms,
-                    int((time.monotonic() - started_at) * 1000),
-                ),
+                current,
+                ready=False,
+                elapsed_ms=max(elapsed_ms, int((time.monotonic() - started_at) * 1000)),
             )
 
         wait_ms = min(interval_ms, max(1, int(remaining_seconds * 1000)))

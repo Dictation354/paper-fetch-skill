@@ -1014,4 +1014,4 @@ def iop_before_inline_formula_normalization(container: Tag) -> None:
             latex = _structured_latex_from_math_node(node, display_mode=False)
         markdown = render_inline_latex_markdown(latex)
         if markdown:
-            node.replace_with(_raw_markdown_node(node, markdown))
+            node.replace_with(_raw_markdown_node(markdown))

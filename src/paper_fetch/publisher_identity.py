@@ -19,9 +19,6 @@ from .normalize_journal_name import normalize_journal_name
 from .rsc_url import is_rsc_journal_url, rsc_legacy_doi
 from .utils import normalize_text
 
-PUBLISHER_PROVIDER_MAP: dict[str, str] | None = None
-URL_DOI_ROUTE_SUFFIXES_BY_PROVIDER: dict[str, frozenset[str]] = {}
-URL_DOI_EXTENSION_SUFFIXES_BY_PROVIDER: dict[str, frozenset[str]] = {}
 DOI_CORE_PATTERN = r"10\.\d{4,9}/[^\s\"'<>]+"
 DOI_PATTERN = re.compile(DOI_CORE_PATTERN, flags=re.IGNORECASE)
 SICI_DOI_PATTERN = re.compile(
@@ -151,96 +148,46 @@ def _tail_after_doi_template_marker(template: str) -> str:
     return ""
 
 
-def _url_doi_route_suffixes_from_template(template: str) -> frozenset[str]:
-    tail = _tail_after_doi_template_marker(template)
-    if not tail.startswith("/"):
-        return frozenset()
-    suffix = (
-        tail.lstrip("/")
-        .split("/", 1)[0]
-        .split("?", 1)[0]
-        .split("#", 1)[0]
-        .strip()
-        .lower()
-    )
-    if not suffix or "{" in suffix or "}" in suffix:
-        return frozenset()
-    return frozenset({suffix})
+@functools.cache
+def _provider_url_doi_suffixes(provider: str) -> tuple[frozenset[str], tuple[str, ...]]:
+    from .provider_catalog import PROVIDER_CATALOG
 
-
-def _url_doi_extension_suffixes_from_template(template: str) -> frozenset[str]:
-    tail = _tail_after_doi_template_marker(template)
-    if not tail.startswith("."):
-        return frozenset()
-    extension = tail.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0].strip().lower()
-    if not extension or "{" in extension or "}" in extension:
-        return frozenset()
-    return frozenset({extension})
-
-
-def _provider_url_doi_templates(provider: str | None) -> tuple[str, ...]:
-    from .provider_catalog import (
-        provider_html_path_templates,
-        provider_landing_path_templates,
-        provider_pdf_path_templates,
-        provider_xml_path_templates,
-    )
-
-    if not provider:
-        return ()
-    return (
-        *provider_html_path_templates(provider),
-        *provider_landing_path_templates(provider),
-        *provider_xml_path_templates(provider),
-        *provider_pdf_path_templates(provider),
-    )
-
-
-def _provider_url_doi_route_suffixes(provider: str | None) -> frozenset[str]:
-    normalized_provider = str(provider or "").strip().lower()
-    if not normalized_provider:
-        return frozenset()
-    cached = URL_DOI_ROUTE_SUFFIXES_BY_PROVIDER.get(normalized_provider)
-    if cached is not None:
-        return cached
-    suffixes: set[str] = set(
-        URL_DOI_ROUTE_SUFFIX_OVERRIDES.get(normalized_provider, frozenset())
-    )
-    for template in _provider_url_doi_templates(normalized_provider):
-        suffixes.update(_url_doi_route_suffixes_from_template(template))
-    result = frozenset(suffixes)
-    URL_DOI_ROUTE_SUFFIXES_BY_PROVIDER[normalized_provider] = result
-    return result
-
-
-def _provider_url_doi_extension_suffixes(provider: str | None) -> frozenset[str]:
-    normalized_provider = str(provider or "").strip().lower()
-    if not normalized_provider:
-        return frozenset()
-    cached = URL_DOI_EXTENSION_SUFFIXES_BY_PROVIDER.get(normalized_provider)
-    if cached is not None:
-        return cached
-    suffixes: set[str] = set()
-    for template in _provider_url_doi_templates(normalized_provider):
-        suffixes.update(_url_doi_extension_suffixes_from_template(template))
-    result = frozenset(suffixes)
-    URL_DOI_EXTENSION_SUFFIXES_BY_PROVIDER[normalized_provider] = result
-    return result
+    spec = PROVIDER_CATALOG.get(provider)
+    if spec is None:
+        return frozenset(), ()
+    routes = set(URL_DOI_ROUTE_SUFFIX_OVERRIDES.get(provider, ()))
+    extensions: set[str] = set()
+    for template in (
+        *spec.html_path_templates,
+        *spec.landing_path_templates,
+        *spec.xml_path_templates,
+        *spec.pdf_path_templates,
+    ):
+        tail = _tail_after_doi_template_marker(template)
+        if not tail.startswith(("/", ".")):
+            continue
+        suffix = re.split(r"[/#?]", tail.lstrip("/"), maxsplit=1)[0].strip().lower()
+        if suffix and "{" not in suffix and "}" not in suffix:
+            if tail.startswith("/"):
+                routes.add(suffix)
+            else:
+                extensions.add(suffix)
+    return frozenset(routes), tuple(sorted(extensions, key=len, reverse=True))
 
 
 def _strip_url_doi_route_suffixes(doi: str, provider: str | None) -> str:
     value = normalize_doi(doi)
     if not value:
         return ""
-    route_suffixes = _provider_url_doi_route_suffixes(provider)
+    route_suffixes, extensions = _provider_url_doi_suffixes(
+        (provider or "").strip().lower()
+    )
     if route_suffixes:
         candidate = value.rstrip("/")
         head, separator, tail = candidate.rpartition("/")
         if separator and tail.lower() in route_suffixes:
             value = head
-    for extension in sorted(
-        _provider_url_doi_extension_suffixes(provider), key=len, reverse=True
-    ):
+    for extension in extensions:
         if value.lower().endswith(extension):
             value = value[: -len(extension)]
             break
@@ -314,20 +261,9 @@ def infer_provider_from_doi(doi: str | None) -> str | None:
 
 
 def infer_provider_from_publisher(publisher: str | None) -> str | None:
-    from .provider_catalog import ordered_provider_specs
+    from .provider_catalog import PUBLISHER_PROVIDER_MAP
 
-    if not publisher:
-        return None
-    normalized = normalize_journal_name(publisher)
-    global PUBLISHER_PROVIDER_MAP
-    if PUBLISHER_PROVIDER_MAP is None:
-        PUBLISHER_PROVIDER_MAP = {}
-        for spec in ordered_provider_specs():
-            for alias in (spec.display_name, *spec.publisher_aliases):
-                normalized_alias = normalize_journal_name(alias)
-                if normalized_alias:
-                    PUBLISHER_PROVIDER_MAP.setdefault(normalized_alias, spec.name)
-    return PUBLISHER_PROVIDER_MAP.get(normalized)
+    return PUBLISHER_PROVIDER_MAP.get(normalize_journal_name(publisher))
 
 
 def infer_provider_from_url(url: str | None) -> str | None:

@@ -136,7 +136,7 @@ class BatchExecutionSession:
         def finished(owner: BatchItemResult[CliBatchItem, Result]) -> None:
             # Delivery reads the same outcome but commits each input independently.
             for item in fanout_batch_items(owner.item, self.duplicates):
-                complete(replace(owner, item=item, lane_key=item.lane_key))
+                complete(replace(owner, item=item))
 
         unresolved = [item for item in items if item.lane_key == GENERIC_BATCH_LANE]
         by_index = {item.index: item for item in items}

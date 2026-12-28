@@ -427,14 +427,11 @@ def provider_body_text_thresholds(provider_name: str | None) -> BodyTextThreshol
 
 
 def sources_by_provider() -> dict[str, frozenset[str]]:
-    grouped: dict[str, set[str]] = {}
-    for source, provider in SOURCE_PROVIDER_MAP.items():
-        grouped.setdefault(provider, set()).add(source)
-    return {provider: frozenset(sources) for provider, sources in grouped.items()}
+    return {spec.name: frozenset(spec.sources) for spec in PROVIDER_CATALOG.values()}
 
 
 def ordered_provider_specs() -> tuple[ProviderSpec, ...]:
-    return tuple(sorted(PROVIDER_CATALOG.values(), key=lambda spec: spec.status_order))
+    return _ORDERED_SPECS
 
 
 def provider_names() -> tuple[str, ...]:
@@ -466,10 +463,6 @@ def provider_managed_abstract_only_names() -> frozenset[str]:
     )
 
 
-def provider_display_names() -> dict[str, str]:
-    return {spec.name: spec.display_name for spec in PROVIDER_CATALOG.values()}
-
-
 def default_asset_profile_for_provider(provider_name: str | None) -> AssetDefault:
     spec = _provider_spec(provider_name)
     return spec.asset_default if spec is not None else "none"
@@ -499,7 +492,6 @@ def provider_render_policy_for_source(source_name: str | None) -> Any | None:
     provider_name = provider_for_source(source_name)
     if not provider_name:
         return None
-    from .providers._registry import provider_bundle
 
     try:
         return provider_bundle(provider_name).render_policy
@@ -524,23 +516,27 @@ def provider_supports_metadata_api_probe(provider_name: str | None) -> bool:
     }
 
 
+_ORDERED_SPECS = tuple(
+    sorted(
+        (definition.catalog for definition in BUILTIN_PROVIDER_DEFINITIONS),
+        key=lambda spec: spec.status_order,
+    )
+)
 PROVIDER_CATALOG: MappingABC[str, ProviderSpec] = MappingProxyType(
+    {spec.name: spec for spec in _ORDERED_SPECS}
+)
+PUBLISHER_PROVIDER_MAP: MappingABC[str, str] = MappingProxyType(
     {
-        definition.catalog.name: definition.catalog
-        for definition in BUILTIN_PROVIDER_DEFINITIONS
+        alias: spec.name
+        for spec in _ORDERED_SPECS
+        for alias in spec.normalized_publisher_aliases
     }
 )
 SOURCE_PROVIDER_MAP: MappingABC[str, str] = MappingProxyType(
-    {
-        source: definition.catalog.name
-        for definition in BUILTIN_PROVIDER_DEFINITIONS
-        for source in definition.catalog.sources
-    }
+    {source: spec.name for spec in _ORDERED_SPECS for source in spec.sources}
 )
 
 
 def provider_supports_supplementary(provider: str) -> bool:
-    from .providers._definitions import PROVIDER_DEFINITIONS
-
     definition = PROVIDER_DEFINITIONS.get(_normalize_catalog_token(provider))
     return definition is not None and "supplementary" in definition.targets

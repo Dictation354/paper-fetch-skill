@@ -1,31 +1,17 @@
 from __future__ import annotations
 
 import json
-import tempfile
-import unittest
-from dataclasses import replace
 from pathlib import Path
-from unittest import mock
 
-from paper_fetch.extraction.html import assets as html_assets
-from paper_fetch.http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, RequestFailure
 from paper_fetch.providers import _ieee_html, _ieee_metadata
-from paper_fetch.providers import ieee as ieee_provider
-from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.ieee import IeeeClient
-from paper_fetch.runtime import RuntimeContext
-from paper_fetch.tracing import merge_trace, trace_event
-from paper_fetch.workflow.types import FetchStrategy
+from paper_fetch.tracing import trace_event
 from tests.golden_criteria import (
     golden_criteria_asset,
     golden_criteria_dir_for_doi,
-    golden_criteria_manifest,
 )
-from tests.paths import REPO_ROOT
 from tests.support._paper_fetch_support import RecordingTransport
-
-# ruff: noqa: F401
 
 
 def _landing_html(
@@ -291,6 +277,3 @@ def _real_ieee_fixture_article(
     )
     markdown = article.to_ai_markdown(asset_profile="body", max_tokens="full_text")
     return extraction, article, markdown
-
-
-__all__ = [name for name in globals() if not name.startswith("__")]

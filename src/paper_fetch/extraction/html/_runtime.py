@@ -15,9 +15,10 @@ from bs4 import BeautifulSoup, Tag
 
 from ...extraction.html.cleanup_policy import (
     CleanupPolicy,
-    classify_markdown_cleanup_line,
     count_words,
     looks_like_markdown_promo_line,
+    should_drop_html_element,
+    should_drop_markdown_line,
 )
 from ...extraction.html.front_matter import (
     ARTICLE_TYPE_FRONT_MATTER_PREFIXES,
@@ -43,14 +44,9 @@ from ...publisher_identity import normalize_doi
 from ...utils import normalize_text
 from .provider_rules import (
     COMMON_FRONT_MATTER_FOOTER_PREFIXES,
+    cleanup_policy_for_profile,
     normalize_noise_profile,
     provider_html_rules,
-)
-from .provider_rules import (
-    cleanup_policy_for_profile as cleanup_policy_for_profile,
-)
-from .provider_rules import (
-    should_drop_html_element as should_drop_html_element,
 )
 
 
@@ -251,7 +247,7 @@ def prune_html_tree(
         return
     for element in list(root.find_all(True)):
         if element.parent is not None and should_drop_html_element(
-            element, noise_profile=noise_profile, rules=rules
+            element, policy=rules
         ):
             element.decompose()
 
@@ -301,7 +297,6 @@ def extract_article_markdown_from_cleaned_html(
     noise_profile: str | None = None,
     raw_html: str | None = None,
 ) -> str:
-    active_noise_profile = normalize_noise_profile(noise_profile)
     active_trafilatura = (
         _import_trafilatura()
         if trafilatura_backend is _USE_MODULE_TRAFILATURA
@@ -332,7 +327,7 @@ def extract_article_markdown_from_cleaned_html(
                 favor_precision=True,
             )
             if extracted:
-                cleaned = clean_markdown(extracted, noise_profile=active_noise_profile)
+                cleaned = clean_markdown(extracted, noise_profile=noise_profile)
                 if cleaned:
                     return cleaned
 
@@ -358,8 +353,10 @@ def clean_markdown(markdown_text: str, *, noise_profile: str | None = None) -> s
     cleaned_lines: list[str] = []
     for raw_line in markdown_text.splitlines():
         line = raw_line.rstrip()
-        decision = classify_markdown_cleanup_line(line, policy=cleanup_rules)
-        if decision.action == "drop" and parse_markdown_heading(line) is None:
+        if (
+            should_drop_markdown_line(line, policy=cleanup_rules)
+            and parse_markdown_heading(line) is None
+        ):
             continue
         cleaned_lines.append(line)
     cleaned = "\n".join(cleaned_lines)

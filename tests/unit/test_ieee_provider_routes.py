@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
 
 import pytest
 
 from paper_fetch.extraction.html.html_tags import HTML_DROP_TAGS
+from paper_fetch.http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, RequestFailure
 from paper_fetch.providers import (
     _ieee_block_page,
     _ieee_browser_html,
@@ -13,10 +18,20 @@ from paper_fetch.providers import (
     _ieee_metadata,
     _ieee_url,
 )
+from paper_fetch.providers import ieee as ieee_provider
+from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
 from paper_fetch.providers.browser_runtime import api as browser_api
 from paper_fetch.providers.browser_runtime import types as browser_types
+from paper_fetch.providers.ieee import IeeeClient
+from paper_fetch.runtime import RuntimeContext
 from paper_fetch.tracing import trace_event
-from tests.support._ieee_provider_support import *
+from paper_fetch.workflow.types import FetchStrategy
+from tests.support._ieee_provider_support import (
+    _dynamic_html,
+    _landing_html,
+    _raw_ieee_html_payload,
+)
+from tests.support._paper_fetch_support import RecordingTransport
 from tests.support.ieee_provider_routes import (
     _FakeIeeeBrowserContext,
     _FakeIeeeBrowserPage,
@@ -24,8 +39,6 @@ from tests.support.ieee_provider_routes import (
 )
 from tests.support.trace import trace_facts
 from tests.support.transport import RecordedStreamTransport
-
-# ruff: noqa: F403,F405
 
 
 def _browser_landing_attempt(

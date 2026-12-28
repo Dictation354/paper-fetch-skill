@@ -5,9 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 from ..workflow.acceptance import FetchAcceptanceReport
-from ..workflow.batch_routing import expected_doi_from_query
 
-__all__ = ["compact_acceptance_payload", "expected_doi_from_query"]
+__all__ = ["compact_acceptance_payload"]
 
 
 def compact_acceptance_payload(

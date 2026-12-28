@@ -17,11 +17,12 @@ from ..reason_codes import (
     NOT_SUPPORTED,
     OK,
     PARTIAL,
+    PDF_FALLBACK,
     RATE_LIMITED,
     READY,
 )
 from ..tracing import TraceEvent, merge_trace
-from ..utils import extend_unique, normalize_text
+from ..utils import extend_unique
 
 if TYPE_CHECKING:
     from ..models.schema import ArticleModel, Section
@@ -266,113 +267,68 @@ def summarize_capability_status(
     )
 
 
+def direct_route_status(
+    provider: str,
+    *,
+    official_provider: bool,
+    check_name: str,
+    mode: str,
+    message: str,
+    pdf_message: str,
+) -> ProviderStatusResult:
+    return summarize_capability_status(
+        provider,
+        official_provider=official_provider,
+        checks=[
+            build_provider_status_check(
+                check_name, OK, message, details={"mode": mode}
+            ),
+            build_provider_status_check(
+                PDF_FALLBACK, OK, pdf_message, details={"mode": "direct_http_pdf"}
+            ),
+        ],
+    )
+
+
 def map_request_failure(
     exc: RequestFailure,
     *,
     provider: str | None = None,
     stage: str | None = None,
-    no_result_status_codes: set[int] | frozenset[int] | None = None,
-    no_result_messages: Mapping[int, str] | None = None,
 ) -> ProviderFailure:
-    failure = _map_request_failure(
-        exc,
-        no_result_status_codes=no_result_status_codes,
-        no_result_messages=no_result_messages,
-    )
-    return (
-        failure.with_updates(provider=provider, stage=stage)
-        if provider or stage
-        else failure
-    )
+    status = exc.status_code
+    category = str(exc.error_category or "") or None
+    code = ERROR
+    retryable = False
+    if status in {401, 403}:
+        code = NO_ACCESS
+    elif status == 404:
+        code = NO_RESULT
+    elif status is None:
+        retryable = category in {
+            "timeout",
+            "dns_error",
+            "connection_reset",
+            "connection_closed",
+            "network_error",
+        }
+        if exc.retryable is not None:
+            retryable = exc.retryable
+    elif status == 429 or status >= 500:
+        if status == 429:
+            code = category = RATE_LIMITED
+        retryable = exc.retryable is not False
 
-
-def _map_request_failure(
-    exc: RequestFailure,
-    *,
-    no_result_status_codes: set[int] | frozenset[int] | None = None,
-    no_result_messages: Mapping[int, str] | None = None,
-) -> ProviderFailure:
-    status_code = exc.status_code
-    if status_code is not None and status_code in (no_result_status_codes or set()):
-        message = normalize_text(
-            str((no_result_messages or {}).get(status_code) or "")
-        ) or str(exc)
-        return ProviderFailure(
-            NO_RESULT,
-            message,
-            diagnostics=FailureDiagnostics(
-                http_status=status_code,
-                error_category=str(exc.error_category or "") or None,
-                retryable=False,
-            ),
-        )
-    if status_code in {401, 403}:
-        return ProviderFailure(
-            NO_ACCESS,
-            str(exc),
-            diagnostics=FailureDiagnostics(
-                http_status=status_code,
-                error_category=str(exc.error_category or "") or None,
-                retryable=False,
-            ),
-        )
-    if status_code == 404:
-        return ProviderFailure(
-            NO_RESULT,
-            str(exc),
-            diagnostics=FailureDiagnostics(
-                http_status=status_code,
-                error_category=str(exc.error_category or "") or None,
-                retryable=False,
-            ),
-        )
-    if status_code == 429:
-        return ProviderFailure(
-            RATE_LIMITED,
-            str(exc),
-            retry_after_seconds=exc.retry_after_seconds,
-            diagnostics=FailureDiagnostics(
-                http_status=status_code,
-                error_category=RATE_LIMITED,
-                retryable=exc.retryable if exc.retryable is not None else True,
-            ),
-        )
-    if status_code is None:
-        category = str(exc.error_category or "") or None
-        return ProviderFailure(
-            ERROR,
-            str(exc),
-            diagnostics=FailureDiagnostics(
-                error_category=category,
-                retryable=exc.retryable
-                if exc.retryable is not None
-                else category
-                in {
-                    "timeout",
-                    "dns_error",
-                    "connection_reset",
-                    "connection_closed",
-                    "network_error",
-                },
-            ),
-        )
-    if status_code >= 500:
-        return ProviderFailure(
-            ERROR,
-            str(exc),
-            diagnostics=FailureDiagnostics(
-                http_status=status_code,
-                error_category=str(exc.error_category or "") or None,
-                retryable=exc.retryable if exc.retryable is not None else True,
-            ),
-        )
     return ProviderFailure(
-        ERROR,
+        code,
         str(exc),
+        retry_after_seconds=exc.retry_after_seconds if status == 429 else None,
         diagnostics=FailureDiagnostics(
-            http_status=status_code,
-            error_category=str(exc.error_category or "") or None,
-            retryable=False,
+            provider=provider,
+            stage=stage,
+            http_status=status,
+            error_category=category,
+            retryable=retryable,
         ),
     )
 
@@ -395,13 +351,11 @@ def combine_provider_failures(
         NOT_CONFIGURED: 4,
         NOT_SUPPORTED: 5,
     }
-    selected_label, selected_failure = min(
+    _, selected_failure = min(
         failures,
         key=lambda item: priority.get(item[1].code, 99),
     )
     message = "; ".join(f"{label}: {failure.message}" for label, failure in failures)
-    if len(failures) == 1:
-        message = f"{selected_label}: {selected_failure.message}"
     missing_env: list[str] = []
     warnings: list[str] = []
     retry_after_values: list[int] = []
@@ -432,6 +386,7 @@ __all__ = [
     "RawFulltextPayload",
     "build_provider_status_check",
     "combine_provider_failures",
+    "direct_route_status",
     "map_request_failure",
     "provider_status_check_from_failure",
     "summarize_capability_status",

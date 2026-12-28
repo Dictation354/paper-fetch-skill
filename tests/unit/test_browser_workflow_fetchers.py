@@ -16,6 +16,9 @@ from paper_fetch.providers.browser_workflow.fetchers import image as image_fetch
 from paper_fetch.providers.browser_workflow.fetchers.memo import (
     _MemoizedFigurePageFetcher,
 )
+from paper_fetch.providers.browser_workflow.fetchers.readiness import (
+    BodyDomReadinessResult,
+)
 from paper_fetch.runtime import RuntimeContext
 
 
@@ -949,8 +952,6 @@ def test_click_failure_keeps_original_target_and_never_requests_directly():
     ("remaining_ms", "readiness_seconds"), [(2_000, 2.0), (300_000, 60.0)]
 )
 def test_wiley_panel_re_resolves_control_after_redraw(remaining_ms, readiness_seconds):
-    from types import SimpleNamespace
-
     from paper_fetch.providers import _wiley_asset_policy as wiley_asset_policy
 
     page = mock.Mock()
@@ -962,7 +963,9 @@ def test_wiley_panel_re_resolves_control_after_redraw(remaining_ms, readiness_se
     with mock.patch.object(
         wiley_asset_policy,
         "wait_for_atypon_body_dom_ready",
-        return_value=SimpleNamespace(ready=True),
+        return_value=BodyDomReadinessResult(
+            provider="wiley", attempted=True, ready=True
+        ),
     ) as wait_for_body:
         assert (
             wiley_asset_policy._wiley_link(

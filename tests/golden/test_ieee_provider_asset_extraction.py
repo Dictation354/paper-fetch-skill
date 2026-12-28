@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from paper_fetch.providers import _ieee_metadata
-from tests.support._ieee_provider_support import *
+import unittest
 
-# ruff: noqa: F403,F405
+from paper_fetch.providers import _ieee_metadata
+from paper_fetch.providers.ieee import IeeeClient
+from tests.paths import REPO_ROOT
+from tests.support._paper_fetch_support import RecordingTransport
 
 
 class IeeeProviderAssetExtractionTests(unittest.TestCase):

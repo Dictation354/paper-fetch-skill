@@ -13,7 +13,6 @@ from .availability_policy import AvailabilityPolicy
 from .cleanup_policy import (
     HTML_NOISE_ATTR_TOKENS,
     CleanupPolicy,
-    classify_dom_cleanup_node,
 )
 from .signals import COMMON_ACCESS_BLOCK_TOKENS as SHARED_COMMON_ACCESS_BLOCK_TOKENS
 from .ui_tokens import (
@@ -302,19 +301,3 @@ __all__ = [
     "normalize_noise_profile",
     "provider_html_rules",
 ]
-
-
-def should_drop_html_element(
-    element: Any,
-    *,
-    noise_profile: str | None = None,
-    rules: CleanupPolicy | None = None,
-) -> bool:
-    cleanup_rules = rules or cleanup_policy_for_profile(noise_profile)
-    return (
-        classify_dom_cleanup_node(
-            element,
-            policy=cleanup_rules,
-        ).action
-        == "drop"
-    )

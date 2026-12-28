@@ -1,12 +1,23 @@
 from __future__ import annotations
 
-from paper_fetch.extraction.html._metadata import parse_html_metadata
-from paper_fetch.providers._pdf_common import PdfFetchFailure
-from paper_fetch.tracing import trace_event
-from tests.support._atypon_browser_workflow_provider_support import *
-from tests.support.trace import trace_facts
+import tempfile
+from unittest import mock
 
-# ruff: noqa: F403,F405
+from paper_fetch.extraction.html._metadata import parse_html_metadata
+from paper_fetch.providers import pnas as pnas_provider
+from paper_fetch.providers import science as science_provider
+from paper_fetch.providers._pdf_common import PdfFetchFailure
+from paper_fetch.quality.html_availability import assess_html_fulltext_availability
+from paper_fetch.tracing import trace_event
+from tests.support._atypon_browser_workflow_provider_support import (
+    PNAS_PAYWALL_SAMPLE_RAW,
+    SCIENCE_PAYWALL_SAMPLE_RAW,
+    AtyponBrowserWorkflowProviderTestCase,
+    _typed_raw_payload,
+)
+from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support._paper_fetch_support import fulltext_pdf_bytes
+from tests.support.trace import trace_facts
 
 
 def _provisional_abstract_markdown(raw_path, url):

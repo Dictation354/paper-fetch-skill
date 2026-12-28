@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import Any
 
 from ...utils import normalize_text
 from .availability_policy import AvailabilityContainerRules
@@ -86,17 +86,6 @@ MARKDOWN_PROMO_TERMINAL_CHARS = ",.:;!?([{)]}"
 
 _HEADING_TAG_RE = re.compile(r"^h[1-6]$")
 
-CleanupAction = Literal["keep", "drop"]
-
-
-@dataclass(frozen=True)
-class CleanupDecision:
-    action: CleanupAction
-    reason: str = ""
-
-
-KEEP_CLEANUP_DECISION = CleanupDecision("keep", "")
-
 
 @dataclass(frozen=True)
 class CleanupPolicy:
@@ -177,107 +166,103 @@ def _attr_tokens(element: Any) -> list[str]:
     return tokens
 
 
-def classify_availability_node(
+def should_drop_availability_node(
     element: Any,
     rules: AvailabilityContainerRules,
     *,
     browser_workflow: bool = False,
     matched_selector: str | None = None,
     is_mathml_script: bool = False,
-) -> CleanupDecision:
+) -> bool:
     if is_mathml_script:
-        return KEEP_CLEANUP_DECISION
+        return False
     if matched_selector:
-        return CleanupDecision("drop", "availability_selector")
+        return True
 
     element_name = _element_name(element)
     normalized_text = _element_text(element)
     node_identity = normalize_text(node_identity_text(element)).lower()
 
     if browser_workflow:
-        if element_name in rules.drop_tags_for(browser_workflow=True):
-            return CleanupDecision("drop", "dom_drop_tag")
+        if element_name in rules.browser_workflow_drop_tags:
+            return True
         if contains_access_gate_text(normalized_text):
-            return KEEP_CLEANUP_DECISION
-        short_text = len(normalized_text) <= 200
-        if short_text and any(token in node_identity for token in rules.drop_keywords):
-            return CleanupDecision("drop", "availability_identity_token")
-        if short_text and normalized_text in rules.drop_texts:
-            return CleanupDecision("drop", "availability_drop_text")
+            return False
+        if len(normalized_text) > 200:
+            return False
         lowered = normalized_text.lower()
-        if short_text and any(
-            pattern in lowered
-            for pattern in rules.short_text_patterns_for(browser_workflow=True)
-        ):
-            return CleanupDecision("drop", "browser_workflow_short_ui_text")
-        return KEEP_CLEANUP_DECISION
+        return (
+            any(token in node_identity for token in rules.drop_keywords)
+            or normalized_text in rules.drop_texts
+            or any(
+                pattern in lowered
+                for pattern in rules.browser_workflow_short_text_patterns
+            )
+        )
 
-    if any(token in node_identity for token in rules.drop_keywords):
-        return CleanupDecision("drop", "availability_identity_token")
-    if normalized_text in rules.drop_texts:
-        return CleanupDecision("drop", "availability_drop_text")
-    if element_name in rules.drop_tags_for():
-        return CleanupDecision("drop", "dom_drop_tag")
-    return KEEP_CLEANUP_DECISION
+    return (
+        any(token in node_identity for token in rules.drop_keywords)
+        or normalized_text in rules.drop_texts
+        or element_name in rules.drop_tags
+    )
 
 
-def classify_dom_cleanup_node(
+def should_drop_html_element(
     element: Any,
     *,
     policy: CleanupPolicy,
-) -> CleanupDecision:
+) -> bool:
     # Text and attribute hints can refine a known action control. Neither
     # identifies article prose, an object or its ancestors as page chrome.
     if element.get("role") != "button" and not (
         element.name == "a"
         and str(element.get("href") or "").lower().startswith("javascript:")
     ):
-        return KEEP_CLEANUP_DECISION
+        return False
     element_name = _element_name(element)
     normalized_text = _element_text(element)
 
-    if not normalized_text:
-        return KEEP_CLEANUP_DECISION
-    if _HEADING_TAG_RE.match(element_name):
-        return KEEP_CLEANUP_DECISION
-    if looks_like_reference_anchor(element):
-        return KEEP_CLEANUP_DECISION
+    if (
+        not normalized_text
+        or _HEADING_TAG_RE.match(element_name)
+        or looks_like_reference_anchor(element)
+    ):
+        return False
 
     has_heading_descendant = bool(element.find(_HEADING_TAG_RE))
     lowered = normalized_text.lower()
     if lowered in policy.dom_exact_texts:
-        return CleanupDecision("drop", "dom_exact_text")
+        return True
     if any(lowered.startswith(prefix) for prefix in policy.dom_prefix_texts):
         if has_heading_descendant:
-            return KEEP_CLEANUP_DECISION
+            return False
         if count_words(normalized_text) <= 40:
-            return CleanupDecision("drop", "dom_prefix_text")
+            return True
     attr_tokens = _attr_tokens(element)
     if attr_tokens:
         joined = " ".join(attr_tokens)
-        if any(token in joined for token in policy.dom_attr_tokens):
-            if count_words(normalized_text) <= 80:
-                return CleanupDecision("drop", "dom_attr_token")
-    return KEEP_CLEANUP_DECISION
+        return (
+            any(token in joined for token in policy.dom_attr_tokens)
+            and count_words(normalized_text) <= 80
+        )
+    return False
 
 
-def classify_markdown_cleanup_line(
+def should_drop_markdown_line(
     line: str,
     *,
     policy: CleanupPolicy,
-) -> CleanupDecision:
+) -> bool:
     normalized = normalize_text(re.sub(r"^#+\s*", "", line)).lower()
     if not normalized:
-        return KEEP_CLEANUP_DECISION
+        return False
     if normalized in policy.markdown_exact_texts:
-        return CleanupDecision("drop", "markdown_exact_text")
+        return True
     if any(normalized.startswith(prefix) for prefix in policy.markdown_prefix_texts):
-        return CleanupDecision("drop", "markdown_prefix_text")
+        return True
     if looks_like_markdown_promo_line(normalized, policy=policy):
-        return CleanupDecision("drop", "markdown_short_contains_token")
-    if (
+        return True
+    return (
         any(token in normalized for token in policy.markdown_short_tokens)
         and count_words(normalized) <= 16
-    ):
-        return CleanupDecision("drop", "markdown_short_access_token")
-    return KEEP_CLEANUP_DECISION
+    )

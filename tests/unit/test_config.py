@@ -237,7 +237,6 @@ class ConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             env = {
                 config.XDG_DATA_HOME_ENV_VAR: tmpdir,
-                "PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling",
             }
             expected = Path(tmpdir) / "paper-fetch" / "downloads"
 
@@ -313,7 +312,6 @@ class ConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmpdir:
             env = {
                 config.XDG_DATA_HOME_ENV_VAR: tmpdir,
-                "PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling",
             }
             science_runtime = browser_api.load_runtime_config(
                 env,

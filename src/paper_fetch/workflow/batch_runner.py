@@ -53,13 +53,11 @@ class BatchItemResult(Generic[ItemT, ResultT]):
 
     index: int
     item: ItemT
-    lane_key: LaneKey
     status: BatchItemStatus
     value: ResultT | None
     failure: BatchFailure | None
     error: Exception | None
     submitted_at: float | None
-    finished_at: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,11 +138,9 @@ def _worker_result(
     future: Future[ResultT],
     item: ItemT,
     index: int,
-    lane: LaneKey,
     submitted_at: float,
     classify: ResultClassifier[ResultT] | None,
 ) -> BatchItemResult[ItemT, ResultT]:
-    finished_at = time.monotonic()
     value = None
     error = None
     try:
@@ -156,13 +152,11 @@ def _worker_result(
     return BatchItemResult(
         index=index,
         item=item,
-        lane_key=lane,
         status=_status_for_failure(failure) if failure else BatchItemStatus.SUCCEEDED,
         value=value,
         failure=failure,
         error=error,
         submitted_at=submitted_at,
-        finished_at=finished_at,
     )
 
 
@@ -258,13 +252,11 @@ def run_batch(
             BatchItemResult(
                 index=index,
                 item=values[index],
-                lane_key=lanes[index],
                 status=status,
                 value=None,
                 failure=failure,
                 error=None,
                 submitted_at=submitted_at,
-                finished_at=time.monotonic(),
             )
         )
 
@@ -368,7 +360,7 @@ def run_batch(
                 key = lanes[index]
                 in_flight[key] -= 1
                 result = _worker_result(
-                    future, values[index], index, key, submitted_at, result_classifier
+                    future, values[index], index, submitted_at, result_classifier
                 )
                 if (
                     result.status is BatchItemStatus.CANCELLED

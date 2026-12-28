@@ -75,27 +75,19 @@ def _wait_for_article_body_readiness(
     )
     candidate_trace["dom_readiness_attempted"] = body_readiness.attempted
     candidate_trace["dom_readiness_ready"] = body_readiness.ready
-    candidate_trace["dom_readiness_selector"] = getattr(
-        body_readiness, "selector", None
-    )
-    candidate_trace["dom_readiness_text_length"] = getattr(
-        body_readiness, "text_length", 0
-    )
-    candidate_trace["dom_readiness_paragraph_count"] = getattr(
-        body_readiness, "paragraph_count", 0
-    )
-    candidate_trace["dom_readiness_heading_count"] = getattr(
-        body_readiness, "heading_count", 0
-    )
+    candidate_trace["dom_readiness_selector"] = body_readiness.selector
+    candidate_trace["dom_readiness_text_length"] = body_readiness.text_length
+    candidate_trace["dom_readiness_paragraph_count"] = body_readiness.paragraph_count
+    candidate_trace["dom_readiness_heading_count"] = body_readiness.heading_count
     candidate_trace["dom_readiness_fingerprint_present"] = bool(
-        normalize_text(str(getattr(body_readiness, "fingerprint", "") or ""))
+        body_readiness.fingerprint
     )
-    blocking_reason = getattr(body_readiness, "blocking_reason", None)
+    blocking_reason = body_readiness.blocking_reason
     candidate_trace["dom_readiness_result"] = (
         "ready"
         if body_readiness.ready
         else "abstract_only"
-        if getattr(body_readiness, "abstract_only", False)
+        if body_readiness.abstract_only
         else (
             "blocked"
             if blocking_reason

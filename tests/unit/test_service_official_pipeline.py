@@ -1,15 +1,24 @@
 from __future__ import annotations
 
+import logging
+import tempfile
+import unittest
+from pathlib import Path
 from unittest import mock
 
-from paper_fetch.providers.base import ProviderContent
+from paper_fetch.http import RequestFailure
+from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
 from paper_fetch.workflow import resolution
-from tests.support._service_support import *
+from tests.support._logging_support import RecordCaptureHandler
+from tests.support._paper_fetch_support import (
+    FixtureProvider,
+    fetch_paper_model,
+    sample_article,
+)
+from tests.support._service_support import _typed_payload
 from tests.support.trace import trace_facts
-
-# ruff: noqa: F403,F405
 
 
 class ServiceOfficialPipelineTests(unittest.TestCase):

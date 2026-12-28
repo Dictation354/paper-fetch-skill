@@ -52,7 +52,7 @@ from ..quality.html_availability import (
     assess_html_fulltext_availability,
     availability_failure_message,
 )
-from ..reason_codes import ABSTRACT_ONLY, INSUFFICIENT_BODY, NO_RESULT, OK, PDF_FALLBACK
+from ..reason_codes import ABSTRACT_ONLY, INSUFFICIENT_BODY, NO_RESULT, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import TraceEvent, download_event, fulltext_event
 from ..utils import (
@@ -63,6 +63,7 @@ from ..utils import (
 )
 from . import _oxfordacademic_html as oxford_html
 from ._definitions import PROVIDER_DEFINITIONS
+from ._errors import direct_route_status
 from ._payloads import build_provider_payload
 from ._pdf_common import (
     PdfFetchFailure,
@@ -86,10 +87,8 @@ from .base import (
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
-    build_provider_status_check,
     combine_provider_failures,
     map_request_failure,
-    summarize_capability_status,
 )
 from .browser_runtime.api import load_runtime_config
 from .browser_runtime.context import open_browser_context
@@ -293,23 +292,13 @@ class OxfordAcademicClient(ProviderClient):
         self.user_agent = build_publisher_user_agent(env)
 
     def probe_status(self) -> ProviderStatusResult:
-        return summarize_capability_status(
+        return direct_route_status(
             self.name,
             official_provider=self.official_provider,
-            checks=[
-                build_provider_status_check(
-                    "article_html",
-                    OK,
-                    "Oxford Academic public article HTML is available through DOI or academic.oup.com landing routes.",
-                    details={"mode": "direct_http_html"},
-                ),
-                build_provider_status_check(
-                    PDF_FALLBACK,
-                    OK,
-                    "Oxford Academic PDF fallback accepts only validated PDF responses; body/all asset requests can save exported PDF images when artifacts are enabled.",
-                    details={"mode": "direct_http_pdf"},
-                ),
-            ],
+            check_name="article_html",
+            mode="direct_http_html",
+            message="Oxford Academic public article HTML is available through DOI or academic.oup.com landing routes.",
+            pdf_message="Oxford Academic PDF fallback accepts only validated PDF responses; body/all asset requests can save exported PDF images when artifacts are enabled.",
         )
 
     def _html_headers(self) -> dict[str, str]:
@@ -418,9 +407,7 @@ class OxfordAcademicClient(ProviderClient):
         attempt: OxfordAcademicArticleAttempt,
         *,
         asset_profile: AssetProfile,
-        context: RuntimeContext | None = None,
     ) -> RawFulltextPayload:
-        del context
         raise_for_paywall(
             attempt.html_text,
             metadata=attempt.metadata,
@@ -644,7 +631,6 @@ class OxfordAcademicClient(ProviderClient):
             payload = self._fetch_article_html_payload(
                 article_attempt,
                 asset_profile="all",
-                context=runtime_context,
             )
 
             if payload.content.route_kind == ABSTRACT_ONLY:
@@ -768,7 +754,6 @@ class OxfordAcademicClient(ProviderClient):
                 merged,
             ),
             asset_profile="all",
-            context=context,
         )
         content = payload.content
         return str(content.markdown_text or ""), {

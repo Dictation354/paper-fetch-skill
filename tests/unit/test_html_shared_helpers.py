@@ -23,7 +23,7 @@ from paper_fetch.extraction.html import assets as html_assets
 from paper_fetch.extraction.html import cleanup_policy
 from paper_fetch.extraction.html import shared as html_shared
 from paper_fetch.extraction.html.assets.figures import _tag_class_tokens
-from paper_fetch.extraction.html.cleanup_policy import classify_markdown_cleanup_line
+from paper_fetch.extraction.html.cleanup_policy import should_drop_markdown_line
 from paper_fetch.extraction.html.formula_rules import (
     GENERIC_DISPLAY_FORMULA_SELECTORS,
     GENERIC_FORMULA_CONTAINER_TOKENS,
@@ -1608,8 +1608,7 @@ Important body text.
         )
         for sentence in body_sentences:
             with self.subTest(sentence=sentence):
-                decision = classify_markdown_cleanup_line(sentence, policy=policy)
-                self.assertEqual("keep", decision.action)
+                self.assertFalse(should_drop_markdown_line(sentence, policy=policy))
 
         markdown = f"""
 # Article

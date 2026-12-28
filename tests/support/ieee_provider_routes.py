@@ -1,13 +1,12 @@
-# ruff: noqa: F403, F405
-# ruff: noqa: F403, F405
 """Shared test support; contains no collected tests."""
 
 from __future__ import annotations
 
+from unittest import mock
+
 from paper_fetch.providers import (
     _ieee_html,
 )
-from tests.support._ieee_provider_support import *
 
 
 class _FakeIeeeBrowserResponse:

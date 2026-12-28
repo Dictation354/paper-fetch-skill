@@ -279,7 +279,7 @@ def _inline_math_replacement_target(node: Tag) -> Tag:
     return node
 
 
-def _raw_markdown_node(node: Tag, markdown: str) -> Tag:
+def _raw_markdown_node(markdown: str) -> Tag:
     replacement = Tag(name="span", attrs={"data-paper-fetch-markdown": "1"})
     replacement.string = markdown
     return replacement
@@ -296,9 +296,7 @@ def _normalize_inline_math_nodes(
         target = _inline_math_replacement_target(math_node)
         latex = _structured_latex_from_math_node(target, display_mode=False)
         if latex:
-            target.replace_with(
-                _raw_markdown_node(target, render_inline_latex_markdown(latex))
-            )
+            target.replace_with(_raw_markdown_node(render_inline_latex_markdown(latex)))
             continue
         image = _formula_image_markdown(target) or _formula_image_markdown(math_node)
         if losses is not None:
@@ -306,9 +304,7 @@ def _normalize_inline_math_nodes(
                 losses.formula_fallback_count += 1
             else:
                 losses.formula_missing_count += 1
-        target.replace_with(
-            _raw_markdown_node(target, image or "[Formula unavailable]")
-        )
+        target.replace_with(_raw_markdown_node(image or "[Formula unavailable]"))
 
 
 def _inline_latex_markdown(value: str) -> str:
@@ -325,11 +321,11 @@ def _normalize_inline_formula_image_nodes(
             continue
         latex = _latex_from_nearest_formula_container(image)
         if latex:
-            image.replace_with(_raw_markdown_node(image, _inline_latex_markdown(latex)))
+            image.replace_with(_raw_markdown_node(_inline_latex_markdown(latex)))
             continue
         if losses is not None:
             losses.formula_fallback_count += 1
-        image.replace_with(_raw_markdown_node(image, _formula_image_markdown(image)))
+        image.replace_with(_raw_markdown_node(_formula_image_markdown(image)))
 
 
 def _latex_from_nearest_formula_container(node: Tag) -> str:

@@ -125,7 +125,7 @@ def test_pnas_direct_download_precedes_browser(tmp_path, direct_status):
             }
         }
     )
-    client = PnasClient(transport, {"PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"})
+    client = PnasClient(transport, {})
     raw = _typed_raw_payload(
         provider="pnas",
         source_url="https://www.pnas.org/doi/full/10.1073/test",

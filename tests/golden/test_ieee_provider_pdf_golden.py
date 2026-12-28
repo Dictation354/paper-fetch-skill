@@ -1,11 +1,18 @@
 from __future__ import annotations
 
+import json
 import re
+import tempfile
+import unittest
+from pathlib import Path
 
 from paper_fetch.providers import _ieee_html, _ieee_metadata, _ieee_url
-from tests.support._ieee_provider_support import *
-
-# ruff: noqa: F403,F405
+from tests.golden_criteria import golden_criteria_asset, golden_criteria_manifest
+from tests.paths import REPO_ROOT
+from tests.support._ieee_provider_support import (
+    IEEE_REAL_HTML_SAMPLES,
+    _real_ieee_fixture_article,
+)
 
 
 class IeeeProviderPdfGoldenTests(unittest.TestCase):

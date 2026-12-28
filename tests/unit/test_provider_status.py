@@ -37,7 +37,6 @@ class ProviderStatusTests(unittest.TestCase):
         self.addCleanup(package_probe.stop)
 
     def _browser_client(self, provider: str, env: dict[str, str]):
-        env = {**env, "PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"}
         if provider == "acs":
             return AcsClient(DummyTransport(), env)
         if provider == "aip":

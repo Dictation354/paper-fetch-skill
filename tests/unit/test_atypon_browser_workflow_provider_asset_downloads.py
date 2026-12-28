@@ -1,14 +1,29 @@
 from __future__ import annotations
 
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+from paper_fetch.providers import acs as acs_provider
+from paper_fetch.providers import ams as ams_provider
+from paper_fetch.providers import pnas as pnas_provider
+from paper_fetch.providers import science as science_provider
+from paper_fetch.providers import wiley as wiley_provider
 from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.providers.browser_runtime.types import BrowserWarmResult
 from paper_fetch.providers.browser_workflow.fetchers import (
     _SharedBrowserImageDocumentFetcher,
 )
 from paper_fetch.runtime import RuntimeContext
-from tests.support._atypon_browser_workflow_provider_support import *
-
-# ruff: noqa: F403,F405
+from tests.support._atypon_browser_workflow_provider_support import (
+    PNAS_SAMPLE,
+    SCIENCE_SAMPLE,
+    AssetTransport,
+    AtyponBrowserWorkflowProviderTestCase,
+    _typed_raw_payload,
+    png_header,
+)
+from tests.support._browser_workflow_deps import install_browser_workflow_deps
 
 
 class _ProviderFakePage:
@@ -446,9 +461,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                 env={"PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY": "2"},
                 download_dir=Path(tmpdir),
             )
-            runtime_context.new_browser_context = mock.Mock(
-                side_effect=AssertionError("unkeyed runtime browser should not be used")
-            )
             runtime_context.new_browser_context_for_runtime_config = mock.Mock(
                 wraps=runtime_context.new_browser_context_for_runtime_config
             )
@@ -502,7 +514,6 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                     context=runtime_context,
                 )
 
-        runtime_context.new_browser_context.assert_not_called()
         self.assertEqual(
             runtime_context.new_browser_context_for_runtime_config.call_count, 2
         )
@@ -516,12 +527,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
         self.assertEqual(len(private_contexts), 1)
         self.assertTrue(all(context.route_calls == [] for context in private_contexts))
         self.assertFalse(any(context.closed for context in private_contexts))
-        close_for_thread = getattr(
-            runtime_context,
-            "close_browser_for_current_thread",
-            runtime_context.close_browser,
-        )
-        close_for_thread()
+        runtime_context.close_browser_for_current_thread()
         for context in private_contexts:
             context.close()
 
@@ -542,9 +548,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
 </article>
 """
         transport = AssetTransport({})
-        client = pnas_provider.PnasClient(
-            transport=transport, env={"PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"}
-        )
+        client = pnas_provider.PnasClient(transport=transport, env={})
         initial_seed = {
             "browser_cookies": [
                 {
@@ -641,9 +645,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
 </article>
 """
         transport = AssetTransport({})
-        client = pnas_provider.PnasClient(
-            transport=transport, env={"PAPER_FETCH_PNAS_BROWSER_BACKEND": "scrapling"}
-        )
+        client = pnas_provider.PnasClient(transport=transport, env={})
         seed = {
             "browser_cookies": [
                 {

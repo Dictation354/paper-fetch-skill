@@ -38,6 +38,9 @@ from paper_fetch.providers.browser_runtime.types import (
     BrowserHtmlReadiness,
     BrowserRuntimeConfig,
 )
+from paper_fetch.providers.browser_workflow.fetchers.readiness import (
+    BodyDomReadinessResult,
+)
 from paper_fetch.runtime import RuntimeContext
 from tests.support.chromium_backend import _Context, _Page, _Response
 
@@ -275,8 +278,9 @@ def _wiley_review_html(
     )
 
 
-def _stable_wiley_readiness() -> SimpleNamespace:
-    return SimpleNamespace(
+def _stable_wiley_readiness() -> BodyDomReadinessResult:
+    return BodyDomReadinessResult(
+        provider="wiley",
         attempted=True,
         ready=True,
         selector="section.article-section__content",
@@ -333,7 +337,9 @@ def test_chromium_html_retry_applies_provider_seed_before_page_creation(
     monkeypatch.setattr(
         browser_readiness,
         "wait_for_atypon_body_dom_ready",
-        lambda *_args, **_kwargs: SimpleNamespace(attempted=True, ready=True),
+        lambda _page, publisher, **_kwargs: BodyDomReadinessResult(
+            provider=publisher, attempted=True, ready=True
+        ),
     )
 
     result = html_fetcher.fetch_browser_html(
@@ -444,7 +450,9 @@ def test_chromium_html_navigation_uses_commit_and_keeps_images(
     monkeypatch.setattr(
         browser_readiness,
         "wait_for_atypon_body_dom_ready",
-        lambda *_args, **_kwargs: SimpleNamespace(attempted=True, ready=True),
+        lambda _page, publisher, **_kwargs: BodyDomReadinessResult(
+            provider=publisher, attempted=True, ready=True
+        ),
     )
 
     result = html_fetcher.fetch_browser_html(
@@ -558,7 +566,8 @@ def test_main_document_diagnostics_distinguish_finished_response_from_loading_sh
     monkeypatch.setattr(
         browser_readiness,
         "wait_for_atypon_body_dom_ready",
-        lambda *_args, **_kwargs: SimpleNamespace(
+        lambda *_args, **_kwargs: BodyDomReadinessResult(
+            provider="aip",
             attempted=True,
             ready=False,
             selector=None,
@@ -693,7 +702,9 @@ def test_chromium_trace_does_not_report_unimported_json_as_used(
     monkeypatch.setattr(
         browser_readiness,
         "wait_for_atypon_body_dom_ready",
-        lambda *_args, **_kwargs: SimpleNamespace(attempted=True, ready=True),
+        lambda _page, publisher, **_kwargs: BodyDomReadinessResult(
+            provider=publisher, attempted=True, ready=True
+        ),
     )
 
     result = html_fetcher.fetch_browser_html(
@@ -957,7 +968,8 @@ def test_wiley_403_review_rejects_unconfirmed_candidate(
     readiness_result = (
         _stable_wiley_readiness()
         if body_ready
-        else SimpleNamespace(
+        else BodyDomReadinessResult(
+            provider="wiley",
             attempted=True,
             ready=False,
             selector="section.article-section__content",
@@ -1140,7 +1152,9 @@ def test_provider_resource_policy_blocks_only_configured_heavy_types(
     monkeypatch.setattr(
         browser_readiness,
         "wait_for_atypon_body_dom_ready",
-        lambda *_args, **_kwargs: SimpleNamespace(attempted=True, ready=True),
+        lambda _page, publisher, **_kwargs: BodyDomReadinessResult(
+            provider=publisher, attempted=True, ready=True
+        ),
     )
 
     result = html_fetcher.fetch_browser_html(
@@ -1194,7 +1208,7 @@ def test_body_readiness_uses_bounded_budget_and_keeps_final_html(
     ):
         assert requested_doi == config.doi
         captured_timeout.append(timeout_seconds)
-        return SimpleNamespace(attempted=True, ready=False)
+        return BodyDomReadinessResult(provider=_publisher, attempted=True, ready=False)
 
     monkeypatch.setattr(
         html_page,

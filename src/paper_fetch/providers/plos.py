@@ -39,7 +39,7 @@ from ..provider_catalog import (
 )
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
-from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
+from ..reason_codes import NO_RESULT, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import fulltext_event
 from ..utils import combine_asset_results, empty_asset_results, normalize_text
@@ -47,6 +47,7 @@ from ..xml_security import XmlParseFailure, parse_xml
 from ._article_markdown_common import XLINK_HREF, iter_descendants, xml_local_name
 from ._article_markdown_jats import parse_jats_xml
 from ._definitions import PROVIDER_DEFINITIONS
+from ._errors import direct_route_status
 from ._jats_body import JatsExtraction, assess_jats_body_availability
 from ._payloads import (
     article_from_provider_payload,
@@ -60,10 +61,8 @@ from .base import (
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
-    build_provider_status_check,
     combine_provider_failures,
     map_request_failure,
-    summarize_capability_status,
 )
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["plos"]
@@ -446,23 +445,13 @@ class PlosClient(ProviderClient):
         self._journal_path_lock = threading.RLock()
 
     def probe_status(self) -> ProviderStatusResult:
-        return summarize_capability_status(
+        return direct_route_status(
             self.name,
             official_provider=self.official_provider,
-            checks=[
-                build_provider_status_check(
-                    "xml_route",
-                    OK,
-                    "PLOS public JATS XML route is available without provider credentials.",
-                    details={"mode": "direct_http_xml"},
-                ),
-                build_provider_status_check(
-                    PDF_FALLBACK,
-                    OK,
-                    "PLOS printable PDF fallback is available when XML is not usable; body/all asset requests can save exported PDF images when artifacts are enabled.",
-                    details={"mode": "direct_http_pdf"},
-                ),
-            ],
+            check_name="xml_route",
+            mode="direct_http_xml",
+            message="PLOS public JATS XML route is available without provider credentials.",
+            pdf_message="PLOS printable PDF fallback is available when XML is not usable; body/all asset requests can save exported PDF images when artifacts are enabled.",
         )
 
     def _xml_headers(self) -> dict[str, str]:

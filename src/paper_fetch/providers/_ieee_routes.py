@@ -12,7 +12,6 @@ IEEE_ROUTES = (
         kind="html",
         browser_optional=True,
         browser_preflight=True,
-        concurrency=1,
     ),
     ProviderRouteSpec(
         name="direct_pdf",
@@ -25,7 +24,6 @@ IEEE_ROUTES = (
         browser_optional=True,
         browser_preflight=True,
         requires_pdf_conversion=True,
-        concurrency=1,
     ),
     ProviderRouteSpec(
         name="direct_landing", kind="metadata", transport="http", timeout_seconds=90
@@ -35,8 +33,6 @@ IEEE_ROUTES = (
         kind="metadata",
         browser_optional=True,
         browser_preflight=True,
-        concurrency=1,
-        timeout_seconds=120,
     ),
     ProviderRouteSpec(
         name="assets",

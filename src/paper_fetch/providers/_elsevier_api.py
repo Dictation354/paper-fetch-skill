@@ -88,6 +88,28 @@ def _raise_for_elsevier_api_entitlement(
         ) from exc
 
 
+def _api_failure(
+    self: ElsevierClient,
+    exc: RequestFailure,
+    url: str,
+    representation: str | None = None,
+) -> ProviderFailure:
+    _raise_for_elsevier_api_entitlement(
+        exc.body,
+        source_url=str(exc.url or url),
+        provider=self.name,
+        headers=exc.headers,
+        status=exc.status_code,
+    )
+    failure = map_request_failure(exc)
+    if representation and exc.status_code in {406, 415}:
+        return failure.with_updates(
+            code=NO_RESULT,
+            message=f"Elsevier official {representation} representation is not available for this article.",
+        )
+    return failure
+
+
 def _official_article_url(self: ElsevierClient, doi: str) -> str:
     return f"https://api.elsevier.com/content/article/doi/{urllib.parse.quote(doi, safe='')}"
 
@@ -121,21 +143,7 @@ def _fetch_official_xml_payload_from_url(
             request_policy=provider_request_policy("elsevier", "xml_api"),
         )
     except RequestFailure as exc:
-        _raise_for_elsevier_api_entitlement(
-            exc.body,
-            source_url=str(exc.url or url),
-            provider=self.name,
-            headers=exc.headers,
-            status=exc.status_code,
-        )
-        raise map_request_failure(
-            exc,
-            no_result_status_codes=frozenset({404, 406, 415}),
-            no_result_messages={
-                406: "Elsevier official XML representation is not available for this article.",
-                415: "Elsevier official XML representation is not available for this article.",
-            },
-        ) from exc
+        raise _api_failure(self, exc, url, "XML") from exc
 
     _raise_for_elsevier_api_entitlement(
         response["body"],
@@ -218,21 +226,7 @@ def _fetch_official_pdf_payload(
             ),
         )
     except RequestFailure as exc:
-        _raise_for_elsevier_api_entitlement(
-            exc.body,
-            source_url=str(exc.url or url),
-            provider=self.name,
-            headers=exc.headers,
-            status=exc.status_code,
-        )
-        raise map_request_failure(
-            exc,
-            no_result_status_codes=frozenset({404, 406, 415}),
-            no_result_messages={
-                406: "Elsevier official PDF representation is not available for this article.",
-                415: "Elsevier official PDF representation is not available for this article.",
-            },
-        ) from exc
+        raise _api_failure(self, exc, url, "PDF") from exc
 
     _raise_for_elsevier_api_entitlement(
         response["body"],
@@ -367,14 +361,7 @@ def fetch_metadata(
             request_policy=provider_request_policy("elsevier", "metadata_api"),
         )
     except RequestFailure as exc:
-        _raise_for_elsevier_api_entitlement(
-            exc.body,
-            source_url=str(exc.url or url),
-            provider=self.name,
-            headers=exc.headers,
-            status=exc.status_code,
-        )
-        raise map_request_failure(exc) from exc
+        raise _api_failure(self, exc, url) from exc
 
     try:
         payload = decode_json_object_response(
@@ -399,14 +386,7 @@ def fetch_metadata(
                 error_category="response_schema_mismatch",
             )
     except RequestFailure as exc:
-        _raise_for_elsevier_api_entitlement(
-            exc.body,
-            source_url=str(exc.url or url),
-            provider=self.name,
-            headers=exc.headers,
-            status=exc.status_code,
-        )
-        raise map_request_failure(exc) from exc
+        raise _api_failure(self, exc, url) from exc
     metadata: ProviderMetadata = {
         "status": "ok",
         "provider": "elsevier",

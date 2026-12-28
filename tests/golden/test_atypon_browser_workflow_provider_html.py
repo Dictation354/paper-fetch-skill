@@ -1,8 +1,23 @@
 from __future__ import annotations
 
-from tests.support._atypon_browser_workflow_provider_support import *
-
-# ruff: noqa: F403,F405
+from paper_fetch.extraction.html import assets as html_assets
+from paper_fetch.providers import pnas as pnas_provider
+from paper_fetch.providers import science as science_provider
+from paper_fetch.providers import wiley as wiley_provider
+from tests.support._atypon_browser_workflow_provider_support import (
+    PNAS_COMMENTARY_FIXTURE,
+    PNAS_REGRESSION_FIXTURE,
+    SCIENCE_ADL6155_ASSET_DIR,
+    SCIENCE_ADL6155_METADATA,
+    SCIENCE_ADL6155_ROOT_CAUSE_FIXTURE,
+    SCIENCE_DATALAYER_AUTHOR_FIXTURE,
+    SCIENCE_FRONTMATTER_REGRESSION_FIXTURE,
+    WILEY_2004GB002273_ASSET_DIR,
+    WILEY_2004GB002273_METADATA,
+    WILEY_2004GB002273_ROOT_CAUSE_FIXTURE,
+    WILEY_REGRESSION_FIXTURE,
+    AtyponBrowserWorkflowProviderTestCase,
+)
 
 
 class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCase):

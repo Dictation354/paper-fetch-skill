@@ -73,9 +73,7 @@ _METADATA = ProviderRouteSpec(name="metadata", kind="metadata")
 _DIRECT_PDF = ProviderRouteSpec(
     name="direct_pdf", kind="pdf", requires_pdf_conversion=True
 )
-_BODY_ASSETS = ProviderRouteSpec(
-    name="assets", kind="assets", concurrency=4, asset_scope="body"
-)
+_BODY_ASSETS = ProviderRouteSpec(name="assets", kind="assets", concurrency=4)
 _BROWSER_ASSETS = ProviderRouteSpec(
     name="assets",
     kind="assets",
@@ -85,27 +83,22 @@ _BROWSER_ASSETS = ProviderRouteSpec(
     concurrency=4,
     transient_retries=0,
 )
-_BROWSER_DOCUMENTS = (
-    ProviderRouteSpec(
-        name="browser_html",
-        kind="html",
-        browser_required=True,
-        browser_preflight=True,
-        auth_supported=True,
-        requires_playwright=True,
-        concurrency=1,
-    ),
-    ProviderRouteSpec(
-        name="browser_pdf",
-        kind="pdf",
-        browser_required=True,
-        browser_preflight=True,
-        auth_supported=True,
-        requires_playwright=True,
-        requires_pdf_conversion=True,
-        concurrency=1,
-    ),
+_BROWSER_HTML = ProviderRouteSpec(
+    name="browser_html",
+    kind="html",
+    browser_required=True,
+    auth_supported=True,
+    requires_playwright=True,
 )
+_BROWSER_PDF = ProviderRouteSpec(
+    name="browser_pdf",
+    kind="pdf",
+    browser_required=True,
+    auth_supported=True,
+    requires_playwright=True,
+    requires_pdf_conversion=True,
+)
+_BROWSER_DOCUMENTS = (_BROWSER_HTML, _BROWSER_PDF)
 _BROWSER_ROUTES = (_METADATA, *_BROWSER_DOCUMENTS, _BROWSER_ASSETS)
 _BROWSER_ROUTES_WITH_DIRECT_ASSETS = (_METADATA, *_BROWSER_DOCUMENTS, _BODY_ASSETS)
 _CROSSREF_BROWSER_ROUTES = (
@@ -117,13 +110,7 @@ _XML_ROUTES = (
     _METADATA,
     ProviderRouteSpec(name="xml", kind="xml"),
     _DIRECT_PDF,
-    ProviderRouteSpec(
-        name="assets",
-        kind="assets",
-        timeout_seconds=20,
-        concurrency=4,
-        transient_retries=2,
-    ),
+    _BODY_ASSETS,
 )
 
 
@@ -170,38 +157,14 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("elsevier_xml", "elsevier_html", "elsevier_pdf"),
             routes=(
                 ProviderRouteSpec(name="metadata_api", kind="metadata"),
-                ProviderRouteSpec(
-                    name="xml_api",
-                    source="elsevier_xml",
-                    kind="xml",
-                ),
-                ProviderRouteSpec(
-                    name="browser_html",
-                    kind="html",
-                    source="elsevier_html",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    concurrency=1,
-                ),
+                ProviderRouteSpec(name="xml_api", kind="xml"),
+                _BROWSER_HTML,
                 ProviderRouteSpec(
                     name="pdf_api",
-                    source="elsevier_pdf",
                     kind="pdf",
                     requires_pdf_conversion=True,
                 ),
-                ProviderRouteSpec(
-                    name="browser_pdf",
-                    kind="pdf",
-                    source="elsevier_pdf",
-                    browser_required=True,
-                    browser_preflight=True,
-                    auth_supported=True,
-                    requires_playwright=True,
-                    requires_pdf_conversion=True,
-                    concurrency=1,
-                ),
+                _BROWSER_PDF,
                 ProviderRouteSpec(
                     name="object_assets", kind="assets", transport="api", concurrency=4
                 ),
@@ -252,17 +215,8 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("springer_html", "springer_pdf"),
             routes=(
                 _METADATA,
-                ProviderRouteSpec(
-                    name="direct_html",
-                    kind="html",
-                    concurrency=2,
-                ),
-                ProviderRouteSpec(
-                    name="direct_pdf",
-                    kind="pdf",
-                    requires_pdf_conversion=True,
-                    concurrency=2,
-                ),
+                ProviderRouteSpec(name="direct_html", kind="html"),
+                _DIRECT_PDF,
                 _BODY_ASSETS,
             ),
         ),
@@ -311,10 +265,8 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     name="browser_html",
                     kind="html",
                     browser_optional=True,
-                    browser_preflight=True,
                     auth_supported=True,
                     requires_playwright=True,
-                    concurrency=1,
                 ),
                 ProviderRouteSpec(
                     name="tdm_pdf",
@@ -329,7 +281,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     browser_preflight=True,
                     requires_playwright=True,
                     requires_pdf_conversion=True,
-                    concurrency=1,
                 ),
                 _BROWSER_ASSETS,
             ),
@@ -642,7 +593,6 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     kind="assets",
                     concurrency=4,
                     hosts=("plos.org", "storage.googleapis.com"),
-                    asset_scope="body",
                 ),
             ),
         ),
@@ -676,17 +626,13 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("oxfordacademic_html", "oxfordacademic_pdf"),
             routes=(
                 _METADATA,
-                ProviderRouteSpec(
-                    name="direct_html",
-                    kind="html",
-                ),
+                ProviderRouteSpec(name="direct_html", kind="html"),
                 _DIRECT_PDF,
                 ProviderRouteSpec(
                     name="assets",
                     kind="assets",
                     timeout_seconds=20,
                     concurrency=4,
-                    transient_retries=2,
                     browser_optional=True,
                     requires_playwright=True,
                 ),
@@ -882,15 +828,12 @@ BUILTIN_PROVIDER_DEFINITIONS = (
                     name="browser_landing",
                     kind="metadata",
                     browser_required=True,
-                    concurrency=1,
                     requires_playwright=True,
                 ),
                 ProviderRouteSpec(
                     name="browser_pdf",
                     kind="pdf",
-                    source="essoar_pdf",
                     browser_required=True,
-                    concurrency=1,
                     requires_playwright=True,
                     requires_pdf_conversion=True,
                 ),
@@ -916,7 +859,7 @@ BUILTIN_PROVIDER_DEFINITIONS = (
             sources=("innovation_html",),
             routes=(
                 ProviderRouteSpec(name="official_html", kind="html"),
-                ProviderRouteSpec(name="assets", kind="assets", concurrency=4),
+                _BODY_ASSETS,
             ),
         ),
         rules_name="innovation",

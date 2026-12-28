@@ -55,13 +55,12 @@ def runtime_tool_version() -> str:
 def provider_catalog_payload() -> dict[str, Any]:
     """Build the resource directly from the discovered provider/source catalog."""
 
-    grouped_sources = runtime_catalog.sources_by_provider()
     providers = [
         {
             "provider": spec.name,
             "display_name": spec.display_name,
             "official": spec.official,
-            "sources": sorted(grouped_sources.get(spec.name, ())),
+            "sources": sorted(spec.sources),
             "asset_default": spec.asset_default,
             "routes": [
                 _compiled_route_payload(spec.name, route, index)
@@ -108,7 +107,7 @@ def provider_catalog_payload() -> dict[str, Any]:
                 ),
             },
         }
-        for spec in runtime_catalog.ordered_provider_specs()
+        for spec in runtime_catalog.PROVIDER_CATALOG.values()
     ]
     source_provider_map = dict(sorted(runtime_catalog.SOURCE_PROVIDER_MAP.items()))
     return {

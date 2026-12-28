@@ -67,24 +67,24 @@ def build_batch_record(
     result: BatchItemResult[CliBatchItem, CliFetchOutcome] | None = None,
     previous: ManifestRecord | None = None,
 ) -> ManifestRecord:
-    run_id = build_context.run_id
-    deps = build_context.deps
     if not cancelled and previous is not None:
         return resume_record(item, previous, build_context)
     outcome = result.value if result and not cancelled else None
+    completed_at = outcome.completed_at if outcome else build_context.deps.clock()
+    attempt = CliManifestAttempt(
+        index=item.index,
+        query=item.query,
+        started_at=outcome.started_at if outcome else completed_at,
+        completed_at=completed_at,
+        attempt=item.attempt,
+        record_id=deterministic_manifest_record_id(
+            build_context.run_id, index=item.index, attempt=item.attempt
+        ),
+    )
     if outcome is not None:
         return _build_cli_manifest_record(
             build_context,
-            CliManifestAttempt(
-                index=item.index,
-                query=item.query,
-                started_at=outcome.started_at,
-                completed_at=outcome.completed_at,
-                attempt=item.attempt,
-                record_id=deterministic_manifest_record_id(
-                    run_id, index=item.index, attempt=item.attempt
-                ),
-            ),
+            attempt,
             result=outcome.result,
             error=outcome.error,
             diagnostic_artifacts=outcome.diagnostic_artifacts,
@@ -93,7 +93,6 @@ def build_batch_record(
             or isinstance(outcome.error, AuthCancelledError),
         )
 
-    completed_at = deps.clock()
     failure = result.failure if result else None
     if cancelled:
         failure = BatchFailure(
@@ -110,16 +109,7 @@ def build_batch_record(
     )
     return _build_cli_manifest_record(
         build_context,
-        CliManifestAttempt(
-            index=item.index,
-            query=item.query,
-            started_at=completed_at,
-            completed_at=completed_at,
-            attempt=item.attempt,
-            record_id=deterministic_manifest_record_id(
-                run_id, index=item.index, attempt=item.attempt
-            ),
-        ),
+        attempt,
         error_payload=error_payload,
         aborted=True,
     )
@@ -131,7 +121,6 @@ def resume_record(
     context: CliManifestBuildContext,
 ) -> ManifestRecord:
     completed_at = context.deps.clock()
-    active_run_id = context.run_id
     # A retained DOI can be requested again via a URL or different casing.
     request = previous.request.model_copy(update={"query": item.query})
     record = previous.model_copy(
@@ -139,9 +128,9 @@ def resume_record(
             "request": request,
             "request_fingerprint": build_manifest_request_fingerprint(request),
             "tool_version": context.tool_version,
-            "run_id": active_run_id,
+            "run_id": context.run_id,
             "record_id": deterministic_manifest_record_id(
-                active_run_id,
+                context.run_id,
                 index=item.index,
                 attempt=item.attempt,
             ),
@@ -156,7 +145,7 @@ def resume_record(
     )
     _write_cli_receipt(
         record,
-        run_receipt_directory(context.output_dir, active_run_id) / str(item.index),
+        run_receipt_directory(context.output_dir, context.run_id) / str(item.index),
         emit=context.emit_receipt,
     )
     return record
@@ -220,8 +209,6 @@ def publish_batch(
     records: dict[int, ManifestRecord],
     count: int,
 ) -> list[ManifestRecord]:
-    output_dir = context.output_dir
-    overwrite = context.options.output_plan.overwrite
     if len(records) != count:
         raise OutputDirectoryError("batch runner did not produce one result per input")
     ordered_records = [records[index] for index in sorted(records)]
@@ -229,10 +216,10 @@ def publish_batch(
         f"{serialize_manifest_record(record)}\n" for record in ordered_records
     )
     try:
-        ArtifactStore.from_download_dir(output_dir).write_text_file(
+        ArtifactStore.from_download_dir(context.output_dir).write_text_file(
             requested_results_path,
             body,
-            overwrite=overwrite,
+            overwrite=context.options.output_plan.overwrite,
         )
     except FileExistsError as exc:
         raise OutputOverwriteRequired(

@@ -10,11 +10,12 @@ from ..extraction.html.provider_rules import ProviderFrontMatterRules, ProviderH
 from ..http import HttpTransport
 from ..models.schema import SourceKind
 from ..quality.access_boundary import propagate_paywall
-from ..reason_codes import NO_RESULT, OK, PDF_FALLBACK
+from ..reason_codes import NO_RESULT, PDF_FALLBACK
 from ..runtime import RuntimeContext
 from ..tracing import fulltext_event
 from ..utils import normalize_text
 from ._definitions import PROVIDER_DEFINITIONS
+from ._errors import direct_route_status
 from ._frontiers_assets import (
     _asset_headers,
     _attachment_targets,
@@ -42,9 +43,7 @@ from .base import (
     ProviderFailure,
     ProviderStatusResult,
     RawFulltextPayload,
-    build_provider_status_check,
     combine_provider_failures,
-    summarize_capability_status,
 )
 
 _PROVIDER_DEFINITION = PROVIDER_DEFINITIONS["frontiers"]
@@ -66,23 +65,13 @@ class FrontiersClient(ProviderClient):
         self.user_agent = build_publisher_user_agent(env)
 
     def probe_status(self) -> ProviderStatusResult:
-        return summarize_capability_status(
+        return direct_route_status(
             self.name,
             official_provider=self.official_provider,
-            checks=[
-                build_provider_status_check(
-                    "xml_route",
-                    OK,
-                    "Frontiers article landing pages expose public JATS XML routes without provider credentials.",
-                    details={"mode": "direct_http_xml"},
-                ),
-                build_provider_status_check(
-                    PDF_FALLBACK,
-                    OK,
-                    "Frontiers PDF fallback is available from the same canonical article route when XML is not usable.",
-                    details={"mode": "direct_http_pdf"},
-                ),
-            ],
+            check_name="xml_route",
+            mode="direct_http_xml",
+            message="Frontiers article landing pages expose public JATS XML routes without provider credentials.",
+            pdf_message="Frontiers PDF fallback is available from the same canonical article route when XML is not usable.",
         )
 
     _landing_headers = _landing_headers

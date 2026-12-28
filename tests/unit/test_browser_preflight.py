@@ -25,6 +25,9 @@ from paper_fetch.providers.browser_runtime.types import (
     BrowserRuntimeFailure,
 )
 from paper_fetch.providers.browser_workflow import html_extraction
+from paper_fetch.providers.browser_workflow.fetchers.readiness import (
+    BodyDomReadinessResult,
+)
 from tests.support.browser_preflight import _runtime_config
 from tests.support.chromium_backend import _Context
 
@@ -301,7 +304,8 @@ def test_wiley_preflight_accepts_leading_login_navigation_after_body_readiness(
         mock.patch.object(
             browser_readiness,
             "wait_for_atypon_body_dom_ready",
-            return_value=SimpleNamespace(
+            return_value=BodyDomReadinessResult(
+                provider="wiley",
                 attempted=True,
                 ready=True,
                 selector="section.article-section__content",

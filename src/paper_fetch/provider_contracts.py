@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from functools import cached_property
 from typing import Literal
 
 from .acquisition import AcquisitionTransport
 from .metadata.types import ProviderMetadata
+from .normalize_journal_name import normalize_journal_name
 from .timeouts import DEFAULT_FULLTEXT_TIMEOUT_SECONDS
 
 AssetDefault = Literal["none", "body", "all"]
@@ -182,6 +184,14 @@ class ProviderSpec:
                 "Providers that download body resources must declare an explicit "
                 "assets route."
             )
+
+    @cached_property
+    def normalized_publisher_aliases(self) -> frozenset[str]:
+        return frozenset(
+            normalized
+            for value in (self.display_name, *self.publisher_aliases)
+            if (normalized := normalize_journal_name(value))
+        )
 
     def _default_route_source(self, route: ProviderRouteSpec) -> str:
         if not self.sources:

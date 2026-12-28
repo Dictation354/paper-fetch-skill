@@ -355,7 +355,7 @@ class RuntimeContext:
         return self._browser_sessions.browser_profile_diagnostics(context)
 
     def close_browser(self) -> None:
-        self._browser_sessions.close_browser(self)
+        self.close_browser_for_current_thread()
 
     def close_browser_for_current_thread(self) -> None:
         self._browser_sessions.close_browser_for_current_thread(self)

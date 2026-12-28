@@ -20,9 +20,9 @@ from paper_fetch.tracing import trace_event
 from tests.support._atypon_browser_workflow_provider_support import (
     AtyponBrowserWorkflowProviderTestCase,
     _typed_raw_payload,
-    fulltext_pdf_bytes,
 )
 from tests.support._browser_workflow_deps import install_browser_workflow_deps
+from tests.support._paper_fetch_support import fulltext_pdf_bytes
 from tests.support.trace import trace_facts
 from tests.support.transport import configure_stream_transport
 

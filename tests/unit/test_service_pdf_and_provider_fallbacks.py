@@ -1,17 +1,28 @@
 from __future__ import annotations
 
+import tempfile
+import unittest
+from pathlib import Path
 from unittest import mock
 
+from paper_fetch.http import HttpTransport
 from paper_fetch.metadata.types import merge_primary_secondary_metadata
 from paper_fetch.providers.base import ProviderFailure
 from paper_fetch.providers.registry import build_clients
+from paper_fetch.providers.wiley import WileyClient
 from paper_fetch.resolve.query import ResolvedQuery
 from paper_fetch.tracing import trace_event
+from paper_fetch.utils import choose_public_landing_page_url
 from paper_fetch.workflow import resolution
-from tests.support._service_support import *
+from tests.support._paper_fetch_support import (
+    FixtureHtmlTransport,
+    FixtureProvider,
+    fetch_paper_model,
+    fulltext_pdf_bytes,
+    sample_article,
+)
+from tests.support._service_support import _typed_payload
 from tests.support.trace import trace_facts
-
-# ruff: noqa: F403,F405
 
 
 class ServicePdfAndProviderFallbackTests(unittest.TestCase):

@@ -215,11 +215,10 @@ def format_paper_stem(
 
 def provider_display_name(value: str) -> str:
     normalized = normalize_text(value).lower().replace("-", "_")
-    from .provider_catalog import provider_display_names
+    from .provider_catalog import PROVIDER_CATALOG
 
-    catalog_names = provider_display_names()
-    if normalized in catalog_names:
-        return catalog_names[normalized]
+    if spec := PROVIDER_CATALOG.get(normalized):
+        return spec.display_name
     return normalized.replace("_", " ").title() if normalized else "Provider"
 
 

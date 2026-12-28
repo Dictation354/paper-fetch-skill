@@ -43,13 +43,14 @@ def expected_doi_from_query(query: str) -> str | None:
     )
 
 
-def initial_provider_lane(query: str) -> str:
+def initial_provider_lane(query: str, doi: str | None) -> str:
     """Return a no-I/O lane hint for a DOI, URL, or unresolved title."""
 
-    provider = infer_provider_from_url(query)
-    if provider:
-        return provider
-    return infer_provider_from_doi(expected_doi_from_query(query)) or GENERIC_BATCH_LANE
+    return (
+        infer_provider_from_url(query)
+        or infer_provider_from_doi(doi)
+        or GENERIC_BATCH_LANE
+    )
 
 
 def provider_lane_from_resolved(resolved: ResolvedQuery) -> str | None:

@@ -18,6 +18,7 @@ from paper_fetch.extraction.html.provider_rules import (
 from paper_fetch.models.schema import SourceKind
 from paper_fetch.provider_catalog import (
     PROVIDER_CATALOG,
+    PUBLISHER_PROVIDER_MAP,
     SOURCE_PROVIDER_MAP,
     api_like_hosts,
     compile_route_execution_policy_for_kind,
@@ -29,7 +30,6 @@ from paper_fetch.provider_catalog import (
     provider_api_url_template,
     provider_base_domains,
     provider_body_text_thresholds,
-    provider_display_names,
     provider_domain_matches,
     provider_emits_html_managed_marker,
     provider_for_source,
@@ -219,8 +219,8 @@ class ProviderCatalogTests(unittest.TestCase):
         )
 
     def test_provider_display_name_helper_wraps_catalog(self) -> None:
-        for name, display_name in provider_display_names().items():
-            self.assertEqual(utils.provider_display_name(name), display_name)
+        for name, spec in PROVIDER_CATALOG.items():
+            self.assertEqual(utils.provider_display_name(name), spec.display_name)
 
         self.assertEqual(utils.provider_display_name("pnas"), "PNAS")
         self.assertEqual(utils.provider_display_name("ams"), "AMS")
@@ -374,6 +374,9 @@ class ProviderCatalogTests(unittest.TestCase):
     def test_provider_catalog_mapping_is_read_only(self) -> None:
         with self.assertRaises(TypeError):
             PROVIDER_CATALOG["arxiv"] = PROVIDER_CATALOG["arxiv"]  # type: ignore[index]
+
+        with self.assertRaises(TypeError):
+            PUBLISHER_PROVIDER_MAP["cambridge"] = "other"  # type: ignore[index]
 
     def test_arxiv_metadata_probe_short_circuit_is_catalog_derived(self) -> None:
         spec = PROVIDER_CATALOG["arxiv"]

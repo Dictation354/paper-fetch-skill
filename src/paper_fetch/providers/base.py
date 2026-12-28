@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from ..http import RequestFailure
-from ..provider_catalog import sources_by_provider
+from ..provider_catalog import PROVIDER_CATALOG
 from ..publisher_identity import normalize_doi, validate_extracted_identity
 from ..quality.access_boundary import CONFIRMED_PAYWALL
 from ..reason_codes import (
@@ -24,7 +24,6 @@ from ._errors import (
     ProviderContent,
     ProviderFailure,
     ProviderFetchResult,
-    ProviderStatusCheck,
     ProviderStatusResult,
     RawFulltextPayload,
     build_provider_status_check,
@@ -58,7 +57,8 @@ def restricted_provider_result(
             if value
         }
     )
-    sources = sorted(sources_by_provider().get(provider, {"crossref_meta"}))
+    spec = PROVIDER_CATALOG.get(provider)
+    sources = sorted(spec.sources) if spec else ["crossref_meta"]
     source = next(
         (candidate for candidate in sources if not candidate.endswith("_pdf")),
         sources[0],
@@ -400,7 +400,6 @@ __all__ = [
     "ProviderContent",
     "ProviderFailure",
     "ProviderFetchResult",
-    "ProviderStatusCheck",
     "ProviderStatusResult",
     "RawFulltextPayload",
     "build_provider_status_check",

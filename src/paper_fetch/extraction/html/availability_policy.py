@@ -105,14 +105,6 @@ class AvailabilityContainerRules:
             drop_texts=merged("drop_text"),
         )
 
-    def drop_tags_for(self, *, browser_workflow: bool = False) -> tuple[str, ...]:
-        return self.browser_workflow_drop_tags if browser_workflow else self.drop_tags
-
-    def short_text_patterns_for(
-        self, *, browser_workflow: bool = False
-    ) -> tuple[str, ...]:
-        return self.browser_workflow_short_text_patterns if browser_workflow else ()
-
 
 @dataclass(frozen=True)
 class LandingIdentity:

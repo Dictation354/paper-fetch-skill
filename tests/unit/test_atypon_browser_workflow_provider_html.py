@@ -1,11 +1,21 @@
 from __future__ import annotations
 
+import json
+import tempfile
+from pathlib import Path
+from unittest import mock
+
+from paper_fetch.providers import science as science_provider
 from paper_fetch.providers.browser_runtime import types as browser_types
 from paper_fetch.tracing import trace_event
-from tests.support._atypon_browser_workflow_provider_support import *
+from tests.golden_criteria import golden_criteria_scenario_asset
+from tests.support._atypon_browser_workflow_provider_support import (
+    SCIENCE_SAMPLE,
+    AtyponBrowserWorkflowProviderTestCase,
+    _typed_raw_payload,
+)
+from tests.support._browser_workflow_deps import install_browser_workflow_deps
 from tests.support.trace import trace_facts
-
-# ruff: noqa: F403,F405
 
 
 class AtyponBrowserWorkflowProviderHtmlTests(AtyponBrowserWorkflowProviderTestCase):

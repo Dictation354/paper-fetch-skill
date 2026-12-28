@@ -1,11 +1,19 @@
 from __future__ import annotations
 
-from paper_fetch.providers import _ieee_metadata
-from paper_fetch.tracing import trace_event
-from tests.support._ieee_provider_support import *
-from tests.support.trace import trace_facts
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
 
-# ruff: noqa: F403,F405
+from paper_fetch.providers import _ieee_metadata
+from paper_fetch.providers import ieee as ieee_provider
+from paper_fetch.providers._pdf_common import PdfFetchFailure, PdfFetchResult
+from paper_fetch.providers.ieee import IeeeClient
+from paper_fetch.runtime import RuntimeContext
+from paper_fetch.tracing import trace_event
+from tests.support._ieee_provider_support import _landing_html
+from tests.support._paper_fetch_support import RecordingTransport
+from tests.support.trace import trace_facts
 
 
 class IeeeProviderPdfGoldenTests(unittest.TestCase):

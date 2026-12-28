@@ -8,7 +8,6 @@ from dataclasses import dataclass
 from threading import RLock
 from typing import TYPE_CHECKING, Any, Literal, Protocol
 
-from ..normalize_journal_name import normalize_journal_name
 from ..provider_contracts import (
     MetadataProbeShortCircuit,
     ProviderSpec,
@@ -227,14 +226,6 @@ def _identity_token(value: str | None) -> str:
     return str(value or "").strip().lower().rstrip(".")
 
 
-def _identity_aliases(spec: ProviderSpec) -> frozenset[str]:
-    return frozenset(
-        normalized
-        for value in (spec.display_name, *spec.publisher_aliases)
-        if (normalized := normalize_journal_name(value))
-    )
-
-
 def _prefix_overlaps(left: str, right: str) -> bool:
     return left == right or left.startswith(right) or right.startswith(left)
 
@@ -248,7 +239,7 @@ def _provider_identity_conflicts(
     right: ProviderSpec,
 ) -> tuple[str, ...]:
     conflicts: set[str] = set()
-    aliases = _identity_aliases(left) & _identity_aliases(right)
+    aliases = left.normalized_publisher_aliases & right.normalized_publisher_aliases
     conflicts.update(f"alias:{alias}" for alias in aliases)
 
     left_prefixes = tuple(

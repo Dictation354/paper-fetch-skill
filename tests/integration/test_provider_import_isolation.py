@@ -78,3 +78,37 @@ def test_concurrent_first_load_keeps_original_factory_and_bundle_identity():
         assert all(bundle is PROVIDER_BUNDLE and client is results[0][1] for bundle, client in results)
         assert type(results[0][1]) is CrossrefClient
     """)
+
+
+def test_concurrent_first_publisher_queries_see_the_complete_catalog():
+    run_script("""
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from paper_fetch import publisher_identity as identity
+
+        paused, resume = Event(), Event()
+        normalize = identity.normalize_journal_name
+
+        class FirstKey(str):
+            def __hash__(self):
+                # Pause at the first dictionary access. The old lazy builder
+                # exposed an empty mapping here, before inserting Crossref.
+                paused.set()
+                assert resume.wait(5)
+                return super().__hash__()
+
+        def normalize_query(value):
+            key = normalize(value)
+            return FirstKey(key) if key == "crossref" else key
+
+        identity.normalize_journal_name = normalize_query
+        lookup = identity.infer_provider_from_publisher
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            first = pool.submit(lookup, "Crossref")
+            assert paused.wait(5)
+            try:
+                assert lookup("Cambridge University Press") == "cambridge"
+            finally:
+                resume.set()
+            assert first.result() == "crossref"
+    """)

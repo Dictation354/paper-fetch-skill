@@ -1,56 +1,24 @@
 from __future__ import annotations
 
 import json
-import tempfile
 import unittest
 import urllib.parse
 from collections.abc import Mapping
-from dataclasses import replace
 from pathlib import Path
-from unittest import mock
 
-from paper_fetch.extraction.html import assets as html_assets
-from paper_fetch.extraction.image_payloads import image_mime_type_from_bytes
 from paper_fetch.http import RequestFailure
-from paper_fetch.providers import (
-    acs as acs_provider,
-)
-from paper_fetch.providers import (
-    ams as ams_provider,
-)
-from paper_fetch.providers import (
-    pnas as pnas_provider,
-)
-from paper_fetch.providers import (
-    science as science_provider,
-)
-from paper_fetch.providers import (
-    wiley as wiley_provider,
-)
-from paper_fetch.providers.atypon_browser_workflow import (
-    asset_scopes as atypon_browser_workflow_asset_scopes,
-)
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
-from paper_fetch.providers.browser_runtime import types as browser_types
-from paper_fetch.quality.html_availability import assess_html_fulltext_availability
-from paper_fetch.tracing import TraceEvent, merge_trace, trace_event
+from paper_fetch.tracing import TraceEvent, trace_event
 from tests.block_fixtures import block_asset
 from tests.golden_criteria import (
     golden_criteria_asset,
     golden_criteria_dir_for_doi,
-    golden_criteria_scenario_asset,
 )
 from tests.provider_benchmark_samples import provider_benchmark_sample
 from tests.support._browser_workflow_deps import (
     browser_runtime_config,
-    browser_workflow_deps,
-    install_browser_workflow_deps,
 )
-from tests.support._paper_fetch_support import fulltext_pdf_bytes
 from tests.support.transport import RecordedStreamTransport
-
-# ruff: noqa: F401
-
 
 SCIENCE_SAMPLE = provider_benchmark_sample("science")
 PNAS_SAMPLE = provider_benchmark_sample("pnas")
@@ -76,11 +44,6 @@ SCIENCE_ADL6155_METADATA = golden_criteria_asset(
 )
 SCIENCE_ADL6155_ASSET_DIR = (
     golden_criteria_dir_for_doi("10.1126/sciadv.adl6155") / "body_assets"
-)
-SCIENCE_ADZ3492_SVG_ASSET = (
-    golden_criteria_dir_for_doi("10.1126/science.adz3492")
-    / "body_assets"
-    / "science.adz3492-f1.svg"
 )
 PNAS_PAYWALL_SAMPLE_RAW = block_asset("10.1073/pnas.2509692123", "raw.html")
 WILEY_2004GB002273_ROOT_CAUSE_FIXTURE = golden_criteria_asset(
@@ -338,9 +301,6 @@ class AtyponBrowserWorkflowProviderTestCase(unittest.TestCase):
         self.assertEqual(
             article.metadata.authors[: len(expected_authors)], expected_authors
         )
-
-
-__all__ = [name for name in globals() if not name.startswith("__")]
 
 
 def science_section_payload(soup):
