@@ -225,6 +225,7 @@ def test_modern_cli_persists_source_order(tmp_path, capsys, monkeypatch):
                 str(tmp_path),
                 "--artifact-mode",
                 "markdown-assets",
+                "--save-source-snapshot",
                 "--asset-profile",
                 "body",
                 "--include-refs",
@@ -244,6 +245,22 @@ def test_modern_cli_persists_source_order(tmp_path, capsys, monkeypatch):
     indexed = json.loads(Path(receipt["section_index_path"]).read_text())["sections"]
     metrics = [s for s in indexed if s["title"] == "Metrics"]
     assert len(metrics) == 2
+    assert metrics[0]["section_id"] != metrics[1]["section_id"]
+    parent = next(s for s in indexed if s["source_selector"] == "#Sec1")
+    assert metrics[0]["parent_id"] == metrics[1]["parent_id"] == parent["section_id"]
+    direct = parent["content_ranges"]
+    raw = body_path.read_bytes()
+    continued = next(
+        r
+        for r in direct
+        if CONTINUATION.encode() in raw[r["start_byte"] : r["end_byte"]]
+    )
+    assert metrics[0]["subtree_end_byte"] == continued["start_byte"]
+    assert metrics[1]["start_byte"] == continued["end_byte"]
+    assert parent["subtree_end_byte"] >= metrics[1]["subtree_end_byte"]
+    assert all(
+        OBSERVATION.encode() not in raw[r["start_byte"] : r["end_byte"]] for r in direct
+    )
     for item in metrics:
         assert markdown.splitlines()[item["start_line"] - 1] == "### Metrics"
     assert markdown.count(OBSERVATION) == 2
@@ -253,6 +270,83 @@ def test_modern_cli_persists_source_order(tmp_path, capsys, monkeypatch):
         < markdown.rindex(OBSERVATION)
     )
     assert NOTE in markdown and "## References (18 total" in markdown
+    _check_offline_replay(tmp_path, receipt, bitmap, capsys, monkeypatch)
+
+
+def _check_offline_replay(root, receipt, bitmap, capsys, monkeypatch):
+    from hashlib import sha256
+
+    from paper_fetch.providers import _springer_markdown
+
+    snapshot = Path(receipt["source_snapshot_path"])
+    info = json.loads(snapshot.read_bytes())
+    assert info["replay_capabilities"]["body"]
+    assert info["replay_capabilities"]["level"] == 2
+    assert info["provider"] == "springer"
+    assert any(k.startswith("subresources/table-") for k in info["members"])
+    assert (
+        "markdown_text" not in snapshot.read_text()
+        and "merged_metadata" not in snapshot.read_text()
+    )
+    manifest = Path(receipt["manifest_path"])
+    original = json.loads(manifest.read_bytes())
+    files = {a["path"]: a for a in original["output_artifacts"]}
+    for name, digest in info["members"].items():
+        path = snapshot.parent / name
+        assert (
+            files[str(path.relative_to(root))]["sha256"]
+            == digest
+            == sha256(path.read_bytes()).hexdigest()
+        )
+    old_primary = Path(receipt["output_paths"][0])
+    old_body = old_primary.read_bytes()
+    old_snapshot = snapshot.read_bytes()
+    current = _springer_markdown.extract_html_payload
+    changed = "The updated extractor retained this paragraph."
+
+    def extract(text, **kwargs):
+        assert OBSERVATION in text
+        return current(text.replace(OBSERVATION, changed), **kwargs)
+
+    monkeypatch.setattr(_springer_markdown, "extract_html_payload", extract)
+    monkeypatch.setattr(
+        runtime,
+        "build_http_transport_for_context",
+        lambda *a, **kw: pytest.fail("Unexpected network transport"),
+    )
+    monkeypatch.setattr(
+        SpringerClient,
+        "fetch_result",
+        lambda *a, **kw: pytest.fail("Unexpected acquisition"),
+    )
+    args = ["reextract", "--manifest", str(manifest), "--output-dir", str(root)]
+    code = cli.main(args)
+    output = capsys.readouterr()
+    assert code == 0, output
+    replay = json.loads(output.out)
+    record = json.loads(Path(replay["manifest_path"]).read_bytes())
+    assert record["run_id"] != original["run_id"]
+    assert record["acquired_at"] == original["acquired_at"]
+    assert record["reextracted_from"] == {
+        "run_id": original["run_id"],
+        "record_id": original["record_id"],
+        "snapshot_sha256": sha256(old_snapshot).hexdigest(),
+        "extraction_revision": original["extraction_revision"],
+        "overall": original["acceptance"]["overall"],
+    }
+    body_path = Path(replay["body_path"])
+    body = body_path.read_text()
+    assert body.count(changed) == 2 and OBSERVATION not in body
+    assert NOTE in body and CONTINUATION in body
+    relative = re.search(r"^!\[Figure 1\]\(([^)]+)\)$", body, re.M)[1]
+    assert (body_path.parent / relative).read_bytes() == bitmap
+    assert (
+        old_primary.read_bytes() == old_body and snapshot.read_bytes() == old_snapshot
+    )
+    page = next(snapshot.parent.glob("subresources/table-*.html"))
+    page.unlink()
+    assert cli.main(args) == 1
+    assert page.name in capsys.readouterr().err
 
 
 def test_wrapped_main_and_adjacent_prose_keep_source_order():

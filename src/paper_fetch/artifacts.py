@@ -430,7 +430,14 @@ class ArtifactStore:
         )
         if output_path is None or content is None:
             return [], []
-        self.write_bytes_file(output_path, content.body)
+        from .source_snapshot import mime_charset, sanitized_source
+
+        try:
+            _, charset = mime_charset(content.content_type)
+            html = sanitized_source(content.body, "html", charset)
+        except (ValueError, LookupError):
+            return ["Provider HTML could not be safely retained."], []
+        self.write_bytes_file(output_path, html)
         return [], [
             download_event(f"{normalize_text(provider_name).lower()}_html", "saved")
         ]

@@ -425,9 +425,37 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     # full-size candidate and cannot inherit that saved result from its preview.
     left["asset_id"] = "img_historical"
     left.pop("anchor_key")
-    left["path"] = both[0]["path"]
+    saved = path.parent / "historical.png"
+    saved.write_bytes(Path(both[0]["path"]).read_bytes())
+    left["path"] = saved.relative_to(tmp_path / "paper").as_posix()
+    left["scope"] = "archive"
     right["full_size_url"] = SOURCE + "/original.png"
     path.write_text(json.dumps(index))
+    rejected = run_cli(
+        tmp_path,
+        "fetch-assets",
+        "--manifest",
+        paper["manifest_path"],
+        "--asset-id",
+        "img_historical",
+    )
+    assert rejected.returncode == 1 and "verification failed" in rejected.stderr
+    manifest = Path(paper["manifest_path"])
+    record = json.loads(manifest.read_bytes())
+    artifact = next(a for a in record["output_artifacts"] if a["kind"] == "image_index")
+    artifact.update(
+        size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest()
+    )
+    record["output_artifacts"].append(
+        dict(
+            artifact,
+            path=left["path"],
+            kind="local_asset",
+            size=saved.stat().st_size,
+            sha256=hashlib.sha256(saved.read_bytes()).hexdigest(),
+        )
+    )
+    manifest.write_text(json.dumps(record))
     (old,) = select("--asset-id", "img_historical")
     data = Path(old["path"]).read_bytes()
     assert (old["size"], old["sha256"]) == (len(data), hashlib.sha256(data).hexdigest())

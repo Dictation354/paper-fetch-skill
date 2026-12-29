@@ -152,6 +152,36 @@ def recover_document_mathml(
         )
     ):
         return html
+    from ..source_snapshot import browser_inputs
+
+    if inputs := browser_inputs.get():
+        inputs.primary = html.encode()
+        inputs.resources["main-document.html"] = raw.encode()
+    return _apply_document_mathml(html, rendered, scope, targets, original, source_url)
+
+
+def apply_document_mathml(html: str, document: str, source_url: str, doi: str) -> str:
+    from ..publisher_identity import normalize_doi
+
+    rendered = BeautifulSoup(html, choose_parser())
+    source = BeautifulSoup(document, choose_parser())
+    for page in (rendered, source):
+        tag = page.select_one('meta[name="citation_doi"][content]')
+        if not tag or normalize_doi(tag["content"]) != normalize_doi(doi):
+            return html
+    scope = _content_scope(rendered)
+    original = _content_scope(source)
+    if not scope or not original:
+        return html
+    restore_runtime_mathml(scope)
+    prepare_source_images(scope, source_url)
+    targets = [
+        n for n in scope.select("math[data-altimg]") if not n.get_text(strip=True)
+    ]
+    return _apply_document_mathml(html, rendered, scope, targets, original, source_url)
+
+
+def _apply_document_mathml(html, rendered, scope, targets, original, source_url):
     prepare_source_images(original, source_url)
     candidates = original.select("math[data-altimg]")
     counts = Counter(n["data-altimg"] for n in candidates)

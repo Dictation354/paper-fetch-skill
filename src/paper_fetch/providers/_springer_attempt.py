@@ -27,6 +27,7 @@ from ..reason_codes import (
     REDIRECTED_TO_ABSTRACT,
 )
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs
 from ..tracing import (
     TraceEvent,
     trace_event,
@@ -80,6 +81,7 @@ class SpringerHtmlAttempt:
     identity_evidence: dict[str, str | None] = field(default_factory=dict)
     trace: list[TraceEvent] = field(default_factory=list)
     landing: LandingHtmlFetchResult | None = None
+    source_inputs: SourceInputs | None = None
 
 
 @dataclass(frozen=True)
@@ -248,6 +250,7 @@ def _springer_html_payload_from_attempt(
         source_url=attempt.response_url,
         content_type=content_type,
         body=attempt.response["body"],
+        source_inputs=attempt.source_inputs,
         markdown_text=attempt.markdown_text,
         body_sections=attempt.body_sections,
         merged_metadata=attempt.merged_metadata,

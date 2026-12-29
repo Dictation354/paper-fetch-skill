@@ -29,6 +29,7 @@ from ..provider_catalog import (
 )
 from ..publisher_identity import normalize_doi
 from ..reason_codes import NO_RESULT
+from ..source_snapshot import SourceInputs
 from ..tracing import fulltext_event
 from ..utils import normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
@@ -148,6 +149,28 @@ def _fetch_xml_payload(
     final_url = (
         normalize_text(str(response.get("url") or route.xml_url)) or route.xml_url
     )
+    return extract_xml_payload(
+        self,
+        doi,
+        metadata,
+        body,
+        final_url,
+        content_type,
+        route.landing_url,
+        route.discovery_reason,
+    )
+
+
+def extract_xml_payload(
+    self: FrontiersClient,
+    doi: str,
+    metadata: Mapping[str, Any],
+    body: bytes,
+    final_url: str,
+    content_type: str,
+    landing_url: str,
+    discovery_reason: str,
+) -> RawFulltextPayload:
     extraction = parse_frontiers_xml(body, source_url=final_url, base_metadata=metadata)
     if extraction is None:
         raise ProviderFailure(
@@ -175,11 +198,11 @@ def _fetch_xml_payload(
         )
 
     merged_metadata = dict(extraction.metadata)
-    merged_metadata["landing_page_url"] = route.landing_url
+    merged_metadata["landing_page_url"] = landing_url
     normalized_assets, replacements = _normalize_frontiers_extracted_assets(
         extraction.assets,
         doi=normalize_doi(str(merged_metadata.get("doi") or doi or "")),
-        landing_url=route.landing_url,
+        landing_url=landing_url,
     )
     markdown_text = _replace_markdown_urls(
         extraction.markdown_text,
@@ -192,13 +215,16 @@ def _fetch_xml_payload(
         source_url=final_url,
         content_type=content_type,
         body=body,
+        source_inputs=SourceInputs(
+            parameters=dict(landing_url=landing_url, discovery_reason=discovery_reason)
+        ),
         markdown_text=markdown_text,
         body_sections=_rewrite_section_links(extraction.body_sections, replacements),
         merged_metadata=merged_metadata,
         diagnostics={
             "route_discovery": {
-                "reason": route.discovery_reason,
-                "landing_requested": route.discovery_reason.startswith("landing_"),
+                "reason": discovery_reason,
+                "landing_requested": discovery_reason.startswith("landing_"),
             },
             "extraction": {
                 "abstract_sections": [

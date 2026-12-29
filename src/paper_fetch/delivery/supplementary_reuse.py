@@ -3,18 +3,15 @@
 from __future__ import annotations
 
 import hashlib
-import json
-import os
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 from ..artifacts import ArtifactStore
 from ..http.cache import redact_url_for_cache
-from ..manifest import parse_manifest_record
 from ..publisher_identity import normalize_doi
-from ._scoped_fs import _scoped_file, read_scoped_file
+from ._scoped_fs import _scoped_file, copy_verified_file, inspect_scoped_file
+from .archive_reader import load_manifest, local_asset_audit, verified_json
 
 
 def _asset_key(asset):
@@ -34,6 +31,7 @@ def _article_files(assets, diagnostics):
         item["path"]: item
         for item in diagnostics
         if item.get("kind") == "supplement"
+        and item.get("scope") != "external"
         and item.get("status") == "available"
         and item.get("path")
         and item.get("sha256")
@@ -47,6 +45,7 @@ def _article_files(assets, diagnostics):
         }
         for asset in assets
         if asset.get("kind") == "supplementary"
+        and asset.get("scope") != "external"
         and asset.get("path") in verified
         and (key := _asset_key(asset))
     ]
@@ -76,11 +75,8 @@ def supplementary_file_details(envelope, root):
             key = _asset_key(asset)
             if not key or not asset.get("path"):
                 continue
-            path = _scoped_file(root, asset["path"])
-            if path is not None:
-                with path.open("rb") as stream:
-                    digest = hashlib.file_digest(stream, "sha256").hexdigest()
-                    size = os.fstat(stream.fileno()).st_size
+            if source := inspect_scoped_file(root, asset["path"]):
+                path, digest, size = source.path, source.sha256, source.stat.st_size
                 if not size or asset.get("downloaded_bytes") not in (None, size):
                     continue
                 files.append(
@@ -163,8 +159,7 @@ class SupplementaryArchive:
     @classmethod
     def load(cls, manifest, doi):
         manifest = manifest.expanduser().absolute()
-        payload = json.loads(manifest.read_bytes())
-        record = parse_manifest_record(payload)
+        root, record = load_manifest(manifest)
         identity = record.acceptance.identity
         doi = normalize_doi(doi)
         if identity.status != "resolved" or normalize_doi(identity.doi) != doi:
@@ -175,22 +170,6 @@ class SupplementaryArchive:
             raise ValueError(
                 "Reuse requires a supplementary manifest or an audited all-assets paper manifest."
             )
-        root = next(
-            (p.parent for p in manifest.parents if p.name == ".paper-fetch-results"),
-            manifest.parent,
-        )
-        # --manifest can write an additional copy outside the output directory.
-        recorded_dir = record.request.parameters.get("output_dir")
-        if root == manifest.parent and isinstance(recorded_dir, str):
-            canonical = (
-                Path(".paper-fetch-results")
-                / str(record.run_id)
-                / str(record.index)
-                / "manifest.json"
-            )
-            saved = read_scoped_file(Path(recorded_dir), str(canonical))
-            if saved and json.loads(saved[1]) == payload:
-                root = Path(recorded_dir)
         files = []
         for artifact in record.output_artifacts:
             if (
@@ -203,15 +182,10 @@ class SupplementaryArchive:
                 and Path(artifact.path).name != "diagnostics.json"
             ):
                 continue
-            data = read_scoped_file(
-                root,
-                artifact.path,
-                expected_size=artifact.size,
-                expected_sha256=artifact.sha256,
-            )
-            if data is None:
+            try:
+                payload = verified_json(root, record, artifact)
+            except ValueError:
                 continue
-            payload = json.loads(data[1])
             if artifact.kind == "diagnostic":
                 files.extend(
                     payload.get("diagnostics", {}).get("supplementary_files", [])
@@ -227,9 +201,12 @@ class SupplementaryArchive:
                     )
         # A key associated with conflicting files is unsuitable for reuse.
         unique = {
-            (f["source_url_sha256"], f["path"], f["sha256"]): f
+            (f["source_url_sha256"], f["path"], f["sha256"]): detail
             for f in files
-            if f.get("source_url_sha256") and f.get("path") and f.get("sha256")
+            if f.get("scope") != "external"
+            and f.get("source_url_sha256")
+            and f.get("path")
+            and (detail := local_asset_audit(root, record, f))
         }
         counts = Counter(k for k, _, _ in unique)
         return cls(root, {k: f for (k, _, _), f in unique.items() if counts[k] == 1})
@@ -240,54 +217,39 @@ class SupplementaryArchive:
         pending, reused = [], []
         for asset, key in zip(assets, keys, strict=True):
             detail = self.files.get(key) if counts[key] == 1 else None
-            source = _scoped_file(self.root, detail["path"]) if detail else None
-            if source is not None and detail is not None:
-                target = self._verify_file(source, detail["sha256"], output_dir, store)
+            if detail:
+                target = self._publish(detail, output_dir, store)
                 if target is not None:
                     reused.append({**asset, "path": str(target)})
                     continue
             pending.append(asset)
         return pending, reused
 
-    @staticmethod
-    def _verify_file(source, digest, output_dir, store):
+    def _publish(self, detail, output_dir, store):
+        digest = detail["sha256"]
+        source = self.root / detail["path"]
         if source.is_relative_to(output_dir.resolve()):
-            with source.open("rb") as stream:
-                return (
-                    source
-                    if hashlib.file_digest(stream, "sha256").hexdigest() == digest
-                    else None
-                )
-        # Verify the staged bytes before publishing a copy into the new archive.
-        if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
-            return None
+            verified = inspect_scoped_file(
+                self.root,
+                detail["path"],
+                expected_size=detail.get("size"),
+                expected_sha256=digest,
+            )
+            return verified.path if verified else None
         directory = output_dir / "supplementary-reused" / digest
         if (
             directory.resolve()
             != output_dir.resolve() / "supplementary-reused" / digest
         ):
             return None
-        directory.mkdir(parents=True, exist_ok=True)
-        staged = None
         try:
-            with (
-                source.open("rb") as src,
-                NamedTemporaryFile(dir=directory, delete=False) as dst,
-            ):
-                staged = Path(dst.name)
-                checksum = hashlib.sha256()
-                while chunk := src.read(1024 * 1024):
-                    checksum.update(chunk)
-                    dst.write(chunk)
-            if checksum.hexdigest() != digest:
-                return None
-            target = directory / source.name
-            if target.is_symlink():
-                return None
-            try:
-                return store.publish_staged_file(staged, target, overwrite=False)
-            except FileExistsError:
-                return None
-        finally:
-            if staged is not None:
-                staged.unlink(missing_ok=True)
+            return copy_verified_file(
+                self.root,
+                detail["path"],
+                directory / source.name,
+                size=detail.get("size"),
+                sha256=digest,
+                store=store,
+            )
+        except FileExistsError:
+            return None

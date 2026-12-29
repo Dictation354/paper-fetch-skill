@@ -187,6 +187,7 @@ def _compact_asset_receipt(
         details.update(
             source_manifest_path=state.source_manifest_path,
             image_index_sha256=state.image_index_sha256,
+            source_identity=state.source_identity,
         )
     results = []
     for original, item in zip(payload["results"], details["results"], strict=True):
@@ -250,7 +251,7 @@ def _compact_asset_receipt(
         "details_path": None,
         **{
             key: details[key]
-            for key in ("source_manifest_path", "image_index_sha256")
+            for key in ("source_manifest_path", "image_index_sha256", "source_identity")
             if key in details
         },
     }
@@ -265,6 +266,11 @@ def _compact_asset_receipt(
             directory = state.temporary_dir()
         else:
             directory = Path(tempfile.mkdtemp(prefix="paper-fetch-images-"))
+        if state and state.source_identity and output_dir:
+            from ..archive_paths import map_file_fields
+
+            details = map_file_fields(details, root=directory)
+            details.pop("source_manifest_path", None)
         path = ArtifactStore.from_download_dir(directory).write_json_file(
             directory / f"fetch-assets-{uuid4().hex}.json", details, overwrite=False
         )

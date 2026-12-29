@@ -571,3 +571,27 @@ def test_failure_in_enrichment_parsing_or_matching_keeps_accepted_xml(
             -1
         ]
         assert (attempt["outcome"], attempt["reason"]) == ("unavailable", "ValueError")
+
+
+def test_replay_matches_stable_reference_evidence_after_reordering():
+    import json
+    from xml.etree import ElementTree
+
+    client, context, crossref, _ = setup(parent=[parent_record()])
+    context.save_source_snapshot = True
+    payload, article = complete(client, context)
+    assert article.references[0].doi == REF_DOI
+    evidence = json.loads(
+        payload.content.source_inputs.resources["reference_completion.json"]
+    )
+    assert "index" not in evidence[0]
+    root = ElementTree.fromstring(
+        payload.content.body.replace(
+            b'<bib-reference id="bib-changed">',
+            b'<bib-reference id="other"><label>6</label><reference><host><doi>10.1000/other</doi></host></reference></bib-reference><bib-reference id="bib-changed">',
+        )
+    )
+    result = completion.replay_reference_dois(DOI, root, evidence)
+    assert [(m["index"], m["doi"]) for m in result["matches"]] == [(1, REF_DOI)]
+    crossref.fetch_metadata.assert_not_called()
+    crossref.search_bibliographic_candidates.assert_not_called()

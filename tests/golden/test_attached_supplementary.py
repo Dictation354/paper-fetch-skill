@@ -327,12 +327,16 @@ def test_attached_inventory_and_delivery(provider, doi, tmp_path, monkeypatch):
             files = diagnostics.get("supplementary_files", [])
             assert len(files) == len(downloaded["assets"])
             for entry in files:
-                path = Path(entry["path"])
-                assert path.is_relative_to(directory) and str(path) in index
+                from urllib.parse import unquote
+
+                path = tmp_path / entry["path"]
+                assert path.is_relative_to(directory) and path.relative_to(
+                    directory
+                ).as_posix() in unquote(index)
                 assert entry["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
                 assert entry["source_url_sha256"]
             if success:
-                Path(files[0]["path"]).unlink()
+                (tmp_path / files[0]["path"]).unlink()
                 assert not evaluate_fetch_acceptance(
                     envelope, asset_profile="all"
                 ).supplementary_goal_satisfied("download")

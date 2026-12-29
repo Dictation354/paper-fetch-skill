@@ -18,7 +18,9 @@ from .resolution import resolve_query_with_session_cache
 from .types import PaperFetchFailure
 
 
-def render_supplementary_index(result) -> str:
+def render_supplementary_index(result, *, target_path=None, archive_root=None) -> str:
+    from .rendering import relative_asset_link
+
     lines = []
     for asset in result.assets:
         name = str(
@@ -36,7 +38,15 @@ def render_supplementary_index(result) -> str:
         )
         line = f"- [{name}](<{url}>)" if url else f"- {name}"
         if asset.get("path"):
-            line += f" — [local](<{asset['path']}>)"
+            local = (
+                relative_asset_link(
+                    asset["path"], target_path=target_path, archive_root=archive_root
+                )
+                if target_path
+                else asset["path"]
+            )
+            if local:
+                line += f" — [local](<{local}>)"
         lines.append(line)
     return "\n".join(lines) + ("\n" if lines else "")
 

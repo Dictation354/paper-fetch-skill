@@ -32,7 +32,7 @@ class ProviderClientFactory(Protocol):
 @dataclass(frozen=True)
 class ProviderRenderPolicy:
     rewrite_asset_links: Callable[[str, list[Any], str | None], str] | None = None
-    finalize_markdown: Callable[[str], str] | None = None
+    finalize_markdown: Callable[..., str] | None = None
 
     def __post_init__(self) -> None:
         if self.finalize_markdown is not None and not callable(self.finalize_markdown):

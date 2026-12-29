@@ -135,6 +135,7 @@ def fetch_ieee_landing_attempt(
                 response_url=landing_fetch.final_url,
                 html_text=landing_fetch.html_text,
                 acquisition_source="direct_http",
+                context=context,
                 diagnostics={
                     "stage": "landing",
                     "direct_status": landing_fetch.status_code,
@@ -214,6 +215,7 @@ def fetch_ieee_landing_attempt(
         response_url=browser_result.final_url,
         html_text=browser_result.html,
         acquisition_source=f"{runtime_config.backend}_browser",
+        context=runtime_context,
         browser_context_seed=browser_result.browser_context_seed,
         diagnostics={
             "stage": "landing",
@@ -239,6 +241,7 @@ def build_ieee_landing_attempt(
     response_url: str,
     html_text: str,
     acquisition_source: str,
+    context: RuntimeContext | None = None,
     browser_context_seed: Mapping[str, Any] | None = None,
     diagnostics: Mapping[str, Any] | None = None,
 ) -> ieee_metadata.IeeeLandingAttempt:
@@ -271,13 +274,29 @@ def build_ieee_landing_attempt(
     references_advertised = isinstance(sections, Mapping) and ieee_metadata._boolish(
         sections.get("references")
     )
+    inputs = None
+    if context is not None and (context.retain_source_snapshot):
+        from ..source_snapshot import SourceInputs
+
+        inputs = SourceInputs(
+            parameters=dict(
+                landing_url=response_url,
+                article_number=article_number,
+                reference_count=max(0, reference_count),
+            )
+        )
+        inputs.add_json("landing.json", ieee_metadata.landing_input(landing_metadata))
     if reference_count > 0 or (references_advertised and not reference_count_known):
+        pages: list[dict[str, Any]] | None = [] if inputs is not None else None
         try:
             reference_metadata = client._fetch_reference_metadata(
                 article_number,
                 client._document_url(article_number),
                 expected_count=reference_count,
+                pages=pages,
             )
+            if inputs is not None:
+                inputs.add_json("references.json", pages)
         except RequestFailure:
             reference_metadata = []
         if reference_metadata:
@@ -294,6 +313,7 @@ def build_ieee_landing_attempt(
         merged_metadata=merged_metadata,
         article_number=article_number,
         landing_metadata=landing_metadata,
+        source_inputs=inputs,
         acquisition_source=acquisition_source,
         browser_context_seed=dict(browser_context_seed or {}),
         diagnostics=dict(diagnostics or {}),

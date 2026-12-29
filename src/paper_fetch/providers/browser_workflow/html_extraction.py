@@ -31,6 +31,7 @@ from ...reason_codes import (
     EMPTY_ARTICLE_SHELL,
 )
 from ...runtime import RuntimeContext
+from ...source_snapshot import SourceInputs, browser_inputs
 from ...tracing import fulltext_event
 from ...utils import normalize_text
 from .._registry import browser_asset_policy, browser_page_policy
@@ -213,6 +214,7 @@ def _browser_workflow_html_payload(
     markdown_text: str,
     extraction: Mapping[str, Any],
     fetcher: str,
+    inputs: SourceInputs | None = None,
 ) -> RawFulltextPayload:
     html_bytes = html_result.html.encode("utf-8")
     diagnostics = {
@@ -229,6 +231,7 @@ def _browser_workflow_html_payload(
             source_url=html_result.final_url,
             content_type="text/html",
             body=html_bytes,
+            source_inputs=inputs,
             route_name="browser_html",
             markdown_text=markdown_text,
             diagnostics=diagnostics,
@@ -303,6 +306,8 @@ def _fetch_browser_html_payload(
         fetch_kwargs["readiness"] = profile.html_readiness
     if browser_context_seed and browser_context_seed.get("browser_cookies"):
         fetch_kwargs["browser_context_seed"] = browser_context_seed
+    inputs = SourceInputs() if context.retain_source_snapshot else None
+    token = browser_inputs.set(inputs)
     try:
         html_result = client.deps.fetch_html_with_browser(
             html_candidates,
@@ -336,6 +341,8 @@ def _fetch_browser_html_payload(
             if value is not None
         }
         raise
+    finally:
+        browser_inputs.reset(token)
     raise_for_paywall(
         html_result.html,
         metadata=metadata,
@@ -443,6 +450,7 @@ def _fetch_browser_html_payload(
                     html_result,
                     markdown_text=markdown,
                     extraction=partial,
+                    inputs=inputs,
                     fetcher=runtime.backend,
                 )
             )
@@ -482,6 +490,7 @@ def _fetch_browser_html_payload(
         markdown_text=markdown_text,
         extraction=extraction,
         fetcher=runtime.backend,
+        inputs=inputs,
     )
     article_session = runtime_article_page_session(context, client.name)
     if article_session is not None:

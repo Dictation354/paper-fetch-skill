@@ -278,6 +278,13 @@ class InnovationClient(ProviderClient):
             source_url=url,
             context=context,
         )
+        return self._extract_html_payload(
+            doi, url, html, fragment, page, merged, response["url"]
+        )
+
+    def _extract_html_payload(self, doi, url, html, fragment, page, merged, body_url):
+        from ..source_snapshot import SourceInputs
+
         sections, markdown, availability, assets = _extract_body(
             fragment, url, merged, page
         )
@@ -288,13 +295,17 @@ class InnovationClient(ProviderClient):
             source_url=url,
             content_type="text/html",
             body=fragment.encode(),
+            source_inputs=SourceInputs(
+                resources={"landing.html": html.encode()},
+                parameters={"body_url": body_url},
+            ),
             markdown_text=markdown,
             body_sections=sections,
             extracted_assets=assets,
             merged_metadata=merged,
             diagnostics={
                 "response_doi": doi,
-                "body_response_url": response["url"],
+                "body_response_url": body_url,
                 "availability_diagnostics": availability,
             },
             trace_events=[

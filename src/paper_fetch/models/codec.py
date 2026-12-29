@@ -73,7 +73,9 @@ def trace_from_payload(value: Any) -> list[TraceEvent]:
 def quality_from_payload(value: Mapping[str, Any] | None) -> Quality:
     if not isinstance(value, Mapping):
         raise ValueError("quality is required")
-    return Quality(**dict(value))
+    fields = dict(value)
+    fields.setdefault("extraction_revision", None)
+    return Quality(**fields)
 
 
 def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None:
@@ -90,6 +92,9 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
             text=str(entry.get("text") or ""),
             source_selector=entry.get("source_selector"),
             language=entry.get("language"),
+            section_id=entry.get("section_id"),
+            parent_id=entry.get("parent_id"),
+            continuation_of=entry.get("continuation_of"),
         )
         for entry in value.get("sections") or []
         if isinstance(entry, Mapping)

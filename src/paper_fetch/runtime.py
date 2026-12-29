@@ -115,6 +115,7 @@ class RuntimeContext:
     clients: Mapping[str, object] | None = None
     download_dir: Path | None = None
     artifact_mode: ArtifactMode = DEFAULT_ARTIFACT_MODE
+    save_source_snapshot: bool = False
     asset_profile: str | None = None
     asset_budget: AssetBudget | None = None
     cancel_check: Callable[[], bool] | None = None
@@ -195,6 +196,10 @@ class RuntimeContext:
                 cancel_check=self.cancel_check,
             )
 
+    @property
+    def retain_source_snapshot(self) -> bool:
+        return self.save_source_snapshot or self.artifact_mode == "all"
+
     def get_clients(self) -> Mapping[str, object]:
         with self._clients_lock:
             if self.clients is None:
@@ -245,6 +250,7 @@ class RuntimeContext:
             transport=self.transport,
             download_dir=resolved_download_dir,
             artifact_mode=resolved_artifact_mode,
+            save_source_snapshot=self.save_source_snapshot,
             asset_profile=asset_profile,
             cancel_check=resolved_cancel_check,
             progress_callback=progress_callback,

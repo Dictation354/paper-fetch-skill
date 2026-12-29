@@ -28,7 +28,6 @@ from .extraction.html.assets import (
 )
 from .extraction.html.shared import ordered_image_scope
 from .http import RequestFailure
-from .manifest import parse_manifest_record
 from .providers.base import ProviderContent, ProviderFailure, RawFulltextPayload
 from .reason_codes import AUTH_REQUIRED
 from .runtime import RuntimeContext
@@ -123,6 +122,11 @@ class AssetContext:
     lock: Any = field(default_factory=threading.RLock, repr=False)
     source_manifest_path: str | None = None
     image_index_sha256: str | None = None
+    source_identity: dict[str, Any] | None = None
+    archive_root: Path | None = None
+    archive_files: dict[str, tuple[int | None, str]] = field(
+        default_factory=dict, repr=False
+    )
     cleanup_temporary: bool = True
     _temporary: Path | None = field(default=None, repr=False)
 
@@ -138,6 +142,9 @@ class AssetContext:
             route_kind=self.route_kind,
             source_manifest_path=self.source_manifest_path,
             image_index_sha256=self.image_index_sha256,
+            source_identity=self.source_identity,
+            archive_root=self.archive_root,
+            archive_files=self.archive_files,
         )
 
     def __deepcopy__(self, memo):
@@ -884,15 +891,36 @@ def _deliver_image(
     source_page: str,
     store: ArtifactStore | None,
     overwrite: bool,
+    state: AssetContext | None = None,
 ) -> dict[str, Any]:
-    path = local.expanduser().resolve()
+    path = local.absolute()
+    verified = None
+    if state is not None and state.archive_root:
+        from .delivery._scoped_fs import read_scoped_file
+
+        proof = state.archive_files.get(str(path))
+        opened = proof and read_scoped_file(
+            state.archive_root,
+            str(path),
+            expected_size=proof[0],
+            expected_sha256=proof[1],
+        )
+        if opened is None:
+            return {
+                "asset_id": asset["asset_id"],
+                "status": "failed",
+                "reason": "asset_verification_failed",
+            }
+        path, verified = opened
     if store is not None:
         assert store.download_dir is not None
         destination = store.download_dir / f"{asset['asset_id']}{path.suffix}"
         if destination != path:
             try:
                 store.write_bytes_file(
-                    destination, path.read_bytes(), overwrite=overwrite
+                    destination,
+                    verified if verified is not None else path.read_bytes(),
+                    overwrite=overwrite,
                 )
             except OSError as exc:
                 return {
@@ -909,9 +937,13 @@ def _deliver_image(
                     "path": str(destination),
                 }
         path = destination
-    with path.open("rb") as stream:
-        digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        size = os.fstat(stream.fileno()).st_size
+    if verified is not None:
+        digest = hashlib.sha256(verified).hexdigest()
+        size = len(verified)
+    else:
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            size = os.fstat(stream.fileno()).st_size
     return {
         **asset,
         "path": str(path),
@@ -963,7 +995,7 @@ def fetch_selected_assets(
                     pending.append(asset)
                 else:
                     by_id[asset["asset_id"]] = _deliver_image(
-                        asset, local, state.source_url, store, overwrite
+                        asset, local, state.source_url, store, overwrite, state
                     )
             if pending:
                 if before_network is not None:
@@ -991,6 +1023,7 @@ def fetch_selected_assets(
                     {
                         "source_manifest_path": state.source_manifest_path,
                         "image_index_sha256": state.image_index_sha256,
+                        "source_identity": state.source_identity,
                     }
                     if state.source_manifest_path
                     else {}
@@ -1004,22 +1037,35 @@ def fetch_selected_assets(
 
 def context_from_manifest(path: Path) -> AssetContext:
     """Restore durable identity and image descriptors without resolving or fetching a body."""
-    path = path.expanduser()
-    record = parse_manifest_record(json.loads(path.read_text(encoding="utf-8")))
-    artifact = next(
-        (item for item in record.output_artifacts if item.kind == "image_index"), None
-    )
-    if artifact is None:
-        raise ValueError("Manifest has no image index.")
-    index_path = Path(artifact.path)
-    if not index_path.is_absolute():
-        index_path = path.parent / index_path
-    index_bytes = index_path.read_bytes()
-    return context_from_index(path, record.acceptance.identity.doi, index_bytes)
+    from .delivery.archive_reader import asset_file_evidence, load_manifest
+    from .delivery.asset_audit import verified_image_context
+
+    path = path.expanduser().absolute()
+    root, record = load_manifest(path)
+    state = verified_image_context(record, path, root)
+    if not state:
+        raise ValueError("Image index verification failed.")
+    # Bind checksums now. Only selected files are opened and checked at delivery.
+    if any(image.get("path") for image in state.assets):
+        state.archive_files = {
+            str(root / name): (size, digest)
+            for name, (size, digest) in (
+                asset_file_evidence(root, record) or {}
+            ).items()
+            if digest
+        }
+    for image in state.assets:
+        if image.get("path") not in state.archive_files:
+            image.pop("path", None)
+    return state
 
 
-def context_from_index(path: Path, doi: str | None, index_bytes: bytes) -> AssetContext:
-    data = json.loads(index_bytes)
+def context_from_index(
+    path: Path, doi: str | None, index_bytes: bytes, *, legacy_root: str | None = None
+) -> AssetContext:
+    from .archive_paths import map_file_fields
+
+    data = map_file_fields(json.loads(index_bytes), legacy_root=legacy_root)
     if data.get("doi") != doi:
         raise ValueError("Image index identity does not match manifest.")
     if not isinstance(data.get("assets"), list):

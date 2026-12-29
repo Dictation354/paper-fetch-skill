@@ -199,6 +199,66 @@ def _tandf_viewer_payload(root: Tag) -> Mapping[str, Any]:
     return {}
 
 
+def public_viewer_data(html: str) -> dict[str, list[dict[str, str]]]:
+    """Keep only the fragments used for table structure and figure originals."""
+    from ..source_snapshot import sanitized_source
+
+    payload = _tandf_viewer_payload(BeautifulSoup(html, choose_parser()))
+    result: dict[str, list[dict[str, str]]] = {}
+    for key in ("tables", "figures"):
+        entries = payload.get(key)
+        if not isinstance(entries, list):
+            continue
+        for entry in entries:
+            if not isinstance(entry, Mapping):
+                continue
+            object_id, content = entry.get("id"), entry.get("content")
+            if (
+                isinstance(object_id, str)
+                and re.fullmatch(r"[A-Za-z0-9_-]+", object_id)
+                and isinstance(content, str)
+            ):
+                result.setdefault(key, []).append(
+                    {
+                        "id": object_id,
+                        "content": sanitized_source(content.encode(), "html").decode(),
+                    }
+                )
+    return result
+
+
+def replay_table_inputs(
+    html: str, table_csv: Mapping[str, str], resources: Mapping[str, bytes]
+) -> str:
+    """Rebuild the browser row matrix before restoring richer publisher fragments."""
+    if table_csv:
+        doc = BeautifulSoup(html, choose_parser())
+        for table in doc.select("table[data-paper-fetch-hydrated-table]"):
+            name = table_csv.get(str(table["data-paper-fetch-hydrated-table"]))
+            if not name:
+                continue
+            rows = _tandf_csv_rows(
+                dict(ok=True, contentType="text/csv", text=resources[name].decode())
+            )
+            for part in table.find_all(["thead", "tbody"], recursive=False):
+                part.decompose()
+            head, body = doc.new_tag("thead"), doc.new_tag("tbody")
+            for index, row in enumerate(rows):
+                tr = doc.new_tag("tr")
+                for value in row:
+                    cell = doc.new_tag("td" if index else "th")
+                    cell.string = value
+                    tr.append(cell)
+                (body if index else head).append(tr)
+            table.extend([head, body])
+        html = str(doc)
+    if viewer := resources.get("viewer.json"):
+        # Inert input for the same DOM reader used by online extraction.
+        data = viewer.decode().replace("<", r"\u003c")
+        html += f'<script type="application/json">tandf.tfviewerdata={data};</script>'
+    return html
+
+
 def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
     """Hydrate tables from the same-page payload in replayed HTML."""
 
@@ -473,7 +533,17 @@ def _hydrate_tandf_csv_table_batch(
         result["table_failures"] += len(payloads)
         result["tables_unfinished"] = result.get("tables_unfinished", 0) + len(payloads)
         return set()
-    return _apply_tandf_table_batch(page, payloads, result, "csv_tables_hydrated")
+    hydrated = _apply_tandf_table_batch(page, payloads, result, "csv_tables_hydrated")
+    from ..source_snapshot import browser_inputs
+
+    if inputs := browser_inputs.get():
+        for entry, response in zip(entries, batch_results, strict=False):
+            if entry["tableId"] in hydrated:
+                table_map = inputs.parameters.setdefault("table_csv", {})
+                name = f"table-{len(table_map) + 1:03d}.csv"
+                table_map[entry["tableId"]] = name
+                inputs.resources[name] = response["text"].encode()
+    return hydrated
 
 
 def _tandf_embedded_rows(value: Any) -> list[list[str]]:

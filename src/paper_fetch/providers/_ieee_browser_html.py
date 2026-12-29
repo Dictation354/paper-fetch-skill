@@ -27,7 +27,7 @@ from ._ieee_browser_readiness import (
     _RestHtmlSelection,
     _unready_browser_failure,
 )
-from ._ieee_html_payload import IeeeAssetExtractor, build_ieee_html_payload
+from ._ieee_html_payload import build_ieee_html_payload
 from ._payloads import provider_failure_diagnostics
 from .base import ProviderFailure, RawFulltextPayload
 from .browser_runtime.context import browser_context
@@ -97,7 +97,6 @@ def fetch_ieee_browser_html_payload(
     direct_html_failure: ProviderFailure | None,
     context: RuntimeContext,
     runtime_config: BrowserRuntimeConfig,
-    extraction_assets: IeeeAssetExtractor,
 ) -> RawFulltextPayload:
     PlaywrightTimeoutError = _playwright_timeout_error()
     article_number = landing_attempt.article_number
@@ -316,7 +315,6 @@ def fetch_ieee_browser_html_payload(
             provider_name=provider_name,
             landing_attempt=landing_attempt,
             context=context,
-            extraction_assets=extraction_assets,
             html_text=html_text,
             source_url=source_url,
             requested_url=(

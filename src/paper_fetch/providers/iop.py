@@ -95,6 +95,47 @@ def _redact_iop_supplementary_urls(
     return redacted
 
 
+def _retain_data_page(inputs, url, html_text):
+    pages = inputs.parameters.setdefault("supplementary_pages", [])
+    name = f"iop-data-{len(pages) + 1:03d}.html"
+    pages.append(dict(url=url, name=name))
+    inputs.resources[name] = html_text.encode()
+
+
+def replay_supplementary_pages(bundle, materials):
+    """The separate data pages affect only the attached file inventory."""
+    from .supplementary import finalize_supplementary_archive
+
+    discovered = []
+    for page in bundle.info["parameters"]["supplementary_pages"]:
+        body = bundle.resources.get(page["name"])
+        if body is None:
+            materials.discovery_failures.append(
+                _supplementary_index_failure(page["url"], "asset_verification_failed")
+            )
+            continue
+        try:
+            discovered.extend(
+                _iop_html.extract_supplementary_data_assets(
+                    body.decode(), page["url"], expected_doi=bundle.info["doi"]
+                )
+            )
+        except HtmlExtractionFailure as exc:
+            materials.discovery_failures.append(
+                _supplementary_index_failure(page["url"], exc.reason)
+            )
+    if materials.discovery_failures:
+        materials.discovery_complete = False
+        materials.discovery_status = "incomplete"
+    if discovered:
+        local = [a for a in materials.assets if a.get("path")]
+        materials.assets = _redact_iop_supplementary_urls(
+            IopClient._deduplicate_supplementary_assets(discovered)
+        )
+        if materials.operation == "download":
+            finalize_supplementary_archive(materials, {"assets": local})
+
+
 def _canonical_iop_index_url(value: str) -> str:
     """Normalize an index URL without retaining signed query values in keys."""
 
@@ -165,6 +206,7 @@ class IopClient(BrowserWorkflowClient):
             return [], []
         resolved_assets: list[dict[str, Any]] = []
         failures: list[dict[str, Any]] = []
+        content = raw_payload.content
         pending_indexes: list[tuple[str, str]] = []
         for index_url, canonical_url in normalized_indexes:
             cache_key = (
@@ -179,6 +221,11 @@ class IopClient(BrowserWorkflowClient):
                 continue
             state = normalize_text(str(cached.get("state") or "")).lower()
             if state == "success":
+                if content.source_inputs is not None:
+                    if "page" not in cached:
+                        pending_indexes.append((index_url, canonical_url))
+                        continue
+                    _retain_data_page(content.source_inputs, *cached["page"])
                 resolved_assets.extend(
                     dict(asset)
                     for asset in list(cached.get("assets") or [])
@@ -234,7 +281,6 @@ class IopClient(BrowserWorkflowClient):
                 *runtime_failures,
             ]
 
-        content = raw_payload.content
         browser_context_seed = dict(content.browser_context_seed)
         seed_urls = [
             url
@@ -346,11 +392,16 @@ class IopClient(BrowserWorkflowClient):
                         copy_value=True,
                     )
                 else:
+                    page = {}
+                    if inputs := content.source_inputs:
+                        _retain_data_page(inputs, final_url, html_text)
+                        page["page"] = (final_url, html_text)
                     resolved_assets.extend(parsed_assets)
                     context.set_session_cache(
                         cache_key,
                         {
                             "state": "success",
+                            **page,
                             "assets": [dict(asset) for asset in parsed_assets],
                         },
                         copy_value=True,

@@ -12,7 +12,6 @@ from threading import Lock
 from ..manifest import (
     ManifestBuilderDependencies,
     ManifestRecord,
-    parse_manifest_record,
 )
 from ..publisher_identity import normalize_doi
 from ..workflow.acceptance import (
@@ -21,21 +20,25 @@ from ..workflow.acceptance import (
     OverallAcceptanceStatus,
 )
 from ._scoped_fs import _scoped_file_stat, read_scoped_file
-from .batch_resume import verify_artifact, verify_record_outputs
+from .archive_index import manifest_paths, reading_dois
+from .archive_reader import bound_record
+from .batch_resume import (
+    evaluate_reuse_eligibility,
+    verify_artifact,
+    verify_record_outputs,
+)
 from .lookup import (
     accepted_reading,
-    original_acquisition_time,
     reading_candidates,
-    reading_dois,
 )
-from .receipts import reading_body_artifact, target_satisfied
+from .receipts import reading_body_artifact
 
 
-def _decode_manifest(payload: bytes) -> ManifestRecord | None:
+def _decode_manifest(root: Path, path: Path, payload: bytes) -> ManifestRecord | None:
     try:
         data = json.loads(payload)
-        return parse_manifest_record(data) if isinstance(data, dict) else None
-    except ValueError:
+        return bound_record(root, path, data) if isinstance(data, dict) else None
+    except (ValueError, TypeError, KeyError, AttributeError):
         return None
 
 
@@ -64,7 +67,7 @@ class ArchiveIndex:
         if not manifest:
             self._entries.pop(path, None)
             return None
-        record = _decode_manifest(manifest[1])
+        record = _decode_manifest(self.root, path, manifest[1])
         entry = _ArchiveEntry(
             state,
             record,
@@ -88,7 +91,9 @@ class ArchiveIndex:
         with self._lock:
             seen: set[Path] = set()
             candidates = []
-            for file in (self.root / ".paper-fetch-results").glob("*/*/manifest.json"):
+            for file in manifest_paths(
+                self.root, dois={doi} if doi else None, name=name
+            ):
                 scoped = _scoped_file_stat(self.root, str(file))
                 if scoped is None:
                     continue
@@ -102,7 +107,8 @@ class ArchiveIndex:
                 ):
                     candidates.append((entry.record, path))
             for stale in self._entries.keys() - seen:
-                del self._entries[stale]
+                if not stale.exists():
+                    del self._entries[stale]
             return candidates
 
 
@@ -126,34 +132,40 @@ def paper_grade(acceptance: FetchAcceptanceReport) -> int:
     return 1
 
 
+def reuse_order(record: ManifestRecord) -> tuple[int, float, int, str]:
+    return (
+        -paper_grade(record.acceptance),
+        -record.acquired_at.timestamp(),
+        -(record.extraction_revision or 0),
+        str(record.record_id),
+    )
+
+
 def find_archive_paper(
     root: Path,
     doi: str,
     parameters: dict,
     *,
     above_grade: int,
+    output_format: str = "markdown",
     deps: ManifestBuilderDependencies,
     index: ArchiveIndex | None = None,
 ) -> tuple[ManifestRecord, Path] | None:
     candidates = []
     for record, path in _readings(root, normalize_doi(doi), index):
+        candidate = evaluate_reuse_eligibility(
+            record, parameters, output_format=output_format
+        )
+        if candidate is None:
+            continue
+        record = candidate
         grade = paper_grade(record.acceptance)
-        previous = record.request.parameters
-        if (
-            grade <= above_grade
-            or not target_satisfied(record)
-            or any(
-                previous.get(key) != parameters[key]
-                for key in ("format", "render", "artifact_mode")
-            )
-            or record.acceptance.asset.profile
-            != parameters["strategy"]["asset_profile"]
-        ):
+        if grade <= above_grade:
             continue
         if reading_body_artifact(record) is not None:
-            candidates.append((grade, original_acquisition_time(record), record, path))
-    for _, _, record, path in sorted(
-        candidates, key=lambda candidate: candidate[:2], reverse=True
+            candidates.append((record, path))
+    for record, path in sorted(
+        candidates, key=lambda candidate: reuse_order(candidate[0])
     ):
         if verified := verify_record_outputs(root, record, parameters, deps):
             return verified, path
@@ -173,12 +185,13 @@ def owns_primary_file(
         current = read_scoped_file(root, str(manifest))
         if not current:
             continue
-        record = _decode_manifest(current[1])
+        record = _decode_manifest(root, manifest, current[1])
         if record is None:
             continue
         identity = record.acceptance.identity
         if (
             record.reused_from_manifest is not None
+            or record.resumed_from is not None
             or record.archive_fallback is not None
             or record.acceptance.target != "paper"
             or identity.status != IdentityAcceptanceStatus.RESOLVED

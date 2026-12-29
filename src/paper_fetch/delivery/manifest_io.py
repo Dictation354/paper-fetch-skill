@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+from ..archive_paths import map_file_fields, stored_path
 from ..artifacts import ArtifactStore
 from ..delivery.lookup import original_acquisition_time
 from ..delivery.receipts import (
@@ -25,6 +26,7 @@ from ..manifest import (
     ManifestBuilderDependencies,
     ManifestOutputArtifactSpec,
     ManifestRecord,
+    ManifestReextractedFrom,
     build_manifest_record,
 )
 from ..manifest_writer import write_manifest_record
@@ -96,6 +98,7 @@ class CliManifestBuildContext:
     tool_version: str
     deps: ManifestBuilderDependencies
     emit_receipt: Callable[[str], None] | None = None
+    batch: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,8 +114,17 @@ class CliManifestAttempt:
 
 
 def serialize_envelope(
-    envelope: FetchEnvelope, *, output_format: str, markdown_override: str | None = None
+    envelope: FetchEnvelope,
+    *,
+    output_format: str,
+    markdown_override: str | None = None,
+    archive_root: Path | None = None,
 ) -> str:
+    def dump(payload: dict[str, Any]) -> str:
+        if archive_root:
+            payload = map_file_fields(payload, root=archive_root)
+        return json.dumps(payload, ensure_ascii=False, indent=2)
+
     if output_format == "markdown":
         return (
             markdown_override
@@ -125,19 +137,15 @@ def serialize_envelope(
         payload["status"] = envelope.supplementary.status
         if output_format == "both" and markdown_override is not None:
             payload["markdown"] = markdown_override
-        return json.dumps(payload, ensure_ascii=False, indent=2)
+        return dump(payload)
     if output_format == "json":
         if envelope.article is None:
             raise ValueError("CLI json output requires the article payload.")
-        return envelope.article.to_json()
+        return dump(envelope.article.to_dict())
     if envelope.article is None:
         raise ValueError("CLI both output requires the article payload.")
     markdown = markdown_override if markdown_override is not None else envelope.markdown
-    return json.dumps(
-        {"article": envelope.article.to_dict(), "markdown": markdown},
-        ensure_ascii=False,
-        indent=2,
-    )
+    return dump({"article": envelope.article.to_dict(), "markdown": markdown})
 
 
 def write_output(
@@ -229,6 +237,7 @@ def save_formatted_output_copy(
     *,
     target: Path,
     output_format: str,
+    archive_root: Path | None = None,
     overwrite: bool = True,
     commit_guard: Callable[[], None] | None = None,
     write_text: Callable[..., Path] | None = None,
@@ -238,12 +247,16 @@ def save_formatted_output_copy(
             envelope.markdown or "",
             envelope,
             target_path=target,
+            archive_root=archive_root,
         )
         if output_format in {"markdown", "both"}
         else None
     )
     serialized = serialize_envelope(
-        envelope, output_format=output_format, markdown_override=markdown_override
+        envelope,
+        output_format=output_format,
+        markdown_override=markdown_override,
+        archive_root=archive_root,
     )
     writer = (
         write_text
@@ -313,23 +326,49 @@ def _manifest_request_parameters(
 ) -> dict[str, Any]:
     """Return the CLI request semantics covered by the shared fingerprint."""
 
-    plan = options.output_plan
     strategy = options.strategy
     return {
-        **({"target": options.target} if options.target != "paper" else {}),
-        "modes": sorted(compute_output_modes(plan)),
-        "format": plan.output_format,
+        "target": options.target,
+        "supplementary_operation": (
+            None
+            if options.target == "paper" and options.asset_profile == "none"
+            else "index"
+            if options.artifact_mode == "none" or options.asset_profile == "none"
+            else "download"
+        ),
+        "save_source_snapshot": options.save_source_snapshot,
         "strategy": {
             "allow_metadata_only_fallback": strategy.allow_metadata_only_fallback,
             "asset_profile": strategy.asset_profile,
             "require_local_body_assets": strategy.require_local_body_assets,
             "require_full_size_body_assets": strategy.require_full_size_body_assets,
         },
-        "render": asdict(options.render),
+        "render": {
+            "include_refs": options.include_refs,
+            "max_tokens": options.max_tokens,
+        },
+    }
+
+
+def delivery_binding(
+    options: FetchExecutionOptions,
+    output_dir: Path,
+    *,
+    source: ManifestRecord | None = None,
+) -> dict[str, Any]:
+    plan = options.output_plan
+    output = {}
+    if source and "legacy_root" in source.delivery_binding:
+        output["legacy_root"] = source.delivery_binding["legacy_root"]
+    if plan.output_is_explicit and plan.output != "-":
+        path, scope = stored_path(output_dir, plan.output)
+        output.update(output=path, scope=scope)
+    return {
+        **output,
+        "modes": sorted(compute_output_modes(plan)),
+        "format": plan.output_format,
         "artifact_mode": options.artifact_mode,
         "save_markdown": plan.save_markdown_to_disk,
-        "output": plan.output,
-        "output_dir": str(output_dir),
         "primary_output_to_output_dir": plan.primary_output_to_output_dir,
         "save_output_copy": plan.save_output_copy,
     }
@@ -390,6 +429,8 @@ def _build_cli_manifest_record(
     aborted: bool = False,
     requested_manifest: str | None = None,
     archive_source: tuple[ManifestRecord, Path] | None = None,
+    reextracted_from: ManifestReextractedFrom | None = None,
+    acquired_at: datetime | None = None,
 ) -> ManifestRecord:
     """Adapt CLI attempt facts to the sole PF-004 record builder."""
 
@@ -468,6 +509,16 @@ def _build_cli_manifest_record(
         ),
     )
 
+    if (
+        envelope is not None
+        and options.save_source_snapshot
+        and (bundle := getattr(envelope, "_source_snapshot", None))
+    ):
+        from .source_snapshot import save_source_snapshot
+
+        artifacts += save_source_snapshot(
+            delivery_dir, context.output_dir, bundle, envelope
+        )
     parameters = _manifest_request_parameters(options, output_dir=context.output_dir)
     preflight = None
     if (
@@ -487,7 +538,9 @@ def _build_cli_manifest_record(
         attempt=attempt.attempt,
         query=attempt.query,
         request_parameters=parameters,
-        **acceptance_request(parameters, attempt.query),
+        archive_root=context.output_dir,
+        delivery_binding=delivery_binding(options, context.output_dir),
+        **acceptance_request(parameters, attempt.query, options),
         preflight=preflight,
         envelope=envelope,
         error=manifest_error,
@@ -500,6 +553,16 @@ def _build_cli_manifest_record(
         completed_at=attempt.completed_at,
         deps=context.deps,
     )
+    if reextracted_from is not None:
+        from ..models.schema import EXTRACTION_REVISION
+
+        record = record.model_copy(
+            update={
+                "acquired_at": acquired_at,
+                "reextracted_from": reextracted_from,
+                "extraction_revision": EXTRACTION_REVISION,
+            }
+        )
     if archive_source is not None:
         source, source_manifest = archive_source
         attempt_manifest = delivery_dir / "attempt.json"
@@ -507,17 +570,26 @@ def _build_cli_manifest_record(
         record = record.model_copy(
             update={
                 "record_status": source.record_status,
+                "delivery_binding": delivery_binding(
+                    options, context.output_dir, source=source
+                ),
                 "acceptance": source.acceptance,
+                "acquired_at": source.acquired_at,
+                "extraction_revision": source.extraction_revision,
                 "trace": source.trace,
                 "warnings": source.warnings,
                 "error": None,
                 "output_artifacts": source.output_artifacts,
                 "archive_fallback": ManifestArchiveFallback(
-                    source_manifest_path=str(source_manifest),
+                    source_manifest_path=stored_path(
+                        context.output_dir, source_manifest
+                    )[0],
                     source_run_id=source.run_id,
                     source_record_id=source.record_id,
                     acquired_at=original_acquisition_time(source),
-                    attempt_manifest_path=str(attempt_manifest),
+                    attempt_manifest_path=stored_path(
+                        context.output_dir, attempt_manifest
+                    )[0],
                     attempt_content_kind=record.acceptance.content.status,
                     attempt_overall=record.acceptance.overall,
                     attempt_error=record.error,
@@ -525,13 +597,29 @@ def _build_cli_manifest_record(
             }
         )
     if requested_manifest:
-        _write_single_cli_manifest(requested_manifest, record, overwrite=plan.overwrite)
+        exported = record
+        if Path(requested_manifest).absolute().parent != context.output_dir.absolute():
+            path, scope = stored_path(context.output_dir, requested_manifest)
+            location = (
+                {"manifest_path": path}
+                if scope == "archive"
+                else {"output_dir": str(context.output_dir.absolute())}
+            )
+            exported = record.model_copy(
+                update={"delivery_binding": {**record.delivery_binding, **location}}
+            )
+        _write_single_cli_manifest(
+            requested_manifest,
+            exported,
+            overwrite=plan.overwrite,
+        )
     _write_cli_receipt(
         record,
         delivery_dir,
         emit=None
         if plan.output_is_explicit and plan.output == "-"
         else context.emit_receipt,
+        batch=context.batch,
     )
     return record
 
@@ -541,6 +629,7 @@ def _write_cli_receipt(
     delivery_dir: Path,
     *,
     emit: Callable[[str], None] | None = None,
+    batch: bool = False,
 ) -> None:
     path = delivery_dir / "manifest.json"
     write_manifest_record(path, record, overwrite=True)
@@ -550,6 +639,10 @@ def _write_cli_receipt(
     ArtifactStore.from_download_dir(delivery_dir).write_text_file(
         delivery_dir / "receipt.json", receipt_line
     )
+    if not batch:
+        from .archive_index import publish_run_index
+
+        publish_run_index(delivery_dir.parent, [record])
     if emit:
         emit(receipt_line)
 
@@ -585,12 +678,14 @@ def _validate_single_manifest_target(path: str, result: SingleFetchResult) -> No
         )
 
 
-def acceptance_request(parameters: Mapping[str, Any], query: str) -> dict[str, Any]:
+def acceptance_request(
+    parameters: Mapping[str, Any], query: str, options: FetchExecutionOptions
+) -> dict[str, Any]:
     strategy = parameters["strategy"]
     return dict(
         expected_doi=expected_doi_from_query(query),
         asset_profile=strategy["asset_profile"],
-        requested_outputs=set(parameters["modes"]),
+        requested_outputs=compute_output_modes(options.output_plan),
         require_local_body_assets=strategy["require_local_body_assets"],
         require_full_size_body_assets=strategy["require_full_size_body_assets"],
     )

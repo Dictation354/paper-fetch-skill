@@ -289,16 +289,8 @@ class FetchAcceptanceReport(_AcceptanceModel):
         summary = self.asset.supplementary
         if summary is not None:
             return (
-                (operation is None or summary.operation == operation)
-                and summary.satisfies(allow_empty=attached)
-                and (
-                    not attached
-                    or (
-                        self.asset.local_body_assets_satisfied
-                        and self.asset.full_size_body_assets_satisfied
-                    )
-                )
-            )
+                operation is None or summary.operation == operation
+            ) and summary.satisfies(allow_empty=attached)
         # Legacy independent records carry discovery and archive facts directly.
         return bool(
             not attached

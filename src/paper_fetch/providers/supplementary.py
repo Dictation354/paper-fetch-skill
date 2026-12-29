@@ -827,7 +827,14 @@ def _attached_index(client, doi, metadata, raw, context):
         elif client.name == "frontiers" and verified:
             from ._frontiers_assets import discover_frontiers_supplementary
 
-            assets, failures = discover_frontiers_supplementary(client, assets, doi)
+            assets, failures = discover_frontiers_supplementary(
+                client,
+                assets,
+                doi,
+                inputs=content.source_inputs
+                if context.retain_source_snapshot
+                else None,
+            )
     if not verified and not failures:
         failures = [{"kind": "supplementary", "reason": "identity_unverified"}]
     return RawFulltextPayload(

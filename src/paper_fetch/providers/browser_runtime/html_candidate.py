@@ -348,6 +348,13 @@ def _complete_full_html_candidate(
         request_started,
         readiness_deadline,
     )
+    from ...source_snapshot import browser_inputs
+
+    if inputs := browser_inputs.get():
+        # A retry can replace a rejected candidate in the same browser session.
+        inputs.primary = None
+        inputs.resources.clear()
+        inputs.parameters.clear()
     html, title, final_url, deadline = _prepare_article_page(candidate, body_ready)
     response = owned_tracker.select_response(
         candidate.response,

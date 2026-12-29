@@ -6,7 +6,7 @@ import math
 from collections.abc import Mapping
 from contextlib import nullcontext
 from time import monotonic, perf_counter
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from ..extraction.html._runtime import decode_html
 from ..extraction.html.assets.requester import (
@@ -41,6 +41,7 @@ from ..reason_codes import (
     NO_RESULT,
 )
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs, SourceSnapshotBundle
 from ..tracing import (
     TraceEvent,
     merge_trace,
@@ -295,7 +296,117 @@ def _prepare_html_attempt(
 ) -> SpringerHtmlAttempt:
     trace: list[TraceEvent] = []
     landing = self._fetch_html_landing(landing_url, context=context, trace=trace)
-    response = landing.response
+    inputs = (
+        SourceInputs(parameters={"landing_url": landing_url})
+        if context.retain_source_snapshot
+        else None
+    )
+    merged, evidence, access_html = _validate_landing(
+        self, normalized_doi, metadata, landing, trace
+    )
+    tables = self._prepare_html_with_inline_tables(
+        landing.html_text,
+        landing.final_url,
+        context=context,
+        asset_profile=asset_profile,
+        trace=trace,
+        inputs=inputs,
+    )
+    return _extract_attempt(
+        self,
+        normalized_doi,
+        landing_url,
+        landing,
+        merged,
+        evidence,
+        access_html,
+        tables,
+        context,
+        trace,
+        inputs,
+    )
+
+
+def replay_springer_html(
+    self: SpringerClient, bundle: SourceSnapshotBundle, context: RuntimeContext
+):
+    from ._springer_attempt import _springer_html_payload_from_attempt
+    from ._springer_tables import (
+        TableResponse,
+        apply_table_responses,
+        discover_table_requests,
+    )
+    from .springer import _html_assets
+
+    info = bundle.info
+    url = info["source_url"]
+    parameters = info["parameters"]
+    doi = info["doi"]
+    content_type = info["content_type"] + "; charset=" + info["charset"]
+    headers = {"content-type": content_type}
+    assert bundle.primary is not None
+    text = _decoded_springer_html(context, bundle.primary, url, content_type)
+    landing = LandingHtmlFetchResult(
+        response={"body": bundle.primary, "headers": headers, "status_code": 200},
+        final_url=url,
+        html_text=text,
+        metadata=_springer_dom.parse_html_metadata(text, url),
+        status_code=200,
+        headers=headers,
+    )
+    trace: list[TraceEvent] = []
+    merged, evidence, access_html = _validate_landing(
+        self, doi, bundle.metadata, landing, trace
+    )
+    responses: dict[str, TableResponse] = {}
+    profile = cast(AssetProfile, context.asset_profile)
+    for page in parameters.get("tables", ()):
+        if page["status"] == "failed":
+            responses[page["url"]] = ProviderFailure(
+                page["code"], "Table was unavailable during acquisition."
+            )
+        elif page["status"] == "acquired":
+            responses[page["url"]] = (
+                {
+                    "body": bundle.resources[page["name"]],
+                    "headers": {"content-type": page["content_type"]},
+                },
+                page["final_url"],
+            )
+    soup, requests, _ = discover_table_requests(text, url, profile)
+    tables = (
+        apply_table_responses(self, soup, url, requests, responses)
+        if soup is not None
+        else (text, [], [])
+    )
+    attempt = _extract_attempt(
+        self,
+        doi,
+        parameters.get("landing_url", url),
+        landing,
+        merged,
+        evidence,
+        access_html,
+        tables,
+        context,
+        trace,
+        None,
+    )
+    return _springer_html_payload_from_attempt(
+        attempt,
+        trace_events=[],
+        reason="Re-extracted the retained Springer HTML.",
+        extracted_assets=_html_assets(attempt, context, profile),
+    )
+
+
+def _validate_landing(
+    self: SpringerClient,
+    normalized_doi: str,
+    metadata: Mapping[str, Any],
+    landing: LandingHtmlFetchResult,
+    trace: list[TraceEvent],
+):
     response_url = landing.final_url
     html_text = landing.html_text
     html_metadata = landing.metadata
@@ -328,13 +439,26 @@ def _prepare_html_attempt(
     merged_metadata = _springer_dom.merge_html_metadata(metadata, html_metadata)
     if not merged_metadata.get("doi"):
         merged_metadata["doi"] = normalized_doi
-    prepared_html, table_warnings, table_assets = self._prepare_html_with_inline_tables(
-        html_text,
-        response_url,
-        context=context,
-        asset_profile=asset_profile,
-        trace=trace,
-    )
+    return merged_metadata, evidence, access_html
+
+
+def _extract_attempt(
+    self: SpringerClient,
+    normalized_doi: str,
+    landing_url: str,
+    landing: LandingHtmlFetchResult,
+    merged_metadata: Mapping[str, Any],
+    evidence: dict[str, str | None],
+    access_html: str,
+    tables: tuple[str, list[str], list[dict[str, Any]]],
+    context: RuntimeContext,
+    trace: list[TraceEvent],
+    inputs: SourceInputs | None,
+) -> SpringerHtmlAttempt:
+    response = landing.response
+    response_url = landing.final_url
+    html_text = landing.html_text
+    prepared_html, table_warnings, table_assets = tables
     started = perf_counter()
     extraction_payload = _cached_springer_html_payload(
         context,
@@ -404,4 +528,5 @@ def _prepare_html_attempt(
         identity_evidence=evidence,
         trace=trace,
         landing=landing,
+        source_inputs=inputs,
     )

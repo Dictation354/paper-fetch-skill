@@ -236,6 +236,34 @@ def fetch_ieee_multimedia_assets(
     response_url = _absolute_ieee_url(
         str(response.get("url") or multimedia_url), multimedia_url
     )
+    if inputs := landing_attempt.source_inputs:
+        inputs.parameters["multimedia_url"] = response_url
+        inputs.add_json(
+            "multimedia.json",
+            {
+                "multimedia": [
+                    {
+                        k: v
+                        for k, v in item.items()
+                        if k
+                        in {
+                            "filePath",
+                            "fileUrl",
+                            "downloadUrl",
+                            "url",
+                            "fileName",
+                            "title",
+                            "description",
+                            "mediaType",
+                            "doi",
+                        }
+                        and isinstance(v, str)
+                    }
+                    for item in payload.get("multimedia") or ()
+                    if isinstance(item, Mapping)
+                ]
+            },
+        )
     assets = _supplementary_assets_from_ieee_multimedia_payload(payload, response_url)
     cache_ieee_multimedia_assets(
         runtime_context,

@@ -23,6 +23,7 @@ from .base import (
 
 if TYPE_CHECKING:
     from ..runtime import RuntimeContext
+    from ..source_snapshot import SourceInputs
     from .frontiers import FrontiersClient
     from .plos import PlosClient
 
@@ -54,6 +55,7 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
     warnings: list[str] | None = None,
     trace_events: list[TraceEvent] | tuple[TraceEvent, ...] | None = None,
     needs_local_copy: bool = False,
+    source_inputs: SourceInputs | None = None,
 ) -> RawFulltextPayload:
     content = ProviderContent(
         route_kind=route_kind,
@@ -71,6 +73,7 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
         browser_context_seed=dict(browser_context_seed or {}),
         extracted_assets=[dict(item) for item in (extracted_assets or [])],
         needs_local_copy=needs_local_copy,
+        source_inputs=source_inputs,
     )
     return RawFulltextPayload(
         provider=provider,

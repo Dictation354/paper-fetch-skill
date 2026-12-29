@@ -183,7 +183,13 @@ def _declared_section_kind(region: Tag) -> str | None:
 
 
 def _sections(
-    root: Tag, kind: str, selector: str, *, nature: bool, evidence: list[Section] | None
+    root: Tag,
+    kind: str,
+    selector: str,
+    *,
+    offset: int,
+    nature: bool,
+    evidence: list[Section] | None,
 ) -> list[Section]:
     sections: list[Section] = []
     current = Section("", 2, kind, "", selector)
@@ -203,6 +209,10 @@ def _sections(
         if (current.heading or current.text) and not (
             current.source_selector == "#author-information" and not current.text
         ):
+            current.section_id = f"springer-{offset + len(sections) + 1}"
+            if parents:
+                parent = parents[-1][1]
+                current.parent_id = parent.continuation_of or parent.section_id
             sections.append(current)
         lines.clear()
 
@@ -225,7 +235,13 @@ def _sections(
             current = scope
         elif event == "leave":
             scope, previous = parents.pop()
-            current = replace(previous, heading="", text="")
+            current = replace(
+                previous,
+                heading="",
+                text="",
+                section_id=None,
+                continuation_of=previous.continuation_of or previous.section_id,
+            )
         else:
             heading = node
             owner = heading.find_parent("section")
@@ -802,6 +818,7 @@ def extract_structured_sections(
             source,
             nature=nature,
             evidence=evidence if kind == "body" else None,
+            offset=len(ordered_sections),
         )
         if kind == "body":
             main_sections.extend(b for b in blocks if b.kind == "body")

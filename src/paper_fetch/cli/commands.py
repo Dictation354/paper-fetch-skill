@@ -45,6 +45,14 @@ class BatchFetchCommand:
 
 
 @dataclass(frozen=True, slots=True)
+class ReextractCommand:
+    """Replay one retained source with the installed extractors."""
+
+    manifest: Path
+    output_dir: Path
+
+
+@dataclass(frozen=True, slots=True)
 class LookupCommand:
     """CLI request to look up a retained accepted receipt by DOI."""
 
@@ -124,6 +132,7 @@ CliCommand = (
     SingleFetchCommand
     | BatchFetchCommand
     | LookupCommand
+    | ReextractCommand
     | ResolutionCommand
     | FetchAssetsCommand
     | AuthCommand

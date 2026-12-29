@@ -60,6 +60,7 @@ from ..reason_codes import (
     XML_MALFORMED,
 )
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs
 from ..tracing import (
     TraceEvent,
     fulltext_event,
@@ -497,65 +498,20 @@ class CopernicusClient(ProviderClient):
                 body, response_url, content_type = self._fetch_xml_response(
                     candidate, referer=attempt.response_url
                 )
-                try:
-                    xml_root = parse_xml(
-                        body,
-                        source="Copernicus XML payload",
-                        allow_external_doctype=True,
-                    )
-                except XmlParseFailure as exc:
-                    raise ProviderFailure(
-                        exc.code, "Copernicus XML payload could not be parsed."
-                    ) from exc
-                extraction = parse_copernicus_xml(
+                inputs = SourceInputs(parameters={"landing_url": attempt.response_url})
+                if attempt.html_text:
+                    inputs.resources["landing.html"] = attempt.html_text.encode()
+                payload, rejection = self._extract_xml_payload(
+                    attempt.normalized_doi,
+                    attempt.merged_metadata,
                     body,
-                    source_url=response_url,
-                    base_metadata=attempt.merged_metadata,
-                    xml_root=xml_root,
+                    response_url,
+                    content_type,
+                    inputs,
                 )
-                rejection = None
-                try:
-                    extraction = self._validate_xml_extraction(extraction, xml_root)
-                except ProviderFailure as exc:
-                    if extraction is None or partial:
-                        raise
-                    identity = extraction.metadata.get("identity_evidence") or {}
-                    if normalize_doi(identity.get("doi")) != attempt.normalized_doi:
-                        raise
-                    if not (
-                        extraction.abstract_sections
-                        or extraction.body_sections
-                        or extraction.references
-                    ):
-                        raise
-                    rejection = exc
-                payload = build_provider_payload(
-                    provider=self.name,
-                    route_kind="xml",
-                    route_name="xml",
-                    source_url=response_url,
-                    content_type=content_type,
-                    body=body,
-                    markdown_text=extraction.markdown_text,
-                    body_sections=extraction.body_sections,
-                    merged_metadata=extraction.metadata,
-                    diagnostics={
-                        "extraction": {
-                            "abstract_sections": extraction.abstract_sections,
-                            "references": extraction.references,
-                            "references_count": len(extraction.references),
-                            "assets_count": len(extraction.assets),
-                            "semantic_losses": asdict(extraction.semantic_losses),
-                        }
-                    },
-                    reason=(
-                        "Retained partial Copernicus NLM/JATS XML."
-                        if rejection
-                        else "Downloaded full text from Copernicus NLM/JATS XML."
-                    ),
-                    extracted_assets=extraction.assets,
-                    warnings=list(attempt.warnings or []),
-                )
+                payload.warnings.extend(attempt.warnings or [])
+                if rejection and partial:
+                    raise rejection
                 if rejection:
                     payload.content.diagnostics["extraction"]["quality_flags"] = [
                         QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -587,6 +543,76 @@ class CopernicusClient(ProviderClient):
                 ],
             )
         raise ProviderFailure(NO_RESULT, "Copernicus XML route did not run.")
+
+    def _extract_xml_payload(
+        self,
+        doi: str,
+        metadata: Mapping[str, Any],
+        body: bytes,
+        response_url: str,
+        content_type: str,
+        inputs: SourceInputs | None = None,
+    ) -> tuple[RawFulltextPayload, ProviderFailure | None]:
+        try:
+            xml_root = parse_xml(
+                body,
+                source="Copernicus XML payload",
+                allow_external_doctype=True,
+            )
+        except XmlParseFailure as exc:
+            raise ProviderFailure(
+                exc.code, "Copernicus XML payload could not be parsed."
+            ) from exc
+        extraction = parse_copernicus_xml(
+            body,
+            source_url=response_url,
+            base_metadata=metadata,
+            xml_root=xml_root,
+        )
+        rejection = None
+        try:
+            extraction = self._validate_xml_extraction(extraction, xml_root)
+        except ProviderFailure as exc:
+            if extraction is None:
+                raise
+            identity = extraction.metadata.get("identity_evidence") or {}
+            if normalize_doi(identity.get("doi")) != doi:
+                raise
+            if not (
+                extraction.abstract_sections
+                or extraction.body_sections
+                or extraction.references
+            ):
+                raise
+            rejection = exc
+        payload = build_provider_payload(
+            provider=self.name,
+            route_kind="xml",
+            route_name="xml",
+            source_url=response_url,
+            content_type=content_type,
+            body=body,
+            markdown_text=extraction.markdown_text,
+            body_sections=extraction.body_sections,
+            merged_metadata=extraction.metadata,
+            diagnostics={
+                "extraction": {
+                    "abstract_sections": extraction.abstract_sections,
+                    "references": extraction.references,
+                    "references_count": len(extraction.references),
+                    "assets_count": len(extraction.assets),
+                    "semantic_losses": asdict(extraction.semantic_losses),
+                }
+            },
+            reason=(
+                "Retained partial Copernicus NLM/JATS XML."
+                if rejection
+                else "Downloaded full text from Copernicus NLM/JATS XML."
+            ),
+            extracted_assets=extraction.assets,
+            source_inputs=inputs,
+        )
+        return payload, rejection
 
     def _fetch_pdf_payload(
         self,

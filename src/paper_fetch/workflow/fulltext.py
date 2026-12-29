@@ -169,6 +169,11 @@ def _try_official_provider(
         attempt=1,
     )
     try:
+        snapshot_metadata = None
+        if context.retain_source_snapshot:
+            from ..source_snapshot import source_metadata
+
+            snapshot_metadata = source_metadata(metadata)
         provider_result = provider_client.fetch_result(
             doi,
             metadata,
@@ -192,6 +197,17 @@ def _try_official_provider(
         article = _choose_provider_content(
             provider_result, provider_name, strategy, attempt_started_at, outputs
         )
+        if (
+            snapshot_metadata is not None
+            and article is not None
+            and article.quality.has_fulltext
+            and provider_result.content is not None
+        ):
+            from ..source_snapshot import SourceSnapshotBundle
+
+            article.__dict__["_source_snapshot"] = SourceSnapshotBundle.capture(
+                provider_name, doi, snapshot_metadata, provider_result.content
+            ).with_recovered_images(provider_result.artifacts.assets)
     except (ProviderFailure, RequestFailure) as error:
         article = _handle_provider_failure(
             error,

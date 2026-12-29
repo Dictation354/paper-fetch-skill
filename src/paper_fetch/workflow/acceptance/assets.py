@@ -11,6 +11,7 @@ from ...models.schema import (
 )
 from ...quality.assets import (
     build_asset_quality_summary,
+    is_full_size,
 )
 from ...utils import normalize_text
 from .models import (
@@ -54,7 +55,7 @@ def _audited_body_counts(q_summary: AssetQualitySummary) -> BodyAssetCounts:
             discovered=len(body_diagnostics),
             attempted=len(body_diagnostics),
             local=len(local),
-            full_size=len(local) - preview,
+            full_size=sum(is_full_size(item.download_tier) for item in local),
             preview=preview,
             failed=sum(item.status == "failed" for item in body_diagnostics),
             not_archived=sum(
@@ -131,6 +132,11 @@ def _collect_asset_summary(
     )
 
 
+REQUEST_ASSET_CODES = frozenset(
+    {"local_body_assets_required", "full_size_body_assets_required"}
+)
+
+
 def _asset_facet(
     summary: AssetAcceptanceSummary,
     *,
@@ -153,11 +159,9 @@ def _asset_facet(
         summary.discovered,
         summary.attempted or (summary.local + summary.failed + summary.not_archived),
     )
-    issue_codes = list(summary.issue_codes)
-    if not local_satisfied:
-        issue_codes.append("local_body_assets_required")
-    if not full_size_satisfied:
-        issue_codes.append("full_size_body_assets_required")
+    issue_codes = [
+        code for code in summary.issue_codes if code not in REQUEST_ASSET_CODES
+    ]
     if summary.requested and not issue_codes:
         if summary.failed:
             issue_codes.append("asset_download_failure")
@@ -167,6 +171,10 @@ def _asset_facet(
             issue_codes.append("asset_placeholder_suspected")
         if summary.remote_only_count and not summary.audited:
             issue_codes.append("asset_remote_only")
+    if not local_satisfied:
+        issue_codes.append("local_body_assets_required")
+    if not full_size_satisfied:
+        issue_codes.append("full_size_body_assets_required")
     if not summary.requested:
         status = AssetAcceptanceStatus.NOT_REQUESTED
     elif not fetch_ok:

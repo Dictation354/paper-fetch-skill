@@ -782,7 +782,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         old, receipts = completed(0)
     run_id = old[0]["run_id"]
     asset = next(a for a in old[6]["output_artifacts"] if a["kind"] == "local_asset")
-    asset_bytes = Path(asset["path"]).read_bytes()
+    asset_bytes = (tmp_path / "papers" / asset["path"]).read_bytes()
     assert asset["size"] == len(asset_bytes)
     assert asset["sha256"] == hashlib.sha256(asset_bytes).hexdigest()
     legacy = old[2]
@@ -802,7 +802,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         receipts[4]["body_path"],
         receipts[5]["section_index_path"],
         receipts[6]["output_paths"][0],
-        asset["path"],
+        tmp_path / "papers" / asset["path"],
     ]:
         damaged = Path(path)
         damaged.write_bytes(b"!" + damaged.read_bytes()[1:])
@@ -817,7 +817,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         completed,
     ):
         no_overwrite, conflict_receipts = completed(1)
-    assert all(record["schema_version"] == 4 for record in no_overwrite)
+    assert all(record["schema_version"] == 5 for record in no_overwrite)
     assert no_overwrite[5]["record_status"] == "failed"
     conflict = conflict_receipts[6]
     assert conflict["error"]["status"] == "output_conflict"
@@ -828,7 +828,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
     )
     assert Path(conflict["section_index_path"]).is_file()
     assert Path(receipts[6]["output_paths"][0]).read_bytes().startswith(b"!")
-    assert Path(asset["path"]).read_bytes() == b"!" + asset_bytes[1:]
+    assert (tmp_path / "papers" / asset["path"]).read_bytes() == b"!" + asset_bytes[1:]
     (tmp_path / "fetches").unlink()
 
     with _batch_process(tmp_path, *args, "--resume-run", run_id, "--overwrite") as (
@@ -849,8 +849,8 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         item for item in records[6]["output_artifacts"] if item["kind"] == "local_asset"
     )
     assert replacement_asset["path"] != asset["path"]
-    assert Path(replacement_asset["path"]).read_bytes() == asset_bytes
-    assert Path(asset["path"]).read_bytes() == b"!" + asset_bytes[1:]
+    assert (tmp_path / "papers" / replacement_asset["path"]).read_bytes() == asset_bytes
+    assert (tmp_path / "papers" / asset["path"]).read_bytes() == b"!" + asset_bytes[1:]
 
     (tmp_path / "fetches").unlink()
     with _batch_process(

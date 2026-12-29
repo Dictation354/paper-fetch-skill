@@ -329,6 +329,9 @@ def _insert_source_abstracts(
                     text=block["text"],
                     source_selector=block["source_selector"],
                     language=block.get("language"),
+                    section_id=block.get("section_id"),
+                    parent_id=block.get("parent_id"),
+                    continuation_of=block.get("continuation_of"),
                 ),
             )
         else:

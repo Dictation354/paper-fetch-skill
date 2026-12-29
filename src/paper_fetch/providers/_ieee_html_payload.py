@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 from ..http.headers import header_value
@@ -19,9 +20,17 @@ from ._payloads import build_provider_payload
 from .base import ProviderFailure, RawFulltextPayload
 from .browser_runtime.types import BrowserRuntimeFailure
 
-IeeeAssetExtractor = Callable[
-    [IeeeHtmlExtraction, IeeeLandingAttempt], list[dict[str, Any]]
-]
+
+def apply_multimedia(payload: RawFulltextPayload, assets: list[dict[str, Any]]) -> None:
+    from ._ieee_html import IEEE_ASSET_URL_FIELDS, _dedupe_ieee_assets_by_priority
+
+    payload.content = replace(
+        payload.content,
+        extracted_assets=_dedupe_ieee_assets_by_priority(
+            [*payload.content.extracted_assets, *assets],
+            merge_fields=IEEE_ASSET_URL_FIELDS,
+        ),
+    )
 
 
 def _retain_partial_html(
@@ -65,7 +74,7 @@ def build_ieee_html_payload(
     provider_name: str,
     landing_attempt: IeeeLandingAttempt,
     context: RuntimeContext | None,
-    extraction_assets: IeeeAssetExtractor,
+    source_bytes: bytes | None = None,
     html_text: str,
     source_url: str,
     requested_url: str,
@@ -119,6 +128,12 @@ def build_ieee_html_payload(
             fulltext_event(provider_name, "ok", route=route),
         ]
     trace.append(fulltext_event(provider_name, "ok", route="html"))
+    inputs = landing_attempt.source_inputs
+    if inputs is not None:
+        inputs.primary = (
+            source_bytes if source_bytes is not None else html_text.encode()
+        )
+        inputs.parameters["requested_url"] = requested_url
     return build_provider_payload(
         provider=provider_name,
         route_kind="html",
@@ -140,6 +155,7 @@ def build_ieee_html_payload(
         },
         reason=reason,
         browser_context_seed=browser_context_seed,
-        extracted_assets=extraction_assets(extraction, landing_attempt),
+        extracted_assets=extraction.extracted_assets,
+        source_inputs=inputs,
         trace_events=trace,
     )

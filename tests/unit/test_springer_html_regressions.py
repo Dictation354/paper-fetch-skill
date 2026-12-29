@@ -800,7 +800,14 @@ def test_recognized_empty_main_does_not_reparse_page_markdown():
     assert _springer_markdown.extract_html_payload(
         "<article><p>A magazine</p></article>", url
     ).get("body_sections") == [
-        Section("", 2, "body", "A magazine", "article > p:nth-of-type(1)")
+        Section(
+            "",
+            2,
+            "body",
+            "A magazine",
+            "article > p:nth-of-type(1)",
+            section_id="springer-1",
+        )
     ]
 
 

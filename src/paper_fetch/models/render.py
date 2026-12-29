@@ -447,7 +447,9 @@ def _append_abstract_with_budget(
         if as_section
         else render_abstract_block(abstract_text)
     )
+    start = len(lines)
     if context.append_if_fits(lines, abstract_block):
+        context.mark_section(start, "Abstract", "abstract")
         return
     truncated_text = truncate_text_to_tokens(
         abstract_text, max(int(context.remaining_budget - 8), 0)
@@ -459,6 +461,8 @@ def _append_abstract_with_budget(
             if as_section
             else render_abstract_block(truncated_text),
         )
+    if len(lines) > start:
+        context.mark_section(start, "Abstract", "abstract")
     context.mark_truncated()
 
 
@@ -514,12 +518,7 @@ def _append_sections_with_budget(
                 ),
             )
             if truncated_text:
-                truncated_section = Section(
-                    heading=section.heading,
-                    level=section.level,
-                    kind=section.kind,
-                    text=truncated_text,
-                )
+                truncated_section = replace(section, text=truncated_text)
                 selected_sections.append(
                     (
                         index,
@@ -532,7 +531,15 @@ def _append_sections_with_budget(
         context.mark_truncated()
         break
 
-    for _, section_block in sorted(selected_sections, key=lambda item: item[0]):
+    for index, section_block in sorted(selected_sections, key=lambda item: item[0]):
+        section = sections[index]
+        if not preserve_text:
+            context.cursors.sections.append(
+                (
+                    len(lines),
+                    replace(section, level=max(2, min(section.level - level_shift, 6))),
+                )
+            )
         lines.extend(section_block.lines)
 
 
@@ -867,6 +874,7 @@ def append_asset_block_with_budget(
     *,
     heading: str,
     item_groups: list[RenderedBlock],
+    item_groups_kind: str = "assets",
     context: RenderContext,
 ) -> None:
     if not item_groups:
@@ -890,6 +898,7 @@ def append_asset_block_with_budget(
     if not selected_groups:
         return
 
+    context.mark_section(len(lines), heading, item_groups_kind)
     lines.extend(header_block.lines)
     for group in selected_groups:
         lines.extend(group.lines)
@@ -967,10 +976,14 @@ def append_reference_block_with_budget(
     if not selected_references:
         return
 
+    heading = (
+        f"References ({total_references} total, showing {len(selected_references)})"
+    )
+    context.mark_section(len(lines), heading, "references")
     lines.extend(
         build_rendered_block(
             [
-                f"## References ({total_references} total, showing {len(selected_references)})",
+                f"## {heading}",
                 "",
             ]
         ).lines

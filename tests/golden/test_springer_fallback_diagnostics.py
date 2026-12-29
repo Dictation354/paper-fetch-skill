@@ -145,9 +145,10 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
     import json
     from pathlib import Path
     from urllib.parse import urljoin
+    from uuid import uuid4
 
     from paper_fetch.delivery.receipts import save_reading_artifacts
-    from paper_fetch.manifest import build_manifest_record
+    from paper_fetch.manifest import ManifestOutputArtifactSpec, build_manifest_record
     from paper_fetch.models.codec import envelope_from_payload
     from paper_fetch.models.schema import RenderOptions
     from paper_fetch.targeted_assets import (
@@ -229,7 +230,11 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
     assert [asset["source_page_url"] for asset in materials.assets] == [url]
     assert materials.operation == ("download" if abstract_variant else "index")
     assert restored.markdown == envelope.markdown
-    artifacts = save_reading_artifacts(tmp_path / "reading", envelope=restored)
+    run_id = uuid4()
+    directory = tmp_path / ".paper-fetch-results" / str(run_id) / "1"
+    artifacts = save_reading_artifacts(
+        directory, envelope=restored, output_dir=tmp_path
+    )
     paths = {item.kind: Path(item.path) for item in artifacts}
     index = paths["supplementary_index"].read_text()
     assert expected[0] in index and controls[0]["href"] not in index
@@ -258,7 +263,14 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
     assert [image["asset_id"] for image in context_from_envelope(cached).assets] == [
         image["asset_id"] for image in images
     ]
+    artifacts.extend(
+        ManifestOutputArtifactSpec(kind="local_asset", path=asset.path)
+        for asset in restored.article.assets
+        if asset.path
+    )
     manifest = build_manifest_record(
+        archive_root=tmp_path,
+        run_id=run_id,
         tool_version="test",
         index=1,
         attempt=1,
@@ -268,7 +280,7 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
         asset_profile="all",
         output_artifacts=artifacts,
     )
-    manifest_path = tmp_path / "manifest.json"
+    manifest_path = directory / "manifest.json"
     manifest_path.write_text(manifest.model_dump_json())
     selected = images[-1]
     fetched = fetch_selected_assets(
@@ -279,5 +291,5 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
     )
     assert (
         Path(fetched["results"][0]["path"]).read_bytes()
-        == Path(selected["path"]).read_bytes()
+        == (tmp_path / selected["path"]).read_bytes()
     )

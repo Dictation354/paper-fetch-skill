@@ -264,6 +264,27 @@ def replace_markdown_image_url(image: MarkdownImageMatch, url: str) -> str:
     return image.text[:start] + url + image.text[start + len(image.url) :]
 
 
+_CODE_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
+
+
+def markdown_lines(
+    lines: list[str], *, offset: int = 0
+) -> Iterator[tuple[int, str | None]]:
+    fence = ""
+    for line_number, raw_line in enumerate(lines, offset + 1):
+        line = raw_line.removesuffix("\r")
+        marker = _CODE_FENCE.fullmatch(line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+            yield line_number, None
+        elif marker and (marker[1][0] == "~" or "`" not in marker[2]):
+            fence = marker[1]
+            yield line_number, None
+        else:
+            yield line_number, line
+
+
 def iter_markdown_images(markdown_text: str) -> Iterator[MarkdownImageMatch]:
     text = str(markdown_text or "")
     index = 0

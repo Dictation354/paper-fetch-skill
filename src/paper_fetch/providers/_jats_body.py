@@ -244,8 +244,13 @@ def _source_sections(
                 for obj in assets[start:]:
                     obj["section"] = "supplementary"
             if text or current.heading:
-                sections.append(replace(current, text=text))
-                current = replace(current, heading="")
+                section_id = f"jats-{len(sections) + 1}"
+                sections.append(replace(current, text=text, section_id=section_id))
+                current = replace(
+                    current,
+                    heading="",
+                    continuation_of=current.continuation_of or section_id,
+                )
             run.clear()
 
         def visit(parent: ET.Element, parent_path: str) -> None:
@@ -288,7 +293,14 @@ def _source_sections(
                         heading = ""
                     walk(
                         child,
-                        Section(heading, depth, kind, "", child_path),
+                        Section(
+                            heading,
+                            depth,
+                            kind,
+                            "",
+                            child_path,
+                            parent_id=current.continuation_of or current.parent_id,
+                        ),
                         child_path,
                         depth + 1,
                     )

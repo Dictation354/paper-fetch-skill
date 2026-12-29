@@ -21,6 +21,11 @@ from paper_fetch.providers._registry import browser_page_policy, provider_bundle
 from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
 from paper_fetch.providers.browser_workflow.client import BrowserWorkflowClient
 from paper_fetch.providers.tandf import TandfClient
+from paper_fetch.source_snapshot import (
+    SourceInputs,
+    SourceSnapshotBundle,
+    browser_inputs,
+)
 from paper_fetch.tracing import trace_event
 
 STRUCTURE_DOI = "10.1080/15481603.2026.2667034"
@@ -182,7 +187,22 @@ def test_tandf_browser_page_preparation_hydrates_official_csv_table() -> None:
         {"total": 1, "truncated": False, "tables": []},
     ]
 
-    result = _tandf_page.prepare_browser_page(page, timeout_ms=5_000)
+    inputs = SourceInputs()
+    token = browser_inputs.set(inputs)
+    try:
+        result = _tandf_page.prepare_browser_page(page, timeout_ms=5_000)
+    finally:
+        browser_inputs.reset(token)
+    assert inputs.parameters["table_csv"] == {"t0001": "table-001.csv"}
+    replayed = _tandf_tables.replay_table_inputs(
+        '<table data-paper-fetch-hydrated-table="t0001"><caption>Table 1</caption>'
+        "<tbody><tr><td>STALE</td></tr></tbody></table>",
+        inputs.parameters["table_csv"],
+        inputs.resources,
+    )
+    assert "<caption>Table 1</caption>" in replayed
+    assert "<th>Material</th><th>Value</th>" in replayed
+    assert "<td>Buffer</td><td>200</td>" in replayed and "STALE" not in replayed
 
     assert result == {
         "attempted": True,
@@ -469,14 +489,42 @@ def test_tandf_viewer_original_survives_body_scope_cleanup(
     preview = (
         "/cms/asset/d019a1ff-f502-4d07-9371-ab8bc365f975/tjde_a_2137254_f0002_oc.jpg"
     )
-    payload = {"figures": [{"id": entry_id, "content": f'<img src="{original}"/>'}]}
+    payload = {
+        "account": "DO-NOT-STORE",
+        "figures": [
+            {
+                "id": entry_id,
+                "content": f'<img src="{original}"/>',
+                "session_id": "DO-NOT-STORE",
+            }
+        ],
+    }
     html = f'''<div class="hlFld-Fulltext"><div class="figureView">
       <div class="short-legend">Figure 2. Conceptual model, compared with <button class="ref show-table-fig-ref" data-popup-event-type="fig" data-id="F0004">Figure 4</button>.</div>
       <a data-popup-event-type="fig" data-id="F0002"><img src="{preview}"/></a>
       <button data-popup-event-type="fig" data-id="F0002">Display full size</button>
       </div></div><script>tandf.tfviewerdata={json.dumps(payload)};</script>'''
     source = "https://www.tandfonline.com/doi/full/10.1080/17538947.2022.2137254"
+    snapshot = SourceSnapshotBundle.capture(
+        "tandf",
+        "10.1080/17538947.2022.2137254",
+        {},
+        ProviderContent(
+            route_kind="html",
+            source_url=source,
+            content_type="text/html",
+            body=html.encode(),
+        ),
+    )
+    assert snapshot.primary and b"<script" not in snapshot.primary
+    assert b"DO-NOT-STORE" not in snapshot.resources["viewer.json"]
+    restored = _tandf_tables.replay_table_inputs(
+        snapshot.primary.decode(), {}, snapshot.resources
+    )
     body, supplementary = TandfClient.extract_asset_html_scopes(html, source)
+    assert (body, supplementary) == TandfClient.extract_asset_html_scopes(
+        restored, source
+    )
     assert "<script" not in body
     assets = _tandf_html.scoped_asset_extractor(
         body, source, asset_profile="body", supplementary_html_text=supplementary

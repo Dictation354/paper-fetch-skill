@@ -6,10 +6,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..publisher_identity import normalize_doi
+from ..quality.assets import is_full_size, preview_asset_is_accepted
 from ..targeted_assets import asset_urls, image_index
 from ._scoped_fs import read_scoped_file
-from .archive import ArchiveIndex
-from .batch_resume import _verified_json
+from .archive import ArchiveIndex, reuse_order
+from .archive_reader import verified_json
 from .lookup import accepted_reading
 
 
@@ -27,9 +28,7 @@ class ImageReuse:
         if not doi:
             return
         records = self.archive.candidates(doi=doi)
-        for record, manifest in sorted(
-            records, key=lambda row: row[0].completed_at, reverse=True
-        ):
+        for record, _manifest in sorted(records, key=lambda row: reuse_order(row[0])):
             report = record.acceptance
             conflict = (
                 record.error is not None
@@ -53,6 +52,7 @@ class ImageReuse:
                 a.path: a
                 for a in record.output_artifacts
                 if a.kind == "local_asset"
+                and a.scope == "archive"
                 and a.verification_status == "verified"
                 and a.size
                 and a.sha256
@@ -61,7 +61,7 @@ class ImageReuse:
                 if artifact.kind != "image_index":
                     continue
                 try:
-                    index = _verified_json(self.archive.root, artifact)
+                    index = verified_json(self.archive.root, record, artifact)
                 except ValueError:
                     continue
                 if (
@@ -74,15 +74,26 @@ class ImageReuse:
                     local = files.get(image.get("path"))
                     if not local or not image.get("asset_id"):
                         continue
-                    if image.get("download_tier") != "full_size" and (
+                    if not is_full_size(image.get("download_tier")) and (
                         self.require_full_size
                         or image.get("download_tier") != "preview"
-                        or str(image.get("preview_accepted")).lower() != "true"
+                        or not preview_asset_is_accepted(image)
                     ):
                         continue
                     self.sources.setdefault(
                         (provider, doi, image["asset_id"]), []
-                    ).append((image, local, manifest))
+                    ).append(
+                        (
+                            image,
+                            local,
+                            {
+                                "run_id": str(record.run_id),
+                                "record_id": str(record.record_id),
+                                "index": record.index,
+                                "image_index_sha256": artifact.sha256,
+                            },
+                        )
+                    )
 
     def select(self, provider, doi, assets, directory: Path, store):
         pending, restored = [], []
@@ -140,7 +151,7 @@ class ImageReuse:
                         record[key] = previous[key]
                 restored.append(record)
                 self.reused[str(path)] = {
-                    "manifest_path": str(manifest),
+                    **manifest,
                     "asset_id": previous["asset_id"],
                     "sha256": artifact.sha256,
                 }

@@ -19,6 +19,7 @@ from .commands import (
     DoctorCommand,
     FetchAssetsCommand,
     LookupCommand,
+    ReextractCommand,
     ResolutionCommand,
     SingleFetchCommand,
     UpdateCommand,
@@ -43,6 +44,10 @@ def dispatch_command(command: CliCommand) -> int:
         return run_single_fetch_command(command)
     if isinstance(command, BatchFetchCommand):
         return run_batch_fetch_command(command)
+    if isinstance(command, ReextractCommand):
+        from .reextract import run_reextract
+
+        return run_reextract(command)
     if isinstance(command, LookupCommand):
         return run_lookup_command(command)
     if isinstance(command, ResolutionCommand):

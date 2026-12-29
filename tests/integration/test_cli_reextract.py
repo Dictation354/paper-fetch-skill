@@ -1,0 +1,256 @@
+"""CLI replay, isolated workers and immutable source ownership."""
+
+import json
+import socket
+import subprocess
+import sys
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
+from pathlib import Path
+
+import pytest
+
+from paper_fetch import cli
+from paper_fetch.cli import fetch_runner, reextract
+from paper_fetch.delivery.contracts import FetchExecutionOptions
+from paper_fetch.providers.base import ProviderContent
+from paper_fetch.source_snapshot import SourceInputs, SourceSnapshotBundle
+from tests.support.fetch_fixtures import sample_envelope
+
+DOI = "10.1000/example"
+
+
+@pytest.mark.parametrize(
+    "op",
+    [
+        lambda ctx: ctx.transport.request("GET", "https://example.invalid"),
+        lambda ctx: ctx.new_browser_context_for_runtime_config(None),
+        lambda ctx: socket.socket(),
+        lambda ctx: urllib.request.urlopen("data:text/plain,blocked"),
+        lambda ctx: subprocess.run([sys.executable, "--version"], check=True),
+    ],
+)
+def test_offline_context_rejects_even_swallowed_access(tmp_path, op):
+    with pytest.raises(RuntimeError, match="disabled during reextract"):
+        with reextract.offline_context(tmp_path, FetchExecutionOptions()) as ctx:
+            with suppress(RuntimeError):
+                op(ctx)
+    with socket.socket() as sock:
+        assert sock.fileno() >= 0
+
+
+def test_replay_restricts_worker_threads(tmp_path):
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with pytest.raises(RuntimeError, match="disabled during reextract"):
+            with reextract.offline_context(tmp_path, FetchExecutionOptions()):
+                with suppress(RuntimeError), pool.submit(socket.socket).result():
+                    pytest.fail("a worker opened a socket during reextract")
+        with pool.submit(socket.socket).result() as sock:
+            assert sock.fileno() >= 0
+
+
+@pytest.fixture
+def retained(tmp_path, monkeypatch, capsys):
+    content = ProviderContent(
+        route_kind="official",
+        route_name="xml_api",
+        source_url="https://example.org/article",
+        content_type="text/xml",
+        body=f"""<full-text-retrieval-response>
+        <coredata><doi>{DOI}</doi><title>Example Article</title></coredata>
+        <article><body><sections><section><section-title>Results</section-title>
+        <para>{"Local experiment confirms the expected pattern across seasons. " * 40}</para>
+        </section></sections></body></article></full-text-retrieval-response>""".encode(),
+        merged_metadata={"title": "STALE"},
+        markdown_text="STALE",
+        diagnostics={"extraction": {"text": "STALE"}},
+    )
+
+    def fetch(query, *, modes, context, **kwargs):
+        result = sample_envelope(modes=set(modes), doi=query)
+        result.quality.flags.clear()
+        assert context.retain_source_snapshot
+        result._source_snapshot = SourceSnapshotBundle.capture(
+            "elsevier", DOI, {"doi": DOI, "title": "Example Article"}, content
+        )
+        return result
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    assert (
+        cli.main(
+            ["fetch", DOI, "--output-dir", str(tmp_path), "--save-source-snapshot"]
+        )
+        == 0
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    manifest = Path(receipt["manifest_path"])
+    assert json.loads(manifest.read_bytes())["acceptance"]["overall"] == "complete"
+    return receipt
+
+
+@pytest.mark.parametrize(("status", "exit_code"), [("degraded", 0), ("failed", 1)])
+def test_reextract_downgrade_is_visible_and_never_replaces_original(
+    retained, tmp_path, monkeypatch, capsys, status, exit_code
+):
+    from paper_fetch.providers.elsevier import ElsevierClient
+
+    manifest = Path(retained["manifest_path"])
+    primary = Path(retained["output_paths"][0])
+    original = {
+        p: p.read_bytes()
+        for p in [primary, manifest, *manifest.parent.glob("source_snapshot/**/*")]
+        if p.is_file()
+    }
+    assert not any(b"STALE" in raw for raw in original.values())
+    current = ElsevierClient.to_article_model
+
+    def extract(*args, **kwargs):
+        if status == "failed":
+            raise ValueError("local extraction failed")
+        article = current(*args, **kwargs)
+        article.quality.flags.append("formula_fallback")
+        return article
+
+    monkeypatch.setattr(ElsevierClient, "to_article_model", extract)
+    result = cli.main(
+        ["reextract", "--manifest", str(manifest), "--output-dir", str(tmp_path)]
+    )
+    captured = capsys.readouterr()
+    assert result == exit_code, captured
+    receipt = json.loads(captured.out)
+    run = json.loads(Path(receipt["manifest_path"]).read_bytes())
+    assert run["reextracted_from"]["overall"] == "complete"
+    assert not run.get("archive_fallback")
+    assert run["acceptance"]["overall"] == status, run["error"]
+    if exit_code == 0:
+        assert "Local experiment" in Path(receipt["body_path"]).read_text()
+        assert all(
+            Path(p).is_relative_to(Path(receipt["manifest_path"]).parent)
+            for p in receipt["output_paths"]
+        )
+    else:
+        assert "local extraction failed" in run["error"]["reason"]
+    assert {p: p.read_bytes() for p in original} == original
+
+
+def test_replay_of_reused_manifest_tracks_snapshot_owner(retained, tmp_path, capsys):
+    original = json.loads(Path(retained["manifest_path"]).read_bytes())
+    assert (
+        cli.main(
+            [
+                "fetch",
+                DOI,
+                "--output-dir",
+                str(tmp_path),
+                "--reuse-existing",
+                "--save-source-snapshot",
+            ]
+        )
+        == 0
+    )
+    reference = json.loads(capsys.readouterr().out)
+    alias = json.loads(Path(reference["manifest_path"]).read_bytes())
+    assert alias["resumed_from"]["record_id"] == original["record_id"]
+    assert (
+        cli.main(
+            [
+                "reextract",
+                "--manifest",
+                reference["manifest_path"],
+                "--output-dir",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
+    replay = json.loads(capsys.readouterr().out)
+    record = json.loads(Path(replay["manifest_path"]).read_bytes())
+    assert record["reextracted_from"]["record_id"] == original["record_id"]
+    assert record["reextracted_from"]["run_id"] == original["run_id"]
+    assert record["acquired_at"] == original["acquired_at"]
+
+
+def test_replay_depends_on_source_proofs_only(retained, tmp_path, monkeypatch, capsys):
+    root = tmp_path.rename(tmp_path.with_name(tmp_path.name + "-moved"))
+    manifest = root / Path(retained["manifest_path"]).relative_to(tmp_path)
+    for path in [retained["body_path"], *retained["output_paths"]]:
+        (root / Path(path).relative_to(tmp_path)).unlink()
+    destination = root / "new"
+    destination.mkdir()
+    monkeypatch.chdir(destination)
+    args = ["reextract", "--manifest", str(manifest), "--output-dir", str(destination)]
+    assert cli.main(args) == 0
+    replay = json.loads(capsys.readouterr().out)
+    assert "Local experiment" in Path(replay["body_path"]).read_text()
+    raw = manifest.parent / "source_snapshot" / "primary" / "article.xml"
+    raw.write_bytes(raw.read_bytes().replace(b"Local", b"STALE"))
+    assert cli.main(args) == 1
+    assert "article.xml" in capsys.readouterr().err
+
+
+def test_iop_data_page_is_optional_for_article_replay(tmp_path):
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from paper_fetch.delivery.source_snapshot import (
+        read_source_snapshot,
+        save_source_snapshot,
+    )
+    from paper_fetch.manifest import (
+        DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
+        snapshot_output_artifact,
+    )
+    from paper_fetch.models.schema import SupplementaryResult
+
+    root = tmp_path
+    name = "iop-data-001.html"
+    inputs = SourceInputs(
+        parameters={
+            "supplementary_pages": [{"name": name, "url": "https://example.org/data"}]
+        },
+        resources={name: b"<p>Files</p>"},
+    )
+    bundle = SourceSnapshotBundle.capture(
+        "iop",
+        DOI,
+        {},
+        ProviderContent(
+            route_kind="html",
+            source_url="https://example.org",
+            content_type="text/html",
+            body=b"<article>Text</article>",
+            source_inputs=inputs,
+        ),
+    )
+    envelope = sample_envelope(modes={"article"})
+    envelope.supplementary = SupplementaryResult(
+        discovery_complete=True, discovery_status="empty", identity_verified=True
+    )
+    run_id = uuid4()
+    directory = root / ".paper-fetch-results" / str(run_id) / "1"
+    specs = save_source_snapshot(directory, root, bundle, envelope)
+    deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
+    artifacts = [
+        snapshot_output_artifact(
+            spec, archive_root=root, completed_at=deps.clock(), deps=deps
+        )
+        for spec in specs
+    ]
+    record = SimpleNamespace(
+        run_id=run_id,
+        index=1,
+        resumed_from=None,
+        archive_fallback=None,
+        output_artifacts=artifacts,
+        acceptance=SimpleNamespace(
+            target="paper",
+            identity=SimpleNamespace(doi=DOI, status="resolved"),
+            provenance=SimpleNamespace(acquisition=SimpleNamespace(provider="iop")),
+        ),
+    )
+    (directory / "source_snapshot" / "subresources" / name).unlink()
+    restored, _ = read_source_snapshot(root, record)
+    assert restored.primary == bundle.primary
+    assert not restored.info["replay_capabilities"]["supplementary"]
+    assert not restored.info["supplementary"]["discovery_complete"]

@@ -27,6 +27,7 @@ from ..utils import extend_unique
 
 if TYPE_CHECKING:
     from ..models.schema import ArticleModel, Section
+    from ..source_snapshot import SourceInputs
 
 
 class ProviderFailure(Exception):
@@ -96,6 +97,7 @@ class _ContentData:
     needs_local_copy: bool = False
     route_name: str | None = None
     body_sections: list[Section] | None = None
+    source_inputs: SourceInputs | None = field(default=None, repr=False)
 
 
 class ProviderContent(_ContentData):

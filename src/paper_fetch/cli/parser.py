@@ -35,6 +35,7 @@ from .commands import (
     DoctorCommand,
     FetchAssetsCommand,
     LookupCommand,
+    ReextractCommand,
     ResolutionCommand,
     ResolutionMode,
     SingleFetchCommand,
@@ -282,9 +283,14 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         default=None,
         help=(
             "Controls local artifact retention. markdown-assets saves Markdown plus assets from "
-            "--asset-profile and keeps PDF fallback sources; all preserves raw provider/cache "
+            "--asset-profile and keeps PDF fallback sources; all also saves a source snapshot and provider/cache "
             "artifacts; none disables provider artifacts and assets (preset default: none)."
         ),
+    )
+    parser.add_argument(
+        "--save-source-snapshot",
+        action="store_true",
+        help="Retain the selected paper source for offline reextract. Does not enable image or supplementary downloads.",
     )
     parser.add_argument(
         "--save-markdown",
@@ -483,6 +489,18 @@ def _build_parser_bundle() -> tuple[
     _add_fetch_arguments(fetch_parser)
     subparsers["fetch"] = fetch_parser
 
+    replay = subparsers_action.add_parser(
+        "reextract",
+        help="Run current extractors offline on a verified source snapshot.",
+    )
+    replay.add_argument(
+        "--manifest", required=True, type=Path, help="Source manifest.json."
+    )
+    replay.add_argument(
+        "--output-dir", required=True, type=Path, help="Destination for the new run."
+    )
+    subparsers["reextract"] = replay
+
     lookup_parser = subparsers_action.add_parser(
         "lookup",
         help="Find a retained, accepted full-text result by DOI in a project.",
@@ -671,6 +689,10 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
     output_dir = Path(ns.output_dir) if ns.output_dir else None
     batch_mode = ns.query_file is not None
 
+    if ns.save_source_snapshot and target != "paper":
+        raise CliUsageError(
+            "--save-source-snapshot requires a paper fetch.", command="fetch"
+        )
     if ns.reuse_existing and (
         target != "paper"
         or output_dir is None
@@ -761,6 +783,8 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
         target=target,
         reuse_manifest=ns.reuse_manifest,
         reuse_existing=ns.reuse_existing,
+        save_source_snapshot=target == "paper"
+        and (ns.save_source_snapshot or artifact_mode == "all"),
         artifact_mode=artifact_mode,
         asset_profile=asset_profile,
         include_refs=include_refs,
@@ -802,6 +826,8 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
             manifest=ns.manifest,
         )
 
+    if command_name == "reextract":
+        return ReextractCommand(manifest=ns.manifest, output_dir=ns.output_dir)
     if command_name == "lookup":
         doi = normalize_doi(ns.doi) if ns.doi is not None else None
         if doi is not None and not _is_doi(doi):

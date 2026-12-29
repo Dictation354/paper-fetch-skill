@@ -26,11 +26,15 @@
 
 ## 归档与外部消费者
 
-先按顶层 `schema_version` 选择 `paper_fetch.resources.manifest` 中的 `manifest-record-v3.schema.json` 或 `manifest-record-v4.schema.json`。逐篇 manifest、批量 JSONL、历史回退的 `attempt.json` 和续跑产生的新记录均写 v4。内嵌验收报告仍为 v3，标准输出回执仍为 v2。提取修订号从 45 升至 46。
+按顶层 `schema_version` 选择 `paper_fetch.resources.manifest` 中对应的 `manifest-record-v3.schema.json`、`manifest-record-v4.schema.json` 或 `manifest-record-v5.schema.json`。当前逐篇 manifest、批量 JSONL、历史回退的 `attempt.json` 和续跑产生的新记录均写 v5。验收报告仍为 v3，标准输出回执仍为 v2。
 
-Python 读取方统一调用 `paper_fetch.manifest.parse_manifest_record(payload)`。合法 v3 在内存中转换为 v4，保留请求、指纹、run/record ID、来源和产物快照。每条 trace 优先使用已有的 `attempt_id`，缺失或为空值 null 时取 `span_id`，丢弃 `parent_span_id`。路由、状态、耗时和错误诊断仍可读取。历史 ArticleModel 和 FetchEnvelope 的 trace 同样处理。缺版本、未知版本、请求指纹错误和派生字段矛盾仍会被拒绝。
+v5 将物理输出设置移入 `delivery_binding`。`request_fingerprint` 仅覆盖逻辑请求，包括附件操作和来源快照选项。旧记录先核对原始指纹，再转换逻辑字段。缺失的 `extraction_revision` 保持未知。按 `acquired_at` 比较获取时间，`completed_at` 表示记录完成时间。
 
-`lookup`、`--resume-run`、`--reuse-existing`、附件续传 `--reuse-manifest` 和 `fetch-assets --manifest` 可直接使用符合原有复用条件的 v3 记录。读取不会改写旧文件。身份、版本、请求匹配、文件归属和字节校验仍按各自入口执行。
+读取 `scope=archive` 的路径时以 `output_dir` 为基准。`scope=external` 文件只作交付记录。整体移动旧归档后，使用 `paper_fetch.delivery.archive_reader.load_manifest(path)` 从逐篇文件确定当前根目录，旧前缀明确时在内存中映射路径。嵌套 JSON 先核验原始字节，无法确定归属的文件保持未核验。
+
+Python 读取方统一调用 `paper_fetch.manifest.parse_manifest_record(payload)`。合法 v3/v4 在内存中转换为 v5，保留原 query、run/record ID、来源和文件证据。每条 trace 优先使用已有的 `attempt_id`，缺失或为空值 null 时取 `span_id`，丢弃 `parent_span_id`。路由、状态、耗时和错误诊断仍可读取。历史 ArticleModel 和 FetchEnvelope 的 trace 同样处理。缺版本、未知版本、请求指纹错误和派生字段矛盾仍会被拒绝。
+
+`lookup`、`--resume-run`、`--reuse-existing`、附件续传 `--reuse-manifest` 和 `fetch-assets --manifest` 可直接使用符合条件的 v3/v4 记录。离线 `reextract` 需要使用 `--save-source-snapshot` 或 `--artifact-mode all` 保存的完整来源快照。读取不会改写旧文件。身份、版本、请求匹配、文件归属和字节校验仍按各自入口执行。
 
 普通和 Springer 附件清单统一从 `envelope.supplementary` 读取。空清单与未发现清单有不同含义。嵌套 `article` 仅保存内容，质量、获取来源、追踪和诊断从外层读取。独立 ArticleModel 仍完整序列化。作者比较键保留 Unicode 字母和数字，非拉丁姓名现在可出现在元数据和身份匹配中。
 
@@ -69,8 +73,8 @@ ACS 正文提取的 `extracted_assets` 供组装、下载和图片索引复用�
 
 要复核已有引用，使用 `paper-fetch lookup --doi DOI --manifest PATH [--verify-assets]`。传标准逐篇 manifest，不能混用目录或批量查询。按 `lookup.fulltext_verified` 判断该快照能否阅读，按 `target_satisfied` 判断原请求是否满足。可选的 `lookup.assets` 单独报告文件核验结果。指定记录失败时不自动替换。
 
-以下字段均为增量字段，读取旧归档时允许缺省。无需重写历史文件。
+按索引版本选择读取方式。无需重写历史文件。
 
-- `sections.json` v1 新增 `total_lines`、`total_bytes`，各节新增 `start_byte`、`end_byte`、`subtree_end_byte`。UTF-8 字节从 0 起算，结束位置不含在内。旧索引沿用从 1 开始、两端包含的行号。
+- `sections.json` v2 按 `section_id`、`parent_id` 表达层次，`content_ranges` 列出直属片段。顶层的起止字段只指首段，整章读 `[start_byte, subtree_end_byte)`。v1 按原字节范围或行号读取。所有字节范围均为 `body.md` 上从 0 开始的 UTF-8 左闭右开区间。`images.json` 的 `body_positions` 也以该文件为准。
 - 核对 manifest 中诊断文件的大小和 SHA-256，再读 `diagnostics.supplementary_inventory`。按发现状态和各项文件证据验收。旧版仍可读 `supplementary_files` 和 Markdown 清单，缺少证据时保留未知状态。
-- `fetch-assets` 详细结果和 v1 紧凑回执在成功项增加 `size`、`sha256`。从 manifest 选图时，顶层增加 `source_manifest_path` 和 `image_index_sha256`。历史结果缺少哈希时不能据此确认文件未变。
+- `fetch-assets` 详细结果和 v1 紧凑回执在成功项增加 `size`、`sha256`。从 manifest 选图时，顶层 `source_identity` 含 `run_id`、`record_id`、`index` 和 `image_index_sha256`，保留 `source_manifest_path` 供展示。历史结果缺少哈希时不能据此确认文件未变。

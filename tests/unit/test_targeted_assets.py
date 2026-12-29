@@ -319,6 +319,27 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete)
     # Historical descriptors may acquire a new URL while retaining their ID.
     index["assets"][0]["source_url"] = index["assets"][1]["url"]
     index_path.write_text(json.dumps(index))
+    with pytest.raises(ValueError, match="verification failed"):
+        assets.context_from_manifest(manifest_path)
+    from paper_fetch.manifest import (
+        ManifestBuilderDependencies,
+        snapshot_output_artifact,
+    )
+
+    record = record.model_copy(
+        update={
+            "output_artifacts": tuple(
+                snapshot_output_artifact(
+                    spec,
+                    completed_at=record.completed_at,
+                    deps=ManifestBuilderDependencies(),
+                    archive_root=delivery_dir,
+                )
+                for spec in artifacts
+            )
+        }
+    )
+    write_manifest_record(manifest_path, record)
     restored = assets.context_from_manifest(manifest_path)
     assert restored.assets == index["assets"]
     assert restored.doi == "10.1000/example"

@@ -193,13 +193,13 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
     body = output_path.read_bytes()
     assert record.run_id == RUN_ID
     assert record.record_id == RECORD_ID
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 4
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 5
     assert record.tool_version == "3.1.0"
     assert record.started_at == STARTED_AT
     assert record.completed_at == COMPLETED_AT
     assert len(record.request_fingerprint) == 64
     assert record.request.query == "10.1000/acceptance"
-    assert record.request.parameters["format"] == "markdown"
+    assert record.delivery_binding["format"] == "markdown"
     assert "no_download" not in record.request.parameters
     assert record.error is None
     assert record.acceptance.overall == OverallAcceptanceStatus.COMPLETE
@@ -207,7 +207,7 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
     assert record.acceptance.provenance.source == "elsevier_xml"
     assert [event.stage for event in record.trace[:2]] == ["resolve", "fulltext"]
     assert record.acceptance.provenance.fallback_codes == ()
-    assert primary.path == str(output_path)
+    assert primary.scope == "archive" and tmp_path / primary.path == output_path
     assert primary.size == len(body)
     assert primary.sha256 == hashlib.sha256(body).hexdigest()
     assert primary.verification_status == "verified"
@@ -247,7 +247,7 @@ def test_single_manifest_hashes_primary_and_saved_markdown_outputs(
     record = parse_manifest_record(json.loads(manifest_path.read_text("utf-8")))
     assert exit_code == 0
     assert any(
-        artifact.path == str(output_path) for artifact in record.output_artifacts
+        tmp_path / artifact.path == output_path for artifact in record.output_artifacts
     )
     assert {artifact.kind for artifact in record.output_artifacts} == {
         "primary_json",
@@ -258,7 +258,7 @@ def test_single_manifest_hashes_primary_and_saved_markdown_outputs(
         "diagnostic",
     }
     for artifact in record.output_artifacts:
-        body = Path(artifact.path).read_bytes()
+        body = (tmp_path / artifact.path).read_bytes()
         assert artifact.size == len(body)
         assert artifact.sha256 == hashlib.sha256(body).hexdigest()
         assert artifact.verification_status == "verified"
@@ -290,21 +290,22 @@ def test_primary_and_saved_markdown_share_one_file_snapshot(
     primary, saved = record.output_artifacts[:2]
     assert (primary.kind, saved.kind) == ("primary_markdown", "saved_markdown")
     assert primary.path == saved.path
-    assert receipt["output_paths"] == [primary.path]
-    path = Path(primary.path)
+    path = tmp_path / primary.path
+    assert receipt["output_paths"] == [str(path)]
     assert primary.sha256 == saved.sha256 == deps.sha256(path)
     assert digest.call_args_list.count(mock.call(path)) == 1
 
     parameters = record.request.parameters
     assert verify_record_outputs(tmp_path, record, parameters, observed) is record
-    assert digest.call_args_list.count(mock.call(path)) == 2
+    # Verification hashes the opened descriptor without reopening by name.
+    assert digest.call_args_list.count(mock.call(path)) == 1
     path.write_bytes(b"x" * primary.size)
     assert verify_record_outputs(tmp_path, record, parameters, observed) is None
 
 
 @pytest.mark.parametrize("profile", ["none", "body"])
 def test_resume_reads_each_asset_json_once(tmp_path, monkeypatch, capsys, profile):
-    from paper_fetch.delivery import batch_resume
+    from paper_fetch.delivery import archive_reader
 
     monkeypatch.setattr(fetch_runner, "build_runtime_env", lambda: {})
     monkeypatch.setattr(fetch_runner, "fetch_paper", lambda *a, **kw: _envelope())
@@ -331,7 +332,7 @@ def test_resume_reads_each_asset_json_once(tmp_path, monkeypatch, capsys, profil
     digest = mock.Mock(wraps=deps.sha256)
     observed = replace(deps, sha256=digest)
     with mock.patch.object(
-        batch_resume, "read_scoped_file", wraps=batch_resume.read_scoped_file
+        archive_reader, "read_scoped_file", wraps=archive_reader.read_scoped_file
     ) as read:
         assert (
             verify_record_outputs(tmp_path, record, record.request.parameters, observed)
@@ -349,6 +350,7 @@ def test_resume_reads_each_asset_json_once(tmp_path, monkeypatch, capsys, profil
             + sum(Path(c.args[1]) == path for c in read.call_args_list)
             == 1
         )
+        path = tmp_path / path
         original = path.read_bytes()
         path.write_bytes(b" " * len(original))
         assert (
@@ -682,7 +684,7 @@ def test_springer_formula_rendition_aliases_produce_complete_manifest(
                 "original_url": full_url,
                 "url": full_url,
                 "path": str(local_path),
-                "download_tier": "full",
+                "download_tier": "full_size",
             }
         )
 
@@ -840,8 +842,8 @@ def test_batch_rate_limit_streams_one_terminal_record_per_input_and_aborts_lane(
         [diagnostic] = record.output_artifacts
         assert diagnostic.kind == "diagnostic"
         path = tmp_path / ".paper-fetch-results" / str(RUN_ID) / str(record.index)
-        assert Path(diagnostic.path) == path / "diagnostics.json"
-        details = json.loads(Path(diagnostic.path).read_text())
+        assert tmp_path / diagnostic.path == path / "diagnostics.json"
+        details = json.loads((tmp_path / diagnostic.path).read_text())
         assert details["status"] == record.error.status
         assert details["retry_after_seconds"] == 7
         assert (
@@ -1655,9 +1657,9 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     root = tmp_path / ".paper-fetch-results"
     path = root / str(record.run_id) / "1" / "manifest.json"
     read = mock.Mock(wraps=archive.read_scoped_file)
-    parse = mock.Mock(wraps=archive.parse_manifest_record)
+    parse = mock.Mock(wraps=archive.bound_record)
     monkeypatch.setattr(archive, "read_scoped_file", read)
-    monkeypatch.setattr(archive, "parse_manifest_record", parse)
+    monkeypatch.setattr(archive, "bound_record", parse)
     assert read.call_count == 0
     doi = "10.1000/acceptance"
     assert index.candidates(doi=doi) == [(record, path)]
@@ -1667,14 +1669,15 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     assert read.call_count == parse.call_count == 1
     second = root / "other" / "1" / "manifest.json"
     write_manifest_record(second, record)
-    assert len(index.candidates(doi=doi)) == 2
+    # A manifest copied to an unrelated run is not an authority.
+    assert index.candidates(doi=doi) == [(record, path)]
     payload = record.model_dump(mode="json")
     version = "10.48550/arxiv.2401.12345v2"
     payload["acceptance"]["identity"]["doi"] = version
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload))
     tmp.replace(path)
-    assert index.candidates(doi=doi) == [(record, second)]
+    assert not index.candidates(doi=doi)
     assert index.candidates(doi=version[:-2])[0][1] == path
     assert index.candidates(doi=version)[0][1] == path
     assert not index.candidates(doi=version[:-1] + "1")

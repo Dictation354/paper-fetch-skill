@@ -143,7 +143,8 @@ def test_placeholder_signals_are_suspected_and_never_delete_files(
         "duplicate_sha256" in diagnostic.suspected_reasons
         for diagnostic in summary.diagnostics[4:]
     )
-    assert summary.full_size == 6
+    assert summary.local == 6
+    assert summary.full_size == summary.by_kind["decoration"].full_size == 1
     assert summary.diagnostics[0].sha256 == hashlib.sha256(b"").hexdigest()
     assert {path: path.read_bytes() for path in paths} == before
 

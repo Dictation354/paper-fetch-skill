@@ -269,7 +269,7 @@ def _asset_headers(self) -> dict[str, str]:
 
 
 def _landing_original_graphics(
-    self: FrontiersClient, landing_url: str
+    self: FrontiersClient, landing_url: str, *, inputs=None
 ) -> dict[str, str]:
     if not _is_frontiers_url(landing_url):
         return {}
@@ -289,14 +289,12 @@ def _landing_original_graphics(
     content_type = header_value(landing.headers, "content-type", "text/html")
     if "html" not in normalize_text(content_type).lower():
         return {}
+    if inputs is not None:
+        inputs.resources["landing.html"] = landing.html_text.encode()
     return _frontiers_original_graphics_from_landing(landing.html_text)
 
 
-def _resolve_supplementary_urls(
-    self: FrontiersClient,
-    assets: Sequence[Mapping[str, Any]],
-    doi: str,
-) -> list[dict[str, Any]]:
+def _pending_supplementary(assets, doi):
     resolved = [dict(asset) for asset in assets]
     pending = [
         asset
@@ -308,27 +306,13 @@ def _resolve_supplementary_urls(
     ]
     article_id = _article_id_from_doi(doi)
     if not pending or not article_id:
-        return resolved
+        return resolved, [], ""
     api_url = f"{FRONTIERS_HOST}/api/v4/articles/{article_id}/supplemental-data"
-    try:
-        response = self.transport.request(
-            "GET",
-            api_url,
-            headers={"Accept": "application/json", "User-Agent": self.user_agent},
-            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
-        )
-        status = int(response.get("status_code") or 200)
-        if status >= 400:
-            raise ValueError(f"HTTP {status}")
-        entries = json.loads(response_body_bytes(response))
-        if not isinstance(entries, list):
-            raise ValueError("invalid attachment list")
-    except (RequestFailure, ValueError) as exc:
-        for asset in pending:
-            asset["not_archived_reason"] = (
-                f"Frontiers supplemental-data lookup failed: {exc}"
-            )
-        return resolved
+    return resolved, pending, api_url
+
+
+def apply_supplementary_urls(assets, doi, entries):
+    resolved, pending, api_url = _pending_supplementary(assets, doi)
     for asset in pending:
         name = re.sub(r"[\s_]+", "", str(asset["source_href"])).casefold()
         matches = [
@@ -355,8 +339,49 @@ def _resolve_supplementary_urls(
     return resolved
 
 
-def discover_frontiers_supplementary(client, assets, doi):
-    resolved = client._resolve_supplementary_urls(assets, doi)
+def _resolve_supplementary_urls(
+    self: FrontiersClient,
+    assets: Sequence[Mapping[str, Any]],
+    doi: str,
+    *,
+    inputs=None,
+) -> list[dict[str, Any]]:
+    resolved, pending, api_url = _pending_supplementary(assets, doi)
+    if not pending:
+        return resolved
+    try:
+        response = self.transport.request(
+            "GET",
+            api_url,
+            headers={"Accept": "application/json", "User-Agent": self.user_agent},
+            timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
+        )
+        status = int(response.get("status_code") or 200)
+        if status >= 400:
+            raise ValueError(f"HTTP {status}")
+        entries = json.loads(response_body_bytes(response))
+        if not isinstance(entries, list):
+            raise ValueError("invalid attachment list")
+    except (RequestFailure, ValueError) as exc:
+        for asset in pending:
+            asset["not_archived_reason"] = (
+                f"Frontiers supplemental-data lookup failed: {exc}"
+            )
+        return resolved
+    if inputs is not None:
+        inputs.add_json(
+            "supplemental-data.json",
+            [
+                {key: entry.get(key) for key in ("name", "downloadUrl")}
+                for entry in entries
+                if isinstance(entry, Mapping)
+            ],
+        )
+    return apply_supplementary_urls(assets, doi, entries)
+
+
+def discover_frontiers_supplementary(client, assets, doi, *, inputs=None):
+    resolved = client._resolve_supplementary_urls(assets, doi, inputs=inputs)
     failures = [
         {
             "kind": "supplementary",
@@ -369,6 +394,19 @@ def discover_frontiers_supplementary(client, assets, doi):
         if asset.get("archive_state") == "not_archived"
     ]
     return resolved, failures
+
+
+def apply_original_graphics(content, original_graphics):
+    promoted_assets, replacements = _promote_frontiers_original_graphics(
+        content.extracted_assets,
+        original_graphics=original_graphics,
+    )
+    return replace(
+        content,
+        extracted_assets=promoted_assets,
+        body_sections=_rewrite_section_links(content.body_sections, replacements),
+        markdown_text=_replace_markdown_urls(content.markdown_text or "", replacements),
+    )
 
 
 def download_related_assets(
@@ -409,23 +447,19 @@ def download_related_assets(
         )
         key = ("frontiers_original_graphics", normalize_doi(doi), landing_url)
         original_graphics = context.get_session_cache(key)
+        inputs = content.source_inputs if context.retain_source_snapshot else None
         if original_graphics is None:
-            original_graphics = self._landing_original_graphics(landing_url)
+            original_graphics = self._landing_original_graphics(
+                landing_url, inputs=inputs
+            )
+        elif inputs is not None and (
+            landing := context.get_session_cache(
+                ("frontiers_landing_source", landing_url)
+            )
+        ):
+            inputs.resources["landing.html"] = landing.encode()
         if original_graphics:
-            promoted_assets, replacements = _promote_frontiers_original_graphics(
-                content.extracted_assets,
-                original_graphics=original_graphics,
-            )
-            content = replace(
-                content,
-                extracted_assets=promoted_assets,
-                body_sections=_rewrite_section_links(
-                    content.body_sections, replacements
-                ),
-                markdown_text=_replace_markdown_urls(
-                    content.markdown_text or "", replacements
-                ),
-            )
+            content = apply_original_graphics(content, original_graphics)
             raw_payload.content = content
     body_assets, supplementary_assets = split_body_and_supplementary_assets(
         content.extracted_assets, asset_profile=asset_profile

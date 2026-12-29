@@ -270,14 +270,17 @@ def render_elsevier_source_sections(
                 node, "e-component"
             ) is not None
             if (heading or text) and (entering or not only_attachment):
+                section_id = f"elsevier-{len(sections) + 1}"
                 sections.append(
                     replace(
                         owner,
                         kind="back_matter" if owner.kind == "appendix" else owner.kind,
                         heading=heading,
+                        section_id=section_id,
                         text=text,
                     )
                 )
+                owner.continuation_of = owner.continuation_of or section_id
             lines.clear()
             heading = ""
 
@@ -318,7 +321,14 @@ def render_elsevier_source_sections(
                 flush(entering=True)
                 walk(
                     child,
-                    Section(title, level, kind, "", source_selector(child)),
+                    Section(
+                        title,
+                        level,
+                        kind,
+                        "",
+                        source_selector(child),
+                        parent_id=owner.continuation_of or owner.parent_id,
+                    ),
                     level + bool(title),
                 )
             elif handler == "container" or (

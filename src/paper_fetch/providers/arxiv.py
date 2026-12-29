@@ -229,7 +229,15 @@ class ArxivClient(ProviderClient):
             merged_metadata = _minimal_arxiv_metadata(
                 fixed_id, doi=None, metadata=merged_metadata
             )
-        payload.content = replace(payload.content, merged_metadata=merged_metadata)
+        from ..source_snapshot import SourceInputs, source_metadata
+
+        inputs = payload.content.source_inputs or SourceInputs(
+            parameters={"arxiv_id": fixed_id}
+        )
+        inputs.add_json("abstract.json", source_metadata(abstract_metadata))
+        payload.content = replace(
+            payload.content, merged_metadata=merged_metadata, source_inputs=inputs
+        )
         payload.warnings = warnings
         return payload
 
@@ -261,6 +269,13 @@ class ArxivClient(ProviderClient):
             raise ProviderFailure(
                 NO_RESULT, "arXiv official HTML candidate did not return HTML."
             )
+        return self._extract_html_payload(
+            abstract_metadata, body, final_url, content_type
+        )
+
+    def _extract_html_payload(self, abstract_metadata, body, final_url, content_type):
+        from ..source_snapshot import SourceInputs
+
         html_text = body.decode("utf-8", errors="replace")
         extraction = _extract_arxiv_html_markdown(
             html_text, final_url, metadata=abstract_metadata
@@ -272,6 +287,9 @@ class ArxivClient(ProviderClient):
             source_url=final_url,
             content_type=content_type,
             body=body,
+            source_inputs=SourceInputs(
+                parameters={"arxiv_id": abstract_metadata["arxiv_id"]}
+            ),
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.merged_metadata,
@@ -339,9 +357,12 @@ class ArxivClient(ProviderClient):
         except PdfFetchFailure as exc:
             propagate_paywall(exc)
             raise ProviderFailure(NO_RESULT, exc.message) from exc
+        from ..source_snapshot import SourceInputs
+
         return build_provider_payload(
             provider=self.name,
             route_kind=PDF_FALLBACK,
+            source_inputs=SourceInputs(parameters={"arxiv_id": arxiv_id}),
             route_name="browser_pdf",
             source_url=final_url,
             content_type=PDF_MIME_TYPE,

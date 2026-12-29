@@ -167,6 +167,11 @@ def _asset_provenance(asset: AssetLike) -> list[str]:
     return _dedupe_strings(values)
 
 
+def is_full_size(tier: object) -> bool:
+    """A local file alone says nothing about its download tier."""
+    return str(tier).strip().lower() == "full_size"
+
+
 def preview_asset_is_accepted(asset: AssetLike) -> bool:
     """Classify a preview from explicit evidence or the shared size threshold."""
 
@@ -179,7 +184,7 @@ def preview_asset_is_accepted(asset: AssetLike) -> bool:
         for attempt in (_field(asset, "recovery_attempts") or [])
     ):
         return False
-    if bool(_field(asset, "preview_accepted")):
+    if _text_field(asset, "preview_accepted").lower() == "true":
         return True
     try:
         width = int(_field(asset, "width") or 0)
@@ -477,7 +482,14 @@ def build_asset_quality_summary(
                 counts.accepted_preview += 1
             else:
                 counts.fallback_preview += 1
-        elif path_exists and diagnostic.status != "failed":
+        elif (
+            path_exists
+            and diagnostic.status != "failed"
+            and (
+                diagnostic.kind not in _BODY_ASSET_KINDS
+                or is_full_size(diagnostic.download_tier)
+            )
+        ):
             counts.full_size += 1
 
     diagnostics = [row[1] for row in typed_rows]

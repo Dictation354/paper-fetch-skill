@@ -845,6 +845,47 @@ def test_frontiers_maps_relative_supplement_only_from_unique_api_name(
         assert SUPPLEMENT_URL not in [call["url"] for call in transport.calls]
 
 
+def test_frontiers_replays_only_published_attachment_fields():
+    from paper_fetch.providers._replay import extract_source_payload
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.source_snapshot import SourceSnapshotBundle
+
+    transport = FixtureHtmlTransport(
+        {
+            XML_URL: http_response(XML_URL, _frontiers_xml(), "text/xml"),
+            SUPPLEMENT_API_URL: http_response(
+                SUPPLEMENT_API_URL,
+                json.dumps(
+                    [
+                        dict(
+                            name="Table 1.DOCX",
+                            downloadUrl=SUPPLEMENT_URL,
+                            account="private",
+                        )
+                    ]
+                ).encode(),
+                "application/json",
+            ),
+        }
+    )
+    client = FrontiersClient(transport, {})
+    metadata = {"doi": DOI, "landing_page_url": CANONICAL_FULL_URL}
+    raw = client.fetch_raw_fulltext(DOI, metadata)
+    client._resolve_supplementary_urls(
+        raw.content.extracted_assets, DOI, inputs=raw.content.source_inputs
+    )
+    snapshot = SourceSnapshotBundle.capture("frontiers", DOI, metadata, raw.content)
+    assert b"private" not in snapshot.resources["supplemental-data.json"]
+    with RuntimeContext(env={}) as context:
+        replay = extract_source_payload(client, snapshot, context)
+    assert [call["url"] for call in transport.calls] == [XML_URL, SUPPLEMENT_API_URL]
+    (attachment,) = [
+        a for a in replay.content.extracted_assets if a["kind"] == "supplementary"
+    ]
+    assert attachment["download_url"] == SUPPLEMENT_URL
+    assert attachment["source_page_url"] == SUPPLEMENT_API_URL
+
+
 def test_frontiers_source_ownership_and_independent_attachment_links():
     from paper_fetch.models.codec import article_from_payload
 

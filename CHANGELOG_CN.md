@@ -8,6 +8,14 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.1.0 - 2026-12-29
+
+- 正文抓取新增 `--save-source-snapshot`，可保存脱敏后的来源，`--artifact-mode all` 自动包含此功能。使用 `paper-fetch reextract` 可从完整快照离线重新提取正文，结果单独保存，原文和原快照保持不变。
+- 新归档写入 v5 清单，继续读取 v3 和 v4。归档内的路径改为相对路径，整体移动论文库后可用 `lookup` 获取当前路径。直接读取清单的工具需适配 v5 的路径和请求字段。
+- 新增按批次生成的归档索引。查找与复用会区分原始获取时间和提取修订号，按当前请求重新核验图片要求。只有明确标记为原图的正文图片才能满足原图要求。
+- 提取修订号升至 48。章节索引 `sections.json` v2 记录父子关系和子节之后的父节续段，按节读取全部直属内容时请使用 `content_ranges`。图片索引可定位表格内的 HTML 图片。
+- 更新 Patchright 至 1.66.1，更新公式工具依赖 glob 和 rimraf。
+
 ## 9.0.3 - 2026-12-29
 
 - 支持用 `lookup --verify-assets --evidence-dir` 跨回执核验资产。使用 `fetch-assets --missing` 可对单篇或多篇论文补下载缺失或损坏的文件并复验。

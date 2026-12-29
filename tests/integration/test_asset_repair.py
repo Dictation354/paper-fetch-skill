@@ -65,10 +65,14 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
         manifest = Path(receipt["manifest_path"])
         snapshots.append(str(manifest))
         original = manifest.read_bytes()
-        local = Path(
-            json.loads(Path(receipt["image_index_path"]).read_bytes())["assets"][0][
-                "path"
-            ]
+        local = (
+            tmp_path
+            / number
+            / Path(
+                json.loads(Path(receipt["image_index_path"]).read_bytes())["assets"][0][
+                    "path"
+                ]
+            )
         )
         local.write_bytes(b"corrupt!")
         args = (

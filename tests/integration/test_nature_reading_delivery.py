@@ -83,6 +83,7 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
                 str(queries),
                 "--batch-concurrency",
                 "2",
+                "--save-source-snapshot",
                 "--output-dir",
                 str(tmp_path / "papers"),
             ]
@@ -136,11 +137,11 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
         manifest = json.loads(
             Path(receipt["manifest_path"]).read_text(encoding="utf-8")
         )
-        assert manifest["schema_version"] == 4
+        assert manifest["schema_version"] == 5
         section_artifact = next(
             a for a in manifest["output_artifacts"] if a["kind"] == "section_index"
         )
-        assert section_artifact["path"] == str(section_path)
+        assert tmp_path / "papers" / section_artifact["path"] == section_path
         assert section_artifact["verification_status"] == "verified"
         timed = {
             event["component"]: event["duration_ms"]
@@ -155,6 +156,41 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
             "springer_html_extract",
         } <= timed.keys()
         assert all(duration >= 0 for duration in timed.values())
+        snapshot_path = Path(receipt["source_snapshot_path"])
+        snapshot = json.loads(snapshot_path.read_bytes())
+        assert snapshot["representation"] == "html"
+        assert snapshot["charset"] == "windows-1252"
+        assert (
+            snapshot_path.parent / "primary/article.html"
+        ).read_bytes() == html.encode("cp1252")
+
+    assert (
+        cli.main(
+            [
+                "reextract",
+                "--manifest",
+                receipts[0]["manifest_path"],
+                "--output-dir",
+                str(tmp_path / "papers"),
+            ]
+        )
+        == 0
+    )
+    replay = json.loads(capsys.readouterr().out)
+    original = json.loads(Path(receipts[0]["manifest_path"]).read_bytes())
+    current = json.loads(Path(replay["manifest_path"]).read_bytes())
+    assert current["run_id"] != original["run_id"]
+    assert current["acquired_at"] == original["acquired_at"]
+    assert current["reextracted_from"]["record_id"] == original["record_id"]
+    assert (
+        Path(replay["body_path"]).read_bytes()
+        == Path(receipts[0]["body_path"]).read_bytes()
+    )
+    assert (
+        Path(replay["section_index_path"]).read_bytes()
+        == Path(receipts[0]["section_index_path"]).read_bytes()
+    )
+    assert [call["url"] for call in transport.calls] == [CROSSREF_URL, URL]
 
 
 @pytest.mark.parametrize(
@@ -224,6 +260,8 @@ def test_nature_cli_after_insufficient_html(
         str(tmp_path),
         "--max-tokens",
         "full_text",
+        "--artifact-mode",
+        "all",
     ]
     assert cli.main(arguments) == (0 if route == "pdf_success" else 1)
     receipt = json.loads(capsys.readouterr().out)
@@ -234,7 +272,16 @@ def test_nature_cli_after_insufficient_html(
             and receipt["acceptance"]["has_fulltext"]
         )
         assert "Recovered PDF observation." in markdown and fragment not in markdown
+        snapshot_path = Path(receipt["source_snapshot_path"])
+        snapshot = json.loads(snapshot_path.read_bytes())
+        assert snapshot["representation"] == "pdf"
+        assert snapshot["parameters"]["html_failure"]
+        assert (
+            snapshot_path.parent / "primary/article.pdf"
+        ).read_bytes() == b"%PDF-1.4"
+        assert not (snapshot_path.parent / "primary/article.html").exists()
         return
+    assert "source_snapshot_path" not in receipt
     assert receipt["source"] == "springer_html"
     if route == "confirmed_paywall":
         assert (

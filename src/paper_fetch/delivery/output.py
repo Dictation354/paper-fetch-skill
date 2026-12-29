@@ -77,6 +77,7 @@ def _archive_after_fetch_failure(
         confirmed,
         _manifest_request_parameters(options, output_dir=output_dir),
         above_grade=0,
+        output_format=options.output_plan.output_format,
         index=archive_index,
         deps=deps,
     )
@@ -93,6 +94,7 @@ def deliver_output(
     deps: ManifestBuilderDependencies,
     archive_index: ArchiveIndex | None,
     emit: Callable[[str], object],
+    reextract: bool = False,
 ) -> SingleFetchResult:
     plan = options.output_plan
     primary_name = _formatted_output_filename(
@@ -115,7 +117,7 @@ def deliver_output(
             supplementary_operation=ManifestRequest(
                 query=query, parameters=parameters
             ).supplementary_operation,
-            **acceptance_request(parameters, query),
+            **acceptance_request(parameters, query, options),
         )
         doi = normalize_doi(acceptance.identity.doi)
         grade = paper_grade(acceptance)
@@ -129,12 +131,16 @@ def deliver_output(
             and acceptance.overall == "complete"
         ):
             preflight = acceptance
-        if not plan.output_is_explicit and has_identity and grade < 2:
+        if reextract:
+            # Replaying an older source must leave every published version intact.
+            output_copy_dir = delivery_dir / "output"
+        elif not plan.output_is_explicit and has_identity and grade < 2:
             archive_source = find_archive_paper(
                 output_dir,
                 doi,
                 parameters,
                 above_grade=grade,
+                output_format=options.output_plan.output_format,
                 index=archive_index,
                 deps=deps,
             )
@@ -173,10 +179,12 @@ def deliver_output(
                     rewritten = serialize_envelope(
                         envelope,
                         output_format=plan.output_format,
+                        archive_root=output_dir,
                         markdown_override=rewrite_markdown_asset_links(
                             envelope.markdown or "",
                             envelope,
                             target_path=target,
+                            archive_root=output_dir,
                         ),
                     )
                     written = store.write_text_file(target, rewritten, **kwargs)
@@ -197,6 +205,7 @@ def deliver_output(
                 envelope,
                 output_dir=output_copy_dir,
                 request_label="--save-markdown",
+                archive_root=output_dir,
                 overwrite=plan.overwrite,
                 commit_guard=context.commit_guard,
                 write_text=write_text,
@@ -213,6 +222,7 @@ def deliver_output(
                 output_path = save_formatted_output_copy(
                     envelope,
                     target=target,
+                    archive_root=output_dir,
                     output_format=plan.output_format,
                     overwrite=plan.overwrite,
                     commit_guard=context.commit_guard,
@@ -233,6 +243,7 @@ def deliver_output(
                         envelope.markdown or "",
                         envelope,
                         target_path=explicit_target,
+                        archive_root=output_dir,
                     )
                     if plan.output != "-" and plan.output_format in {"markdown", "both"}
                     else None
@@ -241,6 +252,10 @@ def deliver_output(
                     envelope,
                     output_format=plan.output_format,
                     markdown_override=markdown_override,
+                    archive_root=output_dir
+                    if plan.output != "-"
+                    and explicit_target.absolute().is_relative_to(output_dir.absolute())
+                    else None,
                 )
                 write_output(
                     serialized,

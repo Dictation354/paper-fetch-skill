@@ -749,7 +749,14 @@ def test_iop_index_cache_dedupes_signed_indexes_and_attachment_signatures() -> N
     )
     deps = _iop_supplementary_test_deps(index_fetcher)
     client = IopClient(None, {}, deps=deps)
+    from dataclasses import replace
+
+    from paper_fetch.models.schema import SupplementaryResult
+    from paper_fetch.providers.iop import replay_supplementary_pages
+    from paper_fetch.source_snapshot import SourceInputs, SourceSnapshotBundle
+
     raw_payload = _iop_html_raw_payload(_iop_supplementary_article_html())
+    raw_payload.content = replace(raw_payload.content, source_inputs=SourceInputs())
     context = RuntimeContext(env={})
     try:
         first_assets, first_failures = client._resolve_supplementary_data_assets(
@@ -758,6 +765,7 @@ def test_iop_index_cache_dedupes_signed_indexes_and_attachment_signatures() -> N
             [first_index, second_index],
             context=context,
         )
+        raw_payload.content = replace(raw_payload.content, source_inputs=SourceInputs())
         second_assets, second_failures = client._resolve_supplementary_data_assets(
             IOP_CURRENT_SUPPLEMENTARY_DOI,
             raw_payload,
@@ -777,6 +785,15 @@ def test_iop_index_cache_dedupes_signed_indexes_and_attachment_signatures() -> N
     assert "first-secret" not in repr(cache_keys)
     assert "second-secret" not in repr(cache_keys)
     assert "%2A%2A%2A" in repr(cache_keys)
+    bundle = SourceSnapshotBundle.capture(
+        "iop", IOP_CURRENT_SUPPLEMENTARY_DOI, {}, raw_payload.content
+    )
+    assert bundle.info["replay_capabilities"]["supplementary"]
+    assert "X-Amz-Signature" not in repr(bundle)
+    materials = SupplementaryResult(discovery_complete=True)
+    replay_supplementary_pages(bundle, materials)
+    assert materials.discovery_complete
+    assert [a["source_ref"] for a in materials.assets] == ["SM0001", "SM0002"]
 
 
 def test_iop_pdf_fallback_contract_uses_pdf_magic_and_source() -> None:

@@ -17,7 +17,7 @@ from ...reason_codes import (
     ERROR,
 )
 from ...utils import normalize_text
-from .assets import _asset_facet, _collect_asset_summary
+from .assets import REQUEST_ASSET_CODES, _asset_facet, _collect_asset_summary
 from .content import _content_facet, _fetch_facet, _output_facet
 from .identity import _identity_facet
 from .models import (
@@ -87,6 +87,35 @@ def _overall_status(
     ):
         return OverallAcceptanceStatus.DEGRADED
     return OverallAcceptanceStatus.COMPLETE
+
+
+def reassess_body_requirements(
+    report: FetchAcceptanceReport, *, require_local: bool, require_full_size: bool
+) -> FetchAcceptanceReport:
+    """Apply current constraints to retained counts without losing extraction warnings."""
+    asset = _asset_facet(
+        report.asset,
+        fetch_ok=report.fetch.status == FetchAcceptanceStatus.OK,
+        require_local_body_assets=require_local,
+        require_full_size_body_assets=require_full_size,
+        materials=report.asset.supplementary,
+    )
+    warnings = set(report.provenance.warning_codes) - REQUEST_ASSET_CODES
+    warnings.update(asset.issue_codes)
+    provenance = report.provenance.model_copy(
+        update={"warning_codes": tuple(sorted(warnings))}
+    )
+    overall = _overall_status(
+        identity=report.identity,
+        fetch=report.fetch,
+        content=report.content,
+        asset=asset,
+        output=report.output,
+        provenance=provenance,
+    )
+    return report.model_copy(
+        update={"asset": asset, "provenance": provenance, "overall": overall}
+    )
 
 
 def evaluate_fetch_acceptance(

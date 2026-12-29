@@ -248,7 +248,7 @@ class CliTests(unittest.TestCase):
         normalized_help = " ".join(help_text.split())
 
         self.assertIn(
-            "{fetch,lookup,resolve,check,fetch-assets,auth,browser-preflight,doctor,update}",
+            "{fetch,reextract,lookup,resolve,check,fetch-assets,auth,browser-preflight,doctor,update}",
             help_text,
         )
         self.assertIn("Fetch one paper or a query-file batch.", help_text)
@@ -261,7 +261,7 @@ class CliTests(unittest.TestCase):
             (): (
                 "usage: paper-fetch",
                 "commands:",
-                "{fetch,lookup,resolve,check,fetch-assets,auth,browser-preflight,doctor,update}",
+                "{fetch,reextract,lookup,resolve,check,fetch-assets,auth,browser-preflight,doctor,update}",
                 "Doctor performs static, network-free checks.",
             ),
             ("fetch",): (
@@ -270,6 +270,7 @@ class CliTests(unittest.TestCase):
                 "default: markdown",
                 "Reference rendering mode for Markdown output (default: all).",
                 "--artifact-mode {markdown-assets,all,none}",
+                "--save-source-snapshot",
                 "preset default: none",
                 "--asset-profile {none,body,all}",
                 "default for the paper target: none",
@@ -277,6 +278,11 @@ class CliTests(unittest.TestCase):
                 "paper-fetch doctor --catalog",
                 "Only the supplementary target downloads attachments by default.",
                 "Use all to download supplementary materials alongside the paper",
+            ),
+            ("reextract",): (
+                "usage: paper-fetch reextract",
+                "--manifest MANIFEST",
+                "--output-dir OUTPUT_DIR",
             ),
             ("lookup",): (
                 "usage: paper-fetch lookup",
@@ -1516,6 +1522,8 @@ class CliTests(unittest.TestCase):
                 "markdown",
                 "--asset-profile",
                 "body",
+                "--output-dir",
+                str(output_dir),
                 "--output",
                 str(output_path),
             ]
@@ -1523,11 +1531,6 @@ class CliTests(unittest.TestCase):
                 with (
                     mock.patch.object(
                         fetch_runner, "build_runtime_env", return_value={}
-                    ),
-                    mock.patch.object(
-                        fetch_runner,
-                        "resolve_cli_download_dir",
-                        return_value=output_dir,
                     ),
                     mock.patch.object(
                         fetch_runner, "fetch_paper", side_effect=fake_fetch
@@ -2085,6 +2088,8 @@ class CliTests(unittest.TestCase):
                 "both",
                 "--asset-profile",
                 "body",
+                "--output-dir",
+                str(output_dir),
                 "--output",
                 str(output_path),
             ]
@@ -2092,11 +2097,6 @@ class CliTests(unittest.TestCase):
                 with (
                     mock.patch.object(
                         fetch_runner, "build_runtime_env", return_value={}
-                    ),
-                    mock.patch.object(
-                        fetch_runner,
-                        "resolve_cli_download_dir",
-                        return_value=output_dir,
                     ),
                     mock.patch.object(
                         fetch_runner, "fetch_paper", side_effect=fake_fetch

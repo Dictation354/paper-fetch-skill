@@ -5,34 +5,38 @@ from __future__ import annotations
 import re
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Iterator, Mapping
-from dataclasses import asdict, replace
+from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
-from string import ascii_letters, digits
 from typing import Any
 from uuid import UUID
 
 from ..acquisition import is_pdf_article
+from ..archive_paths import map_file_fields
 from ..artifacts import ArtifactStore
 from ..manifest import (
     ManifestError,
     ManifestOutputArtifact,
     ManifestOutputArtifactSpec,
     ManifestRecord,
+    ManifestRequest,
 )
-from ..models.markdown import iter_markdown_images, source_image_matches
-from ..models.schema import FetchEnvelope
+from ..models.markdown import markdown_lines
+from ..models.render_map import RenderMap
+from ..models.schema import FetchEnvelope, Section
 from ..models.tokens import TRUNCATION_WARNING
 from ..redaction import is_sensitive_configuration_name, redact_text_for_diagnostics
-from ..targeted_assets import asset_urls, context_from_envelope
+from ..targeted_assets import context_from_envelope
 from ..workflow.acceptance import IdentityAcceptanceStatus
-from ..workflow.rendering import relative_asset_link, rewrite_markdown_asset_links
+from ..workflow.rendering import (
+    document_image_matches,
+    rewrite_markdown_asset_links,
+)
 from .acceptance_payloads import compact_acceptance_payload
 
 CLI_RECEIPT_SCHEMA_VERSION = 2
 _ATX_HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+(.*)|$)")
 _CLOSING_HASHES = re.compile(r"(?:^|[ \t]+)#+[ \t]*$")
-_CODE_FENCE = re.compile(r" {0,3}(`{3,}|~{3,})(.*)")
 _SETEXT_UNDERLINE = re.compile(r" {0,3}(=+|-+)[ \t]*")
 _NON_PARAGRAPH = re.compile(r" {0,3}(?:[>#<]|(?:[-+*]|[0-9]{1,9}[.)])(?:[ \t]|$))")
 
@@ -41,25 +45,7 @@ def run_receipt_directory(output_dir: Path, run_id: UUID) -> Path:
     return output_dir / ".paper-fetch-results" / str(run_id)
 
 
-def _markdown_lines(
-    lines: list[str], *, offset: int = 0
-) -> Iterator[tuple[int, str | None]]:
-    fence = ""
-    for line_number, raw_line in enumerate(lines, offset + 1):
-        line = raw_line.removesuffix("\r")
-        marker = _CODE_FENCE.fullmatch(line)
-        if fence:
-            if marker and marker[1].startswith(fence) and not marker[2].strip():
-                fence = ""
-            yield line_number, None
-        elif marker and (marker[1][0] == "~" or "`" not in marker[2]):
-            fence = marker[1]
-            yield line_number, None
-        else:
-            yield line_number, line
-
-
-def section_index(markdown: str) -> dict[str, Any]:
+def _scanned_sections(markdown: str) -> list[tuple[int, Section]]:
     lines = markdown.removesuffix("\n").split("\n") if markdown else []
     body_start = 0
     if lines and lines[0].rstrip() == "---":
@@ -71,10 +57,10 @@ def section_index(markdown: str) -> dict[str, Any]:
             ),
             0,
         )
-    sections: list[dict[str, Any]] = []
-    ancestors: list[dict[str, Any]] = []
+    sections = []
+    starts = [0, *(m.end() for m in re.finditer("\n", markdown))]
     paragraph: list[str] = []
-    for line_number, line in _markdown_lines(lines[body_start:], offset=body_start):
+    for line_number, line in markdown_lines(lines[body_start:], offset=body_start):
         if line is None:
             paragraph.clear()
             continue
@@ -99,36 +85,78 @@ def section_index(markdown: str) -> dict[str, Any]:
                 paragraph.clear()
             continue
         paragraph.clear()
-        if sections:
-            sections[-1]["end_line"] = start_line - 1
-        while ancestors and ancestors[-1]["level"] >= level:
-            ancestors.pop()["subtree_end_line"] = start_line - 1
-        sections.append(
-            {
-                "title": title,
-                "level": level,
-                "start_line": start_line,
-                "end_line": len(lines),
-                "subtree_end_line": len(lines),
+        sections.append((starts[start_line - 1], Section(title, level, "body", "")))
+    from ..models.sections import bind_section_scopes
+
+    bind_section_scopes([s for _, s in sections])
+    return sections
+
+
+def section_index(
+    markdown: str, blocks: list[tuple[int, Section]] | None = None
+) -> dict[str, Any]:
+    """Settle direct and subtree ranges only after all body replacements."""
+    blocks = blocks or _scanned_sections(markdown)
+    rows: dict[str, dict[str, Any]] = {}
+    total_bytes = 0
+    next_line = 1
+    previous = 0
+    for i, (start, section) in enumerate(blocks):
+        end = (
+            min(blocks[i + 1][0], len(markdown))
+            if i + 1 < len(blocks)
+            else len(markdown)
+        )
+        if start >= end:
+            continue
+        prefix = markdown[previous:start]
+        total_bytes += len(prefix.encode())
+        next_line += prefix.count("\n")
+        fragment = markdown[start:end]
+        start_byte = total_bytes
+        start_line = next_line
+        total_bytes += len(fragment.encode())
+        next_line += fragment.count("\n")
+        previous = end
+        direct = dict(
+            start_byte=start_byte,
+            end_byte=total_bytes,
+            start_line=start_line,
+            end_line=next_line - int(fragment.endswith("\n")),
+        )
+        owner = section.continuation_of
+        if owner not in rows:
+            owner = section.section_id or f"block-{i}"
+            if owner in rows:
+                raise ValueError("Duplicate rendered section ID")
+            parent = section.parent_id if section.parent_id in rows else None
+            if parent is None and section.level > 1 and "article" in rows:
+                parent = "article"
+            rows[owner] = {
+                "section_id": owner,
+                "parent_id": parent,
+                "kind": section.kind,
+                "source_selector": section.source_selector,
+                "title": section.heading,
+                "level": section.level,
+                **direct,
+                "content_ranges": [],
             }
-        )
-        ancestors.append(sections[-1])
-    offsets = [0]
-    for line in lines:
-        offsets.append(offsets[-1] + len(line.encode("utf-8")) + 1)
-    if markdown and not markdown.endswith("\n"):
-        offsets[-1] -= 1
-    for section in sections:
-        section.update(
-            start_byte=offsets[section["start_line"] - 1],
-            end_byte=offsets[section["end_line"]],
-            subtree_end_byte=offsets[section["subtree_end_line"]],
-        )
+        row = rows[owner]
+        row["content_ranges"].append(direct)
+        while True:
+            row.update(
+                subtree_end_byte=total_bytes, subtree_end_line=direct["end_line"]
+            )
+            if row["parent_id"] is None:
+                break
+            row = rows[row["parent_id"]]
     return {
-        "schema_version": 1,
-        "total_lines": len(lines),
-        "total_bytes": offsets[-1],
-        "sections": sections,
+        "schema_version": 2,
+        "total_lines": markdown.count("\n")
+        + int(bool(markdown) and not markdown.endswith("\n")),
+        "total_bytes": total_bytes + len(markdown[previous:].encode()),
+        "sections": list(rows.values()),
     }
 
 
@@ -236,57 +264,31 @@ def _supplementary_click_diagnostics(envelope: FetchEnvelope) -> list[dict[str, 
     return clicks
 
 
-_PERCENT_ESCAPE = re.compile(r"%([0-9a-fA-F]{2})")
-_UNRESERVED = frozenset(ascii_letters + digits + "-._~")
-_ESCAPE_PREFIX = re.compile(r"\\+$")
-
-
-def _normalized_image_reference(reference: str) -> str:
-    def replace_escape(match: re.Match[str]) -> str:
-        character = chr(int(match[1], 16))
-        return character if character in _UNRESERVED else match[0].upper()
-
-    return _PERCENT_ESCAPE.sub(replace_escape, reference)
-
-
 def _image_body_positions(
-    assets: list[dict[str, Any]], markdown: str, *, body: Path
+    assets: list[dict[str, Any]],
+    markdown: str,
+    *,
+    body: Path,
+    cursors: RenderMap | None = None,
 ) -> list[dict[str, Any]]:
-    descriptors = []
-    for asset in assets:
-        references = asset_urls(asset)
-        if asset.get("path"):
-            references.add(str(asset["path"]))
-        if local_link := relative_asset_link(asset.get("path"), target_path=body):
-            references.add(local_link)
-        descriptors.append(
-            (
-                asset["kind"],
-                asset.get("heading"),
-                asset.get("anchor_key"),
-                {_normalized_image_reference(ref) for ref in references},
-            )
-        )
+    matches = (
+        cursors.images
+        if cursors
+        else [
+            (start, i)
+            for start, i in document_image_matches(
+                assets, markdown, body=body, html_tables=False
+            )[1].items()
+            if i is not None
+        ]
+    )
     line_starts = [0, *(match.end() for match in re.finditer("\n", markdown))]
-    fenced = {
-        line for line, text in _markdown_lines(markdown.split("\n")) if text is None
-    }
     positions: dict[int, list[dict[str, int]]] = defaultdict(list)
-    images = []
-    for image in iter_markdown_images(markdown):
-        line = bisect_right(line_starts, image.start)
-        if line in fenced:
-            continue
-        escaped = _ESCAPE_PREFIX.search(markdown, line_starts[line - 1], image.start)
-        if escaped is not None and len(escaped[0]) % 2:
-            continue
-        images.append(replace(image, url=_normalized_image_reference(image.url)))
-    for start, index in source_image_matches(images, descriptors).items():
-        if index is not None:
-            line = bisect_right(line_starts, start)
-            positions[index].append(
-                {"line": line, "column": start - line_starts[line - 1] + 1}
-            )
+    for start, index in matches:
+        line = bisect_right(line_starts, start)
+        positions[index].append(
+            {"line": line, "column": start - line_starts[line - 1] + 1}
+        )
     return [
         {**asset, "body_positions": positions[index]} if index in positions else asset
         for index, asset in enumerate(assets)
@@ -307,13 +309,22 @@ def save_reading_artifacts(
     eletters_error = None
     body = directory / "body.md"
     markdown = None
-    if envelope is not None and envelope.markdown is not None:
+    state = context_from_envelope(envelope) if envelope is not None else None
+    if state is not None and envelope.markdown is not None:
+        cursors = RenderMap(
+            sections=list(getattr(envelope, "_render_sections", ())),
+        )
         markdown = rewrite_markdown_asset_links(
-            envelope.markdown, envelope, target_path=body
+            envelope.markdown,
+            envelope,
+            target_path=body,
+            cursors=cursors,
+            indexed_assets=state.assets,
+            archive_root=output_dir,
         )
         store.write_text_file(body, markdown)
         sections = store.write_json_file(
-            directory / "sections.json", section_index(markdown)
+            directory / "sections.json", section_index(markdown, cursors.sections)
         )
         artifacts.extend(
             (
@@ -325,23 +336,23 @@ def save_reading_artifacts(
                 ),
             )
         )
-    if envelope is not None:
-        state = context_from_envelope(envelope)
+    if state is not None:
         assets = state.assets
         if markdown:
-            assets = _image_body_positions(assets, markdown, body=body)
+            assets = _image_body_positions(assets, markdown, body=body, cursors=cursors)
         # These descriptors are sufficient for selective downloads; never persist browser seeds.
         index = store.write_json_file(
             directory / "images.json",
             {
                 "schema_version": 1,
                 "doi": state.doi,
-                "provider": state.provider,
+                "provider": state.provider
+                or (envelope.acquisition.provider if envelope.acquisition else ""),
                 "source_url": state.source_url,
                 "metadata": state.metadata,
                 "route_kind": state.route_kind,
                 "discovery_complete": state.discovery_complete,
-                "assets": assets,
+                "assets": map_file_fields(assets, root=output_dir or directory),
             },
         )
         artifacts.append(
@@ -365,7 +376,11 @@ def save_reading_artifacts(
 
             materials = store.write_text_file(
                 directory / "supplementary.md",
-                render_supplementary_index(envelope.supplementary),
+                render_supplementary_index(
+                    envelope.supplementary,
+                    target_path=directory / "supplementary.md",
+                    archive_root=output_dir,
+                ),
             )
             artifacts.append(
                 ManifestOutputArtifactSpec(
@@ -393,52 +408,61 @@ def save_reading_artifacts(
     )
     diagnostics = store.write_json_file(
         directory / "diagnostics.json",
-        public_diagnostics(
-            {
-                **({"body_path": str(body.resolve())} if markdown else {}),
-                **({"error": error} if error is not None else {}),
-                "diagnostics": {
-                    **envelope.diagnostics,
-                    **({"eletters_error": eletters_error} if eletters_error else {}),
-                    **({"supplementary_files": files} if files else {}),
-                    "supplementary_inventory": supplementary_inventory(envelope, files),
-                    **(
-                        {"supplementary_failures": material_failures}
-                        if material_failures
-                        else {}
-                    ),
-                    **(
-                        {
-                            "supplementary_discovery_ms": envelope.supplementary.discovery_ms
-                        }
-                        if envelope.supplementary is not None
-                        and envelope.supplementary.discovery_ms is not None
-                        else {}
-                    ),
-                    **(
-                        {"supplementary_transfers": envelope.supplementary.transfers}
-                        if envelope.supplementary is not None
-                        and envelope.supplementary.transfers
-                        else {}
-                    ),
-                    **(
-                        {"supplementary_clicks": supplementary_clicks}
-                        if supplementary_clicks
-                        else {}
-                    ),
-                },
-                "trace": [asdict(event) for event in envelope.trace],
-                "warnings": envelope.quality.warnings,
-            }
-            if envelope is not None
-            else error or {},
-            compact_body_metrics=bool(
-                markdown
-                and envelope.quality.has_fulltext
-                and artifact_mode != "all"
-                and TRUNCATION_WARNING not in envelope.quality.warnings
-                and TRUNCATION_WARNING not in markdown
+        map_file_fields(
+            public_diagnostics(
+                {
+                    **({"body_path": str(body.resolve())} if markdown else {}),
+                    **({"error": error} if error is not None else {}),
+                    "diagnostics": {
+                        **envelope.diagnostics,
+                        **(
+                            {"eletters_error": eletters_error} if eletters_error else {}
+                        ),
+                        **({"supplementary_files": files} if files else {}),
+                        "supplementary_inventory": supplementary_inventory(
+                            envelope, files
+                        ),
+                        **(
+                            {"supplementary_failures": material_failures}
+                            if material_failures
+                            else {}
+                        ),
+                        **(
+                            {
+                                "supplementary_discovery_ms": envelope.supplementary.discovery_ms
+                            }
+                            if envelope.supplementary is not None
+                            and envelope.supplementary.discovery_ms is not None
+                            else {}
+                        ),
+                        **(
+                            {
+                                "supplementary_transfers": envelope.supplementary.transfers
+                            }
+                            if envelope.supplementary is not None
+                            and envelope.supplementary.transfers
+                            else {}
+                        ),
+                        **(
+                            {"supplementary_clicks": supplementary_clicks}
+                            if supplementary_clicks
+                            else {}
+                        ),
+                    },
+                    "trace": [asdict(event) for event in envelope.trace],
+                    "warnings": envelope.quality.warnings,
+                }
+                if envelope is not None
+                else error or {},
+                compact_body_metrics=bool(
+                    markdown
+                    and envelope.quality.has_fulltext
+                    and artifact_mode != "all"
+                    and TRUNCATION_WARNING not in envelope.quality.warnings
+                    and TRUNCATION_WARNING not in markdown
+                ),
             ),
+            root=output_dir or directory,
         ),
     )
     artifacts.append(
@@ -561,13 +585,24 @@ def _failure_details(record: ManifestRecord) -> list[dict[str, Any]]:
     return details
 
 
-def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any]:
+def receipt_from_record(
+    record: ManifestRecord, manifest: Path, *, include_external: bool = True
+) -> dict[str, Any]:
+    root = (
+        manifest.absolute().parents[3]
+        if manifest.parent.parent.parent.name == ".paper-fetch-results"
+        else manifest.absolute().parent
+    )
+
+    def project(path: str) -> str:
+        return str(root / path)
+
     def paths(*kinds: str) -> list[str]:
         return list(
             dict.fromkeys(
-                str(Path(a.path).expanduser().resolve())
+                project(a.path)
                 for a in record.output_artifacts
-                if a.kind in kinds
+                if a.kind in kinds and (include_external or a.scope == "archive")
             )
         )
 
@@ -602,13 +637,19 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
         "acquisition": (
             asdict(provenance.acquisition) if provenance.acquisition else None
         ),
-        "body_path": str(Path(body.path).expanduser().resolve()) if body else None,
+        "body_path": project(body.path) if body else None,
         "manifest_path": str(manifest.resolve()),
         **(
             {
                 "archive_fallback": {
                     **record.archive_fallback.model_dump(
                         mode="json", exclude={"attempt_error"}
+                    ),
+                    "source_manifest_path": project(
+                        record.archive_fallback.source_manifest_path
+                    ),
+                    "attempt_manifest_path": project(
+                        record.archive_fallback.attempt_manifest_path
                     ),
                     "attempt_error": _receipt_error(
                         record.archive_fallback.attempt_error
@@ -623,6 +664,16 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
             if record.resumed_from is not None
             else {}
         ),
+        **(
+            {"reextracted_from": record.reextracted_from.model_dump(mode="json")}
+            if record.reextracted_from
+            else {}
+        ),
+        **(
+            {"source_snapshot_path": snapshot_paths[0]}
+            if (snapshot_paths := paths("source_snapshot"))
+            else {}
+        ),
         "diagnostic_paths": paths("diagnostic"),
         "image_index_path": next(iter(paths("image_index")), None),
         **(
@@ -635,9 +686,7 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
             if (material_paths := paths("supplementary_index"))
             else {}
         ),
-        "section_index_path": (
-            str(Path(sections.path).expanduser().resolve()) if sections else None
-        ),
+        "section_index_path": (project(sections.path) if sections else None),
         "output_paths": paths(
             "primary_markdown", "primary_json", "primary_both", "saved_markdown"
         ),
@@ -651,15 +700,21 @@ def receipt_from_record(record: ManifestRecord, manifest: Path) -> dict[str, Any
 
 
 def target_satisfied(record: ManifestRecord) -> bool:
+    return evaluate_request_satisfaction(record, record.request)
+
+
+def evaluate_request_satisfaction(
+    record: ManifestRecord, request: ManifestRequest
+) -> bool:
     if (
         record.error is not None
         or record.acceptance.identity.status == IdentityAcceptanceStatus.MISMATCH
     ):
         return False
     acceptance = record.acceptance
-    if not acceptance.supplementary_goal_satisfied(
-        record.request.supplementary_operation
-    ):
+    if acceptance.target != request.parameters.get(
+        "target", "paper"
+    ) or not acceptance.supplementary_goal_satisfied(request.supplementary_operation):
         return False
     if acceptance.target == "supplementary":
         return acceptance.fetch.status.value == "ok"

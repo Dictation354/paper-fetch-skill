@@ -16,6 +16,7 @@ from ..acquisition import (
 )
 from ..publication_dates import PublicationDate
 from ..tracing import TraceEvent
+from .render_map import RenderMap
 
 SourceKind = Literal[
     "elsevier_xml",
@@ -104,7 +105,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 47
+EXTRACTION_REVISION = 48
 
 
 @dataclass
@@ -130,6 +131,9 @@ class Section:
     text: str
     source_selector: str | None = None
     language: str | None = None
+    section_id: str | None = None
+    parent_id: str | None = None
+    continuation_of: str | None = None
 
 
 @dataclass(frozen=True)
@@ -332,7 +336,7 @@ class Quality:
     semantic_losses: SemanticLosses = field(default_factory=SemanticLosses)
     asset_failures: list[dict[str, Any]] = field(default_factory=list)
     asset_summary: AssetQualitySummary = field(default_factory=AssetQualitySummary)
-    extraction_revision: int = EXTRACTION_REVISION
+    extraction_revision: int | None = EXTRACTION_REVISION
 
     def __post_init__(self) -> None:
         from .quality import (
@@ -353,7 +357,8 @@ class Quality:
         self.token_estimate_breakdown = coerce_token_estimate_breakdown(
             self.token_estimate_breakdown
         )
-        self.extraction_revision = int(self.extraction_revision or EXTRACTION_REVISION)
+        if self.extraction_revision is not None:
+            self.extraction_revision = int(self.extraction_revision)
         if self.content_kind == "fulltext":
             self.has_fulltext = True
         elif self.content_kind == "abstract_only":
@@ -399,6 +404,12 @@ class _MarkdownRenderPlan:
 class RenderContext:
     remaining_budget: float
     truncated_any: bool = False
+    cursors: RenderMap = field(default_factory=RenderMap)
+
+    def mark_section(self, start: int, heading: str, kind: str) -> None:
+        self.cursors.sections.append(
+            (start, Section(heading, 2, kind, "", section_id=f"generated-{kind}"))
+        )
 
     def append_if_fits(self, lines: list[str], block: RenderedBlock) -> bool:
         if block.token_estimate > self.remaining_budget:
@@ -528,6 +539,10 @@ class ArticleModel:
         from .quality import _refresh_article_quality, apply_quality_assessment
 
         self.acquisition = coerce_acquisition_provenance(self.acquisition)
+        if not is_pdf_article(self):
+            from .sections import bind_section_scopes
+
+            bind_section_scopes(self.sections)
         _refresh_article_quality(self, recompute_tokens=False)
         if not _assess_quality:
             return
@@ -558,6 +573,7 @@ class ArticleModel:
         include_refs: str | None,
         asset_profile: AssetProfile,
         max_tokens: MaxTokensMode,
+        cursors: RenderMap | None = None,
     ) -> tuple[str, bool]:
         from ..provider_catalog import provider_render_policy_for_source
         from .render import (
@@ -585,10 +601,19 @@ class ArticleModel:
         context = RenderContext(
             remaining_budget=render_plan.token_budget
             - front_matter_block.token_estimate,
+            cursors=cursors or RenderMap(),
         )
+        if not preserve_pdf:
+            context.cursors.sections.append(
+                (
+                    len(lines) - 2,
+                    Section(lines[-2][2:], 1, "title", "", section_id="article"),
+                )
+            )
         if context.remaining_budget <= 0 and (
             render_plan.lead_sections or render_plan.body_sections
         ):
+            context.cursors.join(lines)
             return "\n".join(lines).strip() + "\n", True
 
         _append_sections_with_budget(
@@ -626,6 +651,7 @@ class ArticleModel:
         append_asset_block_with_budget(
             lines,
             heading=asset_block_heading("Figures", render_plan.figure_assets),
+            item_groups_kind="figures",
             item_groups=render_figure_asset_groups(
                 list(render_plan.figure_assets),
                 include_figures=render_plan.include_figures,
@@ -635,12 +661,14 @@ class ArticleModel:
         append_asset_block_with_budget(
             lines,
             heading=asset_block_heading("Tables", render_plan.table_assets),
+            item_groups_kind="tables",
             item_groups=render_table_asset_groups(list(render_plan.table_assets)),
             context=context,
         )
         append_asset_block_with_budget(
             lines,
             heading="Supplementary Materials",
+            item_groups_kind="supplementary",
             item_groups=render_supplementary_asset_groups(
                 list(render_plan.supplementary_assets)
             ),
@@ -656,10 +684,11 @@ class ArticleModel:
 
         if preserve_pdf:
             return "\n".join(lines) + "\n", context.truncated_any
+        context.cursors.join(lines)
         markdown = "\n".join(lines).strip() + "\n"
         policy = provider_render_policy_for_source(self.source)
         if policy is not None and policy.finalize_markdown is not None:
-            markdown = policy.finalize_markdown(markdown)
+            markdown = policy.finalize_markdown(markdown, context.cursors)
         return markdown, context.truncated_any
 
 

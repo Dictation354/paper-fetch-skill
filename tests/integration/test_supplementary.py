@@ -162,7 +162,7 @@ def test_cli_single_downloads_only_material_and_writes_index(
     assert payload["article"] is None and not payload["quality"]["has_fulltext"]
     materials = payload["supplementary"]["assets"]
     assert len(materials) == 1
-    assert Path(materials[0]["path"]).read_bytes() == b"a,b\n1,2\n"
+    assert (tmp_path / materials[0]["path"]).read_bytes() == b"a,b\n1,2\n"
     assert sorted(calls) == ["/article", "/support.csv"]
     indexes = list(tmp_path.glob("*_supplementary.md"))
     assert len(indexes) == 1 and "Purchase" not in indexes[0].read_text()
@@ -348,8 +348,7 @@ def test_cli_partial_download_preserves_files_and_index(
     assert (summary["local"], summary["failed"], summary["not_archived"]) == (1, 1, 1)
     payload = json.loads(Path(receipt["output_paths"][0]).read_text())
     assert (
-        Path(payload["supplementary"]["assets"][0]["path"]).read_bytes()
-        == b"a,b\n1,2\n"
-    )
+        tmp_path / payload["supplementary"]["assets"][0]["path"]
+    ).read_bytes() == b"a,b\n1,2\n"
     assert "/missing.csv" in Path(receipt["body_path"]).read_text()
     assert sorted(calls) == ["/missing.csv", "/partial", "/support.csv"]

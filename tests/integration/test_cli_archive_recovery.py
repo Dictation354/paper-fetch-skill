@@ -124,10 +124,13 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
         del details["diagnostics"]["supplementary_files"]
         data = json.dumps(details).encode()
         path.write_bytes(data)
-        artifact = next(a for a in record["output_artifacts"] if a["path"] == str(path))
+        artifact = next(
+            a for a in record["output_artifacts"] if old / a["path"] == path
+        )
         artifact.update(size=len(data), sha256=hashlib.sha256(data).hexdigest())
+        manifest.write_text(json.dumps(record))
+        record["delivery_binding"]["output_dir"] = str(old)
         extra.write_text(json.dumps(record))
-        manifest.write_bytes(extra.read_bytes())
     assert (
         cli.main([*args, "--output-dir", str(new), "--reuse-manifest", str(extra)]) == 0
     )
@@ -147,13 +150,14 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
         f["source_url_sha256"] for f in files
     ]
     assert all(
-        i["status"] == "verified" and i["size"] == Path(i["path"]).stat().st_size
+        i["status"] == "verified" and i["size"] == (new / i["path"]).stat().st_size
         for i in inventory["items"]
     )
     assert [Path(f["path"]).name for f in files] == ["a.csv", "b.csv"]
     assert all(
-        Path(f["path"]).is_relative_to(new)
-        and hashlib.sha256(Path(f["path"]).read_bytes()).hexdigest() == f["sha256"]
+        f["scope"] == "archive"
+        and not Path(f["path"]).is_absolute()
+        and hashlib.sha256((new / f["path"]).read_bytes()).hexdigest() == f["sha256"]
         for f in files
     )
     with pytest.raises(SystemExit) as error:

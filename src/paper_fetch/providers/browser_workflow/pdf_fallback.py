@@ -111,6 +111,8 @@ def fetch_seeded_browser_pdf_payload(
     failure_diagnostics = dict(html_failure_diagnostics or {})
     payload_trace = list(success_events or [])
     if html_failure_reason:
+        failure_diagnostics.setdefault("reason", html_failure_reason)
+        failure_diagnostics.setdefault("message", html_failure_message)
         payload_trace.append(
             trace_event(
                 failure_diagnostics.get("stage", "fulltext")

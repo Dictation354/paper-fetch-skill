@@ -447,8 +447,21 @@ def complete_reference_dois(doi, payload, context):
             {"source": source, "outcome": "unavailable", "reason": type(exc).__name__}
         )
     duration_ms = round((time.perf_counter() - started) * 1000, 3)
+    inputs = payload.content.source_inputs
+    if context.retain_source_snapshot:
+        from ..source_snapshot import SourceInputs
+
+        inputs = inputs or SourceInputs()
+        inputs.add_json(
+            "reference_completion.json",
+            [
+                {k: v for k, v in match.items() if k != "index"}
+                for match in diagnostics["matches"]
+            ],
+        )
     payload.content = replace(
         payload.content,
+        source_inputs=inputs,
         diagnostics={
             **payload.content.diagnostics,
             "reference_doi_completion": diagnostics,
@@ -481,3 +494,24 @@ def complete_reference_dois(doi, payload, context):
         )
     )
     return payload
+
+
+def replay_reference_dois(doi: str, xml_root, evidence: list[dict[str, Any]]) -> dict:
+    """Match retained Crossref evidence against the current XML citation order."""
+    candidates = [
+        Citation(
+            keys=tuple(item["reference_keys"]), doi=item["doi"], **item["evidence"]
+        )
+        for item in evidence
+    ]
+    matches = []
+    for index, target in enumerate(xml_citations(xml_root)):
+        if target.doi:
+            continue
+        matched = match_citation(target, candidates, parent_doi=doi)
+        if matched:
+            candidate, basis = matched
+            matches.append(
+                dict(evidence[candidates.index(candidate)], index=index, basis=basis)
+            )
+    return {"matches": matches, "attempts": []}

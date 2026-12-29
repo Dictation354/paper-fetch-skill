@@ -19,6 +19,7 @@ from ..models.schema import Section, SourceKind
 from ..publication_dates import publication_date
 from ..publisher_identity import normalize_doi
 from ..reason_codes import PDF_FALLBACK
+from ..source_snapshot import SourceInputs
 from ..timeouts import DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS
 from ..tracing import fulltext_event
 from ..utils import canonical_author_key, dedupe_authors, normalize_text
@@ -39,6 +40,68 @@ IEEE_SCRIPT_VALUE_PATTERN_TEMPLATE = r"""["']?{key}["']?\s*:\s*(?P<value>"(?:\\.
 IEEE_REFERENCE_PAGE_SIZE = 30
 
 
+def landing_input(metadata: Mapping[str, Any]) -> dict[str, Any]:
+    """Retain publisher fields used by the local Xplore parser, never account state."""
+    fields = {
+        "articleNumber",
+        "articleId",
+        "doi",
+        "title",
+        "displayDocTitle",
+        "formulaStrippedArticleTitle",
+        "publicationTitle",
+        "publicationDate",
+        "onlineDate",
+        "publicationYear",
+        "abstract",
+        "authors",
+        "authorsList",
+        "author",
+        "name",
+        "preferredName",
+        "fullName",
+        "authorName",
+        "firstName",
+        "lastName",
+        "keywords",
+        "kwd",
+        "terms",
+        "value",
+        "text",
+        "authorKeywords",
+        "author_terms",
+        "authorTerms",
+        "indexTerms",
+        "ieeeTerms",
+        "controlledTerms",
+        "meshTerms",
+        "pubTopics",
+        "fundingAgencies",
+        "fundingAgency",
+        "fundingName",
+        "grantNumber",
+        "sections",
+        "references",
+        "referenceCount",
+        "multimedia",
+        "hasMultimedia",
+        "isDynamicHtml",
+        "html_flag",
+        "ml_html_flag",
+        "pdfUrl",
+        "pdfPath",
+    }
+
+    def project(value):
+        if isinstance(value, Mapping):
+            return {k: project(v) for k, v in value.items() if k in fields}
+        if isinstance(value, list):
+            return [project(v) for v in value]
+        return value
+
+    return project(metadata)
+
+
 @dataclass(frozen=True)
 class IeeeLandingAttempt:
     normalized_doi: str
@@ -48,6 +111,7 @@ class IeeeLandingAttempt:
     merged_metadata: dict[str, Any]
     article_number: str
     landing_metadata: dict[str, Any]
+    source_inputs: SourceInputs | None = field(default=None, repr=False, compare=False)
     acquisition_source: str = "direct_http"
     browser_context_seed: Mapping[str, Any] = field(default_factory=dict)
     diagnostics: Mapping[str, Any] = field(default_factory=dict)
@@ -417,6 +481,37 @@ def _references_url(article_number: str, *, start: int = 0) -> str:
     return url
 
 
+def _append_references(references, seen, page_references, max_expected):
+    previous_pages = seen.copy()
+    added = 0
+    for reference in page_references:
+        if max_expected and len(references) >= max_expected:
+            break
+        key = (
+            normalize_text(str(reference.get("label") or "")),
+            normalize_text(str(reference.get("raw") or "")),
+        )
+        if key in previous_pages:
+            continue
+        seen.add(key)
+        references.append(reference)
+        added += 1
+    return added
+
+
+def replay_references(pages, max_expected):
+    references: list[dict[str, str | None]] = []
+    seen: set[tuple[str, str]] = set()
+    for page in pages:
+        _append_references(
+            references,
+            seen,
+            _references_from_ieee_reference_payload(page),
+            max_expected,
+        )
+    return references
+
+
 def fetch_ieee_reference_metadata(
     transport: Any,
     article_number: str,
@@ -425,6 +520,7 @@ def fetch_ieee_reference_metadata(
     timeout: float = DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
     decode_body: Callable[[bytes], str],
     expected_count: int = 0,
+    pages: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, str | None]]:
     if not article_number:
         return []
@@ -455,23 +551,33 @@ def fetch_ieee_reference_metadata(
             break
         if not isinstance(payload, Mapping):
             break
+        if pages is not None:
+            fields = {
+                "order",
+                "text",
+                "title",
+                "doi",
+                "googleScholarStructredQuery",
+                "googleScholarStructuredQuery",
+            }
+            entries = []
+            for item in payload.get("references") or []:
+                if isinstance(item, Mapping):
+                    entry: dict[str, Any] = {
+                        k: v
+                        for k, v in item.items()
+                        if k in fields and isinstance(v, (str, int))
+                    }
+                    if isinstance(links := item.get("links"), Mapping):
+                        entry["links"] = {
+                            k: v
+                            for k, v in links.items()
+                            if k in {"crossRefLink", "doiLink"}
+                        }
+                    entries.append(entry)
+            pages.append({"references": entries})
         page_references = _references_from_ieee_reference_payload(payload)
-        if not page_references:
-            break
-        added = 0
-        previous_pages = seen.copy()
-        for reference in page_references:
-            if max_expected and len(references) >= max_expected:
-                break
-            key = (
-                normalize_text(str(reference.get("label") or "")),
-                normalize_text(str(reference.get("raw") or "")),
-            )
-            if key in previous_pages:
-                continue
-            seen.add(key)
-            references.append(reference)
-            added += 1
+        added = _append_references(references, seen, page_references, max_expected)
         if (
             (max_expected and len(references) >= max_expected)
             or added == 0

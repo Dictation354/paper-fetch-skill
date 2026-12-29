@@ -1159,8 +1159,9 @@ def test_strict_unreviewed_assets_use_file_diagnostics(tmp_path):
 
     present = review()
     assert not present.audited
-    assert present.body_assets.discovered == present.body_assets.full_size == 1
-    assert present.full_size_body_assets_satisfied
+    assert present.body_assets.discovered == present.body_assets.local == 1
+    assert present.body_assets.full_size == 0
+    assert not present.full_size_body_assets_satisfied
     path.unlink()
     missing = review()
     assert missing.body_assets.local == 0

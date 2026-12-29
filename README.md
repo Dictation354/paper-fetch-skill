@@ -214,12 +214,22 @@ paper-fetch fetch \
 
 > **实时进度与协作取消**：CLI 默认在终端 `stderr` 显示文本进度；可通过 `--progress text|jsonl|none` 显式控制，或使用 `--progress jsonl --control-stdin` 按 `run_id/index` 发起单篇/整批机器取消，详见 [`docs/cli.md`](docs/cli.md#实时进度与机器取消)。
 
+### 保存来源与离线重提取
+
+```bash
+paper-fetch fetch --query "$doi" --output-dir ./papers --save-source-snapshot > receipt.json
+# 使用上一步回执的 manifest_path
+paper-fetch reextract --manifest "$manifest_path" --output-dir ./papers
+```
+
+`--save-source-snapshot` 保存经过脱敏的提取输入，不额外下载图片或附件。`--artifact-mode all` 包含此功能，其他抓取默认关闭。`reextract` 离线生成新记录，保留原快照和顶层主文件。详见[保存来源与离线重提取](docs/cli.md#保存来源与离线重提取)。
+
 ## 输出契约与交付产物
 
 - **带受管 YAML front matter 的论文 Markdown**：记录 `title`、`authors`、`journal`、`doi`、`publication_dates`、`source`、`acquisition`（`provider`/`route`/`representation`/`transport`/`fallback_used`）及 `has_fulltext`、`content_kind`、`has_abstract`、`token_estimate`；正文按源结构恢复摘要、章节、表格、公式、figure caption 和 references。
-- **版本化紧凑回执（`paper-fetch/receipt`，`schema_version=2`）**：每条请求进入终态时均在 `.paper-fetch-results/<run_id>/<index>/receipt.json` 原子保存（`--output -` 时同样保留），顶层提供论文身份、`status`、`target_satisfied`、七分面 `acceptance`、`body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 及稳定原因码。取得全文（含降级全文）退出 `0`，仅摘要/元数据或失败退出 `1`，参数错误退出 `2`。
-- **章节与图片位置索引**：`sections.json` 提供从 `1` 起算的正文行号范围（供按章定位精读）；`images.json` 记录图片候选及 Markdown 正文内的 `{line, column}` 位置 `body_positions`（供按阅读段落调用 `fetch-assets` 补图）。
-- **逐篇 `manifest.json`（schema v4，兼读 v3）与脱敏诊断**：完整保留请求参数、验收详情、各阶段耗时 `trace` 与脱敏错误上下文。
+- **版本化紧凑回执（`paper-fetch/receipt`，`schema_version=2`）**：每条请求进入终态时均在 `.paper-fetch-results/<run_id>/<index>/receipt.json` 原子保存（`--output -` 时同样保留），顶层提供论文身份、`status`、`target_satisfied`、七分面 `acceptance`、`body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 及稳定原因码。取得全文（含降级全文）且随文验收通过时退出 `0`，仅摘要/元数据或失败退出 `1`，参数错误退出 `2`。
+- **章节与图片位置索引**　`sections.json` v2 的 `content_ranges` 列出各节全部直属片段，含子节后的父节续段。`images.json` 的 `body_positions` 同时定位 Markdown 图片和表格内的 HTML 图片。两套位置均以内部 `body.md` 为准。
+- **逐篇 `manifest.json` 与脱敏诊断**　写入 schema v5，兼读 v3/v4。逻辑请求和交付路径分别记录。内部路径相对归档根目录，移动整个目录后可用 `lookup` 获取当前机器上的绝对路径。
 
 项目面向使用者与宿主提供两个主要入口（Python 包亦导出 `fetch_paper`、`resolve_paper` 等底层编程接口供库集成）：
 

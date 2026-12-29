@@ -77,7 +77,7 @@ jobs:
           formula = resources.files("paper_fetch.resources.formula")
           manifest = resources.files("paper_fetch.resources.manifest")
           assert formula.joinpath("mathml_to_latex_cli.mjs").is_file()
-          for version in (3, 4):
+          for version in (3, 4, 5):
               assert manifest.joinpath(f"manifest-record-v{version}.schema.json").is_file()
           skill = Path(sys.prefix) / "share/paper-fetch-skill/skills/paper-fetch-skill"
           assert skill.joinpath("SKILL.md").is_file()

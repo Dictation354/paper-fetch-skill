@@ -180,6 +180,16 @@ def restore_tex(
         )
     except (PlaywrightError, TimeoutError, UnicodeDecodeError):
         return html
+    from ..source_snapshot import browser_inputs
+
+    if inputs := browser_inputs.get():
+        if _matches(parse_html_metadata(document, source_url), doi):
+            inputs.primary = html.encode()
+            inputs.resources["main-document.html"] = document.encode()
+    return apply_document_tex(html, document, source_url, doi)
+
+
+def apply_document_tex(html: str, document: str, source_url: str, doi: str) -> str:
     if not _matches(parse_html_metadata(document, source_url), doi):
         return html
 

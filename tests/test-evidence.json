@@ -438,7 +438,7 @@
     "tests/unit/test_cli_manifest.py": {
       "default": {
         "kind": "mechanism",
-        "scope": "cli manifest v3"
+        "scope": "CLI manifest v5 and verified legacy records"
       }
     },
     "tests/unit/test_config.py": {
@@ -826,6 +826,13 @@
       "default": {
         "kind": "infrastructure",
         "scope": "macos adaptation validator"
+      }
+    },
+    "tests/unit/test_source_snapshot.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "来源快照的输入白名单、脱敏、PDF 路线及 IEEE 独立响应。",
+        "reason": "最小合成片段及边界替身验证提取前输入和离线回放。"
       }
     },
     "tests/unit/test_manifest.py": {
@@ -3324,6 +3331,14 @@
         ]
       }
     },
+    "tests/golden/test_source_snapshots.py": {
+      "default": {
+        "kind": "content",
+        "scope": "XML 和浏览器 DOM 归档经脱敏、离线正文提取和模型序列化还原。",
+        "primary": ["source"],
+        "auxiliary": ["snapshot"]
+      }
+    },
     "tests/golden/test_springerlink_source_sections.py": {
       "default": {
         "kind": "content",
@@ -4831,6 +4846,13 @@
         "kind": "mechanism",
         "scope": "固定快照核验、补缺复验、出版社暂停及有序批次汇总。",
         "reason": "CLI 正常入口结合合成网络响应和真实文件读写验证交付契约。"
+      }
+    },
+    "tests/integration/test_cli_reextract.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "来源快照的离线路径、资源校验与独立交付。",
+        "reason": "CLI 写入真实归档，并验证网络、浏览器和外部进程拦截。"
       }
     },
     "tests/integration/test_cli_archive.py": {

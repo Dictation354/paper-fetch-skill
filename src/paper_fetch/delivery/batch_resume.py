@@ -3,90 +3,34 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
 from ..manifest import (
-    ArtifactVerificationStatus,
     ManifestBuilderDependencies,
     ManifestOutputArtifact,
-    ManifestOutputArtifactSpec,
     ManifestRecord,
-    parse_manifest_record,
-    snapshot_output_artifact,
+    ManifestRequest,
+    build_manifest_request_fingerprint,
 )
+from ..quality.assets import is_full_size
 from ..workflow.acceptance import OverallAcceptanceStatus
-from ._scoped_fs import _scoped_file, read_scoped_file
-from .receipts import run_receipt_directory, target_satisfied
+from ..workflow.acceptance.evaluate import reassess_body_requirements
+from ._scoped_fs import inspect_scoped_file, read_scoped_file
+from .archive_reader import (
+    bound_record,
+    legacy_asset_evidence,
+    read_artifact,
+    verified_json,
+)
+from .receipts import (
+    evaluate_request_satisfaction,
+    run_receipt_directory,
+    target_satisfied,
+)
 
 _ASSET_JSON_KINDS = {"primary_json", "primary_both", "image_index"}
-
-
-def _verified_json(root: Path, artifact: ManifestOutputArtifact) -> dict:
-    if artifact.verification_status != ArtifactVerificationStatus.VERIFIED:
-        raise ValueError("Unverified JSON artifact")
-    opened = read_scoped_file(
-        root,
-        artifact.path,
-        expected_size=artifact.size,
-        expected_sha256=artifact.sha256,
-    )
-    if opened is None:
-        raise ValueError("Unverified JSON artifact")
-    payload = json.loads(opened[1])
-    return payload if isinstance(payload, dict) else {}
-
-
-def legacy_asset_evidence(
-    root: Path, record: ManifestRecord
-) -> tuple[set[str], dict[str, dict]]:
-    paths: set[str] = set()
-    audits: dict[str, dict] = {}
-    for artifact in record.output_artifacts:
-        if artifact.kind in {"primary_json", "primary_both"}:
-            payload = _verified_json(root, artifact)
-            if record.acceptance.target == "supplementary":
-                materials = payload.get("supplementary", {}).get("assets", [])
-                paths.update(asset["path"] for asset in materials if asset.get("path"))
-                audits.update(
-                    (asset["path"], asset)
-                    for asset in materials
-                    if asset.get("path") and asset.get("sha256")
-                )
-            else:
-                article = payload.get("article", payload)
-                paths.update(
-                    asset["path"]
-                    for asset in article.get("assets", [])
-                    if asset.get("path")
-                )
-                audits.update(
-                    (asset["path"], asset)
-                    for asset in article.get("quality", {})
-                    .get("asset_summary", {})
-                    .get("diagnostics", [])
-                    if asset.get("path") and asset.get("sha256")
-                )
-        elif artifact.kind == "image_index":
-            paths.update(
-                asset["path"]
-                for asset in _verified_json(root, artifact).get("assets", [])
-                if asset.get("path")
-            )
-        elif (
-            artifact.kind == "diagnostic"
-            and Path(artifact.path).name == "diagnostics.json"
-        ):
-            for asset in (
-                _verified_json(root, artifact)
-                .get("diagnostics", {})
-                .get("supplementary_files", [])
-            ):
-                if asset.get("path") and asset.get("sha256"):
-                    paths.add(asset["path"])
-                    audits.setdefault(asset["path"], asset)
-
-    return paths, audits
 
 
 def _legacy_asset_snapshots(
@@ -98,20 +42,28 @@ def _legacy_asset_snapshots(
     snapshots = []
     for path_text in sorted(paths):
         audit = audits.get(path_text)
-        path = _scoped_file(root, path_text)
-        if audit is None or path is None:
+        if audit is None:
             return None
-        snapshot = snapshot_output_artifact(
-            ManifestOutputArtifactSpec(path=path, kind="local_asset"),
-            completed_at=deps.clock(),
-            deps=deps,
+        checked = inspect_scoped_file(
+            root,
+            path_text,
+            expected_size=audit["size"],
+            expected_sha256=audit["sha256"],
         )
-        size = audit.get("byte_count", audit.get("downloaded_bytes"))
-        if snapshot.sha256 != audit["sha256"] or (
-            size is not None and size != snapshot.size
-        ):
+        if checked is None:
             return None
-        snapshots.append(snapshot)
+        snapshots.append(
+            ManifestOutputArtifact(
+                path=path_text,
+                kind="local_asset",
+                scope="archive",
+                completed_at=deps.clock(),
+                size=checked.stat.st_size,
+                sha256=checked.sha256,
+                mtime=datetime.fromtimestamp(checked.stat.st_mtime, tz=UTC),
+                verification_status="verified",
+            )
+        )
     return tuple(snapshots)
 
 
@@ -127,7 +79,7 @@ def load_resumable_record(
     if opened is None:
         return None
     try:
-        record = parse_manifest_record(json.loads(opened[1]))
+        record = bound_record(root, manifest, json.loads(opened[1]))
         if (
             record.run_id != run_id
             or record.index != index
@@ -139,7 +91,7 @@ def load_resumable_record(
             return None
 
         return verify_record_outputs(root, record, record.request.parameters, deps)
-    except ValueError:
+    except (ValueError, TypeError, AttributeError, KeyError):
         return None
 
 
@@ -148,19 +100,50 @@ def verify_artifact(
     artifact: ManifestOutputArtifact,
     deps: ManifestBuilderDependencies,
 ) -> Path | None:
-    if artifact.verification_status != ArtifactVerificationStatus.VERIFIED:
+    result = read_artifact(root, artifact, verify_only=True)
+    return result[0] if result else None
+
+
+def evaluate_reuse_eligibility(
+    record: ManifestRecord, parameters: dict, *, output_format: str = "markdown"
+) -> ManifestRecord | None:
+    """Re-evaluate a paper before ranking it. File verification is still required."""
+    # A reading snapshot can deliver Markdown. Structured exports require the file.
+    if output_format != "markdown" and not any(
+        a.scope == "archive" and a.kind == f"primary_{output_format}"
+        for a in record.output_artifacts
+    ):
         return None
-    try:
-        path = _scoped_file(root, artifact.path)
-        if (
-            path is not None
-            and deps.stat(path).st_size == artifact.size
-            and deps.sha256(path) == artifact.sha256
-        ):
-            return path
-    except OSError:
-        pass
-    return None
+    strategy = parameters["strategy"]
+    request = ManifestRequest(query=record.request.query, parameters=parameters)
+    if (
+        record.request.parameters.get("render") != parameters["render"]
+        or record.acceptance.asset.profile != strategy["asset_profile"]
+        or record.request.supplementary_operation != request.supplementary_operation
+        or (
+            parameters.get("save_source_snapshot")
+            and not record.request.parameters.get("save_source_snapshot")
+        )
+        or not evaluate_request_satisfaction(record, request)
+    ):
+        return None
+    report = reassess_body_requirements(
+        record.acceptance,
+        require_local=strategy["require_local_body_assets"],
+        require_full_size=strategy["require_full_size_body_assets"],
+    )
+    if (
+        not report.asset.local_body_assets_satisfied
+        or not report.asset.full_size_body_assets_satisfied
+    ):
+        return None
+    return record.model_copy(
+        update={
+            "request": request,
+            "request_fingerprint": build_manifest_request_fingerprint(request),
+            "acceptance": report,
+        }
+    )
 
 
 def verify_record_outputs(
@@ -171,34 +154,31 @@ def verify_record_outputs(
 ) -> ManifestRecord | None:
     try:
         asset = record.acceptance.asset
-        strategy = parameters["strategy"]
+        if parameters.get("save_source_snapshot"):
+            from .source_snapshot import read_source_snapshot
+
+            read_source_snapshot(root, record)
         if (
             not asset.local_body_assets_satisfied
             or not asset.full_size_body_assets_satisfied
-            or (
-                asset.requested
-                and (
-                    (
-                        strategy.get("require_local_body_assets")
-                        and not asset.body_assets.all_local
-                    )
-                    or (
-                        strategy.get("require_full_size_body_assets")
-                        and not asset.body_assets.all_full_size
-                    )
-                )
-            )
         ):
             return None
         required = {
             "reading_markdown",
             "section_index",
             "image_index",
-            f"primary_{parameters['format']}",
         }
-        if parameters["save_markdown"]:
-            required.add("saved_markdown")
-        local_assets = [a for a in record.output_artifacts if a.kind == "local_asset"]
+        required.update(
+            a.kind
+            for a in record.output_artifacts
+            if a.scope == "archive"
+            and (a.kind.startswith("primary_") or a.kind == "saved_markdown")
+        )
+        local_assets = [
+            a
+            for a in record.output_artifacts
+            if a.kind == "local_asset" and a.scope == "archive"
+        ]
         if record.acceptance.target == "paper" and asset.supplementary is not None:
             required.add("supplementary_index")
             if asset.supplementary.local:
@@ -214,13 +194,11 @@ def verify_record_outputs(
                 if not diagnostics:
                     return None
                 files = (
-                    _verified_json(root, diagnostics)
+                    verified_json(root, record, diagnostics)
                     .get("diagnostics", {})
                     .get("supplementary_files", [])
                 )
-                local_hashes = {
-                    str(Path(a.path).absolute()): a.sha256 for a in local_assets
-                }
+                local_hashes = {a.path: a.sha256 for a in local_assets}
                 if len(files) != asset.supplementary.local or any(
                     not f.get("source_url_sha256")
                     or not f.get("sha256")
@@ -237,7 +215,11 @@ def verify_record_outputs(
             or asset.supplementary is not None
             or record.acceptance.target == "supplementary"
         )
-        kinds = {artifact.kind for artifact in record.output_artifacts}
+        kinds = {
+            artifact.kind
+            for artifact in record.output_artifacts
+            if artifact.scope == "archive"
+        }
         snapshot_deps = deps.for_snapshot()
         verify_kinds = required | {"local_asset"}
         if recover:
@@ -246,7 +228,7 @@ def verify_record_outputs(
         if not required <= kinds or any(
             verify_artifact(root, artifact, snapshot_deps) is None
             for artifact in record.output_artifacts
-            if artifact.kind in verify_kinds
+            if artifact.scope == "archive" and artifact.kind in verify_kinds
         ):
             return None
         if recover:
@@ -254,11 +236,31 @@ def verify_record_outputs(
             if snapshots is None:
                 return None
             if snapshots:
-                return record.model_copy(
+                local_assets = list(snapshots)
+                record = record.model_copy(
                     update={"output_artifacts": (*record.output_artifacts, *snapshots)}
                 )
+        if asset.require_full_size_body_assets:
+            index = next(a for a in record.output_artifacts if a.kind == "image_index")
+            files = {a.path for a in local_assets}
+            images = [
+                i for i in verified_json(root, record, index)["assets"] if i.get("path")
+            ]
+            if len(images) < asset.body_assets.discovered or any(
+                not is_full_size(i.get("download_tier")) or i["path"] not in files
+                for i in images
+            ):
+                return None
         if len(local_assets) < asset.local:
             return None
-        return record
+        if all(a.scope == "archive" for a in record.output_artifacts):
+            return record
+        return record.model_copy(
+            update={
+                "output_artifacts": tuple(
+                    a for a in record.output_artifacts if a.scope == "archive"
+                )
+            }
+        )
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None

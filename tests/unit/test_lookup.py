@@ -16,7 +16,7 @@ def test_batch_scans_each_input_directory_once(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "glob", glob)
     dois = ["10.1000/example", "10.1000/second", "10.1000/example"]
     assert lookup_receipts(dois, [tmp_path, tmp_path]) == {}
-    assert scans == [(tmp_path / ".paper-fetch-results", "*/*/manifest.json")]
+    assert scans == [(tmp_path / ".paper-fetch-results", "*")]
 
 
 def test_verified_receipt_distinguishes_missing_and_failed_supplements(tmp_path):

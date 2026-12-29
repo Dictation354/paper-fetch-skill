@@ -72,6 +72,7 @@ class FetchExecutionOptions:
     output_plan: FetchOutputPlan = FetchOutputPlan()
     reuse_manifest: Path | None = None
     reuse_existing: bool = False
+    save_source_snapshot: bool = False
 
     @cached_property
     def strategy(self) -> FetchStrategy:

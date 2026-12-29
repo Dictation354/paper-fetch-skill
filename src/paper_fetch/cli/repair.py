@@ -78,9 +78,10 @@ def _repair_supplements(doi, audit: AssetAudit, directory, context):
 def _repair_one(command, path, output, directory):
     from .subcommands import _compact_asset_receipt
 
-    record = verified_snapshot(None, path)
-    if record is None:
+    snapshot = verified_snapshot(None, path)
+    if snapshot is None:
         raise ValueError("snapshot_verification_failed")
+    record, path = snapshot
     doi = record.acceptance.identity.doi
     roots = (*command.evidence_dirs, output)
     before = audit_assets(record, path, roots, profile=command.asset_profile)

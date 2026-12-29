@@ -131,7 +131,11 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
         "fallback_preview": fallback,
         "failed": 0,
         "not_archived": 1,
-        "issue_codes": ["local_body_assets_required", "full_size_body_assets_required"],
+        "issue_codes": [
+            *(["asset_fidelity_degraded"] if fallback else []),
+            "local_body_assets_required",
+            "full_size_body_assets_required",
+        ],
     }
     manifest_path = Path(receipt["manifest_path"])
     manifest = json.loads(manifest_path.read_text())
@@ -237,13 +241,21 @@ def test_section_index_uses_written_body_lines_and_leaves_stdout_export_intact(
     assert index.pop("total_bytes") == len(markdown.encode())
     lines = markdown.encode().splitlines(keepends=True)
     for section in index["sections"]:
+        (direct,) = section.pop("content_ranges")
+        assert direct == {
+            k: section[k] for k in ("start_byte", "start_line", "end_byte", "end_line")
+        }
+        assert section.pop("section_id")
+        section.pop("parent_id")
+        assert section.pop("source_selector") is None
+        assert section.pop("kind") == "body"
         start = section.pop("start_byte")
         for key in ("end", "subtree_end"):
             assert markdown.encode()[start : section.pop(key + "_byte")] == b"".join(
                 lines[section["start_line"] - 1 : section[key + "_line"]]
             )
     assert index == {
-        "schema_version": 1,
+        "schema_version": 2,
         "sections": [
             {
                 "title": "论文🧪",
@@ -629,7 +641,9 @@ def test_diagnostic_body_metrics_follow_saved_body_and_artifact_mode(
     )
     receipt = json.loads(capsys.readouterr().out)
     saved = json.loads(Path(receipt["diagnostic_paths"][-1]).read_text())
-    assert saved["body_path"] == receipt["body_path"]
+    assert saved["scope"] == "archive" and tmp_path / saved["body_path"] == Path(
+        receipt["body_path"]
+    )
     expected = metrics if mode == "all" else {"char_count": 9}
     assert saved["diagnostics"]["availability_diagnostics"]["body_metrics"] == expected
     assert saved["diagnostics"]["extraction"] == [{"body_metrics": expected}]
@@ -709,3 +723,231 @@ def test_supplementary_inventory_keeps_discovery_state():
         )
         inventory = supplementary_inventory(envelope, [])
         assert inventory["discovery_status"] == status and inventory["items"] == []
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
+    tmp_path, legacy
+):
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.codec import article_from_payload
+    from paper_fetch.models.schema import (
+        TRUNCATION_WARNING,
+        Asset,
+        RenderOptions,
+        Section,
+    )
+    from paper_fetch.workflow.rendering import (
+        build_fetch_envelope,
+        rewrite_markdown_asset_links,
+    )
+    from tests.support.fetch_fixtures import sample_article
+
+    article = sample_article()
+    url = "https://example.test/assets/common.png"
+    article.sections = [
+        Section(
+            "章节",
+            2,
+            "body",
+            "父文 [缺失](#elsevier-gone) [引用](#elsevier-keep) `abc`X",
+            source_selector="#A",
+            section_id="parent",
+        ),
+        Section(
+            "相同",
+            3,
+            "body",
+            f"重复段落 ![Figure]({url})",
+            source_selector="#B",
+            section_id="one",
+            parent_id="parent",
+        ),
+        Section(
+            "",
+            2,
+            "body",
+            '<a id="elsevier-keep"></a>\n\n父续文 保留',
+            source_selector="#A",
+            section_id="return",
+            continuation_of="parent",
+        ),
+        Section(
+            "相同",
+            3,
+            "body",
+            f"重复段落 ![Figure]({url})",
+            source_selector="#D",
+            section_id="two",
+            parent_id="parent",
+        ),
+        Section(
+            "末节",
+            2,
+            "body",
+            "有限预算下只保留开头。"
+            + "Repeated words in a very long section. " * 200
+            + "不可见结尾",
+            source_selector="#E",
+            section_id="last",
+        ),
+    ]
+    for key in ("one", "two"):
+        path = tmp_path / f"local {key}.png"
+        path.write_bytes(GIF)
+        article.assets.append(
+            Asset(
+                kind="figure",
+                heading="Figure",
+                path=str(path),
+                url=url,
+                anchor_key=key,
+                render_state="inline",
+            )
+        )
+    data = article.to_dict()
+    if legacy:
+        for s in data["sections"]:
+            for field in ("section_id", "parent_id", "continuation_of"):
+                s.pop(field)
+        data["quality"].pop("extraction_revision")
+    article = article_from_payload(data)
+    if legacy:
+        assert article.quality.extraction_revision is None
+    else:
+        assert article.sections[2].continuation_of == "parent"
+    result = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="body", max_tokens=420),
+    )
+    directory = tmp_path / "internal" / "snapshot"
+    save_reading_artifacts(directory, envelope=result, output_dir=tmp_path)
+    exported = rewrite_markdown_asset_links(
+        result.markdown, result, target_path=tmp_path / "external.md"
+    )
+    assert "![Figure](local%20one.png)" in exported
+    raw = (directory / "body.md").read_bytes()
+    text = raw.decode()
+    assert "elsevier-gone" not in text and "缺失 [引用](#elsevier-keep) `abc`X" in text
+    assert TRUNCATION_WARNING in result.quality.warnings and "不可见结尾" not in text
+    index = json.loads((directory / "sections.json").read_bytes())
+    assert index["schema_version"] == 2 and index["total_bytes"] == len(raw)
+    parent, one, two, last = [s for s in index["sections"] if s["kind"] == "body"]
+    assert one["parent_id"] == two["parent_id"] == parent["section_id"]
+    assert one["title"] == two["title"] == "相同"
+    assert len(parent["content_ranges"]) == 2
+
+    def direct(s):
+        chunk = raw[s["start_byte"] : s["end_byte"]].decode()
+        assert chunk == "".join(
+            text.splitlines(keepends=True)[s["start_line"] - 1 : s["end_line"]]
+        )
+        return chunk
+
+    first, continued = parent["content_ranges"]
+    assert direct(first) == direct(parent) and "父文" in direct(first)
+    assert one["subtree_end_byte"] == continued["start_byte"]
+    assert "父续文 保留" in direct(continued) and "重复段落" not in direct(continued)
+    assert continued["end_byte"] == two["start_byte"]
+    assert two["subtree_end_byte"] == parent["subtree_end_byte"] == last["start_byte"]
+    assert "有限预算下只保留开头" in direct(last)
+    assert last["end_byte"] == len(raw)
+    images = json.loads((directory / "images.json").read_bytes())["assets"]
+    for item, section in zip(images, (one, two), strict=True):
+        link = f"![Figure](../../local%20{item['anchor_key']}.png)"
+        assert link in direct(section)
+        [position] = item["body_positions"]
+        assert text.splitlines()[position["line"] - 1][position["column"] - 1 :] == link
+
+
+def test_rsc_inline_table_and_markdown_share_image_order_and_settled_positions(
+    tmp_path,
+):
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.schema import Asset, RenderOptions, Section
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+    from tests.support.fetch_fixtures import sample_article
+
+    article = sample_article()
+    article.source = "rsc_html"
+    url = "https://example.org/a.png?size=10&scale=2"
+    article.sections = [
+        Section(
+            "表格",
+            2,
+            "body",
+            f'行首 ![Figure]({url}) 和 <table><tr><td colspan="2"><img src="{url.replace("&", "&amp;")}" alt="结构"></td></tr></table>',
+            source_selector="#table",
+        ),
+        Section("Next", 2, "body", "After the table.", source_selector="#next"),
+    ]
+    for key in ("f1", "f2"):
+        path = tmp_path / (key + ".png")
+        path.write_bytes(GIF)
+        article.assets.append(
+            Asset(
+                kind="figure",
+                heading="Figure",
+                url=url,
+                path=str(path),
+                anchor_key=key,
+                render_state="inline",
+            )
+        )
+    result = build_fetch_envelope(
+        article,
+        modes={"article", "markdown"},
+        render=RenderOptions(asset_profile="body", max_tokens="full_text"),
+    )
+    directory = tmp_path / "reading"
+    save_reading_artifacts(directory, envelope=result, output_dir=tmp_path)
+    raw = (directory / "body.md").read_bytes()
+    index = json.loads((directory / "sections.json").read_bytes())
+    assert raw[index["sections"][-1]["start_byte"] :].startswith(b"## Next")
+    images = json.loads((directory / "images.json").read_bytes())["assets"]
+    for item, expected in zip(
+        images,
+        ("![Figure](../f1.png)", '<img src="../f2.png" alt="结构">'),
+        strict=True,
+    ):
+        [position] = item["body_positions"]
+        line = raw.decode().splitlines()[position["line"] - 1]
+        assert line[position["column"] - 1 :].startswith(expected)
+
+
+def test_body_position_tracks_unique_filename_and_markdown_links_stay_in_archive(
+    tmp_path,
+):
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.schema import Asset, SupplementaryResult
+    from paper_fetch.workflow.supplementary import render_supplementary_index
+    from tests.support.fetch_fixtures import sample_envelope
+
+    root = tmp_path / "archive"
+    root.mkdir()
+    path = root / "a.png"
+    outside = tmp_path / "outside.png"
+    path.write_bytes(GIF)
+    outside.write_bytes(GIF)
+    result = sample_envelope(modes={"article", "markdown"})
+    result.article.assets = [
+        Asset(
+            kind="figure",
+            heading="Figure",
+            url="https://example.test/a.png",
+            path=str(path),
+        )
+    ]
+    result.markdown = "图 ![Figure](https://cdn.example.test/other/a.png)"
+    body = root / "internal"
+    save_reading_artifacts(body, envelope=result, output_dir=root)
+    assert (body / "body.md").read_text() == "图 ![Figure](../a.png)"
+    (image,) = json.loads((body / "images.json").read_bytes())["assets"]
+    assert image["body_positions"] == [{"line": 1, "column": 3}]
+    index = render_supplementary_index(
+        SupplementaryResult(assets=[{"path": str(path)}, {"path": str(outside)}]),
+        target_path=body / "supplementary.md",
+        archive_root=root,
+    )
+    assert "[local](<../a.png>)" in index and "outside.png" not in index

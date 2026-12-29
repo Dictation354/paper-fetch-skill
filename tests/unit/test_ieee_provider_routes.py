@@ -251,7 +251,6 @@ class IeeeProviderRouteTests(unittest.TestCase):
             direct_html_failure=None,
             context=fake_runtime,
             runtime_config=runtime_config,
-            extraction_assets=lambda _extraction, _landing: [],
         )
 
         self.assertEqual(result.content.route_kind, "html")

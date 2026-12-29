@@ -41,6 +41,7 @@ from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, PDF_FALLBACK
 from ..runtime import RuntimeContext
+from ..source_snapshot import SourceInputs
 from ..tracing import fulltext_event
 from ..utils import combine_asset_results, empty_asset_results, normalize_text
 from ..xml_security import XmlParseFailure, parse_xml
@@ -569,6 +570,20 @@ class PlosClient(ProviderClient):
             )
 
         final_url = normalize_text(str(response.get("url") or candidate)) or candidate
+        return self._extract_xml_payload(
+            doi, metadata, body, final_url, content_type, journal_path, discovery_reason
+        )
+
+    def _extract_xml_payload(
+        self,
+        doi: str,
+        metadata: Mapping[str, Any],
+        body: bytes,
+        final_url: str,
+        content_type: str,
+        journal_path: str,
+        discovery_reason: str,
+    ) -> RawFulltextPayload:
         extraction = parse_plos_xml(body, source_url=final_url, base_metadata=metadata)
         if extraction is None:
             raise ProviderFailure(
@@ -601,6 +616,11 @@ class PlosClient(ProviderClient):
             source_url=final_url,
             content_type=content_type,
             body=body,
+            source_inputs=SourceInputs(
+                parameters=dict(
+                    journal_path=journal_path, discovery_reason=discovery_reason
+                )
+            ),
             markdown_text=extraction.markdown_text,
             body_sections=extraction.body_sections,
             merged_metadata=extraction.metadata,

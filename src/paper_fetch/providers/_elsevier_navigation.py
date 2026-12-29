@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import quote
 
 from ..markdown.math import MATH_MARKDOWN_PATTERN
+from ..models.render_map import RenderMap
 
 PREFIX = "elsevier-"
 _ANCHOR = re.compile(r'<a id="(elsevier-[^"<>\s]+)"></a>')
@@ -32,22 +33,27 @@ def anchor_markup(key: str) -> str:
     return f'<a id="{anchor_id(key)}"></a>'
 
 
-def finalize_markdown(markdown: str) -> str:
+def finalize_markdown(markdown: str, cursors: RenderMap | None = None) -> str:
     """Only retained, unique source targets can remain clickable."""
+    cursors = cursors or RenderMap()
     literals: dict[str, str] = {}
+    prefix = "ELSEVIERLITERAL"
+    while prefix in markdown:
+        prefix += "X"
 
     def protect(match):
-        token = f"ELSEVIERLITERAL{len(literals)}TOKEN"
-        while token in markdown:
-            token += "X"
+        token = f"{prefix}{len(literals)}TOKEN"
         literals[token] = match[0]
         return token
 
-    text = _LITERAL.sub(protect, markdown)
+    text = cursors.sub(_LITERAL, protect, markdown)
     # A budget may stop between an anchor and its content. No target survives
     # when only whitespace remains before the next heading or end of output.
     lines = text.splitlines(keepends=True)
+    edits = []
+    end = 0
     for index, line in enumerate(lines):
+        end += len(line)
         if not re.fullmatch(r'(?:[ \t]*<a id="elsevier-[^"<>\s]+"></a>)+\s*', line):
             continue
         following = next(
@@ -78,6 +84,8 @@ def finalize_markdown(markdown: str) -> str:
         )
         if not following or (next_heading is not None and not owns_subsections):
             lines[index] = "\n" if line.endswith("\n") else ""
+            edits.append((end - len(line), end, len(lines[index])))
+    cursors.apply(edits)
     text = "".join(lines)
     seen = set()
 
@@ -88,14 +96,20 @@ def finalize_markdown(markdown: str) -> str:
         seen.add(target)
         return match[0]
 
-    text = _ANCHOR.sub(unique, text)
+    text = cursors.sub(_ANCHOR, unique, text)
     # Strip a generated opening tag cut short by a finite render budget.
-    text = re.sub(
-        r'<a(?: id="elsevier-[^<>\n]*(?:>(?:</a?)?)?)?(?:\.\.\.)?\s*\Z', "", text
+    text = cursors.sub(
+        re.compile(r'<a(?: id="elsevier-[^<>\n]*(?:>(?:</a?)?)?)?(?:\.\.\.)?\s*\Z'),
+        lambda _: "",
+        text,
     )
-    text = _LINK.sub(lambda m: m[0] if m[2] in seen else m[1], text)
-    for token, value in literals.items():
-        text = text.replace(token, value)
+    text = cursors.sub(_LINK, lambda m: m[0] if m[2] in seen else m[1], text)
+    if literals:
+        text = cursors.sub(
+            re.compile(prefix + r"[0-9]+TOKEN"),
+            lambda m: literals.get(m[0], m[0]),
+            text,
+        )
     return text
 
 

@@ -314,6 +314,11 @@ def route_candidates(
                     key,
                     _frontiers_original_graphics_from_landing(landing.html_text),
                 )
+                if context.retain_source_snapshot:
+                    context.set_session_cache(
+                        ("frontiers_landing_source", route.landing_url),
+                        landing.html_text,
+                    )
 
     append_route(_legacy_routes_from_doi(doi))
     return routes

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 
@@ -323,7 +324,7 @@ def test_fallback_records_attempt_and_keeps_original_lookup_time(
         fresh_body = next(
             a for a in attempt.output_artifacts if a.kind == "reading_markdown"
         )
-        assert "Fresh attempt" in Path(fresh_body.path).read_text()
+        assert "Fresh attempt" in (tmp_path / fresh_body.path).read_text()
     assert "Complete body" in Path(old["output_paths"][0]).read_text()
     assert invoke("lookup", "--doi", DOI) == [old]
 
@@ -334,7 +335,7 @@ def test_fallback_records_attempt_and_keeps_original_lookup_time(
         assert "Fresh attempt" in output.read_text()
 
 
-def test_archive_uses_newest_compatible_verified_version(archive_fetch):
+def test_archive_uses_newest_compatible_verified_version(archive_fetch, tmp_path):
     results, _, invoke = archive_fetch
     results[DOI] = ("complete", "Earlier complete body", "Earlier title")
     [earlier] = invoke("fetch", "--query", DOI, "--asset-profile", "body")
@@ -351,7 +352,7 @@ def test_archive_uses_newest_compatible_verified_version(archive_fetch):
     later_asset = next(
         a for a in later_manifest.output_artifacts if a.kind == "local_asset"
     )
-    Path(later_asset.path).write_text("damaged")
+    (tmp_path / later_asset.path).write_text("damaged")
     [older] = invoke(*args)
     assert older["body_path"] == earlier["body_path"]
 
@@ -531,12 +532,15 @@ def test_pnas_per_image_reuse_after_export_conflict(
     images = json.loads(Path(recovered["image_index_path"]).read_text())["assets"]
     assert len(images) == 4
     for image, prior in zip(images, old, strict=True):
-        assert image["reused_from"]["manifest_path"] == conflict["manifest_path"]
-        path = Path(image["path"])
+        assert (
+            image["reused_from"]["record_id"]
+            == json.loads(Path(conflict["manifest_path"]).read_bytes())["record_id"]
+        )
+        path = tmp_path / image["path"]
         assert path.is_relative_to(Path(recovered["manifest_path"]).parent)
-        assert path.read_bytes() == Path(prior["path"]).read_bytes()
+        assert path.read_bytes() == (tmp_path / prior["path"]).read_bytes()
     for image in (old[0], images[0]):
-        path = Path(image["path"])
+        path = tmp_path / image["path"]
         path.write_bytes(b"x" * path.stat().st_size)
     urls[1] = urls[1].replace("fig02", "changed")
     invoke(*args, "--reuse-existing")
@@ -654,3 +658,456 @@ def test_legacy_all_is_readable_but_cannot_supply_strict_all(archive_fetch, tmp_
     assert "supplementary" not in reading["acceptance"]["asset_summary"]
     [retried] = invoke(*args, "--reuse-existing", code=1)
     assert calls == [DOI, DOI] and "resumed_from" not in retried
+
+
+@pytest.mark.parametrize("profile", ["body", "all"])
+def test_body_requirement_reassessed_independently_of_attached_goal(
+    archive_fetch, monkeypatch, profile, capsys
+):
+    from paper_fetch.models.schema import SupplementaryResult
+
+    _, calls, invoke = archive_fetch
+
+    def fetch(query, *, context, modes, **kwargs):
+        calls.append(query)
+        envelope = sample_envelope(modes=set(modes), doi=query)
+        envelope.quality.flags.clear()
+        image = context.download_dir / "preview.png"
+        image.write_bytes(png_bytes(width=1400))
+        envelope.article.assets.append(
+            Asset(
+                kind="figure",
+                heading="Figure",
+                url="https://example.test/figure.png",
+                path=str(image),
+                download_tier="preview",
+                preview_accepted=True,
+            )
+        )
+        if profile == "all":
+            envelope.supplementary = SupplementaryResult(
+                discovery_status="empty",
+                discovery_complete=True,
+                identity_verified=True,
+                operation="download",
+            )
+        return envelope
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    args = ("fetch", "--query", DOI, "--asset-profile", profile)
+    strict = "--require-full-size-body-assets"
+    [first] = invoke(*args, strict)
+    assert first["target_satisfied"] and first["acceptance"]["overall"] == "degraded"
+    assert "full_size_body_assets_required" in first["warning_codes"]
+    [image] = pinned(first, capsys)["lookup"]["asset_audit"]["figure"]["items"]
+    assert image["preview_accepted"] and image["reason"] == "full_size_required"
+    for flags in [(), ("--require-local-body-assets",)]:
+        [hit] = invoke(*args, "--reuse-existing", *flags)
+        assert hit["body_path"] == first["body_path"]
+        report = json.loads(Path(hit["manifest_path"]).read_bytes())["acceptance"]
+        assert report["asset"]["require_local_body_assets"] == bool(flags)
+        assert not report["asset"]["require_full_size_body_assets"]
+        assert not report["asset"]["issue_codes"]
+        assert "full_size_body_assets_required" not in hit["warning_codes"]
+        assert report["overall"] == "complete"
+    assert calls == [DOI]
+    [retried] = invoke(*args, "--reuse-existing", strict)
+    assert "resumed_from" not in retried
+    assert calls == [DOI, DOI]
+
+    def timeout(*args, **kwargs):
+        raise PaperFetchFailure("timeout", "offline", doi=DOI)
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", timeout)
+    [fallback] = invoke(*args)
+    assert fallback["archive_fallback"]["attempt_overall"] == "failed"
+    assert fallback["acceptance"]["overall"] == "complete"
+    assert "full_size_body_assets_required" not in fallback["warning_codes"]
+    [miss] = invoke(*args, strict, code=1)
+    assert "archive_fallback" not in miss
+
+
+@pytest.mark.parametrize(
+    "moved,with_size,verified",
+    [(False, False, True), (True, False, False), (True, True, True)],
+)
+def test_legacy_asset_needs_size_for_relocation(
+    moved, with_size, verified, archive_fetch, tmp_path, capsys
+):
+    from hashlib import sha256
+
+    from paper_fetch.manifest import build_manifest_request_fingerprint
+
+    results, calls, invoke = archive_fetch
+    results[DOI] = ("complete", "Legacy asset", None)
+    args = ("fetch", DOI, "--format", "json", "--asset-profile", "body")
+    [receipt] = invoke(*args)
+    manifest = Path(receipt["manifest_path"])
+    data = json.loads(manifest.read_bytes())
+    data["schema_version"] = 4
+    prefix = tmp_path / "original" if moved else tmp_path
+    data["request"]["parameters"].update(
+        data.pop("delivery_binding"), output_dir=str(prefix)
+    )
+    data["request_fingerprint"] = build_manifest_request_fingerprint(data["request"])
+    data["output_artifacts"] = [
+        a for a in data["output_artifacts"] if a["kind"] != "local_asset"
+    ]
+    primary = next(a for a in data["output_artifacts"] if a["kind"] == "primary_json")
+    path = tmp_path / primary["path"]
+    article = json.loads(path.read_bytes())
+    [image] = article["assets"]
+    article["quality"]["asset_summary"]["diagnostics"] = [
+        {
+            "path": str(prefix / image["path"]),
+            "sha256": sha256((tmp_path / image["path"]).read_bytes()).hexdigest(),
+        }
+    ]
+    if with_size:
+        article["quality"]["asset_summary"]["diagnostics"][0]["byte_count"] = (
+            (tmp_path / image["path"]).stat().st_size
+        )
+    path.write_text(json.dumps(article))
+    primary.update(
+        size=path.stat().st_size, sha256=sha256(path.read_bytes()).hexdigest()
+    )
+    manifest.write_text(json.dumps(data))
+    [file] = pinned(receipt, capsys)["lookup"]["assets"]
+    assert file["status"] == ("verified" if verified else "unverified")
+    from paper_fetch.targeted_assets import context_from_manifest
+
+    [entry] = context_from_manifest(manifest).assets
+    assert ("path" in entry) is verified
+    if verified:
+        assert (
+            cli.main(
+                [
+                    "fetch-assets",
+                    "--manifest",
+                    str(manifest),
+                    "--kind",
+                    "figure",
+                    "--output-dir",
+                    str(tmp_path / "selected"),
+                ]
+            )
+            == 0
+        )
+        [selected] = json.loads(capsys.readouterr().out)["results"]
+        assert (
+            selected["sha256"]
+            == sha256((tmp_path / image["path"]).read_bytes()).hexdigest()
+        )
+    [new] = invoke(*args, "--reuse-existing")
+    assert calls == ([DOI] if verified else [DOI, DOI])
+    assert ("resumed_from" in new) is verified
+
+
+@pytest.mark.parametrize("version", [3, 4, 5])
+def test_relocate_reading_and_image_evidence(
+    version, archive_fetch, tmp_path, monkeypatch, capsys
+):
+    from hashlib import sha256
+
+    from paper_fetch.manifest import build_manifest_request_fingerprint
+
+    results, calls, _ = archive_fetch
+    results[DOI] = ("complete", "Portable reading", None)
+    root = tmp_path / "original"
+    evidence = tmp_path / "evidence"
+    args = ("fetch", DOI, "--asset-profile", "body")
+
+    def run(*args):
+        assert cli.main(list(map(str, args))) == 0
+        return json.loads(capsys.readouterr().out)
+
+    receipt = run(*args, "--output-dir", root)
+    manifest = Path(receipt["manifest_path"])
+    data = json.loads(manifest.read_bytes())
+    image = Path(receipt["image_index_path"])
+    if version < 5:
+        data.update(schema_version=version)
+        parameters = data["request"]["parameters"]
+        parameters.update(data.pop("delivery_binding"), output_dir=str(root))
+        parameters["render"]["asset_profile"] = "body"
+        for key in ("target", "save_source_snapshot", "supplementary_operation"):
+            parameters.pop(key)
+        data["request_fingerprint"] = build_manifest_request_fingerprint(
+            data["request"]
+        )
+        data.pop("extraction_revision")
+        data.pop("acquired_at")
+        index = json.loads(image.read_bytes())
+        for asset in index["assets"]:
+            asset["path"] = str(root / asset["path"])
+            asset.pop("scope")
+        image.write_text(json.dumps(index))
+        for artifact in data["output_artifacts"]:
+            artifact.pop("scope")
+            artifact["path"] = str(root / artifact["path"])
+            if artifact["kind"] == "image_index":
+                artifact.update(
+                    sha256=sha256(image.read_bytes()).hexdigest(),
+                    size=image.stat().st_size,
+                )
+        manifest.write_text(json.dumps(data))
+        assert parse_manifest_record(data).extraction_revision is None
+    else:
+        assert str(root) not in manifest.read_text()
+        assert str(root) not in image.read_text()
+    original = (manifest.read_bytes(), image.read_bytes())
+    selected = run(
+        "fetch-assets",
+        "--manifest",
+        manifest,
+        "--kind",
+        "figure",
+        "--compact",
+        "--output-dir",
+        evidence,
+    )
+    assert selected["results"][0]["status"] == "ok"
+    moved = root.rename(tmp_path / "new")
+    evidence = evidence.rename(tmp_path / "moved-evidence")
+    monkeypatch.chdir(tmp_path)
+    manifest = moved / manifest.relative_to(root)
+    image = moved / image.relative_to(root)
+    lookup = run("lookup", "--doi", DOI, "--output-dir", moved)
+    assert Path(lookup["body_path"]).is_relative_to(moved)
+    hit = run(*args, "--output-dir", moved, "--reuse-existing")
+    assert hit["body_path"] == lookup["body_path"] and calls == [DOI]
+    assert pinned(hit, capsys)["lookup"]["assets"][0]["status"] == "verified"
+    again = run("fetch-assets", "--manifest", hit["manifest_path"], "--kind", "figure")
+    assert again["results"][0]["sha256"] == selected["results"][0]["sha256"]
+    Path(again["results"][0]["path"]).unlink()
+    audit = run(
+        "lookup",
+        "--doi",
+        DOI,
+        "--manifest",
+        manifest,
+        "--evidence-dir",
+        evidence,
+        "--verify-assets",
+    )["lookup"]["asset_audit"]
+    assert audit["figure"]["verified"] == 1
+    assert Path(audit["figure"]["items"][0]["path"]).is_relative_to(evidence)
+    assert (manifest.read_bytes(), image.read_bytes()) == original
+
+
+def test_revision_selection_deduplicates_reuse_and_rejects_downgrade(
+    archive_fetch, tmp_path
+):
+    from paper_fetch.delivery.archive_index import rebuild_archive_index
+
+    results, calls, invoke = archive_fetch
+    args = ("fetch", DOI)
+    results[DOI] = ("complete", "Original source", "Original")
+    [first] = invoke(*args)
+    origin = json.loads(Path(first["manifest_path"]).read_bytes())
+
+    def replay(revision, grade, parent=origin):
+        results[DOI] = (grade, f"Version {revision}", f"Paper {revision}")
+        [receipt] = invoke(*args, "--output", str(tmp_path / f"v{revision}.md"))
+        manifest = Path(receipt["manifest_path"])
+        record = json.loads(manifest.read_bytes())
+        assert record["acceptance"]["overall"] == grade
+        record.update(
+            acquired_at=origin["acquired_at"],
+            extraction_revision=revision,
+            reextracted_from=dict(
+                run_id=parent["run_id"],
+                record_id=parent["record_id"],
+                snapshot_sha256="a" * 64,
+                extraction_revision=parent["extraction_revision"],
+                overall=parent["acceptance"]["overall"],
+            ),
+        )
+        manifest.write_text(json.dumps(record))
+        return receipt
+
+    preferred = replay(52, "complete")
+    downgrade = replay(78, "degraded")
+    replay(80, "degraded", json.loads(Path(downgrade["manifest_path"]).read_bytes()))
+    merged = rebuild_archive_index(tmp_path)
+    for state in ("merged", "corrupt", "absent"):
+        if state == "corrupt":
+            merged.write_text("[]")
+            for path in tmp_path.glob(".paper-fetch-results/*/run-index.json"):
+                path.write_text('{"schema_version":2}')
+        if state == "absent":
+            merged.unlink()
+            for path in tmp_path.glob(".paper-fetch-results/*/run-index.json"):
+                path.unlink()
+        [read] = invoke("lookup", "--doi", DOI)
+        assert read["manifest_path"] == preferred["manifest_path"]
+        [hit] = invoke(*args, "--reuse-existing")
+        assert hit["body_path"] == preferred["body_path"]
+        assert (
+            hit["resumed_from"]["record_id"]
+            == json.loads(Path(preferred["manifest_path"]).read_bytes())["record_id"]
+        )
+        assert len(calls) == 4
+    results[DOI] = PaperFetchFailure("timeout", "Timeout", doi=DOI)
+    [fallback] = invoke(*args)
+    assert (
+        fallback["archive_fallback"]["source_manifest_path"]
+        == preferred["manifest_path"]
+    )
+    Path(preferred["body_path"]).write_text("changed")
+    [read] = invoke("lookup", "--doi", DOI)
+    assert read["manifest_path"] == first["manifest_path"]
+    [hit] = invoke(*args, "--reuse-existing")
+    assert hit["body_path"] == first["body_path"]
+
+
+def test_run_indexes_survive_parallel_writers_and_read_only_lookup(tmp_path):
+    import subprocess
+    import sys
+
+    from paper_fetch.delivery.archive_index import rebuild_archive_index
+    from paper_fetch.delivery.lookup import lookup_receipts
+    from tests.paths import REPO_ROOT
+
+    script = """
+from paper_fetch.cli import main,fetch_runner
+from tests.support.fetch_fixtures import sample_envelope
+import sys
+fetch_runner.fetch_paper=lambda query,modes,**kw:sample_envelope(doi=query,modes=modes)
+raise SystemExit(main(["fetch",sys.argv[1],"--output-dir",sys.argv[2]]))
+"""
+    dois = [f"10.1000/job-{i}" for i in range(4)]
+
+    def start(doi):
+        return subprocess.Popen(
+            [sys.executable, "-c", script, doi, str(tmp_path)],
+            cwd=REPO_ROOT,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+    def finish(job):
+        out, errors = job.communicate(timeout=60)
+        assert job.returncode == 0, errors
+        result = json.loads(out)
+        folder = Path(result["manifest_path"]).parents[1]
+        index = json.loads((folder / "run-index.json").read_bytes())
+        assert set(index["runs"]) == {folder.name}
+        return result
+
+    first = finish(start(dois[0]))
+    merged = rebuild_archive_index(tmp_path)
+    before = merged.read_bytes()
+    jobs = [start(doi) for doi in dois[1:]]
+    results = [first, *(finish(job) for job in jobs)]
+    assert before == merged.read_bytes()
+    expected = {r["doi"]: r for r in results}
+
+    def unchanged():
+        return {p: p.stat().st_mtime_ns for p in tmp_path.rglob("*")}
+
+    for mode in ("incremental", "rebuilt", "broken", "removed"):
+        if mode == "rebuilt":
+            rebuild_archive_index(tmp_path)
+            assert len(json.loads(merged.read_bytes())["runs"]) == 4
+        if mode == "broken":
+            merged.write_text("{")
+            for path in tmp_path.glob(".paper-fetch-results/*/run-index.json"):
+                path.write_text("not-json")
+        if mode == "removed":
+            merged.unlink()
+            for path in tmp_path.glob(".paper-fetch-results/*/run-index.json"):
+                path.unlink()
+        stats = unchanged()
+        assert lookup_receipts(dois, [tmp_path]) == expected
+        assert unchanged() == stats
+        body = Path(first["body_path"])
+        content = body.read_bytes()
+        body.write_bytes(b"x" * len(content))
+        assert dois[0] not in lookup_receipts(dois, [tmp_path])
+        body.write_bytes(content)
+
+
+def test_external_export_and_relocated_manifest_copy(
+    archive_fetch, tmp_path, monkeypatch, capsys
+):
+    from paper_fetch.targeted_assets import context_from_manifest
+
+    results, calls, _ = archive_fetch
+    results[DOI] = ("complete", "External delivery", None)
+    root = tmp_path / "papers"
+    root.mkdir()
+    copy = root / "exports" / "copy.json"
+    external = tmp_path / "export.md"
+    monkeypatch.chdir(root)
+
+    def run(*args, code=0):
+        rc = cli.main([str(x) for x in args])
+        out = capsys.readouterr()
+        assert rc == code, out
+        return json.loads(out.out)
+
+    args = ("fetch", DOI, "--asset-profile", "body")
+    first = run(
+        *args, "--output-dir", root, "--output", "../export.md", "--manifest", copy
+    )
+    assert first["output_paths"] == [str(external)]
+    assert (
+        json.loads((Path(first["manifest_path"]).parent / "receipt.json").read_bytes())
+        == first
+    )
+    data = json.loads(copy.read_bytes())
+    assert data["delivery_binding"]["manifest_path"] == "exports/copy.json"
+    assert data["delivery_binding"]["scope"] == "external"
+    assert "output" not in data["request"]["parameters"]
+    assert "output_dir" not in data["request"]["parameters"]
+    assert all(
+        a["scope"] == "archive"
+        for a in data["output_artifacts"]
+        if a["path"] != str(external)
+    )
+    assert (
+        next(a for a in data["output_artifacts"] if a["path"] == str(external))["scope"]
+        == "external"
+    )
+    external.unlink()
+    monkeypatch.chdir(tmp_path)
+    moved = root.rename(tmp_path / "moved")
+    copy = moved / "exports" / "copy.json"
+    hit = run("lookup", "--doi", DOI, "--manifest", copy, "--verify-assets")
+    assert hit["lookup"]["fulltext_verified"] and not hit["output_paths"]
+    assert Path(hit["body_path"]).is_relative_to(moved)
+    assert context_from_manifest(copy).archive_root == moved
+    again = run(*args, "--output-dir", moved, "--reuse-existing")
+    assert again["body_path"] == hit["body_path"]
+    assert not again["output_paths"] and not external.exists()
+    assert calls == [DOI]
+    data["record_id"] = str(uuid4())
+    copy.write_text(json.dumps(data))
+    assert (
+        run("lookup", "--doi", DOI, "--manifest", copy, code=1)["status"] == "not_found"
+    )
+    with pytest.raises(ValueError, match="differs"):
+        context_from_manifest(copy)
+
+
+def test_reuse_requires_explicit_full_size_evidence_and_bound_alias(
+    archive_fetch, capsys
+):
+
+    results, calls, invoke = archive_fetch
+    results[DOI] = ("complete", "Unknown tier", None)
+    args = ("fetch", DOI, "--asset-profile", "body")
+    [first] = invoke(*args)
+    [alias] = invoke(*args, "--reuse-existing")
+    assert alias["body_path"] == first["body_path"]
+    path = Path(alias["manifest_path"])
+    data = json.loads(path.read_bytes())
+    data["resumed_from"]["record_id"] = str(uuid4())
+    path.write_text(json.dumps(data))
+    assert pinned(alias, capsys, code=1)["status"] == "not_found"
+    [strict] = invoke(*args, "--reuse-existing", "--require-full-size-body-assets")
+    assert calls == [DOI, DOI] and "resumed_from" not in strict
+    assert strict["target_satisfied"] and strict["acceptance"]["overall"] == "degraded"
+    assert "full_size_body_assets_required" in strict["warning_codes"]

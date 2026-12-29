@@ -213,6 +213,7 @@ def run_single_fetch(
     deps: ManifestBuilderDependencies = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES,
 ) -> SingleFetchResult:
     context.raise_if_cancelled()
+    context.save_source_snapshot = options.save_source_snapshot
     if delivery_dir is not None and options.artifact_mode != "none":
         delivery_dir.mkdir(parents=True, exist_ok=True)
     if options.target == "supplementary":
@@ -536,6 +537,7 @@ def run_batch_fetch(
                     effective_tool_version,
                     deps,
                     emit_receipt,
+                    batch=True,
                 )
 
                 def submit(

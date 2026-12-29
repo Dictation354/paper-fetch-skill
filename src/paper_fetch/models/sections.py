@@ -86,6 +86,46 @@ BODY_ABSTRACT_PARAGRAPH_NEAR_DUPLICATE_SIMILARITY_THRESHOLD = 0.989
 BODY_ABSTRACT_PARAGRAPH_NEAR_DUPLICATE_MAX_LENGTH_DELTA = 64
 
 
+def bind_section_scopes(sections: Sequence[Section]) -> None:
+    """Fill missing identities at assembly or when reading pre-scope models."""
+    ancestors: list[Section] = []
+    used = {s.section_id for s in sections if s.section_id}
+    next_id = 1
+    for section in sections:
+        if not section.section_id:
+            while f"s{next_id}" in used:
+                next_id += 1
+            section.section_id = f"s{next_id}"
+            next_id += 1
+        if not section.heading and not section.continuation_of:
+            owner = next(
+                (
+                    s
+                    for s in reversed(ancestors)
+                    if s.level == section.level
+                    and s.kind == section.kind
+                    and s.source_selector == section.source_selector
+                ),
+                None,
+            )
+            if owner:
+                section.continuation_of = owner.section_id
+        if section.continuation_of:
+            while ancestors and ancestors[-1].section_id != section.continuation_of:
+                ancestors.pop()
+            section.parent_id = section.continuation_of
+            continue
+        while (
+            ancestors
+            and ancestors[-1].level >= section.level
+            and ancestors[-1].section_id != section.parent_id
+        ):
+            ancestors.pop()
+        if not section.parent_id and ancestors:
+            section.parent_id = ancestors[-1].section_id
+        ancestors.append(section)
+
+
 def section_kind_for_heading(heading: str) -> str:
     normalized = normalize_text(heading).lower()
     if not normalized:

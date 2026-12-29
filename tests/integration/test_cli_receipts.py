@@ -311,7 +311,7 @@ def test_lookup_cli_recovers_verified_receipts_and_requires_section_index(
     other_manifest = Path(other["manifest_path"])
     other_record = json.loads(other_manifest.read_text())
     current_record = json.loads(Path(current["manifest_path"]).read_text())
-    for field in ("started_at", "completed_at"):
+    for field in ("started_at", "completed_at", "acquired_at"):
         other_record[field] = current_record[field]
     other_manifest.write_text(json.dumps(other_record))
     assert json.loads(lookup(project, other_project).stdout) == current
@@ -419,18 +419,18 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     receipt = receipts[4]
     assert receipt["doi"] == doi and receipt["index"] == 5
-    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 4
+    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 5
 
     from paper_fetch.delivery import lookup as lookup_delivery
 
-    original_parse = lookup_delivery.parse_manifest_record
+    original_parse = lookup_delivery.bound_record
     validated = []
 
-    def parse_candidate(data):
+    def parse_candidate(root, path, data):
         validated.append(data["acceptance"]["identity"]["doi"])
-        return original_parse(data)
+        return original_parse(root, path, data)
 
-    monkeypatch.setattr(lookup_delivery, "parse_manifest_record", parse_candidate)
+    monkeypatch.setattr(lookup_delivery, "bound_record", parse_candidate)
     assert lookup_delivery.lookup_receipts([doi], (project,))[doi] == receipt
     assert validated == [doi]
 
@@ -774,7 +774,7 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
                     "unknown_image": 1,
                 }
             )
-        assert record["schema_version"] == 4 and receipt["schema_version"] == 2
+        assert record["schema_version"] == 5 and receipt["schema_version"] == 2
 
     historical = None
     for doi in dois:

@@ -8,6 +8,14 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.1.0 - 2026-12-29
+
+- Save a redacted source snapshot with `--save-source-snapshot` or `--artifact-mode all`. Run `paper-fetch reextract` on a complete snapshot offline. The new result preserves the original article and snapshot.
+- Write v5 manifests and continue reading v3 and v4. Archive paths are now relative. After moving an archive, use `lookup` to resolve current paths. Direct manifest readers need to handle the v5 path and request fields.
+- Index each run and distinguish acquisition time from extraction revision when selecting archived results. Reassess image requirements for each reuse request and require explicit evidence for full-size images.
+- Bump the extraction revision to 48. Section index v2 records parent relationships and text that resumes after a subsection. Use `content_ranges` to read all direct content of a section. Image positions now include HTML images in tables.
+- Update Patchright to 1.66.1 and refresh glob and rimraf for the formula tools.
+
 ## 9.0.3 - 2026-12-29
 
 - Verify assets across receipts with `lookup --verify-assets --evidence-dir`. Use `fetch-assets --missing` to download and recheck missing or damaged assets for one or more snapshots.

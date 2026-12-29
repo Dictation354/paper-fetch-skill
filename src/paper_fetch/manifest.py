@@ -24,6 +24,7 @@ from pydantic import (
     model_validator,
 )
 
+from .archive_paths import Scope, archive_path, legacy_path, stored_path
 from .models.schema import AssetProfile, FetchEnvelope
 from .reason_codes import OUTPUT_CONFLICT
 from .tracing import TraceEvent
@@ -39,10 +40,10 @@ from .workflow.acceptance import (
     evaluate_fetch_acceptance,
 )
 
-MANIFEST_RECORD_SCHEMA_VERSION = 4
-MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v4.schema.json"
+MANIFEST_RECORD_SCHEMA_VERSION = 5
+MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v5.schema.json"
 MANIFEST_RECORD_SCHEMA_ID = (
-    "https://paper-fetch.local/schema/manifest-record-v4.schema.json"
+    "https://paper-fetch.local/schema/manifest-record-v5.schema.json"
 )
 
 
@@ -125,6 +126,11 @@ class ManifestRequest(_ManifestModel):
 
     @property
     def supplementary_operation(self) -> Literal["index", "download"] | None:
+        if "supplementary_operation" in self.parameters:
+            operation = self.parameters["supplementary_operation"]
+            if operation in ("index", "download"):
+                return operation
+            return None
         artifact_mode = self.parameters.get("artifact_mode")
         strategy = self.parameters.get("strategy")
         if artifact_mode == "none" or (
@@ -207,9 +213,12 @@ class ManifestOutputArtifact(_ManifestModel):
     mtime: AwareDatetime | None = None
     completed_at: AwareDatetime
     verification_status: ArtifactVerificationStatus
+    scope: Scope
 
     @model_validator(mode="after")
     def validate_verification_facts(self) -> ManifestOutputArtifact:
+        if self.scope == "archive":
+            archive_path(self.path)
         if self.verification_status == ArtifactVerificationStatus.VERIFIED and (
             self.size is None or self.sha256 is None or self.mtime is None
         ):
@@ -226,7 +235,20 @@ class ManifestResumeSource(_ManifestModel):
     record_id: UUID
 
 
+class ManifestReextractedFrom(ManifestResumeSource):
+    snapshot_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    extraction_revision: int | None
+    overall: OverallAcceptanceStatus
+
+
 class ManifestArchiveFallback(_ManifestModel):
+    scope: Literal["archive"] = "archive"
+
+    @field_validator("source_manifest_path", "attempt_manifest_path")
+    @classmethod
+    def validate_path(cls, value: str) -> str:
+        return archive_path(value)
+
     source_manifest_path: str
     source_run_id: UUID
     source_record_id: UUID
@@ -240,7 +262,10 @@ class ManifestArchiveFallback(_ManifestModel):
 class ManifestRecord(_ManifestModel):
     """One versioned fetch result record."""
 
-    schema_version: Literal[4]
+    schema_version: Literal[5]
+    delivery_binding: dict[str, JsonValue]
+    extraction_revision: int | None
+    acquired_at: AwareDatetime
     tool_version: str = Field(min_length=1)
     run_id: UUID
     record_id: UUID
@@ -257,6 +282,9 @@ class ManifestRecord(_ManifestModel):
     error: ManifestError | None
     output_artifacts: tuple[ManifestOutputArtifact, ...]
     resumed_from: ManifestResumeSource | None = None
+    reextracted_from: ManifestReextractedFrom | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     reused_from_manifest: str | None = None  # Historical v3 alias records.
     archive_fallback: ManifestArchiveFallback | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -369,14 +397,19 @@ def snapshot_output_artifact(
     *,
     completed_at: datetime,
     deps: ManifestBuilderDependencies,
+    archive_root: Path | None = None,
 ) -> ManifestOutputArtifact:
     path = Path(spec.path)
+    wire_path, scope = (
+        stored_path(archive_root, path) if archive_root else (spec.path, "external")
+    )
     artifact_completed_at = spec.completed_at or completed_at
     try:
         stat = deps.stat(path)
     except FileNotFoundError:
         return ManifestOutputArtifact(
-            path=spec.path,
+            path=wire_path,
+            scope=scope,
             kind=spec.kind,
             route=spec.route,
             failure_code=spec.failure_code,
@@ -385,7 +418,8 @@ def snapshot_output_artifact(
         )
     except OSError:
         return ManifestOutputArtifact(
-            path=spec.path,
+            path=wire_path,
+            scope=scope,
             kind=spec.kind,
             route=spec.route,
             failure_code=spec.failure_code,
@@ -399,7 +433,8 @@ def snapshot_output_artifact(
         sha256 = normalize_text(deps.sha256(path)).lower()
     except OSError:
         return ManifestOutputArtifact(
-            path=spec.path,
+            path=wire_path,
+            scope=scope,
             kind=spec.kind,
             route=spec.route,
             failure_code=spec.failure_code,
@@ -409,7 +444,8 @@ def snapshot_output_artifact(
             verification_status=ArtifactVerificationStatus.UNREADABLE,
         )
     return ManifestOutputArtifact(
-        path=spec.path,
+        path=wire_path,
+        scope=scope,
         kind=spec.kind,
         route=spec.route,
         failure_code=spec.failure_code,
@@ -433,6 +469,8 @@ def build_manifest_record(
     query: str,
     request_parameters: Mapping[str, JsonValue] | None,
     asset_profile: AssetProfile,
+    archive_root: Path | None = None,
+    delivery_binding: Mapping[str, JsonValue] | None = None,
     envelope: FetchEnvelope | None = None,
     error: ManifestError | Mapping[str, Any] | None = None,
     aborted: bool = False,
@@ -524,11 +562,21 @@ def build_manifest_record(
     effective_started_at = started_at or deps.clock()
     effective_completed_at = completed_at or deps.clock()
     snapshot_deps = deps.for_snapshot()
+    if archive_root is None:
+        archive_root = next(
+            (
+                Path(spec.path).parent
+                for spec in output_artifacts
+                if spec.kind == "reading_markdown"
+            ),
+            None,
+        )
     artifacts = tuple(
         snapshot_output_artifact(
             ManifestOutputArtifactSpec.model_validate(spec),
             completed_at=effective_completed_at,
             deps=snapshot_deps,
+            archive_root=archive_root,
         )
         for spec in output_artifacts
     )
@@ -578,6 +626,11 @@ def build_manifest_record(
 
     return ManifestRecord(
         schema_version=MANIFEST_RECORD_SCHEMA_VERSION,
+        acquired_at=effective_completed_at,
+        extraction_revision=envelope.quality.extraction_revision
+        if envelope and envelope.article
+        else None,
+        delivery_binding=dict(delivery_binding or {}),
         tool_version=tool_version,
         run_id=(
             run_id
@@ -608,7 +661,57 @@ def build_manifest_record(
     )
 
 
-def parse_manifest_record(payload: Mapping[str, Any]) -> ManifestRecord:
+def _upgrade_legacy(payload: Mapping[str, Any], root: Path | None) -> dict[str, Any]:
+    original = payload.get("request", {}).get("parameters", {})
+    recorded = original.get("output_dir")
+    prefix = recorded or (str(root) if root else None)
+    artifacts = []
+    for item in payload.get("output_artifacts", ()):
+        path, scope = legacy_path(item["path"], prefix)
+        artifacts.append(dict(item, path=path, scope=scope))
+    fallback = payload.get("archive_fallback")
+    acquired = payload.get("acquired_at") or payload.get("completed_at")
+    if fallback:
+        fallback = dict(fallback)
+        for key in ("source_manifest_path", "attempt_manifest_path"):
+            fallback[key] = legacy_path(fallback[key], prefix)[0]
+        acquired = fallback["acquired_at"]
+    elif payload.get("resumed_from"):
+        acquired = next(
+            (a["completed_at"] for a in artifacts if a["kind"] == "reading_markdown"),
+            acquired,
+        )
+    return dict(
+        payload,
+        schema_version=5,
+        output_artifacts=artifacts,
+        archive_fallback=fallback,
+        acquired_at=acquired,
+        extraction_revision=payload.get("extraction_revision"),
+        delivery_binding=payload.get("delivery_binding")
+        or {
+            "legacy_root": prefix,
+            **{
+                k: original[k]
+                for k in (
+                    "format",
+                    "artifact_mode",
+                    "modes",
+                    "save_markdown",
+                    "output",
+                    "output_dir",
+                    "save_output_copy",
+                    "primary_output_to_output_dir",
+                )
+                if k in original
+            },
+        },
+    )
+
+
+def parse_manifest_record(
+    payload: Mapping[str, Any], *, archive_root: Path | None = None
+) -> ManifestRecord:
     """Validate historical trace fields before applying the shared record checks."""
     if isinstance(payload, Mapping) and payload.get("schema_version") == 3:
         payload = dict(payload, schema_version=4)
@@ -622,6 +725,34 @@ def parse_manifest_record(payload: Mapping[str, Any]) -> ManifestRecord:
                 events.append(event)
             payload["trace"] = events
 
+    if isinstance(payload, Mapping) and payload.get("schema_version") == 4:
+        payload = _upgrade_legacy(payload, archive_root)
+        # Validate the original fingerprint before adapting the old CLI request.
+        record = ManifestRecord.model_validate(payload)
+        original = record.request.parameters
+        if "output_dir" in original:
+            render = dict(original.get("render") or {})
+            render.pop("asset_profile", None)
+            request = ManifestRequest(
+                query=record.request.query,
+                parameters={
+                    "target": original.get("target", "paper"),
+                    "strategy": original.get("strategy", {}),
+                    "render": render,
+                    "supplementary_operation": None
+                    if record.acceptance.target == "paper"
+                    and record.acceptance.asset.profile == "none"
+                    else record.request.supplementary_operation,
+                    "save_source_snapshot": False,
+                },
+            )
+            return record.model_copy(
+                update={
+                    "request": request,
+                    "request_fingerprint": build_manifest_request_fingerprint(request),
+                }
+            )
+        return record
     return ManifestRecord.model_validate(payload)
 
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from collections import Counter, defaultdict
@@ -11,13 +10,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from ..manifest import ManifestRecord, parse_manifest_record
+from ..manifest import ManifestRecord
 from ..provider_catalog import accepts_attached_supplementary, provider_for_source
 from ..publisher_identity import normalize_doi
+from ..quality.assets import is_full_size, preview_asset_is_accepted
 from ..targeted_assets import AssetContext, context_from_index
 from ..workflow.batch_routing import expected_doi_from_query
 from ._scoped_fs import _scoped_file, read_scoped_file
-from .batch_resume import _verified_json
+from .archive_reader import (
+    bound_record,
+    read_artifact,
+    reading_owner,
+    verified_json,
+)
 from .lookup import _asset_checks, _manifest_files
 from .receipts import reading_body_artifact, run_receipt_directory
 from .supplementary_reuse import SupplementaryArchive
@@ -31,7 +36,7 @@ class AssetAudit:
     reuse: list[SupplementaryArchive]
 
 
-def _image_context(record, path):
+def verified_image_context(record, path, root):
     body = reading_body_artifact(record)
     if body is None:
         return None
@@ -47,16 +52,30 @@ def _image_context(record, path):
         or not index.size
     ):
         return None
-    opened = read_scoped_file(
-        path.parents[3],
-        index.path,
-        expected_size=index.size,
-        expected_sha256=index.sha256,
-    )
+    opened = read_artifact(root, index)
     if not opened:
         return None
     try:
-        state = context_from_index(path, record.acceptance.identity.doi, opened[1])
+        prefix = record.delivery_binding.get("legacy_root")
+        state = context_from_index(
+            path,
+            record.acceptance.identity.doi,
+            opened[1],
+            legacy_root=prefix if isinstance(prefix, str) else None,
+        )
+        origin = reading_owner(root, record)
+        state.source_identity = {
+            "run_id": str(origin.run_id),
+            "record_id": str(origin.record_id),
+            "index": origin.index,
+            "image_index_sha256": index.sha256,
+        }
+        state.archive_root = root
+        for item in state.assets:
+            if item.get("scope") == "external":
+                item.pop("path", None)
+            elif item.get("path"):
+                item["path"] = str(root / item["path"])
         provider = provider_for_source(record.acceptance.provenance.source)
         if provider and state.provider != provider:
             return None
@@ -76,7 +95,11 @@ def _file_status(root, item):
     if (
         not isinstance(item.get("path"), str)
         or not item["path"]
-        or not Path(item["path"]).is_relative_to(root)
+        or item.get("scope") == "external"
+        or (
+            Path(item["path"]).is_absolute()
+            and not Path(item["path"]).is_relative_to(root)
+        )
     ):
         return "unverified"
     size, digest = item.get("size"), item.get("sha256")
@@ -90,15 +113,10 @@ def _file_status(root, item):
     path = _scoped_file(root, item["path"])
     if path is None:
         return "missing"
-    try:
-        with path.open("rb") as stream:
-            if (
-                path.stat().st_size != size
-                or hashlib.file_digest(stream, "sha256").hexdigest() != digest
-            ):
-                return "corrupt"
-    except OSError:
-        return "missing"
+    if not read_scoped_file(
+        root, item["path"], expected_size=size, expected_sha256=digest, verify_only=True
+    ):
+        return "corrupt"
     return "verified"
 
 
@@ -115,8 +133,12 @@ def _image_evidence(root, state):
             not isinstance(data, dict)
             or data.get("doi") != state.doi
             or (
-                data.get("source_manifest_path") != state.source_manifest_path
-                or data.get("image_index_sha256") != state.image_index_sha256
+                data.get("source_identity") != state.source_identity
+                if "source_identity" in data
+                else (
+                    data.get("source_manifest_path") != state.source_manifest_path
+                    or data.get("image_index_sha256") != state.image_index_sha256
+                )
             )
         ):
             continue
@@ -155,7 +177,7 @@ def _inventory(root, record):
         ):
             continue
         try:
-            inv = _verified_json(root, artifact)["diagnostics"][
+            inv = verified_json(root, record, artifact)["diagnostics"][
                 "supplementary_inventory"
             ]
             items = inv["items"]
@@ -181,7 +203,7 @@ def _supplements(record, root, roots, requested):
     for directory in roots:
         for path, data in _manifest_files(directory):
             try:
-                other = parse_manifest_record(data)
+                other = bound_record(directory, path, data)
             except ValueError:
                 continue
             identity = other.acceptance.identity
@@ -233,7 +255,9 @@ def _supplements(record, root, roots, requested):
         local = {
             a.path: a
             for a in snapshot.output_artifacts
-            if a.kind == "local_asset" and a.verification_status == "verified"
+            if a.kind == "local_asset"
+            and a.scope == "archive"
+            and a.verification_status == "verified"
         }
         for item in items:
             key = item["source_url_sha256"]
@@ -263,7 +287,11 @@ def _supplements(record, root, roots, requested):
                     conflict = True
                     continue
                 row.pop("reason", None)
-                row.update(status=status, path=item["path"], sha256=item["sha256"])
+                row.update(
+                    status=status,
+                    path=str(directory / item["path"]),
+                    sha256=item["sha256"],
+                )
                 reuse[directory][key] = item
             elif row["status"] != "verified":
                 row.update(status=status)
@@ -329,7 +357,7 @@ def audit_assets(
         and scope == "all"
         and accepts_attached_supplementary(record.acceptance.provenance.source)
     )
-    state = _image_context(record, path)
+    state = verified_image_context(record, path, root)
     groups: dict[str, list[dict[str, Any]]] = {
         kind: [] for kind in ("figure", "table", "formula")
     }
@@ -356,11 +384,13 @@ def audit_assets(
                 row.update(
                     path=image["path"], status=verified.get(image["path"], "unverified")
                 )
+            evidence = image
             for directory, item in extra[key]:
                 if row["status"] == "verified" and (
                     not asset.require_full_size_body_assets
-                    or row.get("download_tier", image.get("download_tier"))
-                    == "full_size"
+                    or is_full_size(
+                        row.get("download_tier", image.get("download_tier"))
+                    )
                 ):
                     break
                 status = _file_status(directory, item)
@@ -370,16 +400,27 @@ def audit_assets(
                     "missing",
                     "not_requested",
                 }:
+                    evidence = item
                     row.update(
-                        path=item.get("path"),
+                        path=str(directory / item["path"]),
                         status=status,
                         download_tier=item.get("download_tier"),
                     )
             if (
+                row["status"] == "verified"
+                and evidence.get("download_tier") == "preview"
+            ):
+                row.update(
+                    download_tier="preview",
+                    preview_accepted=preview_asset_is_accepted(evidence),
+                )
+            if (
                 requested
                 and row["status"] == "verified"
                 and asset.require_full_size_body_assets
-                and row.get("download_tier", image.get("download_tier")) != "full_size"
+                and not is_full_size(
+                    row.get("download_tier", image.get("download_tier"))
+                )
             ):
                 row.update(status="unverified", reason="full_size_required")
             if requested and (

@@ -1615,7 +1615,78 @@ class ArxivProviderTests(unittest.TestCase):
                 markdown.index("**Figure 1.**"),
             )
             self.assertNotIn("\n## Figures\n", markdown)
+            self._check_recovered_image_replay(
+                Path(tmpdir), metadata, result, original_image
+            )
         self.assertIn(source_url, [call["url"] for call in transport.calls])
+
+    def _check_recovered_image_replay(self, root, metadata, result, original_image):
+        from uuid import uuid4
+
+        from paper_fetch.cli.reextract import _extract, offline_context
+        from paper_fetch.delivery.contracts import FetchExecutionOptions
+        from paper_fetch.delivery.source_snapshot import (
+            read_source_snapshot,
+            save_source_snapshot,
+        )
+        from paper_fetch.manifest import (
+            ManifestOutputArtifactSpec,
+            build_manifest_record,
+        )
+        from paper_fetch.source_snapshot import SourceSnapshotBundle
+
+        options = FetchExecutionOptions(
+            asset_profile="body",
+            artifact_mode="markdown-assets",
+            save_source_snapshot=True,
+        )
+        envelope = build_fetch_envelope(
+            result.article, modes={"article", "markdown"}, render=options.render
+        )
+        bundle = SourceSnapshotBundle.capture(
+            "arxiv", metadata["doi"], metadata, result.content
+        ).with_recovered_images(result.artifacts.assets)
+        run_id = uuid4()
+        directory = root / ".paper-fetch-results" / str(run_id) / "1"
+        specs = save_source_snapshot(directory, root, bundle, envelope)
+        record = build_manifest_record(
+            tool_version="test",
+            index=1,
+            attempt=1,
+            query=metadata["doi"],
+            request_parameters={},
+            envelope=envelope,
+            asset_profile="body",
+            run_id=run_id,
+            archive_root=root,
+            output_artifacts=(
+                *specs,
+                ManifestOutputArtifactSpec(
+                    kind="local_asset", path=result.article.assets[0].path
+                ),
+            ),
+        )
+        verified, _ = read_source_snapshot(root, record)
+        (binding,) = [
+            a
+            for a in verified.info["asset_bindings"]
+            if a.get("download_tier") == "arxiv_source"
+        ]
+        self.assertTrue(binding["dom_id"])
+        self.assertEqual(binding["asset_order"], "0")
+        self.assertEqual(binding["source_path"], "fig_1_tau_picture.png")
+        self.assertTrue(binding["sha256"])
+        with offline_context(root / "new", options) as context:
+            replay = _extract(root, record, verified, context, options)
+        self.assertTrue(replay.quality.has_fulltext)
+        self.assertEqual(replay.markdown.count("![Figure 1]"), 1)
+        self.assertLess(
+            replay.markdown.index("![Figure 1]"), replay.markdown.index("**Figure 1.**")
+        )
+        self.assertNotIn("\n## Figures\n", replay.markdown)
+        (restored,) = replay.article.assets
+        self.assertEqual(Path(restored.path).read_bytes(), original_image)
+        self.assertTrue(Path(restored.path).is_relative_to(root / "new"))
 
     def test_html_route_upgrades_existing_preview_from_official_source_archive(
         self,

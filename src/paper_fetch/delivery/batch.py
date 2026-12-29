@@ -12,7 +12,7 @@ from ..artifacts import ArtifactStore
 from ..auth import (
     AuthCancelledError,
 )
-from ..delivery.receipts import run_receipt_directory, target_satisfied
+from ..delivery.receipts import run_receipt_directory
 from ..manifest import (
     ManifestRecord,
     ManifestResumeSource,
@@ -29,13 +29,18 @@ from ..workflow.batch_runner import (
     BatchItemResult,
     BatchItemStatus,
 )
-from .archive import paper_grade
-from .batch_resume import load_resumable_record, verify_record_outputs
+from .archive import reuse_order
+from .archive_index import publish_run_index
+from .batch_resume import (
+    evaluate_reuse_eligibility,
+    load_resumable_record,
+    verify_record_outputs,
+)
 from .contracts import (
     OutputDirectoryError,
     OutputOverwriteRequired,
 )
-from .lookup import original_acquisition_time, reading_candidates
+from .lookup import reading_candidates
 from .manifest_io import (
     CliManifestAttempt,
     CliManifestBuildContext,
@@ -44,6 +49,7 @@ from .manifest_io import (
     _build_cli_manifest_record,
     _manifest_request_parameters,
     _write_cli_receipt,
+    delivery_binding,
 )
 
 
@@ -131,6 +137,9 @@ def resume_record(
     record = previous.model_copy(
         update={
             "request": request,
+            "delivery_binding": delivery_binding(
+                context.options, context.output_dir, source=previous
+            ),
             "request_fingerprint": build_manifest_request_fingerprint(request),
             "tool_version": context.tool_version,
             "run_id": context.run_id,
@@ -152,6 +161,7 @@ def resume_record(
         record,
         run_receipt_directory(context.output_dir, context.run_id) / str(item.index),
         emit=context.emit_receipt,
+        batch=context.batch,
     )
     return record
 
@@ -166,19 +176,18 @@ def reusable_papers(
         context.options, output_dir=context.output_dir
     )
     candidates = [
-        (record, matches)
+        (candidate, matches)
         for record, matches, _ in reading_candidates(dois, context.output_dir)
         if record.resumed_from is None
-        and record.request.parameters == parameters
-        and target_satisfied(record)
+        and (
+            candidate := evaluate_reuse_eligibility(
+                record,
+                parameters,
+                output_format=context.options.output_plan.output_format,
+            )
+        )
     ]
-    candidates.sort(
-        key=lambda pair: (
-            paper_grade(pair[0].acceptance),
-            original_acquisition_time(pair[0]),
-        ),
-        reverse=True,
-    )
+    candidates.sort(key=lambda pair: reuse_order(pair[0]))
     results: dict[str, ManifestRecord] = {}
     for record, matches in candidates:
         missing = matches - results.keys()
@@ -217,6 +226,9 @@ def publish_batch(
     if len(records) != count:
         raise OutputDirectoryError("batch runner did not produce one result per input")
     ordered_records = [records[index] for index in sorted(records)]
+    publish_run_index(
+        run_receipt_directory(context.output_dir, context.run_id), ordered_records
+    )
     body = "".join(
         f"{serialize_manifest_record(record)}\n" for record in ordered_records
     )

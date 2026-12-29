@@ -4,16 +4,14 @@ from __future__ import annotations
 
 from contextlib import nullcontext
 
-from .acquisition import is_pdf_article
 from .formula.convert import formula_runtime_env
-from .formula.validation import capture_formula_diagnostics, formula_validation_session
-from .models.quality import update_formula_fallback_quality
+from .formula.validation import formula_validation_session
 from .models.schema import FetchEnvelope, OutputMode, RenderOptions
 from .resolve.query import ResolvedQuery, StructuredResolveRequest
 from .runtime import RuntimeContext
 from .workflow import resolution
 from .workflow.fulltext import fetch_article
-from .workflow.rendering import build_fetch_envelope
+from .workflow.rendering import apply_formula_diagnostics, build_fetch_envelope
 from .workflow.routing import (
     probe_has_fulltext as workflow_probe_has_fulltext,
 )
@@ -83,12 +81,7 @@ def fetch_paper(
                     context=runtime,
                 )
                 runtime.raise_if_cancelled()
-                if not is_pdf_article(article):
-                    losses = article.quality.semantic_losses
-                    count_before = losses.formula_fallback_count
-                    capture_formula_diagnostics(losses, count_fallbacks=True)
-                    if losses.formula_fallback_count > count_before:
-                        update_formula_fallback_quality(article)
+                apply_formula_diagnostics(article)
                 runtime.report_progress("stage", stage="validating")
                 envelope = build_fetch_envelope(
                     article,

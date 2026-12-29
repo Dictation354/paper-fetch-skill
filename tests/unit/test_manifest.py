@@ -126,7 +126,7 @@ def test_complete_record_derives_identity_acceptance_trace_and_artifacts() -> No
         ),
     )
 
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 4
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 5
     assert record.record_status == ManifestRecordStatus.COMPLETED
     assert record.request.query == "  DOI:10.1000/ACCEPTANCE — 气候响应  "
     assert record.acceptance.identity.doi == "10.1000/acceptance"
@@ -373,7 +373,7 @@ def test_packaged_json_schema_is_current_and_validates_round_trip_payload() -> N
     Draft202012Validator(schema).validate(record.to_dict())
     assert schema["properties"]["index"]["minimum"] == 1
     assert schema["properties"]["attempt"]["minimum"] == 1
-    assert schema["properties"]["schema_version"]["const"] == 4
+    assert schema["properties"]["schema_version"]["const"] == 5
 
 
 @pytest.mark.parametrize("field", ["schema_version", "request_fingerprint"])
@@ -408,7 +408,7 @@ def test_v3_trace_is_normalized_without_changing_archive(attempt):
     Draft202012Validator(json.loads(resource.read_text())).validate(payload)
     record = parse_manifest_record(payload)
     current = record.to_dict()
-    assert current["schema_version"] == 4
+    assert current["schema_version"] == 5
     assert current["trace"][0]["attempt_id"] == (attempt or "legacy")
     assert not {"span_id", "parent_span_id"}.intersection(current["trace"][0])
     assert payload["schema_version"] == 3 and event["span_id"] == "legacy"
@@ -422,7 +422,7 @@ def test_v3_trace_is_normalized_without_changing_archive(attempt):
         old["trace"] = [event]
         assert decode(old).to_dict()["trace"] == current["trace"][:1]
     for invalid in [
-        dict(schema_version=5),
+        dict(schema_version=6),
         dict(request_fingerprint="0" * 64),
         dict(trace=[dict(event, span_id=1)]),
         dict(record_status="failed"),

@@ -216,7 +216,12 @@ class IeeeClient(ProviderClient):
         return headers
 
     def _fetch_reference_metadata(
-        self, article_number: str, document_url: str, *, expected_count: int = 0
+        self,
+        article_number: str,
+        document_url: str,
+        *,
+        expected_count: int = 0,
+        pages=None,
     ) -> list[dict[str, str | None]]:
         return ieee_metadata.fetch_ieee_reference_metadata(
             self.transport,
@@ -225,6 +230,7 @@ class IeeeClient(ProviderClient):
             timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
             decode_body=decode_html,
             expected_count=expected_count,
+            pages=pages,
         )
 
     def _fetch_multimedia_assets(
@@ -241,19 +247,6 @@ class IeeeClient(ProviderClient):
             multimedia_url=self._multimedia_url(landing_attempt.article_number),
             headers=self._multimedia_headers(document_url),
             timeout=DEFAULT_ARTICLE_AUXILIARY_TIMEOUT_SECONDS,
-        )
-
-    def _html_extraction_assets_with_landing_payloads(
-        self,
-        extraction: ieee_html.IeeeHtmlExtraction,
-        landing_attempt: ieee_metadata.IeeeLandingAttempt,
-    ) -> list[dict[str, Any]]:
-        return ieee_html._dedupe_ieee_assets_by_priority(
-            [
-                *list(extraction.extracted_assets),
-                *self._fetch_multimedia_assets(landing_attempt),
-            ],
-            merge_fields=ieee_html.IEEE_ASSET_URL_FIELDS,
         )
 
     def fetch_metadata(self, query: Mapping[str, str | None]) -> ProviderMetadata:
@@ -324,8 +317,8 @@ class IeeeClient(ProviderClient):
             provider_name=self.name,
             landing_attempt=landing_attempt,
             context=context,
-            extraction_assets=self._html_extraction_assets_with_landing_payloads,
             html_text=html_text,
+            source_bytes=body,
             source_url=response_url,
             requested_url=rest_url,
             response_status=int(response.get("status_code") or 0) or None,
@@ -356,7 +349,6 @@ class IeeeClient(ProviderClient):
             direct_html_failure=direct_html_failure,
             context=context,
             runtime_config=fulltext_browser_config(runtime_config),
-            extraction_assets=self._html_extraction_assets_with_landing_payloads,
         )
 
     def _fetch_pdf_payload(
@@ -712,6 +704,10 @@ class IeeeClient(ProviderClient):
             client=self,
             final_failure_factory=final_failure,
         )
+        if payload.content.route_kind == "html":
+            from ._ieee_html_payload import apply_multimedia
+
+            apply_multimedia(payload, self._fetch_multimedia_assets(landing_attempt))
         if landing_attempt.supplementary_index is not None:
             runtime_context.set_session_cache(
                 ("ieee-supplementary", doi),

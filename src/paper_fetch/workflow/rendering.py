@@ -5,22 +5,31 @@ from __future__ import annotations
 import os
 import re
 import urllib.parse
+from bisect import bisect_right
 from collections.abc import Callable, Mapping
 from copy import copy
+from dataclasses import replace
 from html import escape, unescape
 from pathlib import Path
+from string import ascii_letters, digits
 from typing import Any
 
 from ..acquisition import is_pdf_article
 from ..artifacts import ArtifactStore
 from ..extraction.html.asset_fields import MARKDOWN_ASSET_REFERENCE_FIELDS
+from ..formula.validation import capture_formula_diagnostics
 from ..markdown.images import render_markdown_image, short_image_alt
 from ..models.markdown import (
+    MarkdownImageMatch,
     image_reference_basename,
     image_reference_candidates,
+    iter_markdown_images,
+    markdown_lines,
     replace_markdown_image_url,
-    replace_markdown_images,
+    source_image_matches,
 )
+from ..models.quality import update_formula_fallback_quality
+from ..models.render_map import RenderMap
 from ..models.schema import (
     TRUNCATION_WARNING,
     ArticleModel,
@@ -47,6 +56,15 @@ from ..utils import (
 )
 
 
+def apply_formula_diagnostics(article: ArticleModel) -> None:
+    if not is_pdf_article(article):
+        losses = article.quality.semantic_losses
+        count_before = losses.formula_fallback_count
+        capture_formula_diagnostics(losses, count_fallbacks=True)
+        if losses.formula_fallback_count > count_before:
+            update_formula_fallback_quality(article)
+
+
 def finalize_article(
     article: ArticleModel,
     *,
@@ -64,15 +82,21 @@ def public_source_for_article(article: ArticleModel) -> str:
     return article.source
 
 
-def relative_asset_link(value: str | None, *, target_path: Path) -> str | None:
+def relative_asset_link(
+    value: str | None, *, target_path: Path, archive_root: Path | None = None
+) -> str | None:
     original = str(value or "").strip()
     if not original or original.startswith(("http://", "https://", "//")):
         return None
-    source_path = Path(original).expanduser()
+    target_dir = target_path.parent.resolve()
+    if archive_root is not None:
+        source_path = (target_dir / original).resolve()
+        if not source_path.is_relative_to(archive_root.resolve()):
+            return None
+    else:
+        source_path = Path(original).expanduser().resolve()
     if not source_path.is_file():
         return None
-    source_path = source_path.resolve()
-    target_dir = target_path.parent.resolve()
     relative = Path(os.path.relpath(source_path, start=target_dir))
     return urllib.parse.quote(relative.as_posix(), safe="/._-")
 
@@ -83,11 +107,14 @@ def _asset_field(asset: Any, field: str) -> str | None:
     return normalize_text(getattr(asset, field, None)) or None
 
 
+TABLE_IMAGE = re.compile(r'(<img\b[^>]*?\bsrc=")([^"]+)"')
+
+
 _AssetLookup = dict[str, tuple[str, Asset] | None]
 
 
 def _local_asset_lookups(
-    article: ArticleModel, *, target_path: Path
+    article: ArticleModel, *, target_path: Path, archive_root: Path | None
 ) -> tuple[_AssetLookup, _AssetLookup, _AssetLookup]:
     exact: _AssetLookup = {}
     basenames: _AssetLookup = {}
@@ -101,7 +128,9 @@ def _local_asset_lookups(
             lookup[key] = None  # Ambiguous even if a later asset matches one path.
 
     for asset in article.assets:
-        path = relative_asset_link(asset.path, target_path=target_path)
+        path = relative_asset_link(
+            asset.path, target_path=target_path, archive_root=archive_root
+        )
         if path is None:
             continue
         for field in MARKDOWN_ASSET_REFERENCE_FIELDS:
@@ -158,20 +187,120 @@ def _render_asset_markdown_image(
     return render_markdown_image(kind, heading, destination)
 
 
+_PERCENT_ESCAPE = re.compile(r"%([0-9a-fA-F]{2})")
+_UNRESERVED = frozenset(ascii_letters + digits + "-._~")
+_ESCAPE_PREFIX = re.compile(r"\\+$")
+
+
+def _normalized_image_reference(reference: str) -> str:
+    def replace_escape(match: re.Match[str]) -> str:
+        character = chr(int(match[1], 16))
+        return character if character in _UNRESERVED else match[0].upper()
+
+    return _PERCENT_ESCAPE.sub(replace_escape, reference)
+
+
+def document_image_matches(
+    assets,
+    markdown: str,
+    *,
+    body: Path,
+    html_tables: bool,
+    archive_root: Path | None = None,
+) -> tuple[list[MarkdownImageMatch], dict[int, int | None]]:
+    """Disambiguate objects across all sections before changing any destination."""
+    descriptors = []
+    for asset in assets:
+        references = {
+            value
+            for field in MARKDOWN_ASSET_REFERENCE_FIELDS
+            if (value := _asset_field(asset, field))
+        }
+        if path := relative_asset_link(
+            _asset_field(asset, "path"), target_path=body, archive_root=archive_root
+        ):
+            references.add(path)
+        descriptors.append(
+            (
+                _asset_field(asset, "kind"),
+                _asset_field(asset, "heading"),
+                _asset_field(asset, "anchor_key"),
+                {_normalized_image_reference(ref) for ref in references},
+            )
+        )
+    line_starts = [0, *(match.end() for match in re.finditer("\n", markdown))]
+    fenced = {
+        line for line, text in markdown_lines(markdown.split("\n")) if text is None
+    }
+    images = []
+    candidates = list(iter_markdown_images(markdown))
+    if html_tables:
+        candidates.extend(
+            MarkdownImageMatch(m.start(), m.end(), "", unescape(m[2]), "", "", m[0])
+            for m in TABLE_IMAGE.finditer(markdown)
+        )
+        candidates.sort(key=lambda image: image.start)
+    for image in candidates:
+        line = bisect_right(line_starts, image.start)
+        if line in fenced:
+            continue
+        escaped = _ESCAPE_PREFIX.search(markdown, line_starts[line - 1], image.start)
+        if escaped is not None and len(escaped[0]) % 2:
+            continue
+        images.append(image)
+    matches = source_image_matches(
+        (
+            replace(image, url=_normalized_image_reference(image.url))
+            for image in images
+        ),
+        descriptors,
+    )
+    return images, matches
+
+
 def rewrite_markdown_asset_links(
     markdown: str,
     envelope: FetchEnvelope,
     *,
     target_path: Path,
+    cursors: RenderMap | None = None,
+    indexed_assets: list[dict[str, Any]] | None = None,
+    archive_root: Path | None = None,
 ) -> str:
     article = envelope.article
-    if not markdown or article is None:
+    if envelope.target == "supplementary" and envelope.supplementary is not None:
+        from .supplementary import render_supplementary_index
+
+        return render_supplementary_index(
+            envelope.supplementary, target_path=target_path, archive_root=archive_root
+        )
+    if not markdown:
+        return markdown
+    cursors = cursors or RenderMap()
+    assets = (
+        indexed_assets
+        if indexed_assets is not None
+        else (article.assets if article else [])
+    )
+    images, matches = document_image_matches(
+        assets,
+        markdown,
+        body=target_path,
+        html_tables=envelope.source == "rsc_html",
+        archive_root=archive_root,
+    )
+    if article is None:
+        cursors.images = [(start, i) for start, i in matches.items() if i is not None]
         return markdown
 
     preserve_pdf = is_pdf_article(article)
     exact, basenames, original_names = _local_asset_lookups(
-        article, target_path=target_path
+        article, target_path=target_path, archive_root=archive_root
     )
+    by_path: dict[str, int | None] = {}
+    for i, asset in enumerate(assets):
+        if local := _asset_field(asset, "path"):
+            by_path[local] = None if local in by_path else i
 
     def local_image(destination: str) -> tuple[str | None, Asset | None]:
         candidates = image_reference_candidates(destination)
@@ -183,12 +312,16 @@ def rewrite_markdown_asset_links(
                 return match
         if match := original_names.get(_remote_asset_basename(destination) or ""):
             return match
-        return relative_asset_link(destination, target_path=target_path), None
+        return relative_asset_link(
+            destination, target_path=target_path, archive_root=archive_root
+        ), None
 
     def rewrite_inline_match(match: re.Match[str]) -> str:
         prefix = match.group(1)
         destination = match.group(2)
-        relative_path = relative_asset_link(destination, target_path=target_path)
+        relative_path = relative_asset_link(
+            destination, target_path=target_path, archive_root=archive_root
+        )
         if relative_path is None:
             if preserve_pdf:
                 return match.group(0)
@@ -201,80 +334,73 @@ def rewrite_markdown_asset_links(
             return f"{prefix}{remote_path}{match.group(3)}"
         return f"{prefix}{relative_path}{match.group(3)}"
 
-    from ..models.markdown import iter_markdown_images, source_image_matches
-
-    source_matches = (
-        {}
-        if preserve_pdf
-        else source_image_matches(
-            iter_markdown_images(markdown),
-            (
-                (
-                    asset.kind,
-                    asset.heading,
-                    asset.anchor_key,
-                    {
-                        value
-                        for field in MARKDOWN_ASSET_REFERENCE_FIELDS
-                        if (value := _asset_field(asset, field))
-                    },
-                )
-                for asset in article.assets
-            ),
-        )
-    )
-
-    def rewrite_image(image: Any) -> str:
+    def rewrite_image(image: MarkdownImageMatch) -> str:
         destination = normalize_text(image.url).strip("<>")
-        if image.start in source_matches:
-            index = source_matches[image.start]
+        asset = None
+        if not preserve_pdf and image.start in matches:
+            index = matches[image.start]
             if index is None:
                 return image.text
-            asset = article.assets[index]
-            local_path = relative_asset_link(asset.path, target_path=target_path)
-            if local_path is not None:
-                return _render_asset_markdown_image(
-                    asset,
-                    fallback_alt=image.alt,
-                    relative_path=local_path,
-                    title=image.title,
-                )
-            if is_http_url(destination):
+            asset = assets[index]
+
+        path = (
+            relative_asset_link(
+                _asset_field(asset, "path"),
+                target_path=target_path,
+                archive_root=archive_root,
+            )
+            if asset is not None
+            else None
+        )
+        if not path:
+            if is_http_url(destination) and (
+                asset is not None or article.source == "plos_xml"
+            ):
                 return image.text
-        if article.source == "plos_xml" and is_http_url(destination):
-            return image.text
-        relative_path, matched_asset = local_image(destination)
-        if relative_path is None:
+            path, asset = local_image(destination)
+            if asset and asset.path and image.start not in matches:
+                matches[image.start] = by_path.get(asset.path)
+        if image.text.startswith("<img"):
+            # Merged table cells retain their HTML and their original alt text.
+            if not path:
+                return image.text
+            prefix = image.text[: image.text.rindex('"', 0, -1) + 1]
+            return f'{prefix}{escape(path, quote=True)}"'
+        if not path:
             if preserve_pdf:
                 return image.text
             remote_path = _publisher_root_relative_asset_link(
-                destination,
-                article=envelope.article,
+                destination, article=article
             )
-            if remote_path is not None:
-                return replace_markdown_image_url(image, remote_path)
-            return image.text
-        if matched_asset is None or preserve_pdf:
-            return replace_markdown_image_url(image, relative_path)
+            return (
+                replace_markdown_image_url(image, remote_path)
+                if remote_path
+                else image.text
+            )
+        if asset is None or preserve_pdf:
+            return replace_markdown_image_url(image, path)
         return _render_asset_markdown_image(
-            matched_asset,
-            fallback_alt=image.alt,
-            relative_path=relative_path,
-            title=image.title,
+            asset, fallback_alt=image.alt, relative_path=path, title=image.title
         )
 
-    markdown = replace_markdown_images(markdown, rewrite_image)
-    if article.source == "rsc_html":
-        # Images in merged table cells use HTML so they render inside the table.
-        def rewrite_table_image(match: re.Match[str]) -> str:
-            path, _asset = local_image(unescape(match[2]))
-            return f'{match[1]}{escape(path, quote=True)}"' if path else match[0]
+    edits: list[tuple[int, int, int]] = []
 
-        markdown = re.sub(
-            r'(<img\b[^>]*?\bsrc=")([^"]+)"', rewrite_table_image, markdown
-        )
-    return re.sub(
-        r"((?<!!)\[[^\]]*\]\()([^)]+)(\))",
+    parts: list[str] = []
+    pos = 0
+    for image in images:
+        value = rewrite_image(image)
+        parts.extend((markdown[pos : image.start], value))
+        if len(value) != image.end - image.start:
+            edits.append((image.start, image.end, len(value)))
+        pos = image.end
+    parts.append(markdown[pos:])
+    markdown = "".join(parts)
+    cursors.images = [
+        (start, i) for start, i in sorted(matches.items()) if i is not None
+    ]
+    cursors.apply(edits)
+    return cursors.sub(
+        re.compile(r"((?<!!)\[[^\]]*\]\()([^)]+)(\))"),
         rewrite_inline_match,
         markdown,
     )
@@ -306,6 +432,7 @@ def save_markdown_to_disk(
     *,
     output_dir: Path,
     request_label: str = "save_markdown",
+    archive_root: Path | None = None,
     overwrite: bool = True,
     commit_guard: Callable[[], None] | None = None,
     write_text: Callable[..., Path] | None = None,
@@ -337,7 +464,10 @@ def save_markdown_to_disk(
     writer(
         target,
         rewrite_markdown_asset_links(
-            envelope.markdown or "", envelope, target_path=target
+            envelope.markdown or "",
+            envelope,
+            target_path=target,
+            archive_root=archive_root,
         ),
         encoding="utf-8",
         overwrite=overwrite,
@@ -365,11 +495,13 @@ def build_fetch_envelope(
     )
     markdown = None
     truncated = False
+    cursors = RenderMap()
     if "markdown" in modes:
         markdown, truncated = article._render_markdown(
             include_refs=render.include_refs,
             asset_profile=resolved_asset_profile,
             max_tokens=render.max_tokens,
+            cursors=cursors,
         )
     if truncated or TRUNCATION_WARNING in article.quality.warnings:
         # The envelope and its article share quality, but the budget belongs to this output.
@@ -392,6 +524,10 @@ def build_fetch_envelope(
         metadata=metadata,
         diagnostic_artifacts=[dict(item) for item in (diagnostic_artifacts or [])],
     )
+    if cursors.sections and not is_pdf_article(article):
+        envelope.__dict__["_render_sections"] = cursors.sections
+    if snapshot := getattr(article, "_source_snapshot", None):
+        envelope.__dict__["_source_snapshot"] = snapshot
     if hasattr(article, "_asset_context"):
         envelope.__dict__["_asset_context"] = article._asset_context
     return envelope
