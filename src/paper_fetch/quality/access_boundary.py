@@ -449,7 +449,7 @@ def check_payload_paywall(
         payload.provider,
         content.source_url,
         content.content_type,
-        content.body,
+        content.body_source,
         *(merged.get(key) for key in ("doi", "article_number", "abstract")),
     )
     if current_input != checked_input and "html" in content.content_type.lower():

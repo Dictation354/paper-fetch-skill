@@ -698,3 +698,17 @@ def test_tandf_long_back_matter_and_abstract_do_not_supply_main_text():
         "supplementary",
         "back_matter",
     ]
+
+
+def test_viewer_and_csv_preserve_last_row_column_and_long_field():
+    rows = [[str(i)] for i in range(1000)] + [
+        ["value"] * 100 + ["x" * 2_000_001 + "TAIL"]
+    ]
+    csv_text = "\n".join(",".join(row) for row in rows)
+    assert (
+        _tandf_tables._tandf_csv_rows(
+            {"ok": True, "contentType": "text/csv", "text": csv_text}
+        )
+        == rows
+    )
+    assert _tandf_tables._tandf_embedded_rows(rows) == rows

@@ -29,3 +29,5 @@
 ## 退出码
 
 正文和请求的随文验收均通过为 0，包括降级全文和历史回退。仅摘要、元数据或失败为 1，参数错误为 2。批量任一项未满足目标即退出 1。独立附件按附件验收判断。`lookup` 全部命中退出 0，缺项或无效 DOI 退出 1。补图全部成功退出 0，部分成功或失败退出 1。
+
+固定快照的 `lookup --verify-assets` 增加 `lookup.asset_audit`，跨回执核验不会改写原 `target_satisfied`。缺少证据和清单冲突保留未知。补缺模式返回 `paper-fetch/asset-repair` v1，按 `before`、`after`、`failures` 和本次 `target_satisfied` 判断。单篇 JSON，清单 JSONL，全部满足退出 0，未满足退出 1，参数错误退出 2。

@@ -168,6 +168,8 @@ def _unscheduled_failure(cancelled: bool, blocked: BatchFailure | None) -> Batch
             cancelled=True,
         )
     if blocked:
+        if not blocked.rate_limited:
+            return blocked
         return BatchFailure(
             blocked.reason_code,
             "Item was not scheduled because its provider/resource lane was rate limited.",
@@ -192,6 +194,8 @@ def run_batch(
     pause_event: threading.Event | None = None,
     item_cancel_check: Callable[[ItemT], bool] | None = None,
     result_classifier: ResultClassifier[ResultT] | None = None,
+    lane_pause: Callable[[BatchItemResult[ItemT, ResultT]], BatchFailure | None]
+    | None = None,
     cancel_grace_period_seconds: float = 10.0,
     cancel_escalation_callback: CancelEscalationCallback | None = None,
 ) -> BatchRunResult[ItemT, ResultT]:
@@ -374,6 +378,10 @@ def run_batch(
                         previous.retry_after_seconds or 0
                     ):
                         blocked[key] = failure
+                elif (
+                    lane_pause and key not in blocked and (reason := lane_pause(result))
+                ):
+                    blocked[key] = reason
                 record(result)
     except KeyboardInterrupt:
         cancel.set()

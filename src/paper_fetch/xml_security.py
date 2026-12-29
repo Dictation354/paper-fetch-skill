@@ -27,7 +27,7 @@ class XmlParseLimits:
 
 
 EXTERNAL_XML_LIMITS = XmlParseLimits(
-    max_bytes=32 * 1024 * 1024,
+    max_bytes=64 * 1024 * 1024,
     max_nodes=250_000,
     max_depth=128,
 )

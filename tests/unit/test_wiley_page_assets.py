@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from paper_fetch.asset_budget import AssetBudget, AssetBudgetExceeded
+from paper_fetch.asset_budget import AssetBudget
 from paper_fetch.extraction.html.assets import (
     FIGURE_KIND,
     AssetDownloadOptions,
@@ -163,9 +163,9 @@ def test_failure_body_respects_budget_and_preserves_status():
     )
     response.body.assert_not_called()
     assert fetcher.failure_for(url)["status"] == 403
-    with pytest.raises(AssetBudgetExceeded):
-        fetcher(url, formula(url))
-    assert fetcher._closed
+    assert fetcher.failure_for(url)["reason"] == "asset_bytes_per_asset_exceeded"
+    fetcher._check()
+    assert not fetcher._closed
     assert fetcher._budget.snapshot()["reserved_bytes"] == 0
 
 
@@ -175,9 +175,9 @@ def test_capture_respects_shared_byte_budget_before_reading_body():
     fetcher._budget = AssetBudget(max_bytes_per_asset=10)
     response = capture(fetcher, url, WEBP_1X1, headers={"content-length": "100"})
     response.body.assert_not_called()
-    with pytest.raises(AssetBudgetExceeded):
-        fetcher(url, formula(url))
-    assert fetcher._closed
+    assert fetcher.failure_for(url)["reason"] == "asset_bytes_per_asset_exceeded"
+    fetcher._check()
+    assert not fetcher._closed
     assert not fetcher._responses
 
 

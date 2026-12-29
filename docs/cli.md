@@ -128,6 +128,15 @@ paper-fetch fetch --query-file dois.txt --output-dir ./papers --reuse-existing >
 ## 批量抓取
 
 ```bash
+paper-fetch fetch --query-file dois.txt --output-dir ./papers \
+  --stop-after-denials 2 --batch-summary ./summary.json
+```
+
+`--stop-after-denials N` 默认关闭。正文任务中同一出版社连续 N 个不同 DOI 明确遭遇访问拒绝或付费墙且未交付全文时，停止该出版社的后续派发。N 必须为正整数。正常的非拒绝结果重置计数，重复 DOI 不累计。在途任务、其他出版社、429 限流及认证机制保持原行为。未派发项为 `aborted`，原因码为 `provider_access_paused`，可用 `--resume-run` 恢复。
+
+`--batch-summary PATH` 依据最终有序记录原子写入 JSON，不改变 stdout 和批量结果文件。输入按 `executed`、`reused`、`not_scheduled` 分组，`distinct_dois` 单列去重数。完整全文、降级全文、摘要、元数据和不可用分别统计。资产完整性与 `target_satisfied` 各自计数。拒绝、可重试传输错误、暂停和取消是独立标记，不能与全文计数相加。按 `repairs` 中的 `manifest_path` 和 `reasons` 定位需补缺的正文。
+
+```bash
 mkdir -p ./papers
 batch_dir=$(mktemp -d ./papers/batch.XXXXXX)
 paper-fetch fetch --query-file queries.txt --output-dir ./papers --batch-concurrency 4 \
@@ -181,6 +190,23 @@ PY
 独立 check 对应可读性分诊；query-file 与 archive 组合对应批量归档。预设只填未指定选项。
 
 ## 定向补取图片
+
+### 固定快照核验与增量补缺
+
+```bash
+paper-fetch lookup --doi DOI --manifest PATH --verify-assets --evidence-dir ./repairs
+paper-fetch fetch-assets --manifest PATH --missing --output-dir ./repairs
+paper-fetch fetch-assets --manifest-list manifests.txt --missing --asset-profile all \
+  --output-dir ./repairs --batch-summary ./repairs-summary.json
+```
+
+`lookup.asset_audit` 按 `figure`、`table`、`formula` 和 `supplementary` 分列发现数、验证通过、缺失、损坏、未核验和未请求项。可重复指定 `--evidence-dir`，只读取指定目录的补图回执及标准交付目录。图片需匹配 DOI、原 manifest 路径、图片索引 SHA-256、对象 ID、文件大小和哈希。附件按论文、来源、发现清单与实际文件核对。冲突或历史 v3/v4 缺少证据时保留未知状态。原快照、原验收和 `lookup.assets` 的文件状态保持不变。
+
+`--missing` 与定向选择器互斥，必须指定 `--output-dir`。默认继承原请求的下载意图、范围和清晰度要求。可用 `--asset-profile body` 明确补正文图片，或用 `all` 加上适用附件。仅下载缺失或损坏项，需要重新发现附件时只执行附件任务。自动核验输出目录内的历史交付，也接受 `--evidence-dir`。每次在 `.paper-fetch-repairs/<run_id>/<index>/` 独立交付，已满足目标的快照不会再次下载。
+
+单篇返回 JSON。批量清单每行一个 manifest 路径，按顺序输出 JSONL。回执包含 `before`、`after`、剩余问题及失败原因。可用 `--batch-summary` 输出同口径的统计。所有补缺目标满足时退出 0，失败、部分完成或无法确认时退出 1，参数错误退出 2。
+
+### 按对象选择
 
 ```bash
 paper-fetch fetch-assets --compact --manifest /absolute/path/manifest.json \

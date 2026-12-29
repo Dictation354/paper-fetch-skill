@@ -38,6 +38,12 @@ class AssetBudgetExceeded(RuntimeError):
         self.reason_code = str(reason_code)
         self.diagnostic = {
             "reason": self.reason_code,
+            **(
+                {"budget_scope": "article"}
+                if reason_code
+                in {ASSET_FILE_LIMIT_EXCEEDED, ASSET_BYTES_TOTAL_EXCEEDED}
+                else {}
+            ),
             **dict(diagnostic or {}),
         }
         self.fatal = bool(fatal)
@@ -75,7 +81,7 @@ class AssetReservation:
         self._budget._unregister_staging(self._token, Path(path))
 
     def validate_pixels(self, width: int, height: int) -> None:
-        self._budget._validate_pixels(int(width), int(height))
+        self._budget.validate_pixels(int(width), int(height))
 
     def promote_file(self) -> None:
         """Turn a transient staging reservation into one retained asset."""
@@ -336,6 +342,12 @@ class AssetBudget:
             if not self._stop_event.is_set():
                 self._stop_diagnostic = {
                     "reason": reason_code,
+                    **(
+                        {"budget_scope": "article"}
+                        if reason_code
+                        in {ASSET_FILE_LIMIT_EXCEEDED, ASSET_BYTES_TOTAL_EXCEEDED}
+                        else {}
+                    ),
                     **dict(diagnostic or {}),
                 }
                 self._stop_event.set()
@@ -379,11 +391,9 @@ class AssetBudget:
                 "max_bytes_per_asset": self.max_bytes_per_asset,
                 "boundary": "content_length",
             }
-            self.cancel(ASSET_BYTES_PER_ASSET_EXCEEDED, diagnostic=diagnostic)
             raise AssetBudgetExceeded(
                 ASSET_BYTES_PER_ASSET_EXCEEDED,
                 diagnostic=diagnostic,
-                fatal=True,
             )
         with self._lock:
             state = self._state(token)
@@ -424,11 +434,9 @@ class AssetBudget:
                     "max_bytes_per_asset": self.max_bytes_per_asset,
                     "boundary": "stream",
                 }
-                self.cancel(ASSET_BYTES_PER_ASSET_EXCEEDED, diagnostic=diagnostic)
                 raise AssetBudgetExceeded(
                     ASSET_BYTES_PER_ASSET_EXCEEDED,
                     diagnostic=diagnostic,
-                    fatal=True,
                 )
             delta = max(0, new_actual - state.allocated_bytes)
             if (
@@ -452,7 +460,7 @@ class AssetBudget:
             fatal=True,
         )
 
-    def _validate_pixels(self, width: int, height: int) -> None:
+    def validate_pixels(self, width: int, height: int) -> None:
         pixels = max(0, width) * max(0, height)
         if pixels > self.max_pixels:
             diagnostic = {
@@ -461,11 +469,9 @@ class AssetBudget:
                 "pixels": pixels,
                 "max_pixels": self.max_pixels,
             }
-            self.cancel(ASSET_PIXEL_LIMIT_EXCEEDED, diagnostic=diagnostic)
             raise AssetBudgetExceeded(
                 ASSET_PIXEL_LIMIT_EXCEEDED,
                 diagnostic=diagnostic,
-                fatal=True,
             )
 
     def _promote_file(self, token: int) -> None:

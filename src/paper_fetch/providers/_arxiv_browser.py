@@ -6,12 +6,12 @@ import base64
 import time
 from contextlib import contextmanager
 from dataclasses import replace
-from io import BytesIO
 from urllib.parse import urljoin, urlsplit
 
 from ..asset_budget import AssetBudgetExceeded
 from ..http import RequestCancelledError, RequestFailure
 from ..http.provider_policy import provider_request_policy
+from ..pdf_file import PdfFile
 from ..quality.access_boundary import raise_for_paywall
 from .base import ProviderFailure
 from .browser_runtime.api import load_runtime_config
@@ -196,16 +196,21 @@ class ArxivBrowser:
         return self.read_page(url)
 
     def read_file(self, url, *, limit):
-        with BytesIO() as output:
-            result = self._file(
-                url,
-                output,
-                headers={"Accept": "application/pdf"},
-                timeout=None,
-                limit=limit,
-                config=fulltext_browser_config(self.config),
-            )
-            return {**result, "body": output.getvalue()}
+        source = PdfFile()
+        try:
+            with source.path.open("xb") as output:
+                result = self._file(
+                    url,
+                    output,
+                    headers={"Accept": "application/pdf"},
+                    timeout=None,
+                    limit=limit,
+                    config=fulltext_browser_config(self.config),
+                )
+                return {**result, "body": result["body_preview"], "pdf_file": source}
+        except BaseException:
+            source.cleanup()
+            raise
 
     def stream_to_file(self, method, url, destination, *, headers=None, options):
         timeout = self._pace("source_assets")

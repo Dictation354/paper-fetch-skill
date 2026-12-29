@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 import re
 import subprocess
@@ -412,9 +413,28 @@ def _run(args: list[str], *, env: Mapping[str, str] | None = None) -> None:
         )
 
 
+def _eps_dpi() -> str:
+    return normalize_text(os.environ.get("PAPER_FETCH_EPS_DPI")) or "600"
+
+
+def eps_output_dimensions(prefix: bytes) -> tuple[int, int] | None:
+    """Estimate the Ghostscript EPSCrop raster from DSC coordinates in points."""
+    for label in (b"HiResBoundingBox", b"BoundingBox"):
+        for match in re.finditer(rb"(?m)^%%" + label + rb":[ \t]*([^\r\n]+)", prefix):
+            try:
+                left, bottom, right, top = map(float, match[1].split())
+                x, _, y = _eps_dpi().partition("x")
+                return math.ceil((right - left) * float(x) / 72), math.ceil(
+                    (top - bottom) * float(y or x) / 72
+                )
+            except (ValueError, OverflowError):
+                continue
+    return None
+
+
 def _convert_eps_to_png(input_path: Path, output_path: Path) -> str:
     binary = _ghostscript_binary()
-    dpi = normalize_text(os.environ.get("PAPER_FETCH_EPS_DPI")) or "600"
+    dpi = _eps_dpi()
     _run(
         [
             str(binary),
@@ -505,6 +525,7 @@ __all__ = [
     "ImageConversionFailure",
     "SourceImagePathConversion",
     "convert_source_image_path_to_png",
+    "eps_output_dimensions",
     "probe_image_conversion_backends",
     "source_image_format_from_payload",
 ]

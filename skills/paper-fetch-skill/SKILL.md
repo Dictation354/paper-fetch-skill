@@ -48,6 +48,8 @@ paper-fetch lookup --query-file dois.txt --output-dir ./papers --output-dir ./on
 
 固定引用时执行 `paper-fetch lookup --doi "$doi" --manifest "$manifest_path" --verify-assets`，只用该快照。核对 `lookup.fulltext_verified` 与 `lookup.assets`，资产异常单独记录。
 
+有补救交付时加 `--evidence-dir DIR` 并查看 `lookup.asset_audit`。按原要求补缺用 `paper-fetch fetch-assets --manifest "$manifest_path" --missing --output-dir DIR`，核对 `after`。批量可用 `--manifest-list FILE`。仅在用户要求扩大范围时指定 `--asset-profile body` 或 `all`。
+
 按阅读预算从 `sections.json` 选择章节。用 UTF-8 字节区间 `[start_byte, end_byte)` 读取直属内容，整章读到 `subtree_end_byte`，旧索引按行读。用 `images.json` 的 `body_positions` 对照正文行号。已发现的图可能还未下载，按需用 `fetch-assets --manifest "$manifest_path" --asset-id ID` 补图。核验 SI 时先对照 manifest 核对 diagnostics.json，再逐项检查 `diagnostics.supplementary_inventory.items` 的状态、路径、大小和哈希。
 
 命中直接读 `body_path`，缺图时用原 `manifest_path` 调用 `fetch-assets`。对 `status=not_found` 按 `lookup.miss_reason` 处理。

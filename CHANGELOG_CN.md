@@ -8,6 +8,14 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.3 - 2026-12-29
+
+- 支持用 `lookup --verify-assets --evidence-dir` 跨回执核验资产。使用 `fetch-assets --missing` 可对单篇或多篇论文补下载缺失或损坏的文件并复验。
+- 批量抓取新增 `--stop-after-denials`，同一出版社连续拒绝访问达到阈值时暂停该出版社的后续任务。可用 `--batch-summary` 输出 JSON 汇总。两项功能默认关闭。
+- PDF 下载改为流式写入临时文件，可配置 PDF 大小、页数和 arXiv 源码包解压上限。PDF 回退成功后仍保留浏览器退出信号。
+- 提取修订号升至 47，排除 PNAS 播放器控件并识别单一规格图片。单个候选图片超出资源限制时，继续尝试其他候选。
+- 更新 browserforge、NumPy、@isaacs/nonrecursive-glob-match、glob、minimatch 和 path-scurry 的锁定版本。Python 3.11 继续使用 NumPy 2.4.6。
+
 ## 9.0.2 - 2026-12-28
 
 - 修复首次并发查询出版商时可能无法匹配对应全文来源的问题。

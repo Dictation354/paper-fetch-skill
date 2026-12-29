@@ -131,7 +131,7 @@ def test_conflicting_springer_page_only_falls_back_from_requested_identity(monke
         assert kwargs["headers"]["Referer"] == requested
         return SimpleNamespace(
             final_url=original_pdf,
-            pdf_bytes=b"%PDF",
+            pdf_source=b"%PDF",
             suggested_filename="paper.pdf",
             markdown_text="## Results\n\n" + "Verified PDF body. " * 150,
         )
@@ -249,7 +249,7 @@ def test_springerlink_bilingual_preview_receipt(route, heading, monkeypatch, tmp
             raise PdfFetchFailure("pdf_download_failed", "PDF unavailable")
         return SimpleNamespace(
             final_url=pdf_url,
-            pdf_bytes=b"%PDF",
+            pdf_source=b"%PDF",
             suggested_filename="paper.pdf",
             markdown_text=body,
         )

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import gzip
+import io
 import json
 import logging
 import socket
@@ -13,13 +14,33 @@ import urllib.parse
 from http.client import BadStatusLine, IncompleteRead, RemoteDisconnected
 from unittest import mock
 
+import pytest
 import urllib3
 
 from paper_fetch import http as http_module
+from paper_fetch.http import (
+    HttpRequestPolicy,
+    HttpTransport,
+    RequestFailure,
+    provider_request_policy,
+)
 from paper_fetch.http import cache as http_cache
 from paper_fetch.http import transport as http_transport
+from paper_fetch.http.body import (
+    DEFAULT_MAX_RESPONSE_BYTES,
+    FULLTEXT_MAX_RESPONSE_BYTES,
+    STREAM_CHUNK_BYTES,
+    read_bounded_response_body,
+)
 from paper_fetch.http.transport import request_cancel_check
 from paper_fetch.providers import base as provider_base
+from paper_fetch.xml_security import (
+    EXTERNAL_XML_LIMITS,
+    MATHML_FRAGMENT_LIMITS,
+    XmlParseFailure,
+    XmlParseLimits,
+    parse_xml,
+)
 from tests.support._logging_support import RecordCaptureHandler
 from tests.support.http_cache import FakeHTTPResponse
 from tests.support.transport import fake_pool_result, mock_pool_request
@@ -1593,3 +1614,59 @@ def test_shared_transport_request_cancellation_is_context_local():
         assert not transport.cancelled
     finally:
         transport.close()
+
+
+URL = "https://publisher.example/paper"
+
+
+def test_fulltext_policy_and_cache_obey_explicit_limits():
+    assert provider_request_policy("crossref", "metadata").max_response_bytes is None
+    for provider, route in [
+        ("elsevier", "xml_api"),
+        ("ieee", "rest_html"),
+        ("oxfordacademic", "direct_html"),
+    ]:
+        assert (
+            provider_request_policy(provider, route).max_response_bytes == 64 * 1024**2
+        )
+    small = provider_request_policy(
+        "plos", "xml", base=HttpRequestPolicy(max_response_bytes=4)
+    )
+    transport = HttpTransport()
+    with mock_pool_request(
+        transport, return_value=fake_pool_result(b"hello", URL)
+    ) as remote:
+        assert transport.request("GET", URL)["body"] == b"hello"
+        with pytest.raises(RequestFailure, match="exceeded 4 bytes"):
+            transport.request("GET", URL, request_policy=small)
+        assert remote.call_count == 1
+
+
+def test_gzip_and_xml_64_mib_boundary():
+    limit = FULLTEXT_MAX_RESPONSE_BYTES
+    assert DEFAULT_MAX_RESPONSE_BYTES == limit // 2 == 32 * 1024**2
+    assert EXTERNAL_XML_LIMITS == XmlParseLimits(limit, 250_000, 128)
+    assert MATHML_FRAGMENT_LIMITS == XmlParseLimits(1024**2, 10_000, 64)
+    body = b"<a>" + b"x" * (limit - 7) + b"</a>"
+    wire = gzip.compress(body, compresslevel=1)
+
+    class Response(io.BytesIO):
+        def read(self, size):
+            assert 0 < size <= STREAM_CHUNK_BYTES
+            return super().read(size)
+
+    def get(data, **options):
+        return read_bounded_response_body(
+            Response(data), status_code=200, url=URL, content_encoding="gzip", **options
+        )
+
+    assert get(wire, max_response_bytes=limit) == body
+    assert len(parse_xml(body).text) == limit - 7
+    with pytest.raises(XmlParseFailure, match="byte XML limit"):
+        parse_xml(body + b" ")
+    with pytest.raises(RequestFailure, match="Response body exceeded"):
+        get(wire)
+    with pytest.raises(RequestFailure, match="Response body exceeded"):
+        get(wire + gzip.compress(b" "), max_response_bytes=limit)
+    with pytest.raises(RequestFailure, match="Compressed response body exceeded"):
+        get(wire, max_response_bytes=limit, max_compressed_response_bytes=len(wire) - 1)

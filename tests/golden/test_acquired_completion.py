@@ -4,6 +4,8 @@ Network retrieval is replayed or injected; conversion and article rendering run
 the current implementation. This does not claim an unattended live fallback.
 """
 
+import time
+
 import pymupdf
 import pytest
 
@@ -59,6 +61,8 @@ def test_complete_pdf_current_parser_provider_and_acceptance(
         assert any(identity in page.get_text() for page in document)
     source = record.get("requested_url") or f"https://doi.org/{doi}"
     result = pdf_fetch_result_from_bytes(
+        # Exercise complete offline conversion even on CPU-intensive archived PDFs.
+        deadline=time.monotonic() + 900,
         artifact_dir=None,
         source_url=source,
         final_url=record.get("final_url") or source,

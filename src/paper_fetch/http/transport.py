@@ -22,6 +22,7 @@ import urllib3
 from urllib3.connection import HTTPConnection, HTTPSConnection
 
 from ..logging_utils import emit_structured_log
+from ..pdf_file import PdfFile
 from ..timeouts import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS as DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
 )
@@ -239,6 +240,7 @@ class HttpRequestPolicy:
     allowed_hosts: tuple[str, ...] | None = None
     max_response_bytes: int | None = None
     max_compressed_response_bytes: int | None = None
+    stream_pdf: bool = False
     cooldown_scope: str | None = None
     body_access_provider: str | None = None
     sensitive_headers: tuple[str, ...] = ()
@@ -1021,6 +1023,40 @@ class HttpTransport:
             transient_retries=transient_retries,
             request_policy=request_policy,
         )
+        if request_policy and request_policy.stream_pdf and method.upper() == "GET":
+            progress = buffered_read_progress.get()
+            retries = buffered_retry_control.get()
+
+            def notify_headers(status: int, headers: Mapping[str, str]) -> None:
+                if progress:
+                    progress[0](headers)
+
+            source = PdfFile()
+            try:
+                result = self._stream_response(
+                    config,
+                    source.path,
+                    HttpStreamOptions(
+                        unlimited_stream_bytes=request_policy.max_response_bytes
+                        is None,
+                        validate_response=notify_headers,
+                        on_chunk=progress[1] if progress else None,
+                        claim_rate_retry=retries[0] if retries else None,
+                        on_retry=retries[1] if retries else None,
+                    ),
+                    pdf=True,
+                )
+                result["body"] = result["body_preview"]
+                if result["body"].startswith(b"%PDF-"):
+                    result["pdf_file"] = source
+                else:
+                    # Preserve access/identity diagnostics on HTML and API error pages.
+                    result["body"] = source.prefix(DEFAULT_MAX_RESPONSE_BYTES)
+                    source.cleanup()
+                return result
+            except BaseException:
+                source.cleanup()
+                raise
         cache_key = self._response_cache.build_key(
             config.prepared.method, config.prepared.full_url, config.prepared.headers
         )
@@ -1114,6 +1150,16 @@ class HttpTransport:
             request_policy=options.request_policy,
         )
 
+        return self._stream_response(config, destination, options)
+
+    def _stream_response(
+        self,
+        config: _EffectiveRequestConfig,
+        destination: Path,
+        options: HttpStreamOptions,
+        *,
+        pdf: bool = False,
+    ) -> dict[str, Any]:
         def consume_stream(ctx: _AttemptSuccessContext) -> dict[str, Any]:
             response = ctx.pool_result.response
             if options.validate_response is not None:
@@ -1155,8 +1201,8 @@ class HttpTransport:
 
         return self._execute_scheduled_request(
             config,
-            error_body_mode="preview",
-            retry_body_errors=False,
+            error_body_mode="bounded" if pdf else "preview",
+            retry_body_errors=pdf,
             on_success=consume_stream,
             claim_rate_retry=options.claim_rate_retry,
             on_retry=options.on_retry,

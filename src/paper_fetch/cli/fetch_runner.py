@@ -34,6 +34,7 @@ from ..delivery.batch import (
     resumable_record,
     reusable_papers,
 )
+from ..delivery.batch_summary import DENIAL_CODES, fetch_rows, write_summary
 from ..delivery.contracts import (
     FetchExecutionOptions,
     OutputDirectoryError,
@@ -393,6 +394,45 @@ def _classify_batch_outcome(outcome: CliFetchOutcome) -> BatchFailure | None:
     )
 
 
+def _denial_guard(threshold: int):
+    consecutive: dict[str, int] = {}
+
+    def observe(
+        result: BatchItemResult[CliBatchItem, CliFetchOutcome],
+    ) -> BatchFailure | None:
+        item, outcome = result.item, result.value
+        lane = item.lane_key
+        if (
+            lane == "generic"
+            or not item.canonical_doi
+            or not outcome
+            or outcome.archive_source
+        ):
+            consecutive[lane] = 0
+            return None
+        envelope = outcome.result.envelope if outcome.result else None
+        events = envelope.trace if envelope else getattr(outcome.error, "trace", ())
+        error = outcome.error
+        denied = not (
+            envelope and (envelope.quality.has_fulltext or envelope.target != "paper")
+        ) and (
+            getattr(error, "code", None) in DENIAL_CODES
+            or getattr(error, "status", None) in DENIAL_CODES
+            or any(
+                e.code in DENIAL_CODES and e.provider in (None, lane) for e in events
+            )
+        )
+        consecutive[lane] = consecutive.get(lane, 0) + 1 if denied else 0
+        if consecutive[lane] >= threshold:
+            return BatchFailure(
+                "provider_access_paused",
+                f"Paused {lane} after {threshold} consecutive access denials.",
+            )
+        return None
+
+    return observe
+
+
 def run_batch_fetch(
     command: BatchFetchCommand,
     *,
@@ -412,6 +452,15 @@ def run_batch_fetch(
         else output_dir / f"batch-results.{active_run_id}.jsonl"
     )
     effective_tool_version = tool_version or package_version()
+    if (
+        command.batch_summary
+        and command.batch_summary.exists()
+        and not options.output_plan.overwrite
+    ):
+        raise OutputOverwriteRequired(
+            f"Batch summary already exists: {command.batch_summary}"
+        )
+    resolved_dois = {}
     if requested_results_path.exists() and not options.output_plan.overwrite:
         raise OutputOverwriteRequired(
             f"refusing to overwrite existing batch results: {requested_results_path}; "
@@ -505,6 +554,7 @@ def run_batch_fetch(
                             previous=previous,
                         )
 
+                    resolved_dois[item.index] = item.canonical_doi
                     pending[item.index] = executor.submit(
                         progress.complete, item.index, build
                     )
@@ -548,6 +598,9 @@ def run_batch_fetch(
                         else None,
                     ),
                     classify=_classify_batch_outcome,
+                    lane_pause=_denial_guard(command.stop_after_denials)
+                    if command.stop_after_denials and options.target == "paper"
+                    else None,
                     complete=lambda result: submit(result.item, result=result),
                     max_workers=command.batch_concurrency,
                     cancel_event=cancel_event,
@@ -566,6 +619,15 @@ def run_batch_fetch(
     ordered_records = publish_batch(
         delivery, requested_results_path, progress.terminal, len(queries)
     )
+    if command.batch_summary:
+        duplicates = {
+            member.index for group in session.duplicates.values() for member in group
+        }
+        write_summary(
+            command.batch_summary,
+            fetch_rows(ordered_records, output_dir, duplicates, resolved_dois),
+            overwrite=options.output_plan.overwrite,
+        )
     progress.emit(
         "run_finished",
         0,

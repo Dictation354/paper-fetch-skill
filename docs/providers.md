@@ -581,6 +581,9 @@ CLI、Python API 当前默认值如下：
 
 #### 资产调度与资源边界
 
+- HTTP、浏览器、Wiley 页面和 arXiv 源码包中的原图按原字节保存，尺寸仍用于质量判断和索引。64,000,000 像素上限适用于 Canvas 导出、EPS/TIFF 转 PNG 和 arXiv PDF 插图渲染。可预判时在创建画布或启动转换前检查，文件转换后再核对实际尺寸。
+- 单文件字节或渲染像素超限只回滚当前候选，按原有顺序尝试其余候选。共享文件数或累计字节预算耗尽、用户取消仍会停止后续工作。
+
 - 通用 HTML figure 与 supplementary 复用现有 assets 状态机。默认 worker 上限由 `PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY` 控制，为 `4`、最小 `1`；各 route 可进一步收紧。正文资源 direct 单次超时为 `20` 秒。有效并发取配置值、单篇资产预算和路线上限的最小值，同主机请求还受 HTTP 主机限额约束。
 - Springer 正文 PDF、补充 PDF 和 Source Data 在 HEAD 确认至少 4 MiB、支持字节范围且提供强 ETag 时可分段传输。附件批次的普通 GET 与 Range GET 共用并发额度。版本变化或拒绝字节范围时使用单连接下载。`PAPER_FETCH_ASSET_DOWNLOAD_CONCURRENCY=1` 直接使用单连接路径。
 - Springer/Nature（正文和 Extended Data 图共用）、Copernicus、PLOS、Frontiers、Oxford Academic 的独立 HTTP 资产上限为 4。Elsevier XML 的 `object_assets` 首轮直链上限为 4，失败对象单路重试；ScienceDirect HTML 使用页面提供的 CDN 图片链接。
@@ -788,13 +791,13 @@ PAPER_FETCH_ENV_FILE=/path/to/.env
 
 #### `PAPER_FETCH_PDF_MAX_BYTES`
 
-- PDF fallback 接受的单个 PDF 最大字节数；默认 `157286400`（150 MiB）。
-- 超过上限会在写入和 Markdown 渲染前返回 `pdf_too_large` 失败。
+- 接受正整数字节数，覆盖所有正文 PDF 路径。未设置或无效时，直连、出版社 API、Springer 分段、浏览器文件下载及 arXiv 分块下载默认不限大小。浏览器整块响应默认上限为 `157286400`（150 MiB）。
+- 有可信 `Content-Length` 时可提前拒绝超限响应。缺少可信声明时，浏览器整块响应只能在读取后核验实际大小。
 
 #### `PAPER_FETCH_PDF_MAX_PAGES`
 
-- PDF fallback 接受的最大页数；默认 `1000`。
-- 能读取页数且超过上限时会在 Markdown 渲染前返回 `pdf_too_many_pages` 失败。
+- 正整数指定最大页数，超限时在渲染前返回 `pdf_too_many_pages`。未设置或无效时不限页数，仍须验证 PDF 结构、页数和论文身份。
+- Markdown 转换子进程共享请求剩余时间。无请求期限时默认 240 秒。取消或超时会终止并回收子进程，超时按现有路线的 PDF-only 交付或失败规则处理。
 
 #### `PAPER_FETCH_PDF_MARKDOWN_CACHE_SIZE`
 
@@ -820,6 +823,8 @@ Springer direct HTML / direct HTTP PDF 路线没有额外必填 publisher env：
 
 <a id="arxiv"></a>
 ### arXiv
+
+`PAPER_FETCH_ARXIV_SOURCE_MAX_EXPANDED_BYTES` 以正整数指定单个源码包的解压字节上限，未设置或无效时为 `536870912`（512 MiB）。源码包不限制成员数，显式 `max_files` 约束输出文件。先按 TeX 引用和 HTML 占位图匹配成员，再提取命中的图片。ZIP 只累计读取成员的解压量。压缩 TAR 顺序解压一次，临时保留可定位的归档，遍历经过的无关数据也计入预算。单文件 gzip 仍可读取。超限记录 `arxiv_source_archive_too_large`，保留 HTML 图片回退和其他附件下载。
 
 arXiv 通过平台浏览器读取摘要页、HTML、PDF、附件目录与附件文件。同版本 e-print 源码包先经 HTTP 流式下载，需要浏览器恢复时先清理部分文件并释放预算。独立 HTML 图片共享最多 4 路 HTTP 和串行浏览器恢复。两种传输遵守 `source_assets` 每秒一次的请求间隔。
 
@@ -936,7 +941,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 
 - 路由识别 `10.1080/`、Tellus B 历史 DOI 前缀 `10.3402/tellusb.`、`tandfonline.com` 域名后缀及 Taylor & Francis / Informa UK Limited 出版者别名。历史 DOI 规则只覆盖 Tellus B。Crossref 的原始 DOI 和出版者随元数据保留，全文使用现有 HTML、PDF 回退和身份验收。
 - waterfall: selected-browser 依次尝试同站 landing、`/doi/full/{doi}`、`/doi/abs/{doi}` 与 `/doi/{doi}`；完整正文不可用时尝试 browser-seeded `/doi/epdf/{doi}` / `/doi/pdf/{doi}`，再进入 provider-managed `abstract_only`，最后 metadata fallback。challenge、登录或购买页面没有正文时 fail closed；已经稳定出现实质正文时，页面中残留的 Cloudflare script 不单独否定正文。
-- table rendering: T&F 动态 table viewer 不把数据直接放在初始 DOM。正文 readiness 通过后，provider hook 将当前文章页明确给出的 `/action/downloadTable?...downloadType=CSV` 同源链接按每批 24 表处理，批内固定并发 4、每表 2 秒，并持续到全部已发现表完成或页面准备总 deadline 到期；控件属性每批一次读取，结果按输入顺序每批一次注入 DOM，保留逐项失败统计。失败表继续分批读取页面已加载的 `tandf.tfviewerdata.tables` 同页 payload，不产生跨站请求。deadline 中断会标记 `timed_out/truncated` 并记录未完成数；两条路径都保留每表字符、1000 行和 100 列上限。离线 replay 会复用捕获页中的全部同页 payload 恢复 `rowspan` / `colspan` 与表格脚注，再交给共享表格归一化器生成多级 Markdown 表头。失败只写 trace，不尝试绕过访问控制。
+- table rendering: T&F 动态 table viewer 不把数据直接放在初始 DOM。正文 readiness 通过后，provider hook 将当前文章页明确给出的 `/action/downloadTable?...downloadType=CSV` 同源链接按每批 24 表处理，批内固定并发 4、每表 2 秒，并持续到全部已发现表完成或页面准备总 deadline 到期；控件属性每批一次读取，结果按输入顺序每批一次注入 DOM，保留逐项失败统计。失败表继续分批读取页面已加载的 `tandf.tfviewerdata.tables` 同页 payload，不产生跨站请求。deadline 中断会标记 `timed_out/truncated` 并记录未完成数。CSV 与同页表格均保留全部行列，无单表字符上限。超出共享网格展开容量时按源行列顺序降级表示。离线 replay 会复用捕获页中的全部同页 payload 恢复 `rowspan` / `colspan` 与表格脚注，再交给共享表格归一化器生成多级 Markdown 表头。失败只写 trace，不尝试绕过访问控制。
 - asset_profile: 默认 `body` 保留并可下载正文 figures；文章正文范围内由 `tandfonline.com/cms/asset/` 提供的官方 figure rendition 明确标记为 accepted preview，使 500×175 这类真实宽图不因共享宽高阈值误报保真度降级；`all` 额外接受当前文章范围内的官方 `/action/downloadSupplement` 附件。共享下载器支持 T&F 常见的 DOC/DOCX supplementary；`none` 不下载资产。成功归档的正文图片改写为本地路径。PDF fallback 在 `body/all` 且允许落盘时继续复用共享 PDF 图片提取。
 - extraction: provider-owned cleanup 保留多语言摘要、正文层级、MathML 公式、hydrated Markdown tables、figure captions、Supplemental material、Funding、Additional information / Notes on contributors 和编号 references，移除 article tools、metrics、related-content、modal/viewer 与 citation chrome。当前文章 `#infos-holder` 中位于正文容器外的 funding statement 与 contributor biographies 会并回正文；贡献者姓名以加粗标签保留，使 biography 归属 `Notes on contributors`，而不被通用 section parser 拆成孤立的空父标题。对源页中误标为 inline 的复杂 `mtable` 公式以及重复/缺失的 MathML 闭合符，provider hook 会先做有界结构修复，再复用共享 MathML→LaTeX 转换器，避免矩阵退化为数字串或粘连后续正文；原文同一段落内重复的句子按实际次数输出。
 - HTML 公式分类由共享 `formula_rules.py` 按完整 class token、语义属性及最近公式容器判断。明确的行内标记优先于外层块容器，公式交叉引用保留原文文字。Wiley 的带编号 `div.inline-equation` 在 provider hook 中映射为块公式。T&F 只删除与公式引用 `data-rid` 匹配且紧邻引用的隐藏预览，保留唯一的隐藏数学表示。`.disp_formula_label_div` 映射为 `Equation n.`，布局表格中的字母子项合并为加粗标题。转换时记录公式缺失和图片/文本回退，并经现有 `semantic_losses` 传入统一验收。
@@ -966,7 +971,7 @@ Wiley、AMS 等 provider 的显式 profile 变量由[浏览器后端说明](brow
 
 默认护栏包括：
 
-- 普通 HTTP 响应默认 `max_response_bytes=32 MiB`。资产流式下载使用本篇资产预算，默认无字节上限。
+- 正文 HTML、XML 和承载正文的 REST 响应默认 64 MiB。DOI 解析、元数据和普通辅助请求默认 32 MiB。分块读取时分别核对传输量与 gzip 解压量，缓存命中也检查正文大小。显式请求上限优先。资产流式下载使用本篇资产预算，默认无字节上限。
 - 只对幂等 GET/HEAD 的 `5xx`、timeout、connection reset/closed 和 catalog 声明的 `dns_error` 做有限短重试；TLS/security 与未声明的错误类别不重试
 - backoff 和 cooldown 等待会先释放同 host 并发槽；`429` 优先遵守 `Retry-After` 并进入 host/provider cooldown，不混进普通瞬时错误重试
 - 底层使用 `urllib3.PoolManager` 复用连接

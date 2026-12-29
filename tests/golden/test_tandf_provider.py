@@ -667,3 +667,40 @@ def test_embedded_table_citations_keep_source_record_targets(
                 )
                 count += 1
     assert count == expected_count
+
+
+def test_large_viewer_table_delivers_all_rows_and_columns_in_order(tmp_path):
+    """Constructed boundary variant of the archived T&F table viewer."""
+    import json
+
+    from tests.golden_corpus import (
+        build_article_from_fixture,
+        golden_corpus_fixture_for_doi,
+    )
+
+    fixture = golden_corpus_fixture_for_doi(TABLE_DOI)
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    viewer = next(
+        s for s in soup.find_all("script") if "tandf.tfviewerdata" in (s.string or "")
+    )
+    _, value = viewer.string.split("tandf.tfviewerdata", 1)
+    data, end = json.JSONDecoder().raw_decode(value.lstrip(" ="))
+    rows = [f"Sample{i:04d}" for i in range(1001)]
+    columns = [f"Result{i:03d}" for i in range(101)]
+    content = "".join(
+        f"<tr><td>{label}</td><td>{'data ' * 400}</td></tr>" for label in rows
+    )
+    content += "<tr>" + "".join(f"<td>{label}</td>" for label in columns) + "</tr>"
+    data["tables"][0]["content"] = "<table>" + content + "</table>"
+    viewer.string = (
+        "tandf.tfviewerdata = " + json.dumps(data) + value.lstrip(" =")[end:]
+    )
+    path = tmp_path / "original.html"
+    path.write_text(str(soup))
+    sample = dict(
+        fixture.sample, baseline_input=dict(fixture.baseline_input, path=str(path))
+    )
+    article = build_article_from_fixture(replace(fixture, sample=sample))
+    markdown = article.to_ai_markdown(asset_profile="all", max_tokens="full_text")
+    for text in ("\n".join(s.text for s in article.sections), markdown):
+        assert re.findall(r"Sample\d{4}|Result\d{3}", text) == rows + columns

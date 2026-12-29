@@ -345,16 +345,14 @@ def with_conversion_provenance(
     return replace(resolution, provenance=provenance)
 
 
-def budget_failure_resolution(
+def budget_failure_attempt(
     kind: AssetDownloadKind,
     asset: Mapping[str, Any],
     exc: AssetBudgetExceeded,
     candidate_url: str,
     *,
-    preview_url: str,
-    full_size_url: str,
     response: AssetFetchResponse | None = None,
-) -> AssetDownloadResolution:
+) -> AssetDownloadAttempt:
     rollback_response_reservation(response)
     diagnostic = kind.failure_template(
         asset,
@@ -362,7 +360,7 @@ def budget_failure_resolution(
         reason=exc.reason_code,
     )
     diagnostic.update(exc.diagnostic)
-    attempt = AssetDownloadAttempt(
+    return AssetDownloadAttempt(
         candidate_url=candidate_url,
         failure=asset_failure(
             diagnostic,
@@ -372,12 +370,6 @@ def budget_failure_resolution(
                 response.route_diagnostics if response is not None else None
             ),
         ),
-    )
-    return resolution_from_attempt(
-        asset=asset,
-        attempt=attempt,
-        preview_url=preview_url,
-        full_size_url=full_size_url,
     )
 
 
@@ -425,15 +417,20 @@ class CandidateResolutionLoopState:
         if not preserve_last_attempt:
             self.last_attempt = recovery.attempt
         if recovery.budget_error is not None:
-            return budget_failure_resolution(
+            self.last_attempt = budget_failure_attempt(
                 self.kind,
                 self.asset,
                 recovery.budget_error,
                 recovery.budget_candidate or candidate_url,
-                preview_url=self.preview_url,
-                full_size_url=self.full_size_url,
                 response=recovery.budget_response,
             )
+            if recovery.budget_error.fatal:
+                return resolution_from_attempt(
+                    asset=self.asset,
+                    attempt=self.last_attempt,
+                    preview_url=self.preview_url,
+                    full_size_url=self.full_size_url,
+                )
         if recovery.resolution is not None:
             return with_conversion_provenance(
                 recovery.resolution,
@@ -661,6 +658,8 @@ def browser_preview_upgrade(
                 request_context=request_context,
             )
         except AssetBudgetExceeded as exc:
+            if not exc.fatal:
+                continue
             rollback_response_reservation(response)
             return CandidateRecoveryResult(
                 budget_error=exc,
@@ -677,6 +676,10 @@ def browser_preview_upgrade(
                     asset_budget=request_context.asset_budget,
                 )
         except AssetBudgetExceeded as exc:
+            if not exc.fatal:
+                rollback_response_reservation(fallback_response)
+                conversion_degraded = True
+                continue
             rollback_response_reservation(response)
             return CandidateRecoveryResult(
                 budget_error=exc,
@@ -685,6 +688,7 @@ def browser_preview_upgrade(
                 conversion_degraded=conversion_degraded,
             )
         except ImageConversionFailure:
+            rollback_response_reservation(fallback_response)
             conversion_degraded = True
             continue
         rollback_response_reservation(response)
@@ -714,7 +718,7 @@ __all__ = [
     "browser_asset_recovery_allowed",
     "browser_first_candidate_recovery",
     "browser_preview_upgrade",
-    "budget_failure_resolution",
+    "budget_failure_attempt",
     "document_fetch_failure",
     "fetch_document_fallback",
     "preview_fallback_provenance",

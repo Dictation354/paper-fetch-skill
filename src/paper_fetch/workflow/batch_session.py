@@ -112,6 +112,10 @@ class BatchExecutionSession:
         cancel_event: threading.Event,
         pause_event: threading.Event,
         controlled: bool,
+        lane_pause: Callable[
+            [BatchItemResult[CliBatchItem, Result]], BatchFailure | None
+        ]
+        | None = None,
     ) -> dict[str, float]:
         """Resolve, group, then fan out logical results in observed completion order."""
 
@@ -197,6 +201,7 @@ class BatchExecutionSession:
             completion_callback=finished,
             retain_payload=False,
             result_classifier=classify,
+            lane_pause=lane_pause,
             cancel_event=cancel_event,
             pause_event=pause_event,
             item_cancel_check=self.group_cancelled if controlled else None,

@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import tempfile
 import time
 import urllib.parse
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
-from pathlib import Path
 from typing import Any
 
 from ..config import resolve_asset_download_concurrency
@@ -29,6 +27,7 @@ from ..http.transport import (
     request_cancel_check,
     request_timeout_limit,
 )
+from ..pdf_file import PdfFile
 from ..provider_catalog import (
     host_matches_domain,
     provider_base_domains,
@@ -169,7 +168,7 @@ def download_pdf(
     headers: Mapping[str, str],
     policy: HttpRequestPolicy,
     deadline: float,
-    maximum_bytes: int,
+    maximum_bytes: int | None,
     context: RuntimeContext,
     diagnostics: dict[str, Any],
 ) -> Mapping[str, Any]:
@@ -222,7 +221,7 @@ def _springer_pdf_response(
     headers: Mapping[str, str],
     policy: HttpRequestPolicy,
     deadline: float,
-    maximum_bytes: int,
+    maximum_bytes: int | None,
     context: RuntimeContext,
     progress: TransferProgress,
 ) -> dict[str, Any]:
@@ -238,7 +237,11 @@ def _springer_pdf_response(
         if concurrency > 1 and isinstance(transport, HttpTransport):
 
             def check_size(size: int | None) -> None:
-                if size is not None and size > maximum_bytes:
+                if (
+                    maximum_bytes is not None
+                    and size is not None
+                    and size > maximum_bytes
+                ):
                     raise RequestFailure(
                         200,
                         "PDF response exceeded the configured PDF limit.",
@@ -246,25 +249,24 @@ def _springer_pdf_response(
                         error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
                     )
 
-            with (
-                ThreadPoolExecutor(max_workers=concurrency) as executor,
-                tempfile.TemporaryDirectory(
-                    prefix="paper-fetch-pdf-range-"
-                ) as directory,
-            ):
-                destination = Path(directory) / "article.pdf"
+            with ThreadPoolExecutor(max_workers=concurrency) as executor:
+                source = PdfFile()
+                destination = source.path
                 ranged = RangeDownloads(executor, concurrency).try_ranges(
                     transport,
                     url,
                     destination,
                     headers=headers,
                     options=HttpStreamOptions(
-                        request_policy=policy, on_content_length=check_size
+                        request_policy=policy,
+                        on_content_length=check_size,
+                        unlimited_stream_bytes=maximum_bytes is None,
                     ),
                     progress=progress,
                 )
                 if ranged is not None:
-                    return {**ranged, "body": destination.read_bytes()}
+                    return {**ranged, "body": source.prefix(8192), "pdf_file": source}
+                source.cleanup()
         progress_token = buffered_read_progress.set((progress.headers, progress.chunk))
         retry_token = buffered_retry_control.set(
             (progress.claim_rate_retry, progress.retry)

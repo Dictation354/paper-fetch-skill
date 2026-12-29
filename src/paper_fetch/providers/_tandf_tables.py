@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import re
+import threading
 import time
 from collections.abc import Mapping
 from typing import Any
@@ -22,20 +23,18 @@ _TANDF_TABLE_DOWNLOAD_SELECTOR = (
     'a[href*="/action/downloadTable"][href*="downloadType=CSV"]'
 )
 _TANDF_TABLE_BATCH_SIZE = 24
-_TANDF_MAX_TABLE_ROWS = 1_000
-_TANDF_MAX_TABLE_COLUMNS = 100
-_TANDF_MAX_TABLE_CSV_CHARS = 2_000_000
+_CSV_LIMIT_LOCK = threading.Lock()
 _TANDF_TABLE_FETCH_MS = 2_000
 _TANDF_TABLE_FETCH_CONCURRENCY = 4
 _TANDF_READ_EMBEDDED_TABLES_SCRIPT = r"""
-({ start, batchSize, maxRows, maxColumns, maxChars }) => {
+({ start, batchSize }) => {
   const source = window.tandf && window.tandf.tfviewerdata;
   const entries = source && Array.isArray(source.tables) ? source.tables : [];
   const tables = [];
   entries.slice(start, start + batchSize).forEach((entry) => {
     const tableId = entry && typeof entry.id === "string" ? entry.id : "";
     const content = entry && typeof entry.content === "string" ? entry.content : "";
-    if (!/^[A-Za-z0-9_-]+$/.test(tableId) || !content || content.length > maxChars) {
+    if (!/^[A-Za-z0-9_-]+$/.test(tableId) || !content) {
       return;
     }
     const documentFragment = new DOMParser().parseFromString(content, "text/html");
@@ -45,9 +44,7 @@ _TANDF_READ_EMBEDDED_TABLES_SCRIPT = r"""
     }
     table.querySelectorAll(".ref-lnk .off-screen").forEach((label) => label.remove());
     const rows = Array.from(table.querySelectorAll("tr"))
-      .slice(0, maxRows)
       .map((row) => Array.from(row.querySelectorAll(":scope > th, :scope > td"))
-        .slice(0, maxColumns)
         .map((cell) => (cell.textContent || "").replace(/\s+/g, " ").trim()))
       .filter((row) => row.some(Boolean));
     if (!rows.length) {
@@ -203,7 +200,7 @@ def _tandf_viewer_payload(root: Tag) -> Mapping[str, Any]:
 
 
 def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
-    """Hydrate tables from the bounded same-page payload in replayed HTML."""
+    """Hydrate tables from the same-page payload in replayed HTML."""
 
     payload = _tandf_viewer_payload(root)
     entries = payload.get("tables")
@@ -216,11 +213,7 @@ def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
                 continue
             table_id = normalize_text(str(entry.get("id") or ""))
             content = str(entry.get("content") or "")
-            if (
-                not re.fullmatch(r"[A-Za-z0-9_-]+", table_id)
-                or not content
-                or len(content) > _TANDF_MAX_TABLE_CSV_CHARS
-            ):
+            if not re.fullmatch(r"[A-Za-z0-9_-]+", table_id) or not content:
                 continue
             controls = selected.find(id=f"{table_id}-table-wrapper")
             target = controls.find_parent(class_="tableView") if controls else None
@@ -243,7 +236,7 @@ def _hydrate_tandf_embedded_tables(selected: Tag, root: Tag) -> int:
             table["data-paper-fetch-hydrated-table"] = table_id
             hydrated_table = table.extract()
             if isinstance(existing, Tag):
-                # Browser capture intentionally injects a bounded row matrix.  The
+                # Browser capture intentionally injects a row matrix.  The
                 # already-loaded publisher payload remains in the captured page and
                 # preserves richer rowspan/colspan semantics, so replay restores that
                 # representation before the shared table normalizer runs.
@@ -395,13 +388,17 @@ def _tandf_csv_rows(response: Mapping[str, Any]) -> list[list[str]]:
     csv_text = str(response.get("text") or "")
     if "csv" not in content_type.lower() or not csv_text.strip():
         raise ValueError("T&F table endpoint did not return CSV")
-    if len(csv_text) > _TANDF_MAX_TABLE_CSV_CHARS:
-        raise ValueError("T&F table CSV exceeded the bounded payload size")
-    rows = [
-        [normalize_text(cell) for cell in row[:_TANDF_MAX_TABLE_COLUMNS]]
-        for row in list(csv.reader(io.StringIO(csv_text)))[:_TANDF_MAX_TABLE_ROWS]
-    ]
-    rows = [row for row in rows if any(row)]
+    rows = []
+    # csv's per-field ceiling is process-wide. Restore it after this reader.
+    with _CSV_LIMIT_LOCK:
+        previous = csv.field_size_limit(len(csv_text))
+        try:
+            for row in csv.reader(io.StringIO(csv_text)):
+                cells = [normalize_text(cell) for cell in row]
+                if any(cells):
+                    rows.append(cells)
+        finally:
+            csv.field_size_limit(previous)
     if not rows:
         raise ValueError("T&F table CSV did not contain rows")
     return rows
@@ -483,9 +480,7 @@ def _tandf_embedded_rows(value: Any) -> list[list[str]]:
     if not isinstance(value, list):
         return []
     rows = [
-        [normalize_text(cell) for cell in row[:_TANDF_MAX_TABLE_COLUMNS]]
-        for row in value[:_TANDF_MAX_TABLE_ROWS]
-        if isinstance(row, list)
+        [normalize_text(cell) for cell in row] for row in value if isinstance(row, list)
     ]
     return [row for row in rows if any(row)]
 
@@ -517,9 +512,6 @@ def _hydrate_tandf_embedded_tables_from_page(
                 {
                     "start": start,
                     "batchSize": _TANDF_TABLE_BATCH_SIZE,
-                    "maxRows": _TANDF_MAX_TABLE_ROWS,
-                    "maxColumns": _TANDF_MAX_TABLE_COLUMNS,
-                    "maxChars": _TANDF_MAX_TABLE_CSV_CHARS,
                 },
             )
         except Exception:

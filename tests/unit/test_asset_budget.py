@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import sys
+import tarfile
 import threading
 import types
 import zipfile
@@ -414,8 +416,8 @@ def test_download_assets_preserves_transport_asset_reason_codes(
 
     assert result["assets"] == []
     assert result["asset_failures"][0]["reason"] == reason
-    if reason == ASSET_BYTES_PER_ASSET_EXCEEDED:
-        assert budget.cancelled is True
+    assert not budget.cancelled
+    assert budget.snapshot()["reserved_files"] == 0
     assert not list(tmp_path.rglob("*.part"))
 
 
@@ -466,11 +468,11 @@ def test_download_assets_reports_decoded_gzip_expansion_reason(
 
     assert result["assets"] == []
     assert result["asset_failures"][0]["reason"] == ASSET_BYTES_PER_ASSET_EXCEEDED
-    assert budget.cancelled is True
+    assert not budget.cancelled
     assert not list(tmp_path.rglob("*.part"))
 
 
-def test_compressed_length_budget_failure_cancels_pending_asset_work(
+def test_compressed_length_budget_failure_is_per_candidate(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -531,11 +533,9 @@ def test_compressed_length_budget_failure_cancels_pending_asset_work(
         failure["asset_timing"]["status"] == "failed"
         for failure in result["asset_failures"]
     )
-    # At most the two already-running workers reach the transport. Queued work
-    # observes the shared cancellation fence before it can issue a request.
-    assert 1 <= request_count <= 2
-    assert budget.cancelled is True
-    assert budget.diagnostic["reason"] == ASSET_BYTES_PER_ASSET_EXCEEDED
+    assert request_count == len(assets)
+    assert not budget.cancelled
+    assert budget.snapshot()["reserved_bytes"] == 0
     assert not list(tmp_path.rglob("*.part"))
 
 
@@ -637,18 +637,19 @@ def test_arxiv_gzip_expansion_uses_shared_budget_and_cleans_staging(
     tmp_path: Path,
 ) -> None:
     archive = tmp_path / "source.gz"
-    archive.write_bytes(gzip.compress(b"x" * 64))
+    archive.write_bytes(gzip.compress(rb"\documentclass{article}" + b"x" * 64))
     budget = AssetBudget(max_files=4, max_bytes_per_asset=16, max_bytes_total=64)
 
     with pytest.raises(AssetBudgetExceeded) as raised:
         _arxiv_source_archive._read_arxiv_source_files_from_path(
             archive,
+            placeholders=[],
             staging_dir=tmp_path,
             asset_budget=budget,
         )
 
     assert raised.value.reason_code == ASSET_BYTES_PER_ASSET_EXCEEDED
-    assert budget.cancelled is True
+    assert not budget.cancelled
     assert not list(tmp_path.glob(".paper-fetch-arxiv-member-*.part"))
 
 
@@ -702,79 +703,50 @@ def test_arxiv_member_cumulative_limit_stops_and_cleans_all_staging(
     assert not list(tmp_path.glob(".paper-fetch-arxiv-member-*.part"))
 
 
-def test_arxiv_archive_member_count_uses_shared_file_limit(
-    tmp_path: Path,
-) -> None:
-    files: dict[str, _arxiv_source_archive._ArxivSourceMember] = {}
-    budget = AssetBudget(max_files=2, max_bytes_per_asset=8, max_bytes_total=32)
-    for name in ("one.bin", "two.bin"):
-        _arxiv_source_archive._retain_arxiv_source_member(
-            files,
-            name=name,
-            declared_size=1,
-            handle=BytesIO(b"x"),
+@pytest.mark.parametrize("kind", ["zip", "tar.gz"])
+def test_arxiv_stages_only_matched_members_and_counts_expansion(
+    tmp_path, monkeypatch, kind
+):
+    path = tmp_path / ("source." + kind)
+    tex = rb"\begin{figure}\includegraphics{fig}\includegraphics{other.png}\end{figure}"
+    inputs = {f"extra-{i}.png": b"x" * 200 for i in range(129)}
+    inputs.update({"fig.png": _SMALL_PNG, "other.png": b"y" * 200, "main.tex": tex})
+    if kind == "zip":
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, body in inputs.items():
+                archive.writestr(name, body)
+            with pytest.warns(UserWarning, match="Duplicate name"):
+                archive.writestr("fig.png", b"wrong")
+        expanded = len(tex) + len(_SMALL_PNG)
+    else:
+        with tarfile.open(path, "w:gz") as archive:
+            for name, body in inputs.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(body)
+                archive.addfile(info, BytesIO(body))
+        expanded = len(gzip.decompress(path.read_bytes()))
+    budget = AssetBudget(max_files=1, max_bytes_per_asset=100)
+
+    def read(limit):
+        monkeypatch.setenv("PAPER_FETCH_ARXIV_SOURCE_MAX_EXPANDED_BYTES", str(limit))
+        return _arxiv_source_archive._read_arxiv_source_files_from_path(
+            path,
             staging_dir=tmp_path,
             asset_budget=budget,
+            placeholders=[{"url": "https://arxiv.org/html/v1/fig.png"}] * 2,
         )
 
-    with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_source_archive._retain_arxiv_source_member(
-            files,
-            name="three.bin",
-            declared_size=1,
-            handle=BytesIO(b"x"),
-            staging_dir=tmp_path,
-            asset_budget=budget,
-        )
+    files, matches = read(expanded)
+    assert set(files) == {"main.tex", "fig.png"}
+    assert files["fig.png"].path.read_bytes() == _SMALL_PNG
+    assert len(matches) == 2
+    assert all(figure["source_member"] is files["fig.png"] for _, figure in matches)
     _arxiv_source_archive._cleanup_arxiv_source_members(files)
-
-    assert raised.value.reason_code == ASSET_FILE_LIMIT_EXCEEDED
-    assert budget.cancelled is True
-    assert not list(tmp_path.glob(".paper-fetch-arxiv-member-*.part"))
-
-
-def test_arxiv_archive_counts_duplicate_regular_members_before_deduplication(
-    tmp_path: Path,
-) -> None:
-    archive_path = tmp_path / "duplicates.zip"
-    with zipfile.ZipFile(archive_path, "w") as archive:
-        archive.writestr("duplicate.tex", b"\\documentclass{article}")
-        with pytest.warns(UserWarning, match="Duplicate name"):
-            archive.writestr("duplicate.tex", b"second")
-            archive.writestr("duplicate.tex", b"third")
-    budget = AssetBudget(max_files=2, max_bytes_per_asset=64, max_bytes_total=128)
-
     with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_source_archive._read_arxiv_source_files_from_path(
-            archive_path,
-            staging_dir=tmp_path,
-            asset_budget=budget,
-        )
-
-    assert raised.value.reason_code == ASSET_FILE_LIMIT_EXCEEDED
-    assert raised.value.diagnostic["encountered_regular_members"] == 3
-    assert budget.diagnostic["boundary"] == "arxiv_archive_member_count"
-    assert not list(tmp_path.glob(".paper-fetch-arxiv-member-*.part"))
-
-
-def test_arxiv_archive_keeps_independent_128_member_gate(tmp_path: Path) -> None:
-    archive_path = tmp_path / "too-many-members.zip"
-    with zipfile.ZipFile(archive_path, "w") as archive:
-        for index in range(129):
-            archive.writestr(f"member-{index}.tex", b"x")
-
-    budget = AssetBudget(max_bytes_per_asset=64, max_bytes_total=16_384)
-    with pytest.raises(AssetBudgetExceeded) as raised:
-        _arxiv_source_archive._read_arxiv_source_files_from_path(
-            archive_path,
-            staging_dir=tmp_path,
-            asset_budget=budget,
-        )
-
-    assert raised.value.reason_code == ASSET_FILE_LIMIT_EXCEEDED
-    assert raised.value.diagnostic["encountered_regular_members"] == 129
-    assert raised.value.diagnostic["max_files"] == 128
-    assert not list(tmp_path.glob(".paper-fetch-arxiv-member-*.part"))
+        read(expanded - 1)
+    assert raised.value.reason_code == "arxiv_source_archive_too_large"
+    assert not budget.cancelled and budget.snapshot()["reserved_files"] == 0
+    assert not list(tmp_path.glob("*.part"))
 
 
 def test_arxiv_pdf_render_prechecks_pixels_and_forces_png_encoder(
@@ -1160,41 +1132,73 @@ def test_explicit_file_budget_still_rejects_excess_assets(tmp_path: Path) -> Non
     assert len(result["asset_failures"]) == 1
     assert result["asset_failures"][0]["reason"] == ASSET_FILE_LIMIT_EXCEEDED
     assert result["asset_failures"][0]["asset_timing"]["status"] == "failed"
+    assert result["asset_failures"][0]["budget_scope"] == "article"
 
 
-def test_pixel_budget_terminalizes_all_pending_assets(tmp_path: Path) -> None:
+@pytest.mark.parametrize("workers", [1, 2])
+@pytest.mark.parametrize("browser", [False, True])
+def test_large_original_survives_neighbor_byte_failure(
+    tmp_path, workers, browser, monkeypatch
+):
+    from tests.support.wiley_page_assets import png_bytes
+
+    original = png_bytes(8001, 8000)
+    budget = AssetBudget(max_bytes_per_asset=len(original))
     assets = [
-        {
-            "kind": "figure",
-            "url": f"https://publisher.example/figure-{index}.png",
-        }
-        for index in range(10)
+        {"kind": "figure", "url": "https://publisher.example/" + name}
+        for name in ("first.png", "bad.png", "last.png")
     ]
+    transport = HttpTransport()
+
+    def response(url, *_args):
+        return {
+            "body": original + (b"x" if url.endswith("bad.png") else b""),
+            "url": url,
+            "status_code": 200,
+            "headers": {"content-type": "image/png"},
+        }
+
+    def direct(request, **kwargs):
+        url = request.full_url
+        if browser:
+            return _PoolCallResult(_FakeStreamResponse(b"denied", status=403), url)
+        return _PoolCallResult(
+            _FakeStreamResponse(
+                response(url)["body"], headers={"content-type": "image/png"}
+            ),
+            url,
+        )
+
+    monkeypatch.setattr(transport, "_execute_pool_request", direct)
     result = download_assets(
         FIGURE_KIND,
-        _SessionReuseTransport(),  # type: ignore[arg-type]
-        article_id="10.1234/pixel-stop",
+        transport,
+        article_id="10.1234/pixel",
         assets=assets,
         output_dir=tmp_path,
         user_agent="test",
         asset_profile="body",
         options=AssetDownloadOptions(
-            asset_budget=AssetBudget(max_pixels=0, max_concurrency=2),
-            asset_download_concurrency=2,
+            asset_budget=budget,
+            asset_download_concurrency=workers,
+            fetch_policy="direct_then_browser" if browser else "browser_first",
+            batch_browser_recovery=browser,
+            document_fetcher=response if browser else None,
             allowed_hosts=("publisher.example",),
             candidate_builder=lambda _transport, *, asset, **_kwargs: [asset["url"]],
         ),
     )
-
-    assert result["assets"] == []
-    assert len(result["asset_failures"]) == len(assets)
-    assert {failure["reason"] for failure in result["asset_failures"]} == {
-        ASSET_PIXEL_LIMIT_EXCEEDED
-    }
-    assert all(
-        failure["asset_timing"]["status"] == "failed"
-        for failure in result["asset_failures"]
-    )
+    (failure,) = result["asset_failures"]
+    assert failure["reason"] == ASSET_BYTES_PER_ASSET_EXCEEDED
+    assert [a["url"] for a in result["assets"]] == [assets[i]["url"] for i in (0, 2)]
+    for record in result["assets"]:
+        assert (record["width"], record["height"]) == (8001, 8000)
+        assert (
+            hashlib.sha256(Path(record["path"]).read_bytes()).digest()
+            == hashlib.sha256(original).digest()
+        )
+    assert not budget.cancelled and budget.snapshot()["reserved_bytes"] == 0
+    assert not list(tmp_path.rglob("*.part"))
 
 
 def test_streaming_assets_use_transport_without_replaying_article_urls(
@@ -1689,3 +1693,154 @@ def test_response_mapping_is_read_only_and_memo_preserves_payload():
     second = fetch("https://example.test/a", {})
     assert second["headers"]["x"] == "value"
     assert second.payload is response.payload
+
+
+@pytest.mark.parametrize("suffix", ["eps", "tif"])
+def test_conversion_prechecks_raster_and_continues_with_original(
+    tmp_path, monkeypatch, suffix
+):
+    from tests.support.transport import RecordedStreamTransport
+    from tests.support.wiley_page_assets import png_bytes
+
+    monkeypatch.setenv("PAPER_FETCH_EPS_DPI", "144")
+    # 144 DPI on 4,001 x 4,000 points produces 8,002 x 8,000 pixels.
+    eps = b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: -1 0 4000 4000\n"
+    tiff = bytes.fromhex(
+        "49492a000800000002000001040001000000411f00000101040001000000401f000000000000"
+    )
+    source = eps if suffix == "eps" else tiff
+    fallback = png_bytes()
+
+    class Transport(RecordedStreamTransport):
+        def request(self, method, url, **kwargs):
+            return {
+                "url": url,
+                "body": source if url.endswith(suffix) else fallback,
+                "headers": {"content-type": "image/" + url.split(".")[-1]},
+                "status_code": 200,
+            }
+
+    monkeypatch.setattr(
+        conversion,
+        "convert_source_image_path_to_png",
+        lambda *a, **k: pytest.fail("oversize conversion launched"),
+    )
+    budget = AssetBudget()
+    base = "https://publisher.example/"
+    result = download_assets(
+        FIGURE_KIND,
+        Transport(),
+        article_id="10.1234/check",
+        assets=[
+            {"kind": "figure", "url": base + name}
+            for name in ("bad." + suffix, "recover." + suffix, "next.png")
+        ],
+        output_dir=tmp_path,
+        user_agent="test",
+        asset_profile="body",
+        options=AssetDownloadOptions(
+            asset_budget=budget,
+            allowed_hosts=("publisher.example",),
+            candidate_builder=lambda _, *, asset, **kw: (
+                [asset["url"]]
+                + ([base + "recovered.png"] if "recover" in asset["url"] else [])
+            ),
+        ),
+    )
+    (failure,) = result["asset_failures"]
+    assert failure["reason"] == ASSET_PIXEL_LIMIT_EXCEEDED
+    assert [entry["download_url"] for entry in result["assets"]] == [
+        base + "recovered.png",
+        base + "next.png",
+    ]
+    assert not budget.cancelled and budget.snapshot()["reserved_files"] == 0
+    assert not list(tmp_path.rglob("*.part"))
+
+
+@pytest.mark.parametrize("browser", [True, False])
+def test_pixel_failures_have_own_dimensions_and_do_not_stop_attachments(
+    tmp_path, browser, monkeypatch
+):
+    from tests.support.transport import RecordedStreamTransport
+    from tests.support.wiley_page_assets import png_bytes
+
+    base = "https://publisher.example/"
+    monkeypatch.setenv("PAPER_FETCH_EPS_DPI", "72")
+    images = {"a.eps": (8001, 8000), "b.png": (320, 300), "c.eps": (10000, 7500)}
+
+    def response(url, *args):
+        name = url.split("/")[-1]
+        if name.endswith(".eps"):
+            width, height = images[name]
+            if browser:
+                from paper_fetch.providers.browser_workflow.fetchers.image import (
+                    _check_canvas_limit,
+                )
+
+                _check_canvas_limit(
+                    {
+                        "reason": "asset_pixel_limit_exceeded",
+                        "width": width,
+                        "height": height,
+                    }
+                )
+            return {
+                "body": f"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 {width} {height}\n".encode(),
+                "url": url,
+                "headers": {"content-type": "application/postscript"},
+                "status_code": 200,
+            }
+        return {
+            "body": png_bytes(*images[name]) if name in images else b"workbook",
+            "url": url,
+            "headers": {
+                "content-type": "image/png"
+                if name in images
+                else "application/octet-stream"
+            },
+            "status_code": 200,
+        }
+
+    class Transport(RecordedStreamTransport):
+        def request(self, method, url, **kwargs):
+            return response(url)
+
+    budget = AssetBudget()
+
+    def run(kind, assets):
+        return download_assets(
+            kind,
+            Transport(),
+            article_id="10.1234/budget",
+            assets=assets,
+            output_dir=tmp_path,
+            user_agent="test",
+            asset_profile="all",
+            options=AssetDownloadOptions(
+                asset_budget=budget,
+                asset_download_concurrency=3,
+                allowed_hosts=("publisher.example",),
+                document_fetcher=response if browser else None,
+                fetch_policy="browser_only" if browser else "browser_first",
+                candidate_builder=lambda _, *, asset, **kw: [asset["url"]],
+            ),
+        )
+
+    results = run(
+        FIGURE_KIND, [{"kind": "figure", "url": base + name} for name in images]
+    )
+    assert [a["url"] for a in results["assets"]] == [base + "b.png"]
+    for failure in results["asset_failures"]:
+        width, height = images[failure["source_url"].split("/")[-1]]
+        assert (
+            failure["width"],
+            failure["height"],
+            failure["pixels"],
+            failure["max_pixels"],
+        ) == (width, height, width * height, 64_000_000)
+    assert len(results["asset_failures"]) == 2
+    files = run(
+        SUPPLEMENTARY_KIND, [{"kind": "supplementary", "url": base + "sheet.xlsx"}]
+    )
+    assert Path(files["assets"][0]["path"]).read_bytes() == b"workbook"
+    assert budget.snapshot()["reserved_files"] == 0 and not budget.cancelled

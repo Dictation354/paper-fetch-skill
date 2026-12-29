@@ -623,3 +623,37 @@ def test_paused_batch_never_reports_undispatched_identity():
     assert "identity" not in stages
     assert timing["scheduler_queue_seconds"] == 0
     assert delivered == [1, 2]
+
+
+def test_lane_pause_preserves_inflight_and_other_providers():
+    started = threading.Event()
+    release = threading.Event()
+
+    def worker(item):
+        if item == "a1":
+            assert started.wait(5)
+        elif item == "a2":
+            started.set()
+            assert release.wait(5)
+        elif item == "b1":
+            release.set()
+        return item
+
+    result = run_batch(
+        ["a1", "a2", "a3", "b1"],
+        worker,
+        max_workers=2,
+        lane_key=lambda x: x[0],
+        lane_limits=lambda _: 2,
+        lane_pause=lambda item: (
+            BatchFailure("provider_access_paused", "Denied")
+            if item.item == "a1"
+            else None
+        ),
+    )
+    assert [r.value for r in result.results] == ["a1", "a2", None, "b1"]
+    paused = result.results[2]
+    assert (
+        paused.submitted_at is None and paused.status == BatchItemStatus.NOT_SCHEDULED
+    )
+    assert not paused.failure.rate_limited and not result.cancelled

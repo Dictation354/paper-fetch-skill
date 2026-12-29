@@ -153,8 +153,6 @@ def stage_browser_response(
         dimensions = (
             image_dimensions_from_path(staging_path) if kind.name == "figure" else None
         )
-        if dimensions is not None:
-            reservation.validate_pixels(*dimensions)
         request_context.asset_budget.raise_if_cancelled()
     except BaseException:
         reservation.rollback()
@@ -327,8 +325,6 @@ def stream_asset_candidate(
                 if kind.name == "figure"
                 else None
             )
-            if dimensions is not None:
-                reservation.validate_pixels(*dimensions)
             cleaned_response = {
                 key: value
                 for key, value in raw_response.items()
@@ -389,10 +385,13 @@ def stream_asset_candidate(
                 }
             last_failure = exc
             reason_code = normalize_text(str(getattr(exc, "reason_code", "") or ""))
-            if reason_code in {
-                ASSET_BYTES_PER_ASSET_EXCEEDED,
-                ASSET_BYTES_TOTAL_EXCEEDED,
-            }:
+            if reason_code == ASSET_BYTES_PER_ASSET_EXCEEDED:
+                if progress is not None:
+                    progress.finish("failed")
+                raise AssetBudgetExceeded(
+                    reason_code, diagnostic={"boundary": "asset_stream_transport"}
+                ) from exc
+            if reason_code == ASSET_BYTES_TOTAL_EXCEEDED:
                 request_context.asset_budget.cancel(
                     reason_code,
                     diagnostic={

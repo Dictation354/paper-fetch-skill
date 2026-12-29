@@ -217,6 +217,17 @@ def _add_fetch_arguments(parser: argparse.ArgumentParser) -> None:
         help=_BATCH_CONCURRENCY_HELP,
     )
     parser.add_argument(
+        "--stop-after-denials",
+        type=parse_positive_int_arg,
+        metavar="N",
+        help="Pause a publisher after N consecutive access denials.",
+    )
+    parser.add_argument(
+        "--batch-summary",
+        type=Path,
+        help="Write final batch counts and repair paths as JSON.",
+    )
+    parser.add_argument(
         "--batch-results",
         default=None,
         help="JSONL summary path for --query-file batch mode. Defaults to <output-dir>/batch-results.<run_id>.jsonl.",
@@ -483,6 +494,7 @@ def _build_parser_bundle() -> tuple[
             "and associated files."
         ),
     )
+    lookup_parser.add_argument("--evidence-dir", type=Path, action="append")
     lookup_queries = lookup_parser.add_mutually_exclusive_group(required=True)
     lookup_queries.add_argument("--doi", metavar="DOI", help="DOI of the paper.")
     lookup_queries.add_argument(
@@ -541,6 +553,17 @@ def _build_parser_bundle() -> tuple[
         help="Existing per-paper manifest; use its identity and image index.",
     )
     selectors = assets_parser.add_mutually_exclusive_group(required=True)
+    asset_source.add_argument(
+        "--manifest-list", help="One retained paper manifest per line."
+    )
+    selectors.add_argument(
+        "--missing",
+        action="store_true",
+        help="Verify, repair and recheck missing assets.",
+    )
+    assets_parser.add_argument("--evidence-dir", type=Path, action="append")
+    assets_parser.add_argument("--asset-profile", choices=("body", "all"))
+    assets_parser.add_argument("--batch-summary", type=Path)
     selectors.add_argument("--asset-id", action="append", dest="asset_ids")
     selectors.add_argument("--asset-url", action="append", dest="urls")
     selectors.add_argument("--kind", choices=("formula", "figure", "table"))
@@ -684,6 +707,19 @@ def resolve_fetch_options(ns: argparse.Namespace) -> FetchExecutionOptions:
             "--manifest is single-paper only; batch mode uses --batch-results.",
             command="fetch",
         )
+    if not batch_mode and (ns.batch_summary or ns.stop_after_denials):
+        raise CliUsageError(
+            "--batch-summary and --stop-after-denials require --query-file.",
+            command="fetch",
+        )
+    if (
+        ns.batch_summary
+        and ns.batch_results
+        and ns.batch_summary.resolve() == Path(ns.batch_results).resolve()
+    ):
+        raise CliUsageError(
+            "--batch-summary must differ from --batch-results.", command="fetch"
+        )
     if not batch_mode and ns.batch_results:
         raise CliUsageError("--batch-results requires --query-file.", command="fetch")
     if ns.resume_run is not None and (not batch_mode or output_dir is None):
@@ -755,6 +791,8 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
                 options=options,
                 batch_concurrency=int(ns.batch_concurrency),
                 batch_results=ns.batch_results,
+                batch_summary=ns.batch_summary,
+                stop_after_denials=ns.stop_after_denials,
                 resume_run=ns.resume_run,
             )
         assert ns.query is not None
@@ -770,6 +808,10 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
             raise CliUsageError("--doi requires a valid DOI.", command="lookup")
         if ns.manifest is not None and doi is None:
             raise CliUsageError("--manifest requires --doi.", command="lookup")
+        if ns.evidence_dir and not ns.verify_assets:
+            raise CliUsageError(
+                "--evidence-dir requires --verify-assets.", command="lookup"
+            )
         if ns.verify_assets and ns.manifest is None:
             raise CliUsageError(
                 "--verify-assets requires --manifest.", command="lookup"
@@ -791,6 +833,7 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
             queries=lookup_queries,
             manifest=ns.manifest,
             verify_assets=ns.verify_assets,
+            evidence_dirs=tuple(ns.evidence_dir or ()),
         )
 
     if command_name in {"resolve", "check"}:
@@ -807,7 +850,32 @@ def _command_from_namespace(ns: argparse.Namespace) -> CliCommand:
         )
 
     if command_name == "fetch-assets":
+        if ns.missing:
+            if ns.query is not None or not ns.output_dir or ns.overwrite:
+                raise CliUsageError(
+                    "--missing requires --manifest or --manifest-list and --output-dir, without --overwrite.",
+                    command=command_name,
+                )
+        elif (
+            ns.manifest_list or ns.asset_profile or ns.evidence_dir or ns.batch_summary
+        ):
+            raise CliUsageError(
+                "--manifest-list, --asset-profile, --evidence-dir and --batch-summary require --missing.",
+                command=command_name,
+            )
+        manifests = (
+            tuple(
+                Path(p) for p in load_query_file(ns.manifest_list, command=command_name)
+            )
+            if ns.manifest_list
+            else ()
+        )
         return FetchAssetsCommand(
+            missing=ns.missing,
+            manifests=manifests,
+            asset_profile=ns.asset_profile,
+            evidence_dirs=tuple(ns.evidence_dir or ()),
+            batch_summary=ns.batch_summary,
             query=ns.query,
             manifest=Path(ns.manifest) if ns.manifest else None,
             asset_ids=tuple(ns.asset_ids) if ns.asset_ids is not None else None,

@@ -17,6 +17,7 @@ from platformdirs import user_runtime_path
 
 from .config import APP_NAME
 from .models.schema import ArticleModel, AssetProfile, AssetQualitySummary
+from .pdf_file import PdfFile
 from .publication_dates import citation_date
 from .quality.assets import build_asset_quality_summary, preview_asset_is_accepted
 from .reason_codes import PDF_FALLBACK
@@ -178,7 +179,7 @@ class ArtifactStore:
     def _write_bytes_atomic(
         self,
         path: Path,
-        body: bytes,
+        body: bytes | PdfFile,
         *,
         overwrite: bool,
         commit_guard: Callable[[], None] | None,
@@ -196,7 +197,11 @@ class ArtifactStore:
             if guard is not None:
                 guard()
             if (path.exists() or path.is_symlink()) and not overwrite:
-                if self._matches_existing(path, body):
+                if (
+                    self._files_match(path, body.path)
+                    if isinstance(body, PdfFile)
+                    else self._matches_existing(path, body)
+                ):
                     return path
                 if replace_existing is None or not replace_existing(path):
                     raise FileExistsError(
@@ -211,7 +216,14 @@ class ArtifactStore:
             temporary_path = Path(temporary_name)
             try:
                 with os.fdopen(descriptor, "wb") as stream:
-                    stream.write(body)
+                    if isinstance(body, PdfFile):
+                        with body.path.open("rb") as source:
+                            while block := source.read(1024 * 1024):
+                                if guard is not None:
+                                    guard()
+                                stream.write(block)
+                    else:
+                        stream.write(body)
                     stream.flush()
                     os.fsync(stream.fileno())
                 with self._commit_critical_section(guard):
@@ -260,7 +272,7 @@ class ArtifactStore:
     def write_bytes_file(
         self,
         path: Path,
-        body: bytes,
+        body: bytes | PdfFile,
         *,
         overwrite: bool = True,
         commit_guard: Callable[[], None] | None = None,
@@ -357,7 +369,7 @@ class ArtifactStore:
             year=_extract_year(citation_date(naming_metadata.get("publication_dates"))),
         )
         if output_path is not None:
-            saved_path = self.write_bytes_file(output_path, content.body)
+            saved_path = self.write_bytes_file(output_path, content.body_source)
             return [
                 f"{provider_label} official full text was downloaded as PDF/binary to {saved_path}."
             ], [download_event(provider_slug, "saved")]

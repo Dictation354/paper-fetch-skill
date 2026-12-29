@@ -134,6 +134,15 @@ UI = (
 
 
 def _remove_controls(scope):
+    # The player is embedded inside the paper object. Its caption, author
+    # text and publisher download links live outside these generated widgets.
+    for player in scope.select(".video-player.atypon-player"):
+        for widget in player.select(
+            ":scope > .video-playback, :scope > .transcript-panel, "
+            ":scope > .mini-player, :scope > .video-player__mini-overlay, "
+            ":scope > .video-player__status-live-region"
+        ):
+            widget.decompose()
     for node in scope.select(UI):
         if node.parent:
             node.decompose()
@@ -391,6 +400,7 @@ def extract_supplementary_index(
 
     soup = BeautifulSoup(html_text, "lxml")
     mark_asset_sources(soup)
+    _remove_controls(soup)
     sections = _roots(soup, SUPPLEMENTS)
     return _supplementary_files("\n".join(map(str, sections)), source_url)
 
@@ -399,26 +409,45 @@ def _figure_assets(html_text, source_url):
     from ..extraction.html.assets import extract_figure_assets
 
     assets = extract_figure_assets(html_text, source_url)
-    if all(asset.get("url") for asset in assets):
+    if "inline-graphic" not in html_text and all(asset.get("url") for asset in assets):
         return assets
     soup = BeautifulSoup(html_text, "lxml")
-    table_anchors = {
+    # A standalone inline graphic in prose has no figure wrapper. Keep
+    # equation and table children with their existing source objects.
+    from ..extraction.html.assets.figures import _figure_assets_from_soup_node
+
+    for node in _roots(soup, ".inline-graphic"):
+        if (
+            node.find_parent("figure")
+            or node.find_parent(attrs={"role": "math"})
+            or node.find_parent(class_="display-formula")
+        ):
+            continue
+        if node.select_one("img[src]"):
+            assets.extend(_figure_assets_from_soup_node(node, soup, source_url))
+    non_image_anchors = {
         source_selector(figure)
-        for figure in soup.select("figure.table")
-        if any(
+        for figure in soup.select(
+            "figure.table, figure:has(.video-player.atypon-player)"
+        )
+        if figure.select_one(".video-player.atypon-player")
+        or any(
             table.find_parent("figure") is figure for table in figure.find_all("table")
         )
     }
     return [
         asset
         for asset in assets
-        if asset.get("url") or asset.get("anchor_key") not in table_anchors
+        if asset.get("url") or asset.get("anchor_key") not in non_image_anchors
     ]
 
 
-def _register_legacy_graphics(body_html_text, source_url, assets):
-    """Use an unambiguous legacy CMS image on its existing source object."""
-    if "/assets/graphic/" not in body_html_text:
+def _register_single_renditions(body_html_text, source_url, assets):
+    """Use an unambiguous CMS image on its existing source object."""
+    if (
+        "/assets/graphic/" not in body_html_text
+        and "/assets/images/medium/" not in body_html_text
+    ):
         return
     page = urlsplit(source_url)
     doi = extract_doi(page.path.rstrip("/"))
@@ -433,15 +462,33 @@ def _register_legacy_graphics(body_html_text, source_url, assets):
     }
     soup = BeautifulSoup(body_html_text, "lxml")
     preview = ".preview, .thumbnail, .thumb, [data-preview], [data-thumbnail]"
-    for owner in _roots(soup, 'figure.graphic, [role="math"], .display-formula'):
+    for owner in _roots(
+        soup,
+        'figure.graphic, figure.table:has(> img), [role="math"], .display-formula, .inline-graphic',
+    ):
         images = owner.select("img")
         if len(images) != 1 or not images[0].get("src"):
             continue
         image = images[0]
-        figure = owner.name == "figure"
+        figure = owner.name == "figure" or (
+            owner.css.match(".inline-graphic") and not owner.find_parent("figure")
+        )
         anchor = source_selector(owner if figure and not image.get("id") else image)
         asset = by_anchor.get(("figure" if figure else "formula", anchor))
-        if not asset or asset.get("full_size_url") or asset.get("figure_page_url"):
+        inline = owner.css.match(".inline-graphic, figure.table")
+        table = image.find_parent("figure", class_="table")
+        if inline and table:
+            asset = by_anchor.get(("figure", anchor)) or by_anchor.get(
+                ("figure", source_selector(table))
+            )
+        if table and asset and asset["kind"] == "figure" and (inline or figure):
+            asset["kind"] = "table"
+        if (
+            not asset
+            or asset.get("full_size_url")
+            or asset.get("figure_page_url")
+            or asset.get("download_url")
+        ):
             continue
 
         url = urljoin(source_url, image["src"])
@@ -450,8 +497,10 @@ def _register_legacy_graphics(body_html_text, source_url, assets):
             url != asset["url"]
             or parsed.scheme not in {"https", "http"}
             or parsed.hostname not in hosts
+            or parsed.query
+            or parsed.fragment
             or not re.fullmatch(
-                rf"/cms/{re.escape(doi)}/asset/[^/]+/assets/graphic/[^/]+",
+                rf"/cms/{re.escape(doi)}/asset/[^/]+/assets/(graphic|images/medium)/[^/]+",
                 parsed.path,
                 re.I,
             )
@@ -466,6 +515,13 @@ def _register_legacy_graphics(body_html_text, source_url, assets):
             for node in (owner, *owner.find_all(True))
             for attr in (*FORMULA_IMAGE_ATTRS, *FORMULA_IMAGE_SRCSET_ATTRS)
         ):
+            continue
+        if "/assets/images/medium/" in parsed.path:
+            if not (inline or owner.css.match('[role="math"], .display-formula')):
+                continue
+            # This is the only published rendition of this inline object.
+            # Keep preview_url so the downloader records its actual tier.
+            asset["download_url"] = url
             continue
         asset["full_size_url"] = url
         asset.pop("preview_accepted", None)
@@ -482,5 +538,5 @@ def scoped_asset_extractor(
         figure_extractor=_figure_assets,
         supplementary_extractor=_supplementary_files,
     )
-    _register_legacy_graphics(body_html_text, source_url, assets)
+    _register_single_renditions(body_html_text, source_url, assets)
     return assets

@@ -1647,3 +1647,114 @@ def test_pdf_byte_transport_is_recorded_at_the_branch_that_obtains_bytes(
     )
     assert captured[-1]["bytes_transport"] == "browser_download"
     assert captured[-1]["final_url"] == Download.url
+
+
+def test_large_http_pdf_stays_file_backed_through_archival(tmp_path, monkeypatch):
+    import gc
+    import hashlib
+    from dataclasses import replace
+
+    from paper_fetch.artifacts import ArtifactStore
+    from paper_fetch.http import HttpTransport
+    from paper_fetch.pdf_file import PdfFile
+    from paper_fetch.providers.base import ProviderContent
+    from tests.support.transport import fake_pool_result, mock_pool_request
+
+    url = "https://example.org/paper.pdf"
+    size = 150 * 1024**2 + 1
+    response = fake_pool_result(
+        b"",
+        url,
+        headers={"content-type": "application/pdf", "content-length": str(size)},
+    )
+    remaining = size
+    digest = hashlib.sha256()
+
+    def read(amount, **kwargs):
+        nonlocal remaining
+        assert amount <= 65536
+        chunk = (b"%PDF-" if remaining == size else b"").ljust(
+            min(remaining, amount), b"x"
+        )
+        remaining -= len(chunk)
+        digest.update(chunk)
+        return chunk
+
+    response.response.read = read
+    monkeypatch.delenv("PAPER_FETCH_PDF_MAX_BYTES", raising=False)
+    monkeypatch.delenv("PAPER_FETCH_PDF_MAX_PAGES", raising=False)
+    monkeypatch.setattr(_pdf_common, "_pdf_page_count", lambda path: 1001)
+    monkeypatch.setattr(_pdf_common, "_pdf_identity_evidence", lambda path: {})
+    monkeypatch.setattr(
+        _pdf_common,
+        "render_pdf_markdown_result",
+        lambda *a, **k: _pdf_common.PdfMarkdownRenderResult(markdown_text="verbatim"),
+    )
+    transport = HttpTransport()
+    with (
+        mock_pool_request(transport, return_value=response),
+        mock.patch.object(
+            Path, "read_bytes", side_effect=AssertionError("unexpected whole-file read")
+        ),
+    ):
+        result = _pdf_http.fetch_pdf_over_http(transport, [url])
+        assert remaining == 0 and result.diagnostics["pdf_pages"] == 1001
+        assert result.diagnostics["pdf_sha256"] == digest.hexdigest()
+        assert isinstance(result.pdf_source, PdfFile)
+        path = result.pdf_source.path
+        content = ProviderContent(
+            route_kind="pdf_fallback",
+            source_url=url,
+            content_type="application/pdf",
+            body=result.pdf_source,
+            needs_local_copy=True,
+        )
+        content = replace(content, reason="same file")
+        del result
+        assert path.is_file()
+        ArtifactStore.from_download_dir(tmp_path).save_provider_payload(
+            "plos", content=content, doi="10.1234/test", metadata={"title": "Test"}
+        )
+        (saved,) = tmp_path.glob("*.pdf")
+        with saved.open("rb") as stream:
+            assert hashlib.file_digest(stream, "sha256").digest() == digest.digest()
+    del content
+    gc.collect()
+    assert not path.exists()
+    assert not list(tmp_path.glob("*.part"))
+
+
+def test_default_browser_ceiling_prevents_declared_whole_response_read(
+    tmp_path, monkeypatch
+):
+    import pytest
+
+    monkeypatch.delenv("PAPER_FETCH_PDF_MAX_BYTES", raising=False)
+    url = "https://example.org/article.pdf"
+    response = mock.Mock(headers={"content-length": str(150 * 1024**2 + 1)})
+    with pytest.raises(_pdf_common.PdfFetchFailure) as caught:
+        _pdf_response._response_to_pdf_result(
+            response, artifact_dir=tmp_path, source_url=url, final_url=url
+        )
+    assert caught.value.kind == "pdf_too_large"
+    response.body.assert_not_called()
+
+
+def test_explicit_pdf_limit_rejects_stream_without_declared_length(monkeypatch):
+    import pytest
+
+    from paper_fetch.http import HttpTransport
+    from tests.support.transport import fake_pool_result, mock_pool_request
+
+    url = "https://example.org/article.pdf"
+    monkeypatch.setenv("PAPER_FETCH_PDF_MAX_BYTES", "8")
+    transport = HttpTransport()
+    response = fake_pool_result(
+        b"%PDF-1.7 large", url, headers={"content-type": "application/pdf"}
+    )
+    with (
+        mock_pool_request(transport, return_value=response),
+        pytest.raises(_pdf_common.PdfFetchFailure, match="exceeded 8 bytes") as caught,
+    ):
+        _pdf_http.fetch_pdf_over_http(transport, [url])
+    assert caught.value.kind == "pdf_download_failed"

@@ -15,6 +15,7 @@ from ..logging_utils import emit_structured_log
 from ..models.builders import metadata_only_article
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.schema import ArticleModel, AssetProfile
+from ..pdf_file import PdfFile
 from ..provider_catalog import (
     acquisition_for_provider_route,
     default_asset_profile_for_provider,
@@ -390,7 +391,9 @@ def _choose_provider_content(
     else:
         content = provider_result.content
         route = safe_text(getattr(content, "route_kind", "")).lower()
-        body = getattr(content, "body", b"") if content is not None else b""
+        body = content.body_source if content is not None else b""
+        if isinstance(body, PdfFile):
+            body = body.prefix(5)
         if (
             route == PDF_FALLBACK
             and isinstance(body, (bytes, bytearray))

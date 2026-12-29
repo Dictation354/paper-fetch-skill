@@ -169,7 +169,6 @@ class WileyPageAssetFetcher(_BaseBrowserDocumentFetcher):
                 if not self._is_challenge(url):
                     self._record_failure(url, reason="wiley_page_invalid_image")
                 return
-            reservation.validate_pixels(*dimensions)
             self._responses[url] = (
                 AssetFetchResponse(
                     payload=AssetBinaryPayload(
@@ -191,7 +190,12 @@ class WileyPageAssetFetcher(_BaseBrowserDocumentFetcher):
             )
             reservation = None
         except (RequestCancelledError, AssetBudgetExceeded) as exc:
-            self._capture_error = exc
+            if isinstance(exc, AssetBudgetExceeded) and not exc.fatal:
+                previous = self.failure_for(url) or {}
+                previous.pop("source_url", None)
+                self._record_failure(url, **{**previous, **exc.diagnostic})
+            else:
+                self._capture_error = exc
         except Exception as exc:
             self._record_failure(
                 url,

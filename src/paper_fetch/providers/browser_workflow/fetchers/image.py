@@ -8,8 +8,10 @@ from collections.abc import Callable, Mapping
 from functools import cached_property
 from typing import Any
 
+from ....asset_budget import DEFAULT_ASSET_MAX_PIXELS
 from ....browser_runtime_policy import selected_backend
 from ....extraction.html.assets.state import AssetFetchResponse
+from ....extraction.html.assets.streaming import browser_asset_request
 from ....extraction.html.shared import (
     html_text_snippet as _html_text_snippet,
 )
@@ -42,6 +44,20 @@ from .scripts import (
     _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT,
     _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT,
 )
+
+
+def _check_canvas_limit(rendered: Mapping[str, Any]) -> None:
+    request = browser_asset_request.get()
+    if request and rendered.get("reason") == "asset_pixel_limit_exceeded":
+        request.asset_budget.validate_pixels(
+            int(rendered["width"]), int(rendered["height"])
+        )
+
+
+def _canvas_max_pixels() -> int:
+    request = browser_asset_request.get()
+    return request.asset_budget.max_pixels if request else DEFAULT_ASSET_MAX_PIXELS
+
 
 _IMAGE_DOCUMENT_FETCH_TIMEOUT_MS = 15000
 _IMAGE_DOCUMENT_TOTAL_BUDGET_SECONDS = 30.0
@@ -358,12 +374,14 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                         self._min_height,
                         allow_small_formula,
                         require_target_match,
+                        _canvas_max_pixels(),
                     ],
                 )
             except Exception:
                 return None
             if not isinstance(rendered, Mapping):
                 return None
+            # The article canvas is optional. Raw byte routes still follow.
             if not rendered.get("found"):
                 return None
             if rendered.get("ok"):
@@ -755,12 +773,14 @@ class _SharedBrowserImageDocumentFetcher(_BaseBrowserDocumentFetcher):
                     self._min_height,
                     allow_small_formula,
                     require_target_match,
+                    _canvas_max_pixels(),
                 ],
             )
         except Exception:
             return None
         if not isinstance(rendered, Mapping):
             return None
+        _check_canvas_limit(rendered)
         body = _decode_base64_bytes(str(rendered.get("bodyB64") or ""))
         final_url = normalize_text(str(rendered.get("url") or "")) or image_src
         content_type = (

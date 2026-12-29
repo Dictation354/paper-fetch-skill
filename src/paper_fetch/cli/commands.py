@@ -40,6 +40,8 @@ class BatchFetchCommand:
     batch_concurrency: int = 1
     batch_results: str | None = None
     resume_run: UUID | None = None
+    batch_summary: Path | None = None
+    stop_after_denials: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -51,6 +53,7 @@ class LookupCommand:
     doi: str | None = None
     output_dirs: tuple[Path, ...] = ()
     queries: tuple[tuple[int, str], ...] = ()
+    evidence_dirs: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,6 +77,11 @@ class FetchAssetsCommand:
     output_dir: str | None = None
     compact: bool = False
     overwrite: bool = False
+    missing: bool = False
+    manifests: tuple[Path, ...] = ()
+    evidence_dirs: tuple[Path, ...] = ()
+    asset_profile: str | None = None
+    batch_summary: Path | None = None
 
 
 @dataclass(frozen=True, slots=True)

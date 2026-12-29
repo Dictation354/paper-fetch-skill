@@ -17,7 +17,7 @@ import time
 import unicodedata
 import urllib.parse
 from collections.abc import Mapping, Sequence
-from contextlib import nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal
@@ -26,12 +26,16 @@ from cachetools import LRUCache
 from rapidfuzz.fuzz import partial_ratio
 
 from ..acquisition import PDF_RENDER_REVISION
+from ..artifacts import ArtifactStore
 from ..common_patterns import WORD_TOKEN_PATTERN
-from ..http import PDF_ACCEPT_HEADER, is_pdf_content_type
+from ..config import optional_resource_limit
+from ..http import PDF_ACCEPT_HEADER, RequestCancelledError, is_pdf_content_type
 from ..models.markdown import replace_markdown_image_url, replace_markdown_images
+from ..pdf_file import PdfFile
 from ..pdf_limits import pdf_max_bytes
 from ..publisher_identity import extract_doi, validate_extracted_identity
 from ..quality.access_boundary import raise_for_paywall
+from ..runtime import RuntimeContext
 from ..utils import normalize_text, sanitize_filename
 from ._pdf_document import non_article_pdf_reason
 
@@ -39,15 +43,28 @@ PdfAssetProfile = Literal["none", "body", "all"]
 
 
 @dataclass(frozen=True)
-class PdfFetchResult:
+class _PdfFetchData:
     source_url: str
     final_url: str
-    pdf_bytes: bytes
+    pdf_source: bytes | PdfFile
     markdown_text: str
     suggested_filename: str | None = None
     assets: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     diagnostics: dict[str, Any] = field(default_factory=dict)
+
+
+class PdfFetchResult(_PdfFetchData):
+    def __init__(self, *args: Any, pdf_bytes: bytes | None = None, **kwargs: Any):
+        if pdf_bytes is not None:
+            kwargs["pdf_source"] = pdf_bytes
+        super().__init__(*args, **kwargs)
+
+    @property
+    def pdf_bytes(self) -> bytes:
+        if isinstance(self.pdf_source, PdfFile):
+            return self.pdf_source.path.read_bytes()
+        return self.pdf_source
 
 
 def pdf_fetch_result_assets(pdf_result: Any) -> list[dict[str, Any]]:
@@ -110,7 +127,10 @@ _TRANSPARENT_FALLBACK_WORD_FACTOR = 3
 PDF_ONLY_MARKDOWN_WARNING = "PDF was downloaded but Markdown extraction was not usable."
 PDF_MAX_PAGES_ENV_VAR = "PAPER_FETCH_PDF_MAX_PAGES"
 PDF_MARKDOWN_CACHE_SIZE_ENV_VAR = "PAPER_FETCH_PDF_MARKDOWN_CACHE_SIZE"
-DEFAULT_PDF_MAX_PAGES = 1000
+DEFAULT_PDF_CONVERSION_TIMEOUT = 240
+_conversion_request: ContextVar[tuple[float, RuntimeContext | None] | None] = (
+    ContextVar("pdf_conversion_request", default=None)
+)
 DEFAULT_PDF_MARKDOWN_CACHE_SIZE = 16
 _PDF_MARKDOWN_RENDER_CACHE: (
     LRUCache[tuple[str, str], PdfMarkdownRenderResult] | None
@@ -144,21 +164,6 @@ class PdfMarkdownRenderResult:
     markdown_text: str
     assets: list[dict[str, Any]] = field(default_factory=list)
     conversion_ms: float = 0
-
-
-def _positive_int_env(name: str, default: int) -> int:
-    value = normalize_text(os.environ.get(name))
-    if not value:
-        return default
-    try:
-        parsed = int(value)
-    except ValueError:
-        return default
-    return parsed if parsed > 0 else default
-
-
-def _pdf_max_pages() -> int:
-    return _positive_int_env(PDF_MAX_PAGES_ENV_VAR, DEFAULT_PDF_MAX_PAGES)
 
 
 def _pdf_markdown_cache_size() -> int:
@@ -783,6 +788,8 @@ def pdf_fetch_result_from_response(
     not_pdf_message: str,
     final_url: str | None = None,
     expected_identity: Mapping[str, Any] | None = None,
+    context: RuntimeContext | None = None,
+    deadline: float | None = None,
 ) -> PdfFetchResult:
     response_headers = _normalized_response_headers(response)
     resolved_final_url = (
@@ -822,7 +829,9 @@ def pdf_fetch_result_from_response(
         asset_output_dir=asset_output_dir,
         source_url=source_url,
         final_url=resolved_final_url,
-        pdf_bytes=pdf_bytes,
+        pdf_bytes=response.get("pdf_file") or pdf_bytes,
+        context=context,
+        deadline=deadline,
         bytes_transport="http",
         suggested_filename=filename_from_headers(response_headers),
         allow_pdf_only=allow_pdf_only,
@@ -866,59 +875,74 @@ def pdf_fetch_result_from_bytes(
     allow_pdf_only: bool = False,
     source_url: str,
     final_url: str,
-    pdf_bytes: bytes,
+    pdf_bytes: bytes | PdfFile,
     bytes_transport: Literal["http", "browser_response", "browser_download"]
     | None = None,
     suggested_filename: str | None = None,
     expected_identity: Mapping[str, Any] | None = None,
+    context: RuntimeContext | None = None,
+    deadline: float | None = None,
 ) -> PdfFetchResult:
-    pdf_size = len(pdf_bytes)
-    pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
-    document_role = non_article_pdf_reason(source_url) or non_article_pdf_reason(
-        final_url
-    )
-    if document_role:
-        raise PdfFetchFailure(
-            document_role,
-            "PDF fallback returned a preview or supplementary file, not the full article.",
-            details={
-                "source_url": source_url,
-                "final_url": final_url,
-                "bytes_transport": bytes_transport,
-                "pdf_sha256": pdf_sha256,
-            },
+    source = pdf_bytes if isinstance(pdf_bytes, PdfFile) else PdfFile()
+    try:
+        if context is not None:
+            context.raise_if_cancelled()
+            if deadline is None:
+                deadline = context.deadline_monotonic
+        if isinstance(pdf_bytes, PdfFile):
+            pdf_size = pdf_bytes.path.stat().st_size
+            signature = pdf_bytes.prefix(5)
+            digest = hashlib.sha256()
+            with pdf_bytes.path.open("rb") as stream:
+                while block := stream.read(1024 * 1024):
+                    if context is not None:
+                        context.raise_if_cancelled()
+                    digest.update(block)
+            pdf_sha256 = digest.hexdigest()
+        else:
+            pdf_size = len(pdf_bytes)
+            signature = pdf_bytes[:5]
+            pdf_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+        document_role = non_article_pdf_reason(source_url) or non_article_pdf_reason(
+            final_url
         )
-    max_bytes = pdf_max_bytes()
-    if pdf_size > max_bytes:
-        raise PdfFetchFailure(
-            "pdf_too_large",
-            "PDF fallback downloaded a PDF larger than the configured limit.",
-            details={
-                "source_url": source_url,
-                "final_url": final_url,
-                "pdf_bytes": pdf_size,
-                "max_pdf_bytes": max_bytes,
-                "pdf_sha256": pdf_sha256,
-            },
-        )
+        if document_role:
+            raise PdfFetchFailure(
+                document_role,
+                "PDF fallback returned a preview or supplementary file, not the full article.",
+                details={
+                    "source_url": source_url,
+                    "final_url": final_url,
+                    "bytes_transport": bytes_transport,
+                    "pdf_sha256": pdf_sha256,
+                },
+            )
+        env = context.env if context is not None else None
+        max_bytes = pdf_max_bytes(env)
+        if max_bytes is not None and pdf_size > max_bytes:
+            raise PdfFetchFailure(
+                "pdf_too_large",
+                "PDF fallback downloaded a PDF larger than the configured limit.",
+                details={
+                    "source_url": source_url,
+                    "final_url": final_url,
+                    "pdf_bytes": pdf_size,
+                    "max_pdf_bytes": max_bytes,
+                    "pdf_sha256": pdf_sha256,
+                },
+            )
 
-    temp_dir_cm = (
-        tempfile.TemporaryDirectory(prefix="paper_fetch_pdf_")
-        if artifact_dir is None
-        else nullcontext(None)
-    )
-    with temp_dir_cm as temp_dir:
-        active_dir = Path(temp_dir) if temp_dir is not None else artifact_dir
-        assert active_dir is not None
-        active_dir.mkdir(parents=True, exist_ok=True)
-        pdf_path = active_dir / _stable_pdf_filename(
+        pdf_path = source.path.parent / _stable_pdf_filename(
             source_url=source_url,
             final_url=final_url,
             suggested_filename=suggested_filename,
         )
-        pdf_path.write_bytes(pdf_bytes)
-        if not pdf_bytes.startswith(b"%PDF-"):
-            pdf_path.unlink(missing_ok=True)
+        if isinstance(pdf_bytes, bytes):
+            pdf_path.write_bytes(pdf_bytes)
+        else:
+            source.path.rename(pdf_path)
+        source.path = pdf_path
+        if signature != b"%PDF-":
             raise PdfFetchFailure(
                 "downloaded_file_not_pdf",
                 "PDF fallback did not produce a PDF file.",
@@ -930,7 +954,6 @@ def pdf_fetch_result_from_bytes(
 
         page_count = _pdf_page_count(pdf_path)
         if page_count is None or page_count <= 0:
-            pdf_path.unlink(missing_ok=True)
             raise PdfFetchFailure(
                 "invalid_pdf_structure",
                 "PDF fallback payload could not be parsed as a non-empty PDF document.",
@@ -941,9 +964,8 @@ def pdf_fetch_result_from_bytes(
                     "pdf_sha256": pdf_sha256,
                 },
             )
-        max_pages = _pdf_max_pages()
-        if page_count is not None and page_count > max_pages:
-            pdf_path.unlink(missing_ok=True)
+        max_pages = optional_resource_limit(PDF_MAX_PAGES_ENV_VAR, env)
+        if max_pages is not None and page_count > max_pages:
             raise PdfFetchFailure(
                 "pdf_too_many_pages",
                 "PDF fallback downloaded a PDF with too many pages.",
@@ -969,7 +991,6 @@ def pdf_fetch_result_from_bytes(
             )
             for line in opening_lines
         ):
-            pdf_path.unlink(missing_ok=True)
             raise PdfFetchFailure(
                 "pdf_supplement_only",
                 "The PDF identifies itself as supplementary material, not the article body.",
@@ -983,7 +1004,6 @@ def pdf_fetch_result_from_bytes(
                 identity_evidence,
             )
             if identity_result.mismatch:
-                pdf_path.unlink(missing_ok=True)
                 raise PdfFetchFailure(
                     "identity_mismatch",
                     identity_result.reason
@@ -1025,7 +1045,6 @@ def pdf_fetch_result_from_bytes(
                         reason=None,
                     )
                 else:
-                    pdf_path.unlink(missing_ok=True)
                     raise PdfFetchFailure(
                         "pdf_identity_unverified",
                         "The PDF does not establish the requested article DOI or title.",
@@ -1037,6 +1056,14 @@ def pdf_fetch_result_from_bytes(
 
         warnings: list[str] = []
         conversion_started_at = time.perf_counter_ns()
+        token = _conversion_request.set(
+            (
+                deadline
+                if deadline is not None
+                else time.monotonic() + DEFAULT_PDF_CONVERSION_TIMEOUT,
+                context,
+            )
+        )
         try:
             render_result, render_cache_status = _render_pdf_markdown_result_with_cache(
                 pdf_path,
@@ -1045,6 +1072,8 @@ def pdf_fetch_result_from_bytes(
                 asset_output_dir=asset_output_dir,
                 source_url=final_url or source_url,
             )
+        except RequestCancelledError:
+            raise
         except Exception:
             render_cache_status = "failed"
             if not allow_pdf_only:
@@ -1056,6 +1085,8 @@ def pdf_fetch_result_from_bytes(
                 ),
             )
             warnings.append(PDF_ONLY_MARKDOWN_WARNING)
+        finally:
+            _conversion_request.reset(token)
         markdown_text = render_result.markdown_text
         if not normalize_text(markdown_text):
             if allow_pdf_only:
@@ -1068,10 +1099,20 @@ def pdf_fetch_result_from_bytes(
                     details={"source_url": source_url, "final_url": final_url},
                 )
 
+        if context is not None:
+            context.raise_if_cancelled()
+        if artifact_dir is not None:
+            ArtifactStore.from_download_dir(artifact_dir).write_bytes_file(
+                artifact_dir / pdf_path.name,
+                source,
+                commit_guard=context.raise_if_cancelled
+                if context is not None
+                else None,
+            )
         return PdfFetchResult(
             source_url=source_url,
             final_url=final_url,
-            pdf_bytes=pdf_bytes,
+            pdf_source=source,
             markdown_text=markdown_text,
             suggested_filename=suggested_filename,
             assets=[dict(item) for item in render_result.assets],
@@ -1099,14 +1140,31 @@ def pdf_fetch_result_from_bytes(
                 },
             },
         )
+    except BaseException:
+        source.cleanup()
+        raise
 
 
 def _render_pdf_in_subprocess(
     pdf_path: Path, *, image_dir: Path | None = None, mode: str = "default"
 ) -> str:
+    deadline, context = _conversion_request.get() or (
+        time.monotonic() + DEFAULT_PDF_CONVERSION_TIMEOUT,
+        None,
+    )
+
+    def remaining_time() -> float:
+        if context is not None:
+            context.raise_if_cancelled()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise PdfFetchFailure("pdf_fallback_timeout", "PDF conversion timed out.")
+        return remaining
+
+    remaining_time()
     with tempfile.TemporaryDirectory(prefix="paper-fetch-converter-") as directory:
         result_path = Path(directory) / "result.json"
-        process = subprocess.run(
+        process = subprocess.Popen(
             [
                 sys.executable,
                 "-m",
@@ -1116,10 +1174,25 @@ def _render_pdf_in_subprocess(
                 str(image_dir.resolve()) if image_dir is not None else "",
                 str(result_path),
             ],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
         )
+        try:
+            while True:
+                remaining = remaining_time()
+                try:
+                    output = process.communicate(
+                        timeout=min(remaining, 0.2) if context else remaining
+                    )
+                    break
+                except subprocess.TimeoutExpired:
+                    continue
+        except BaseException:
+            process.kill()
+            process.communicate()
+            raise
         logger = logging.getLogger(__name__)
-        for stream in (process.stdout, process.stderr):
+        for stream in output:
             if stream:
                 logger.debug(
                     "PDF converter: %s", stream.decode("utf-8", errors="replace")

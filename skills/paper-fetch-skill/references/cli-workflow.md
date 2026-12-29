@@ -21,3 +21,5 @@ Unix 离线安装的默认入口为 `~/.local/bin/paper-fetch`。各命令的 `-
 ## 进度与取消
 
 `fetch --progress {auto,text,jsonl,none}` 控制 stderr 的进度。`--control-stdin` 要求 `--progress jsonl`，接受协作取消和批量暂停控制。回执和批量汇总的字段见[工具契约](tool-contract.md)。
+
+批量正文用 `--stop-after-denials N` 可在同一出版社连续 N 个不同 DOI 明确被拒后暂停新派发。用 `--batch-summary PATH` 查看执行数和 `repairs`。将待补正文 manifest 路径每行一个写入清单，执行 `paper-fetch fetch-assets --missing --manifest-list manifests.txt --output-dir ./repairs`。重复运行自动核验同目录交付。额外证据目录可重复指定 `--evidence-dir`。

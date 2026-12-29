@@ -601,3 +601,62 @@ def test_default_fulltext_uses_body_without_ancillary_discovery():
         paper_fetch.fetch_paper(version, context=context)
     assert fetch.call_args.kwargs["asset_profile"] == "body"
     discover.assert_not_called()
+
+
+def test_oversized_source_archive_recovers_via_html_and_releases_budget(tmp_path):
+    from paper_fetch.providers._arxiv_asset_strategy import (
+        ArxivHtmlAssetDownloadPlan,
+        download_arxiv_html_figure_assets,
+    )
+    from tests.support.wiley_page_assets import png_bytes
+
+    version = "2605.06556v1"
+    archive_url = f"https://arxiv.org/e-print/{version}"
+    landing = canonical_arxiv_html_url(version)
+    url = landing + "/fig.png"
+    body = png_bytes()
+    transport = RecordingTransport(
+        {
+            ("GET", archive_url): http_response(
+                archive_url,
+                source_tar({"unused.bin": b"z" * 40000}),
+                "application/gzip",
+            ),
+            ("GET", url): http_response(url, body, "image/png"),
+        }
+    )
+    client = replay_client(transport, {})
+    with RuntimeContext(
+        env={"PAPER_FETCH_ARXIV_SOURCE_MAX_EXPANDED_BYTES": "1024"}, transport=transport
+    ) as context:
+        plan = ArxivHtmlAssetDownloadPlan(
+            arxiv_id=version,
+            article_id=version,
+            article_html="",
+            source_url=landing,
+            extracted_assets=[
+                {
+                    "url": url,
+                    "kind": "figure",
+                    "heading": "Figure 1",
+                    "anchor_key": "F1",
+                }
+            ],
+            output_dir=tmp_path,
+            user_agent="test",
+            asset_profile="body",
+            runtime_context=context,
+            image_headers={},
+            browser=client.browser(context, version),
+        )
+        result = download_arxiv_html_figure_assets(transport, plan)
+        assert not result["asset_failures"]
+        (asset,) = result["assets"]
+        assert Path(asset["path"]).read_bytes() == body
+        assert any(
+            a["reason"] == "arxiv_source_archive_too_large"
+            for a in asset["recovery_attempts"]
+        )
+        assert not context.asset_budget.cancelled
+        assert context.asset_budget.snapshot()["reserved_bytes"] == 0
+        assert not list(tmp_path.rglob("*.part"))

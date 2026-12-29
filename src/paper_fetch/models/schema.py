@@ -104,7 +104,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 46
+EXTRACTION_REVISION = 47
 
 
 @dataclass

@@ -36,7 +36,8 @@ def test_copernicus_pdf_fallback_uses_fulltext_deadline(
 ):
     calls = []
     pdf = fulltext_pdf_bytes(doi=DOI)
-    budget = 0.95
+    # The successful path now shares this deadline with the real converter process.
+    budget = 20 if mode == "success" else 0.95
 
     class Publisher(BaseHTTPRequestHandler):
         def do_GET(self):

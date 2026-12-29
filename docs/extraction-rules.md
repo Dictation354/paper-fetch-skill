@@ -908,6 +908,10 @@ Wiley 的缩略语表按来源位置输出，保留各缩略语和解释的行�
 
 ## PNAS
 
+提取修订号 47。当前与旧模板的正文、图片索引和附件发现共用播放器边界。仅清除 Atypon 播放器内部的播放控件、时间轴、字幕导航和状态提示，保留论文对象、题注、作者文字及独立媒体链接。
+
+表格图、行内图和公式图依照所属对象、同篇 CMS 地址、规格属性和链接关系确定候选。真实原图优先。来源只提供一个明确规格时按实际等级下载，普通预览图仍不自动回退。旧索引缺少来源证据时报告 `no_download_candidate` 和 `candidate_reason`，不从文件后缀推断原图。
+
 PNAS 的 supplementary 资产范围见 [明确附件 scope](#rule-supplementary-discovery-explicit-scope) 的 provider 差异表；其余 HTML 语义沿用共享规则。
 
 - 适用说明：
@@ -1150,6 +1154,10 @@ Springer Classic 的非编号 author–year 文献列表按原顺序保留，不
 Springer、Wiley 及共享浏览器 PDF 回退在 HTML/PDF 双失败时保留底层 PDF 失败的精确原因 trace；最终内容分类与既有降级规则一致。
 
 JATS 已知公式容器内的 `inline-graphic` 与 `graphic` 均可作为图片回退，保留 MathML／TeX 优先级；容器外普通行内图片不因此升级为公式。PLOS XML 入口复用既有 DOI 图片路由，将同篇 inline-graphic 的 `info:doi` 身份解析为官方地址并进入原有资产链路；无有效图片仍报告缺失，不将图片地址保留称作 TeX 恢复或像素已下载。 PLOS 组装按同篇 info:doi 对象身份精确匹配资产，不能因官方 `/article/file` 端点相同而合并不同 query 的图片。已下载对象原位使用各自本地文件，未下载对象保留各自官方 HTTP 地址及来源并进入完整资产分母；规范源身份可保留在 Article 资产来源字段，临时组装表示不得泄漏到正文，重复渲染应稳定。
+
+Taylor & Francis 弹窗表格按控件身份与正文位置配对。CSV、页面内嵌数据与存档 HTML 回放均不按行数、列数或字符数截断。通用表格网格仍限制跨度展开，容量不足时保留源单元格的行列顺序。弹窗原图继续按图号、目标地址和来源验证。
+
+外部 XML 默认允许 64 MiB、250,000 个节点和 128 层深度，保留实体与外部引用防护。内嵌 MathML 仍使用原有独立限制。
 
 Taylor & Francis 的引用链接同时可能含当前页面 `doi` 与被引条目的 `refDoi` / `doiOfLink`；引用 DOI 仅从后两者或该条目的 getFTR `data-target` 补齐，不误用页面身份。复用共享编号引用文本抽取；回归见 `tests/golden/test_reviewed_remaining_provider_content.py`。
 

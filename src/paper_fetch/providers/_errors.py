@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..failure import FailureDiagnostics
 from ..http import RequestFailure
+from ..pdf_file import PdfFile
 from ..reason_codes import (
     ERROR,
     IDENTITY_MISMATCH,
@@ -81,11 +82,11 @@ class ProviderFailure(Exception):
 
 
 @dataclass(frozen=True, kw_only=True)
-class ProviderContent:
+class _ContentData:
     route_kind: str
     source_url: str
     content_type: str
-    body: bytes
+    body_source: bytes | PdfFile
     markdown_text: str | None = None
     merged_metadata: Mapping[str, Any] | None = None
     diagnostics: dict[str, Any] = field(default_factory=dict)
@@ -95,6 +96,19 @@ class ProviderContent:
     needs_local_copy: bool = False
     route_name: str | None = None
     body_sections: list[Section] | None = None
+
+
+class ProviderContent(_ContentData):
+    def __init__(self, *, body: bytes | PdfFile | None = None, **kwargs: Any):
+        if body is not None:
+            kwargs["body_source"] = body
+        super().__init__(**kwargs)
+
+    @property
+    def body(self) -> bytes:
+        if isinstance(self.body_source, PdfFile):
+            return self.body_source.path.read_bytes()
+        return self.body_source
 
 
 @dataclass(frozen=True)

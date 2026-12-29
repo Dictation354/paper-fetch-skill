@@ -564,7 +564,9 @@ def test_wiley_formula_policy_is_per_call(provider, size, tmp_path) -> None:
             target_match = provider == "pnas" or (
                 provider == "wiley" and asset.get("kind") == "figure"
             )
-            assert all(args == [url, 80, 80, small, target_match] for args in calls)
+            assert all(
+                args == [url, 80, 80, small, target_match, 64_000_000] for args in calls
+            )
             assert (result is not None) == (small or size == (519, 112))
             if result is not None:
                 assert result["dimensions"] == {"width": size[0], "height": size[1]}
@@ -611,7 +613,14 @@ def test_small_formula_policy_reaches_readiness_and_canvas(size) -> None:
     assert navigate.call_args.kwargs["wait_until"] == "commit"
     assert warm.call_args.kwargs["allow_small_formula"] is True
     assert page.evaluate.call_args_list[0].args[1] == [80, 80, url, True, False]
-    assert page.evaluate.call_args_list[1].args[1] == [url, 80, 80, True, False]
+    assert page.evaluate.call_args_list[1].args[1] == [
+        url,
+        80,
+        80,
+        True,
+        False,
+        64_000_000,
+    ]
     page.wait_for_timeout.assert_not_called()
 
 
@@ -885,10 +894,24 @@ def test_wiley_figure_target_match_recovery_order(recovery) -> None:
     )
     assert request.call_count == (recovery not in {"article", "fetch"})
     assert page.goto.call_count == (recovery in {"navigation", "canvas"})
-    assert page.evaluate.call_args_list[0].args[1] == [url, 80, 80, False, True]
+    assert page.evaluate.call_args_list[0].args[1] == [
+        url,
+        80,
+        80,
+        False,
+        True,
+        64_000_000,
+    ]
     if recovery == "canvas":
         assert page.evaluate.call_args_list[1].args[1] == [80, 80, url, False, True]
-        assert page.evaluate.call_args_list[2].args[1] == [url, 80, 80, False, True]
+        assert page.evaluate.call_args_list[2].args[1] == [
+            url,
+            80,
+            80,
+            False,
+            True,
+            64_000_000,
+        ]
     if recovery == "navigation":
         assert result["url"] == "https://example.test/redirected-full.png"
     page.wait_for_timeout.assert_not_called()
@@ -1089,3 +1112,42 @@ def test_supplementary_browser_budget_does_not_change_html_operation_cap(
         assert context.browser_deadline_monotonic == (
             context.browser_execution_started_at + (expected or timeout_ms) / 1000
         )
+
+
+def test_oversize_article_canvas_keeps_raw_recovery_and_terminal_canvas_diagnostics():
+    from types import SimpleNamespace
+
+    from paper_fetch.asset_budget import AssetBudget, AssetBudgetExceeded
+
+    url = "https://example.test/source.png"
+    fetcher = image_fetchers._SharedBrowserImageDocumentFetcher(
+        browser_context_seed_getter=lambda: {}, seed_urls_getter=lambda: []
+    )
+    page = mock.Mock()
+    page.evaluate.return_value = {
+        "found": True,
+        "reason": "asset_pixel_limit_exceeded",
+        "width": 8001,
+        "height": 8000,
+    }
+    raw = {"body": b"original", "url": url}
+    budget = AssetBudget()
+    token = image_fetchers.browser_asset_request.set(
+        SimpleNamespace(asset_budget=budget)
+    )
+    try:
+        with mock.patch.object(
+            fetcher, "_payload_from_page_fetch_url", return_value=raw
+        ):
+            assert (
+                fetcher._fetch_with_page(
+                    page, url, budget=image_fetchers._ImageFetchBudget()
+                )
+                == raw
+            )
+        with pytest.raises(AssetBudgetExceeded) as raised:
+            fetcher._payload_from_loaded_image(page, {"src": url})
+        assert raised.value.diagnostic["pixels"] == 64_008_000
+        assert not budget.cancelled
+    finally:
+        image_fetchers.browser_asset_request.reset(token)

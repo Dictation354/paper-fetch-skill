@@ -239,6 +239,18 @@ def resolve_cli_download_dir(env: Mapping[str, str] | None = None) -> Path:
     return preferred
 
 
+def optional_resource_limit(
+    name: str, env: Mapping[str, str] | None = None
+) -> int | None:
+    """A missing or nonpositive setting leaves the route's default in force."""
+    raw = (env or {}).get(name, os.environ.get(name, ""))
+    try:
+        value = int(raw)
+    except ValueError:
+        return None
+    return value if value > 0 else None
+
+
 def parse_positive_int_env(
     env: Mapping[str, str],
     name: str,

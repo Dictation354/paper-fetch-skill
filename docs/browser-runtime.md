@@ -144,20 +144,10 @@ Cookie、Authorization、storage-state 或原始失败 HTML。
   401/403 最多进入一次真正的 browser-byte recovery；同一 URL/同一会话状态只执行一次 direct 尝试。恢复可使用 browser `response.body()`、page-context
   `arrayBuffer()`、已加载图像 canvas、`bodyB64`、download/file bytes 或 PDF viewer
   response body。
-- 同一论文的正文图和 supplementary 共用 `RuntimeContext` 的一个 `AssetBudget`：普通
-  provider 默认不限制资产文件数、单文件字节或累计字节。每图最多
-  64,000,000 像素、并发最多 4，且可被 route cap 进一步收紧。显式有限
-  `max_files` 仍会收紧文件数；不可信 arXiv source archive 另有最多 128 个 regular
-  member 的遍历门禁。Content-Length、未知长度 chunk、gzip 压缩/解压、EPS/TIFF/PNG
-  转换输出和 arXiv source archive 解压都计入对应边界。
-- 每个候选写入目标同目录的唯一排他 staging；成功后 flush/fsync 并原子发布，失败或
-  取消则回滚 reservation 并删除 staging。达到文件、字节或像素上限会停止后续 worker，
-  对外保留 `asset_file_limit_exceeded`、`asset_bytes_per_asset_exceeded`、
-  `asset_bytes_total_exceeded`、`asset_pixel_limit_exceeded` 或
-  `asset_content_encoding_unsupported` 等稳定 reason。
-- 不论字节来自 direct 还是 browser，Content-Length 和实际字节、MIME、像素、取消、
-  单文件/总预算、目标同目录排他 staging、flush/fsync 与原子发布完全相同。Browser
-  触发的 `blob:`/`data:` PDF download 直接使用 browser-owned bytes，不重放 URL。
+- 同篇正文图和附件共用一个 `AssetBudget`。文件数、单文件字节和累计字节默认不限，并发最多 4，路线可进一步收紧。arXiv 源码包另有 512 MiB 解压预算。
+- 原始图片下载保留尺寸与原始字节。文章页和加载完成的图片在创建 Canvas 前检查 64,000,000 像素上限，超限时仍可尝试原始字节路径。单文件超限或单图转换超限只回滚当前候选，释放预留并删除暂存文件。共享文件或累计字节预算耗尽、用户取消会停止后续工作。
+- 诊断保留 `asset_file_limit_exceeded`、`asset_bytes_per_asset_exceeded`、`asset_bytes_total_exceeded`、`asset_pixel_limit_exceeded` 与 `asset_content_encoding_unsupported` 等原因码。文件发布仍使用目标同目录排他暂存、flush/fsync 和原子替换。
+- 浏览器的 `blob:`、`data:` PDF 下载直接使用浏览器保存的文件，不重放 URL。文件下载与 arXiv 分块读取默认不限大小。浏览器整块响应默认限制为 150 MiB，缺少可信 `Content-Length` 时只能在读取后检查实际字节数。`PAPER_FETCH_PDF_MAX_BYTES` 可统一指定正整数字节上限。
 - HTTP 资产复用标准 hostname 连接池。AMS、Annual Reviews 与 Springer 的独立 assets
   route 采用 cap 2；全局仍最多 4 worker，正文 HTML/PDF 的串行约束不降低资产 worker。
 - 每个资产或失败项公开 queue、DNS policy validation、connect-to-headers/TTFB、body
@@ -176,6 +166,8 @@ CLI 和 Python API 入口只建立准备作用域，首次使用后端才准备�
 [测试说明](../tests/README.md)。
 
 ## 诊断边界
+
+Scrapling Chromium 启动期间提前退出时，保留 `browser_context_create_failed`、provider、阶段和可确认的退出信号。优先采用浏览器子进程报告的信号，其次使用启动进程的负返回码。SIGTRAP 只表明退出方式，不能据此判定根因。HTML 失败后成功交付 PDF 时，回执仍保留 HTML 路线的 `failure_details`，紧凑回执不包含启动参数或私有路径。
 
 `paper-fetch doctor`、解析和帮助命令保持静态、只读。`fetch`、`auth` 和
 `browser-preflight` 在首次实际启动前准备 runtime。预检随后执行 live 页面访问与可选

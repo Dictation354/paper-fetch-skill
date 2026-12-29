@@ -136,13 +136,14 @@ def _fetch_wiley_tdm_pdf_result(
     expected_identity: Mapping[str, Any] | None = None,
     context: RuntimeContext | None = None,
 ) -> PdfFetchResult:
-    maximum_pdf_bytes = pdf_max_bytes()
+    maximum_pdf_bytes = pdf_max_bytes(context.env if context else None)
     route_policy = provider_request_policy(
         "wiley",
         "tdm_pdf",
         base=HttpRequestPolicy(
             max_response_bytes=maximum_pdf_bytes,
             max_compressed_response_bytes=maximum_pdf_bytes,
+            stream_pdf=True,
         ),
     )
     active_timeout = int(route_policy.timeout_seconds or 1)
@@ -199,6 +200,7 @@ def _fetch_wiley_tdm_pdf_result(
     else:
         result = pdf_fetch_result_from_response(
             response,
+            context=context,
             artifact_dir=artifact_dir,
             asset_profile=asset_profile,
             asset_output_dir=asset_output_dir,
@@ -377,7 +379,7 @@ class WileyClient(BrowserWorkflowClient):
                 route_kind=PDF_FALLBACK,
                 source_url=pdf_result.final_url,
                 content_type=PDF_MIME_TYPE,
-                body=pdf_result.pdf_bytes,
+                body=pdf_result.pdf_source,
                 markdown_text=pdf_result.markdown_text,
                 diagnostics={
                     PDF_FALLBACK: pdf_fetch_result_timings(pdf_result),

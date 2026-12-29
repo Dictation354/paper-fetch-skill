@@ -34,9 +34,11 @@ from ..failure import FailureDiagnostics
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
     PDF_MIME_TYPE,
+    HttpRequestPolicy,
     HttpTransport,
     RequestFailure,
 )
+from ..http.body import FULLTEXT_MAX_RESPONSE_BYTES
 from ..http.headers import header_value
 from ..http.transport import request_timeout_limit
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
@@ -420,6 +422,9 @@ class CopernicusClient(ProviderClient):
             response = self.transport.request(
                 "GET",
                 url,
+                request_policy=HttpRequestPolicy(
+                    max_response_bytes=FULLTEXT_MAX_RESPONSE_BYTES
+                ),
                 headers=self._xml_headers(referer=referer),
                 timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 retry_on_transient=True,
@@ -663,7 +668,7 @@ class CopernicusClient(ProviderClient):
             route_name="direct_pdf",
             source_url=final_url,
             content_type=PDF_MIME_TYPE,
-            body=pdf_result.pdf_bytes,
+            body=pdf_result.pdf_source,
             markdown_text=pdf_result.markdown_text,
             merged_metadata=attempt.merged_metadata,
             diagnostics={

@@ -13,7 +13,6 @@ from bs4 import BeautifulSoup, Tag
 from ..extraction.html.parsing import choose_parser
 from ..provider_catalog import host_matches_domain
 from ._tandf_tables import (
-    _TANDF_MAX_TABLE_CSV_CHARS,
     _TANDF_TABLE_BATCH_SIZE,
     _TANDF_TABLE_DOWNLOAD_SELECTOR,
     _collect_tandf_csv_table_entries,
@@ -41,7 +40,6 @@ def _hydrate_tandf_figure_originals(selected: Tag, root: Tag) -> int:
             not isinstance(figure_id, str)
             or not re.fullmatch(r"[A-Za-z0-9_-]+", figure_id)
             or not isinstance(content, str)
-            or len(content) > _TANDF_MAX_TABLE_CSV_CHARS
         ):
             continue
         fragment = BeautifulSoup(content, choose_parser())

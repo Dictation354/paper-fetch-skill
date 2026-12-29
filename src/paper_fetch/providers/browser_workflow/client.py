@@ -350,6 +350,7 @@ class BrowserWorkflowClient(ProviderClient):
                 reason = (
                     bootstrap.html_failure_message or f"{self.name} HTML route failed."
                 )
+                html_details = bootstrap.html_failure_diagnostics or {}
                 raise ProviderFailure(
                     self._html_failure_code(bootstrap.html_failure_reason),
                     (
@@ -360,11 +361,14 @@ class BrowserWorkflowClient(ProviderClient):
                     trace=(
                         [
                             trace_event(
-                                "fulltext",
+                                html_details.get("stage", "fulltext")
+                                if html_details.get("exit_signal")
+                                else "fulltext",
                                 f"{self.name}_html",
                                 "fail",
                                 code=bootstrap.html_failure_reason,
                                 message=bootstrap.html_failure_message,
+                                error_category=html_details.get("exit_signal"),
                                 provider=self.name,
                                 route="browser_html",
                             )
@@ -374,11 +378,14 @@ class BrowserWorkflowClient(ProviderClient):
                     )
                     + [
                         trace_event(
-                            "fulltext",
+                            exc.details.get("stage", "fulltext")
+                            if exc.details.get("exit_signal")
+                            else "fulltext",
                             f"{self.name}_pdf_transport",
                             "fail",
                             code=exc.kind,
                             message=exc.message,
+                            error_category=exc.details.get("exit_signal"),
                             provider=self.name,
                             route="browser_pdf",
                         )

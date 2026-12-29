@@ -597,7 +597,10 @@ def test_batch_control_reports_early_close_and_keeps_completed_receipts(tmp_path
     )
     (tmp_path / "queries").write_text("\n".join(queries))
     stdin = subprocess.DEVNULL if mode == "closed_at_start" else subprocess.PIPE
-    with _batch_process(tmp_path, "--control-stdin", stdin=stdin) as (
+    summary = tmp_path / "summary.json"
+    with _batch_process(
+        tmp_path, "--control-stdin", "--batch-summary", str(summary), stdin=stdin
+    ) as (
         child,
         events,
         wait_for,
@@ -623,6 +626,10 @@ def test_batch_control_reports_early_close_and_keeps_completed_receipts(tmp_path
             "cancelling",
             run_id,
         )
+    counts = json.loads(summary.read_bytes())
+    if mode == "explicit_cancel":
+        assert counts["cancelled"] == 1 and counts["not_scheduled"] == 1
+        assert counts["unavailable"] == 0 and counts["executed"] == 2
     done = 0 if mode == "closed_at_start" else 1
     for index, receipt in receipts.items():
         if index <= done:

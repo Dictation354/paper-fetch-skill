@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 from ..http import PDF_MIME_TYPE
 from ..models.schema import Section, SourceKind
+from ..pdf_file import PdfFile
 from ..publisher_identity import normalize_doi
 from ..quality.access_boundary import propagate_paywall
 from ..reason_codes import NO_RESULT, PDF_FALLBACK
@@ -42,7 +43,7 @@ def build_provider_payload(  # noqa: PLR0913 - explicit typed payload boundary
     route_name: str | None = None,
     source_url: str,
     content_type: str,
-    body: bytes,
+    body: bytes | PdfFile,
     markdown_text: str | None = None,
     body_sections: list[Section] | None = None,
     merged_metadata: Mapping[str, Any] | None = None,
@@ -132,7 +133,7 @@ def fetch_jats_pdf_fallback(
         route_name="direct_pdf",
         source_url=result.final_url or result.source_url or candidate,
         content_type=PDF_MIME_TYPE,
-        body=result.pdf_bytes,
+        body=result.pdf_source,
         markdown_text=result.markdown_text,
         merged_metadata=article_metadata,
         diagnostics={

@@ -209,7 +209,7 @@ def _fetch_official_pdf_payload(
 ) -> RawFulltextPayload:
     url = self._official_article_url(doi)
     effective_asset_profile = asset_profile or pdf_asset_profile_from_context(context)
-    maximum_pdf_bytes = pdf_max_bytes()
+    maximum_pdf_bytes = pdf_max_bytes(context.env if context else self.env)
     try:
         response = self.transport.request(
             "GET",
@@ -222,6 +222,7 @@ def _fetch_official_pdf_payload(
                 base=HttpRequestPolicy(
                     max_response_bytes=maximum_pdf_bytes,
                     max_compressed_response_bytes=maximum_pdf_bytes,
+                    stream_pdf=True,
                 ),
             ),
         )
@@ -246,6 +247,7 @@ def _fetch_official_pdf_payload(
     try:
         pdf_result = pdf_fetch_result_from_response(
             response,
+            context=context,
             artifact_dir=None,
             asset_profile=effective_asset_profile,
             asset_output_dir=pdf_asset_output_dir(
@@ -276,7 +278,7 @@ def _fetch_official_pdf_payload(
         route_name="pdf_api",
         source_url=pdf_result.final_url,
         content_type=PDF_MIME_TYPE,
-        body=pdf_result.pdf_bytes,
+        body=pdf_result.pdf_source,
         markdown_text=pdf_result.markdown_text,
         reason="Downloaded full text from the official Elsevier API PDF fallback.",
         extracted_assets=pdf_fetch_result_assets(pdf_result),

@@ -784,10 +784,13 @@ def _selected_local_files(state: AssetContext, selected):
 
     shared: dict[tuple[str, str] | None, Path] = {}
     for asset in state.assets:
-        if (key := concrete_image_file(asset)) and (local := _local_file(asset)):
+        if (key := concrete_image_file(asset, provider=state.provider)) and (
+            local := _local_file(asset)
+        ):
             shared[key] = local
     return {
-        asset["asset_id"]: _local_file(asset) or shared.get(concrete_image_file(asset))
+        asset["asset_id"]: _local_file(asset)
+        or shared.get(concrete_image_file(asset, provider=state.provider))
         for asset in selected
     }
 
@@ -852,6 +855,16 @@ def _download_missing(
     for failure in downloaded.get("asset_failures") or []:
         if key := matched_id(failure):
             failures[key]["failures"].append(failure)
+            if failure.get("reason") in {
+                "no_download_candidate",
+                "asset_pixel_limit_exceeded",
+                "asset_bytes_per_asset_exceeded",
+                "asset_file_limit_exceeded",
+                "asset_bytes_total_exceeded",
+            }:
+                failures[key]["reason"] = failure["reason"]
+                if failure.get("candidate_reason"):
+                    failures[key]["candidate_reason"] = failure["candidate_reason"]
     for record in downloaded.get("assets") or []:
         if (key := matched_id(record)) and _local_file(record) is not None:
             by_id[key].update(
@@ -1002,12 +1015,17 @@ def context_from_manifest(path: Path) -> AssetContext:
     if not index_path.is_absolute():
         index_path = path.parent / index_path
     index_bytes = index_path.read_bytes()
+    return context_from_index(path, record.acceptance.identity.doi, index_bytes)
+
+
+def context_from_index(path: Path, doi: str | None, index_bytes: bytes) -> AssetContext:
     data = json.loads(index_bytes)
-    doi = record.acceptance.identity.doi
     if data.get("doi") != doi:
         raise ValueError("Image index identity does not match manifest.")
+    if not isinstance(data.get("assets"), list):
+        raise ValueError("Missing image inventory.")
     indexed = []
-    for asset in data.get("assets", []):
+    for asset in data["assets"]:
         if not asset.get("asset_id"):
             indexed.extend(
                 image_index([asset], article_identity=doi or data["source_url"])
@@ -1028,6 +1046,6 @@ def context_from_manifest(path: Path) -> AssetContext:
         assets=indexed,
         metadata=data.get("metadata", {}),
         route_kind=data.get("route_kind", "html"),
-        discovery_complete=bool(data.get("discovery_complete")),
+        discovery_complete=data.get("discovery_complete") is True,
         cleanup_temporary=False,
     )

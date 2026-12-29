@@ -229,3 +229,72 @@ def test_legacy_figure_preserves_original_viewer_and_body_scope():
     assert explicit["full_size_url"] == "https://www.pnas.org/full.jpg"
     assert viewer["figure_page_url"] == "https://www.pnas.org/view"
     assert "full_size_url" not in viewer and "full_size_url" not in ordinary
+
+
+@pytest.mark.parametrize("body", ['id="bodymatter"', 'class="article__body"'])
+def test_movie_controls_and_timeline_do_not_own_the_caption_or_article(body):
+    # Reduced variants of 2513381122 and 2505421122, with an author note
+    # inside the player wrapper and a normal figure sharing the thumbnail URL.
+    from paper_fetch.providers import _pnas_html
+
+    prose = (
+        "The instrument recorded wave heights for individual satellite tracks. " * 12
+    )
+    page = f"""<section {body}><h2>Results</h2><p>{prose}</p>
+    <div class="figure-wrap"><header><div class="label">Movie S1.</div></header>
+    <figure id="sm01"><div role="paragraph"><div class="video-player atypon-player">
+    <section class="video-playback"><button>Playback position</button></section>
+    <aside class="transcript-panel"><ol class="segments-list">
+    <li><button>Seek<img src="/sample.jpg"></button></li></ol>
+    <ul class="thumbnails-grid"><li><img src="/timeline.jpg"></li></ul></aside>
+    <p>Author transcript describing the observation.</p>
+    <a href="/media.mp4">Source animation</a></div></div>
+    <figcaption>Visualization of modeled wave heights.</figcaption></figure></div>
+    <figure id="fig1"><img src="/sample.jpg"><figcaption>Playback position measured in seconds.</figcaption></figure></section>"""
+    md, _ = extract(page)
+    assert "Movie S1." in md and "Visualization of modeled wave heights." in md
+    assert "Author transcript" in md and "/media.mp4" in md
+    assert (
+        md.count("Playback position") == 1
+        and "Seek" not in md
+        and "timeline.jpg" not in md
+    )
+    scope, _ = PnasClient.extract_asset_html_scopes(
+        "<article>" + page + "</article>", _PAGE
+    )
+    images = _pnas_html.scoped_asset_extractor(scope, _PAGE, asset_profile="body")
+    assert [(a["anchor_key"], a["url"]) for a in images] == [
+        ("#fig1", "https://www.pnas.org/sample.jpg")
+    ]
+
+
+def test_single_table_rendition_is_downloadable_without_becoming_an_original():
+    from paper_fetch.providers.browser_workflow.assets import (
+        _browser_workflow_image_download_candidates,
+    )
+
+    url = _GRAPHIC.replace("assets/graphic", "assets/images/medium")
+
+    def candidates(asset):
+        return _browser_workflow_image_download_candidates(
+            None, asset=asset, user_agent="test", allow_preview=False
+        )
+
+    for fragment in [
+        f'<figure class="table"><img src="{url}"></figure>',
+        f'<p>A <span class="inline-graphic"><img src="{url}"></span> sample.</p>',
+        f'<figure class="table"><table><tr><td><span class="inline-graphic"><img src="{url}"></span></td></tr></table></figure>',
+        f'<span role="math"><img src="{url}"></span>',
+    ]:
+        [image] = _body_images(fragment)
+        assert candidates(image) == ["https://www.pnas.org" + url]
+        assert not image.get("full_size_url")
+        legacy = {k: v for k, v in image.items() if k != "download_url"}
+        assert not candidates(legacy)
+    for fragment in [
+        f'<figure><img src="{url}"></figure>',
+        f'<figure class="table"><img src="{url}" class="preview"></figure>',
+        f'<figure class="table"><a href="/viewer"><img src="{url}"></a></figure>',
+    ]:
+        [image] = _body_images(fragment)
+        assert not candidates(image)

@@ -125,6 +125,9 @@ def test_binary_transfer_and_interrupted_stream_cleanup(runtime, tmp_path):
             assert path.read_bytes() == data and result["downloaded_bytes"] == len(data)
             assert sizes == [len(data)]
             path.unlink()
+            pdf = browser.read_file(base + "/data", limit=None)
+            assert pdf["pdf_file"].path.read_bytes() == data
+            assert pdf["body"] == data[:8192]
             from dataclasses import replace
 
             with pytest.raises(RequestCancelledError):

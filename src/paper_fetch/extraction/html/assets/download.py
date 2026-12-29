@@ -128,6 +128,7 @@ def _admit_assets(
                 ),
                 reason=ASSET_FILE_LIMIT_EXCEEDED,
             ),
+            "budget_scope": "article",
             "max_files": active_budget.max_files,
             "asset_timing": empty_asset_timing(status="failed"),
         }
@@ -285,7 +286,7 @@ def _resolution_options(
 
 
 def _group_assets(
-    kind: AssetDownloadKind, asset_items: list[dict[str, Any]]
+    kind: AssetDownloadKind, asset_items: list[dict[str, Any]], provider: str | None
 ) -> tuple[list[dict[str, Any]], list[list[int]]]:
     # Several source objects can point directly at one concrete file. Viewer
     # pages and attachment controls can resolve differently for each object.
@@ -300,7 +301,9 @@ def _group_assets(
     )
     for i, asset in enumerate(asset_items):
         index = None
-        if can_share_files and (file_key := concrete_image_file(asset)):
+        if can_share_files and (
+            file_key := concrete_image_file(asset, provider=provider)
+        ):
             index = file_indices.setdefault(file_key, len(representatives))
         if index is None or index == len(representatives):
             index = len(representatives)
@@ -491,7 +494,7 @@ def download_assets(
         else active_options.asset_download_concurrency
     )
 
-    representatives, source_indices = _group_assets(kind, asset_items)
+    representatives, source_indices = _group_assets(kind, asset_items, provider_name)
 
     def report_group(index, succeeded):
         if active_options.range_downloads is not None:

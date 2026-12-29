@@ -2,27 +2,28 @@
 
 from __future__ import annotations
 
+import bz2
 import contextlib
 import gzip
+import lzma
 import os
 import re
 import tarfile
+import tempfile
 import urllib.parse
 import uuid
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from ..asset_budget import AssetBudget, AssetBudgetExceeded, AssetReservation
-from ..reason_codes import (
-    ASSET_BYTES_PER_ASSET_EXCEEDED,
-    ASSET_FILE_LIMIT_EXCEEDED,
-)
+from ..config import optional_resource_limit
 from ..utils import normalize_text
+from ._arxiv_figures import _match_source_figures_to_html_placeholders
 
-_ARXIV_SOURCE_MAX_MEMBERS = 128
+_ARXIV_SOURCE_MAX_EXPANDED_BYTES = 512 * 1024 * 1024
 _ARXIV_SOURCE_STREAM_CHUNK_BYTES = 64 * 1024
 _ARXIV_SOURCE_IMAGE_SUFFIXES = {
     ".apng",
@@ -98,17 +99,12 @@ def _cleanup_arxiv_source_members(
             member.cleanup()
 
 
-def _arxiv_source_max_members(asset_budget: AssetBudget) -> int:
-    if asset_budget.max_files is None:
-        return _ARXIV_SOURCE_MAX_MEMBERS
-    return min(_ARXIV_SOURCE_MAX_MEMBERS, asset_budget.max_files)
-
-
 def _read_bounded_stream(
     handle: Any,
     *,
     reservation: AssetReservation,
     destination: Path,
+    expansion: _ExpansionBudget | None,
 ) -> int:
     """Copy one decoded member to disk with chunk-level budget accounting."""
 
@@ -118,7 +114,11 @@ def _read_bounded_stream(
     try:
         with destination.open("xb") as output:
             while True:
-                chunk = handle.read(_ARXIV_SOURCE_STREAM_CHUNK_BYTES)
+                chunk = (
+                    expansion.read(handle, _ARXIV_SOURCE_STREAM_CHUNK_BYTES)
+                    if expansion
+                    else handle.read(_ARXIV_SOURCE_STREAM_CHUNK_BYTES)
+                )
                 if not chunk:
                     break
                 payload = bytes(chunk)
@@ -144,44 +144,17 @@ def _retain_arxiv_source_member(
     handle: Any,
     staging_dir: Path,
     asset_budget: AssetBudget,
+    expansion: _ExpansionBudget | None = None,
 ) -> None:
     if not name or name in files:
         return
-    maximum = _arxiv_source_max_members(asset_budget)
-    if len(files) >= maximum:
-        diagnostic = {
-            "boundary": "arxiv_archive_member_count",
-            "max_files": maximum,
-        }
-        asset_budget.cancel(ASSET_FILE_LIMIT_EXCEEDED, diagnostic=diagnostic)
-        raise AssetBudgetExceeded(
-            ASSET_FILE_LIMIT_EXCEEDED,
-            diagnostic=diagnostic,
-            fatal=True,
-        )
-    normalized_declared = None if declared_size is None else max(0, int(declared_size))
-    if (
-        normalized_declared is not None
-        and asset_budget.max_bytes_per_asset is not None
-        and normalized_declared > asset_budget.max_bytes_per_asset
-    ):
-        diagnostic = {
-            "boundary": "arxiv_archive_member_header",
-            "declared_bytes": normalized_declared,
-            "max_bytes_per_asset": asset_budget.max_bytes_per_asset,
-        }
-        asset_budget.cancel(ASSET_BYTES_PER_ASSET_EXCEEDED, diagnostic=diagnostic)
-        raise AssetBudgetExceeded(
-            ASSET_BYTES_PER_ASSET_EXCEEDED,
-            diagnostic=diagnostic,
-            fatal=True,
-        )
-    reservation = asset_budget.reserve_transient(declared_bytes=normalized_declared)
+    reservation = asset_budget.reserve_transient(declared_bytes=declared_size)
     staging_path = staging_dir / f".paper-fetch-arxiv-member-{uuid.uuid4().hex}.part"
     size = _read_bounded_stream(
         handle,
         reservation=reservation,
         destination=staging_path,
+        expansion=expansion,
     )
     if size <= 0:
         reservation.rollback()
@@ -190,27 +163,66 @@ def _retain_arxiv_source_member(
     files[name] = _ArxivSourceMember(staging_path, reservation, size)
 
 
-def _check_arxiv_archive_member_count(
-    encountered_regular_members: int,
-    *,
-    asset_budget: AssetBudget,
-) -> None:
-    """Bound archive traversal independently of retained/deduplicated files."""
+class _ExpansionBudget:
+    def __init__(self, budget: AssetBudget, env: Mapping[str, str] | None):
+        self.limit = (
+            optional_resource_limit("PAPER_FETCH_ARXIV_SOURCE_MAX_EXPANDED_BYTES", env)
+            or _ARXIV_SOURCE_MAX_EXPANDED_BYTES
+        )
+        self.used = 0
+        self.budget = budget
 
-    maximum = _arxiv_source_max_members(asset_budget)
-    if encountered_regular_members <= maximum:
-        return
-    diagnostic = {
-        "boundary": "arxiv_archive_member_count",
-        "encountered_regular_members": encountered_regular_members,
-        "max_files": maximum,
-    }
-    asset_budget.cancel(ASSET_FILE_LIMIT_EXCEEDED, diagnostic=diagnostic)
-    raise AssetBudgetExceeded(
-        ASSET_FILE_LIMIT_EXCEEDED,
-        diagnostic=diagnostic,
-        fatal=True,
+    def check(self, count: int) -> None:
+        self.budget.raise_if_cancelled()
+        if self.used + count > self.limit:
+            raise AssetBudgetExceeded(
+                "arxiv_source_archive_too_large",
+                diagnostic={
+                    "max_expanded_bytes": self.limit,
+                    "expanded_bytes": self.used,
+                },
+            )
+
+    def read(self, stream: Any, size: int) -> bytes:
+        self.budget.raise_if_cancelled()
+        chunk = stream.read(min(size, self.limit - self.used + 1))
+        self.check(len(chunk))
+        self.used += len(chunk)
+        return chunk
+
+
+def _seekable_tar_input(
+    stack: contextlib.ExitStack,
+    path: Path,
+    staging_dir: Path,
+    expansion: _ExpansionBudget,
+) -> tuple[Any, bool]:
+    # A graphic can precede its TeX reference. Keep one seekable TAR
+    # so that visiting a late member never restarts decompression.
+    raw: Any = stack.enter_context(path.open("rb"))
+    magic = raw.read(6)
+    raw.seek(0)
+    opener = next(
+        (
+            op
+            for marker, op in (
+                (b"\x1f\x8b", gzip.open),
+                (b"BZh", bz2.open),
+                (b"\xfd7zXZ", lzma.open),
+            )
+            if magic.startswith(marker)
+        ),
+        None,
     )
+    if opener is not None:
+        raw = stack.enter_context(tempfile.TemporaryFile(dir=staging_dir))
+        with opener(path, "rb") as decoded:
+            while chunk := expansion.read(decoded, _ARXIV_SOURCE_STREAM_CHUNK_BYTES):
+                raw.write(chunk)
+        raw.seek(0)
+    else:
+        expansion.check(path.stat().st_size)
+    return raw, opener is gzip.open
 
 
 def _read_arxiv_source_files_from_path(
@@ -218,108 +230,117 @@ def _read_arxiv_source_files_from_path(
     *,
     staging_dir: Path,
     asset_budget: AssetBudget,
-) -> dict[str, _ArxivSourceMember]:
-    """Stream decoded archive members to budgeted staging files.
-
-    Declared archive sizes are treated only as an early rejection hint. Every
-    decoded chunk is counted, so forged ZIP/TAR metadata and compression bombs
-    cannot bypass the shared article budget.
-    """
-
+    placeholders: Sequence[Mapping[str, Any]],
+    env: Mapping[str, str] | None = None,
+) -> tuple[
+    dict[str, _ArxivSourceMember], list[tuple[dict[str, Any], dict[str, Any] | None]]
+]:
+    """Index first, then stage only TeX and distinct matched graphics."""
     files: dict[str, _ArxivSourceMember] = {}
+    expansion = _ExpansionBudget(asset_budget, env)
     try:
-        with tarfile.open(path, mode="r:*") as archive:
-            encountered_regular_members = 0
-            for member in archive:
-                if not member.isfile():
-                    continue
-                encountered_regular_members += 1
-                _check_arxiv_archive_member_count(
-                    encountered_regular_members,
-                    asset_budget=asset_budget,
-                )
-                name = _safe_arxiv_source_member_name(member.name)
-                handle = archive.extractfile(member)
+        with contextlib.ExitStack() as stack:
+            directory: dict[str, Any] = {}
+            zipped = zipfile.is_zipfile(path)
+            if zipped:
+                archive = stack.enter_context(zipfile.ZipFile(path))
+                for info in archive.infolist():
+                    asset_budget.raise_if_cancelled()
+                    name = _safe_arxiv_source_member_name(info.filename)
+                    if name and not info.is_dir() and info.file_size:
+                        directory.setdefault(name, info)
+            else:
+                raw, is_gzip = _seekable_tar_input(stack, path, staging_dir, expansion)
+                try:
+                    tar = stack.enter_context(tarfile.open(fileobj=raw, mode="r:"))
+                except tarfile.ReadError:
+                    if not is_gzip:
+                        return {}, []
+                    raw.seek(0)
+                    prefix = raw.read(8192)
+                    if (
+                        b"\\documentclass" in prefix[:4096]
+                        or b"\\begin{document}" in prefix
+                    ):
+                        raw.seek(0)
+                        _retain_arxiv_source_member(
+                            files,
+                            name="source.tex",
+                            declared_size=expansion.used,
+                            handle=raw,
+                            staging_dir=staging_dir,
+                            asset_budget=asset_budget,
+                        )
+                    return files, []
+                for member in tar:
+                    asset_budget.raise_if_cancelled()
+                    name = _safe_arxiv_source_member_name(member.name)
+                    if name and member.isfile() and member.size:
+                        directory.setdefault(name, member)
+
+            errors: dict[str, AssetBudgetExceeded] = {}
+
+            def stage_once(name: str) -> None:
+                if name in files or name in errors:
+                    return
+                asset_budget.raise_if_cancelled()
+                entry = directory[name]
+                size = entry.file_size if zipped else entry.size
+                # Ordinary TAR payloads were already counted during decompression.
+                member_budget = expansion if zipped or entry.sparse else None
+                if member_budget:
+                    member_budget.check(size)
+                handle = archive.open(entry) if zipped else tar.extractfile(entry)
                 if handle is None:
-                    continue
-                with handle:
-                    try:
+                    return
+                try:
+                    with handle:
                         _retain_arxiv_source_member(
                             files,
                             name=name,
-                            declared_size=int(member.size),
+                            declared_size=size,
                             handle=handle,
                             staging_dir=staging_dir,
                             asset_budget=asset_budget,
+                            expansion=member_budget,
                         )
-                    except BaseException:
-                        _cleanup_arxiv_source_members(files)
+                except AssetBudgetExceeded as exc:
+                    if exc.fatal or exc.reason_code == "arxiv_source_archive_too_large":
                         raise
-            if files:
-                return files
-    except tarfile.TarError:
-        _cleanup_arxiv_source_members(files)
-        files = {}
-    try:
-        with zipfile.ZipFile(path) as archive:
-            encountered_regular_members = 0
-            for info in archive.infolist():
-                if info.is_dir():
+                    errors[name] = exc.with_traceback(None)
+
+            for name in directory:
+                if _tex_member(name):
+                    stage_once(name)
+            references = _extract_arxiv_source_figure_references(
+                files, directory=directory
+            )
+            if not references:
+                return files, []
+            matches = _match_source_figures_to_html_placeholders(
+                placeholders, references
+            )
+            for _, figure in matches:
+                if figure is None:
                     continue
-                encountered_regular_members += 1
-                _check_arxiv_archive_member_count(
-                    encountered_regular_members,
-                    asset_budget=asset_budget,
-                )
-                name = _safe_arxiv_source_member_name(info.filename)
-                with archive.open(info) as handle:
-                    try:
-                        _retain_arxiv_source_member(
-                            files,
-                            name=name,
-                            declared_size=int(info.file_size),
-                            handle=handle,
-                            staging_dir=staging_dir,
-                            asset_budget=asset_budget,
-                        )
-                    except BaseException:
-                        _cleanup_arxiv_source_members(files)
-                        raise
-            if files:
-                return files
-    except zipfile.BadZipFile:
+                name = figure["source_path"]
+                stage_once(name)
+                figure["source_member"] = files.get(name)
+                if name in errors:
+                    figure["budget_error"] = errors[name]
+            return files, matches
+    except (tarfile.TarError, zipfile.BadZipFile, OSError, EOFError, lzma.LZMAError):
         _cleanup_arxiv_source_members(files)
-        files = {}
-    try:
-        with gzip.open(path, "rb") as archive_source:
-            try:
-                _retain_arxiv_source_member(
-                    files,
-                    name="source.tex",
-                    declared_size=None,
-                    handle=archive_source,
-                    staging_dir=staging_dir,
-                    asset_budget=asset_budget,
-                )
-            except BaseException:
-                _cleanup_arxiv_source_members(files)
-                raise
-    except OSError:
+        return {}, []
+    except BaseException:
         _cleanup_arxiv_source_members(files)
-        return {}
-    source_member = files.get("source.tex")
-    if source_member is None:
-        return {}
-    try:
-        with source_member.path.open("rb") as handle:
-            prefix = handle.read(8192)
-    except OSError:
-        _cleanup_arxiv_source_members(files)
-        return {}
-    if b"\\documentclass" in prefix[:4096] or b"\\begin{document}" in prefix:
-        return files
-    _cleanup_arxiv_source_members(files)
-    return {}
+        raise
+
+
+def _tex_member(name: str) -> bool:
+    return Path(name).suffix.lower() in {"", ".tex"} and not Path(name).name.startswith(
+        "."
+    )
 
 
 def _strip_latex_comments(text: str) -> str:
@@ -424,33 +445,15 @@ def _source_candidate_paths(tex_name: str, graphic_path: str) -> list[str]:
     return candidates
 
 
-def _resolve_arxiv_source_graphic(
-    files: Mapping[str, _ArxivSourceMember],
-    *,
-    tex_name: str,
-    graphic_path: str,
-) -> tuple[str, _ArxivSourceMember] | None:
-    by_lower = {name.lower(): name for name in files}
-    for candidate in _source_candidate_paths(tex_name, graphic_path):
-        exact = files.get(candidate)
-        if exact is not None:
-            return candidate, exact
-        actual_name = by_lower.get(candidate.lower())
-        if actual_name is not None:
-            return actual_name, files[actual_name]
-    return None
-
-
 def _extract_arxiv_source_figure_references(
     files: Mapping[str, _ArxivSourceMember],
+    *,
+    directory: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
+    names = files if directory is None else directory
+    by_lower = {name.lower(): name for name in names}
     tex_names = sorted(
-        (
-            name
-            for name in files
-            if Path(name).suffix.lower() in {"", ".tex"}
-            and not Path(name).name.startswith(".")
-        ),
+        (name for name in files if _tex_member(name)),
         key=lambda name: (Path(name).name.lower() != "main.tex", name.lower()),
     )
     figures: list[dict[str, Any]] = []
@@ -466,7 +469,7 @@ def _extract_arxiv_source_figure_references(
                     tex_body.extend(chunk)
                     if len(tex_body) > source.size:
                         raise OSError("arXiv source member changed while reading")
-            tex = bytes(tex_body).decode("utf-8", errors="replace")
+            tex = tex_body.decode("utf-8", errors="replace")
         except Exception:
             continue
         tex = _strip_latex_comments(tex)
@@ -482,12 +485,17 @@ def _extract_arxiv_source_figure_references(
             )
             label = normalize_text(_latex_command_argument(block, "label"))
             for graphic_path in _latex_includegraphics_paths(block):
-                resolved = _resolve_arxiv_source_graphic(
-                    files, tex_name=tex_name, graphic_path=graphic_path
+                source_path = next(
+                    (
+                        candidate if candidate in names else by_lower[candidate.lower()]
+                        for candidate in _source_candidate_paths(tex_name, graphic_path)
+                        if candidate.lower() in by_lower
+                    ),
+                    None,
                 )
-                if resolved is None:
+                if source_path is None:
                     continue
-                source_path, source_member = resolved
+                source_member = files.get(source_path)
                 figure: dict[str, Any] = {
                     "source_path": source_path,
                     "source_member": source_member,

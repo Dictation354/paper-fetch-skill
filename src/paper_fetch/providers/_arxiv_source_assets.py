@@ -37,7 +37,6 @@ from ..utils import empty_asset_results, normalize_text, sanitize_filename
 from ._arxiv_browser import ArxivBrowser
 from ._arxiv_figures import (
     _arxiv_figure_label_from_dom_id,
-    _match_source_figures_to_html_placeholders,
     _postprocess_arxiv_html_asset,
 )
 from ._arxiv_html import BeautifulSoup, Tag, _looks_like_html
@@ -48,7 +47,6 @@ from ._arxiv_source_archive import (
     _arxiv_source_url,
     _ArxivSourceMember,
     _cleanup_arxiv_source_members,
-    _extract_arxiv_source_figure_references,
     _read_arxiv_source_files_from_path,
 )
 
@@ -337,7 +335,10 @@ def download_arxiv_source_figure_assets(
 
     def read_source(
         source_transport: AssetStreamTransport,
-    ) -> dict[str, _ArxivSourceMember]:
+    ) -> tuple[
+        dict[str, _ArxivSourceMember],
+        list[tuple[dict[str, Any], dict[str, Any] | None]],
+    ]:
         active_budget.raise_if_cancelled()
         with active_budget.reserve_transient() as archive_reservation:
             archive_reservation.register_staging(source_staging)
@@ -350,7 +351,11 @@ def download_arxiv_source_figure_assets(
                 reservation=archive_reservation,
             )
             return _read_arxiv_source_files_from_path(
-                source_staging, staging_dir=asset_dir, asset_budget=active_budget
+                source_staging,
+                staging_dir=asset_dir,
+                asset_budget=active_budget,
+                placeholders=active_placeholders,
+                env=runtime_context.env if runtime_context else None,
             )
 
     fetcher = "direct_http"
@@ -370,7 +375,7 @@ def download_arxiv_source_figure_assets(
 
     try:
         try:
-            files = read_source(transport)
+            files, matches = read_source(transport)
         except RequestFailure as exc:
             if browser is None or not html_assets.browser_asset_recovery_allowed(
                 status=exc.status_code,
@@ -385,7 +390,7 @@ def download_arxiv_source_figure_assets(
             fetcher = browser.config.backend
             recovery_started = time.monotonic()
             try:
-                files = read_source(browser)
+                files, matches = read_source(browser)
             finally:
                 timing["browser_recovery_ms"] = round(
                     (time.monotonic() - recovery_started) * 1000, 3
@@ -414,8 +419,7 @@ def download_arxiv_source_figure_assets(
         record_source_attempt(failures, status="failed")
         return {"assets": [], "asset_failures": [*failures, *rejected]}
     timing["total_ms"] = round((time.monotonic() - started) * 1000, 3)
-    source_figures = _extract_arxiv_source_figure_references(files)
-    if not source_figures:
+    if not matches:
         _cleanup_arxiv_source_members(files)
         missing = [
             _arxiv_source_asset_failure(
@@ -425,16 +429,16 @@ def download_arxiv_source_figure_assets(
         ]
         record_source_attempt(missing, status="failed")
         return {"assets": [], "asset_failures": [*missing, *rejected]}
-    referenced_member_ids = {id(figure["source_member"]) for figure in source_figures}
+    referenced_member_ids = {
+        id(figure["source_member"]) for _, figure in matches if figure
+    }
     _cleanup_arxiv_source_members(files, keep_ids=referenced_member_ids)
     used_names = {path.name for path in asset_dir.iterdir() if path.is_file()}
     downloaded_assets: list[dict[str, Any]] = []
     asset_failures: list[dict[str, Any]] = []
     published_members: dict[int, tuple[str, str, int, int | None, int | None]] = {}
     try:
-        for placeholder, source_figure in _match_source_figures_to_html_placeholders(
-            active_placeholders, source_figures
-        ):
+        for placeholder, source_figure in matches:
             if source_figure is None:
                 asset_failures.append(
                     _arxiv_source_asset_failure(
@@ -446,6 +450,13 @@ def download_arxiv_source_figure_assets(
                 continue
             source_path = normalize_text(str(source_figure.get("source_path") or ""))
             source_member = source_figure.get("source_member")
+            if error := source_figure.get("budget_error"):
+                failure = _arxiv_source_asset_failure(
+                    placeholder, source_archive_url, reason=error.reason_code
+                )
+                failure.update(error.diagnostic)
+                asset_failures.append(failure)
+                continue
             if not source_path or not isinstance(source_member, _ArxivSourceMember):
                 asset_failures.append(
                     _arxiv_source_asset_failure(
@@ -504,8 +515,6 @@ def download_arxiv_source_figure_assets(
                     width, height = (
                         dimensions if dimensions is not None else (None, None)
                     )
-                    if width is not None and height is not None:
-                        source_member.reservation.validate_pixels(width, height)
                     source_member.reservation.promote_file()
                     reservation = source_member.reservation
                     output_staging = source_member.path
@@ -518,7 +527,10 @@ def download_arxiv_source_figure_assets(
                 )
                 failure.update(exc.diagnostic)
                 asset_failures.append(failure)
-                break
+                if exc.fatal:
+                    break
+                source_member.cleanup()
+                continue
             except (OSError, RuntimeError, ValueError) as exc:
                 asset_failures.append(
                     _arxiv_source_asset_failure(

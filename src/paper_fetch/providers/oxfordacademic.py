@@ -474,10 +474,14 @@ class OxfordAcademicClient(ProviderClient):
         )
 
     def _request_pdf_candidate(
-        self, url: str, *, referer: str | None = None
+        self,
+        url: str,
+        *,
+        referer: str | None = None,
+        context: RuntimeContext | None = None,
     ) -> Mapping[str, Any]:
         headers = default_pdf_headers(self.user_agent, referer=referer)
-        maximum_pdf_bytes = pdf_max_bytes()
+        maximum_pdf_bytes = pdf_max_bytes(context.env if context else self.env)
         current_url = url
         response: Mapping[str, Any] = {}
         request_policy = provider_request_policy(
@@ -487,6 +491,7 @@ class OxfordAcademicClient(ProviderClient):
                 follow_redirects=False,
                 max_response_bytes=maximum_pdf_bytes,
                 max_compressed_response_bytes=maximum_pdf_bytes,
+                stream_pdf=True,
             ),
         )
         for redirect_count in range(self.landing_max_redirects + 1):
@@ -531,9 +536,12 @@ class OxfordAcademicClient(ProviderClient):
         effective_asset_profile = pdf_asset_profile_from_context(context)
         for candidate in candidates:
             try:
-                response = self._request_pdf_candidate(candidate, referer=source_url)
+                response = self._request_pdf_candidate(
+                    candidate, referer=source_url, context=context
+                )
                 pdf_result = pdf_fetch_result_from_response(
                     response,
+                    context=context,
                     artifact_dir=None,
                     asset_profile=effective_asset_profile,
                     asset_output_dir=pdf_asset_output_dir(
@@ -571,7 +579,7 @@ class OxfordAcademicClient(ProviderClient):
                 route_name="direct_pdf",
                 source_url=pdf_result.final_url,
                 content_type=PDF_MIME_TYPE,
-                body=pdf_result.pdf_bytes,
+                body=pdf_result.pdf_source,
                 markdown_text=pdf_result.markdown_text,
                 merged_metadata=merged_metadata,
                 diagnostics={

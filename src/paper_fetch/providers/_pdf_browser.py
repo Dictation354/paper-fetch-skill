@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import time
 import urllib.parse
-import uuid
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -19,6 +18,7 @@ from ..http import (
     diagnostic_url_payload,
     redact_url_for_diagnostics,
 )
+from ..pdf_file import PdfFile
 from ..provider_catalog import compile_route_execution_policy_for_kind
 from ..quality.access_boundary import (
     propagate_paywall,
@@ -132,9 +132,11 @@ def _download_to_pdf_result(
     source_url: str,
     final_url: str,
     expected_identity: Mapping[str, Any] | None = None,
+    request: PdfRequestContext = PdfRequestContext(),
 ) -> PdfFetchResult:
-    download_path = artifact_dir / f".paper-fetch-browser-pdf-{uuid.uuid4().hex}.part"
-    maximum_pdf_bytes = pdf_max_bytes()
+    source = PdfFile()
+    download_path = source.path
+    maximum_pdf_bytes = pdf_max_bytes(request.runtime.env if request.runtime else None)
     too_large_message = "Browser PDF download exceeded the configured PDF limit."
     try:
         download.save_as(str(download_path))
@@ -153,7 +155,8 @@ def _download_to_pdf_result(
             normalize_text(str(getattr(download, "url", "") or "")) or final_url
         )
         return _finalize_pdf_bytes_result(
-            pdf_bytes=download_path.read_bytes(),
+            pdf_bytes=source,
+            request=request,
             bytes_transport="browser_download",
             artifact_dir=artifact_dir,
             asset_profile=asset_profile,
@@ -166,8 +169,9 @@ def _download_to_pdf_result(
             too_large_message=too_large_message,
             maximum_pdf_bytes=maximum_pdf_bytes,
         )
-    finally:
-        download_path.unlink(missing_ok=True)
+    except BaseException:
+        source.cleanup()
+        raise
 
 
 def _playwright_pdf_error_types() -> tuple[Any, Any]:
@@ -696,6 +700,7 @@ def fetch_pdf_with_browser(
                 )
                 result = _download_to_pdf_result(
                     download,
+                    request=active_run.request,
                     artifact_dir=active_run.artifact_dir,
                     asset_profile=active_run.asset_profile,
                     asset_output_dir=active_run.asset_output_dir,

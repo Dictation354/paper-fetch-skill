@@ -219,3 +219,71 @@ def test_legacy_graphics_in_source_order_and_retained_body(tmp_path):
                 assert lines[line - 1][column - 1 :].startswith(f"![{label}]({url})")
             assert positions == sorted(positions)
         assert identities[0] == identities[1]
+
+
+def test_pnas_movie_and_table_variant_through_provider_and_index(tmp_path):
+    """Constructed variant on archived 2406303121, using the 2505421122 player structure."""
+    import json
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.schema import FetchEnvelope
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.providers.pnas import PnasClient
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import capture_asset_context
+
+    fixture = golden_corpus_fixture_for_doi("10.1073/pnas.2406303121")
+    soup = BeautifulSoup(fixture.raw_path.read_bytes(), "lxml")
+    url = f"/cms/{fixture.doi}/asset/variant/assets/images/medium/table.gif"
+    example = BeautifulSoup(
+        f"""
+    <div class="figure-wrap"><header><div class="label">Movie S1.</div></header>
+    <figure id="sm01"><div role="paragraph"><div class="video-player atypon-player">
+    <section class="video-playback"><p role="alert">Video could not be loaded.</p></section>
+    <aside class="transcript-panel"><ol class="segments-list"><li class="segment-item">
+    <button class="segment-item__link"><img class="segment-item__thumb" src="/segment.jpg">Seek</button>
+    </li></ol></aside></div></div>
+    <figcaption><div role="paragraph">Video of the laser beam viewed from the side during the experiment.</div></figcaption>
+    </figure></div><figure class="table" id="tv"><img src="{url}"><figcaption>Source table</figcaption></figure>""",
+        "lxml",
+    )
+    body = soup.select_one("#bodymatter .core-container")
+    body.extend(list(example.body.children))
+    content = ProviderContent(
+        route_kind="html",
+        source_url=fixture.source_url,
+        content_type="text/html",
+        body=str(soup).encode(),
+    )
+    with RuntimeContext(env={}, asset_profile="body") as context:
+        client = PnasClient(context.transport, {})
+        article = client.to_article_model(
+            {"doi": fixture.doi},
+            RawFulltextPayload(provider="pnas", content=content),
+            context=context,
+        )
+        capture_asset_context(
+            article, content, provider="pnas", client=client, context=context
+        )
+        restored = article_from_payload(article.to_dict())
+        md = restored.to_ai_markdown(max_tokens="full_text", asset_profile="body")
+        envelope = FetchEnvelope(
+            doi=fixture.doi, source="pnas", article=restored, markdown=md
+        )
+        save_reading_artifacts(tmp_path, envelope=envelope, error=None)
+    images = json.loads((tmp_path / "images.json").read_bytes())["assets"]
+    assert [i["anchor_key"] for i in images] == [
+        "#fig01",
+        "#fig02",
+        "#fig03",
+        "#fig04",
+        "#tv",
+    ]
+    assert images[-1]["download_url"] == urljoin(fixture.source_url, url)
+    assert images[-1]["kind"] == "table" and images[-1]["body_positions"]
+    assert (
+        md.index("Movie S1.")
+        < md.index("Video of the laser beam")
+        < md.index("Source table")
+    )
+    assert "Video could not be loaded" not in md and "segment.jpg" not in md

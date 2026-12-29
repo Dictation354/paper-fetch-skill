@@ -11,6 +11,8 @@ from ..http import (
     redact_url_for_diagnostics,
 )
 from ..http.headers import header_value
+from ..pdf_file import PdfFile
+from ..pdf_limits import DEFAULT_PDF_MAX_BYTES
 from ..quality.access_boundary import (
     propagate_paywall,
 )
@@ -89,14 +91,14 @@ def _browser_navigation_pdf_headers(
 
 def _enforce_pdf_byte_limit(
     byte_count: int,
-    maximum_pdf_bytes: int,
+    maximum_pdf_bytes: int | None,
     *,
     message: str,
     source_url: str,
     final_url: str,
     size_field: str = "pdf_bytes",
 ) -> None:
-    if byte_count <= maximum_pdf_bytes:
+    if maximum_pdf_bytes is None or byte_count <= maximum_pdf_bytes:
         return
     raise PdfFetchFailure(
         "pdf_too_large",
@@ -112,7 +114,8 @@ def _enforce_pdf_byte_limit(
 
 def _finalize_pdf_bytes_result(
     *,
-    pdf_bytes: bytes,
+    pdf_bytes: bytes | PdfFile,
+    request: PdfRequestContext = PdfRequestContext(),
     bytes_transport: PdfBytesTransport | None,
     artifact_dir: Path | None,
     asset_profile: PdfAssetProfile = "none",
@@ -127,9 +130,15 @@ def _finalize_pdf_bytes_result(
 ) -> PdfFetchResult:
     """Validate PDF byte ceiling once and delegate conversion/identity checks."""
 
-    limit = pdf_max_bytes() if maximum_pdf_bytes is None else maximum_pdf_bytes
+    limit = (
+        pdf_max_bytes(request.runtime.env if request.runtime else None)
+        if maximum_pdf_bytes is None
+        else maximum_pdf_bytes
+    )
     _enforce_pdf_byte_limit(
-        len(pdf_bytes),
+        pdf_bytes.path.stat().st_size
+        if isinstance(pdf_bytes, PdfFile)
+        else len(pdf_bytes),
         limit,
         message=too_large_message,
         source_url=source_url,
@@ -142,6 +151,8 @@ def _finalize_pdf_bytes_result(
         source_url=source_url,
         final_url=final_url,
         pdf_bytes=pdf_bytes,
+        context=request.runtime,
+        deadline=request.deadline_monotonic,
         bytes_transport=bytes_transport,
         suggested_filename=suggested_filename,
         allow_pdf_only=allow_pdf_only,
@@ -164,7 +175,10 @@ def _response_to_pdf_result(
     if response is None:
         return None
     response_headers = response.headers or {}
-    maximum_pdf_bytes = pdf_max_bytes()
+    maximum_pdf_bytes = (
+        pdf_max_bytes(request.runtime.env if request.runtime else None)
+        or DEFAULT_PDF_MAX_BYTES
+    )
     too_large_message = "Browser PDF response exceeded the configured PDF limit."
     declared_length = _response_content_length(response_headers)
     if declared_length is not None:
@@ -209,6 +223,7 @@ def _response_to_pdf_result(
         return _finalize_pdf_bytes_result(
             pdf_bytes=pdf_bytes,
             bytes_transport="browser_response",
+            request=request,
             artifact_dir=artifact_dir,
             asset_profile=asset_profile,
             asset_output_dir=asset_output_dir,
@@ -264,7 +279,10 @@ def _refetch_pdf_with_browser_request(
     ):
         return None
 
-    maximum_pdf_bytes = pdf_max_bytes()
+    maximum_pdf_bytes = (
+        pdf_max_bytes(request.runtime.env if request.runtime else None)
+        or DEFAULT_PDF_MAX_BYTES
+    )
     too_large_message = "Browser request-context PDF exceeded the configured PDF limit."
     try:
         timeout_ms = (
@@ -322,6 +340,7 @@ def _refetch_pdf_with_browser_request(
     return _finalize_pdf_bytes_result(
         pdf_bytes=body,
         bytes_transport="browser_response",
+        request=request,
         artifact_dir=artifact_dir,
         asset_profile=asset_profile,
         asset_output_dir=asset_output_dir,

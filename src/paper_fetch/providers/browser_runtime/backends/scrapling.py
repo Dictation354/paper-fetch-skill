@@ -5,6 +5,8 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import re
+import signal
 import tempfile
 import threading
 import time
@@ -119,6 +121,10 @@ class ScraplingManager:
             self.diagnostics["chromium_version"] = self.browser.version
             return self.context
         except BaseException as exc:
+            if isinstance(exc, BrowserRuntimeFailure) and exc.details.get(
+                "exit_signal"
+            ):
+                self.diagnostics["exit_signal"] = exc.details["exit_signal"]
             self.diagnostics.update(failure_stage=stage, error=str(exc))
             self.close()
             if not isinstance(exc, Exception) or isinstance(exc, RequestCancelledError):
@@ -130,7 +136,16 @@ class ScraplingManager:
             raise BrowserRuntimeFailure(
                 kind,
                 str(exc),
-                details={"stage": stage, "scrapling": dict(self.diagnostics)},
+                details={
+                    "stage": stage,
+                    "provider": self.config.provider,
+                    "scrapling": dict(self.diagnostics),
+                    **(
+                        {"exit_signal": self.diagnostics["exit_signal"]}
+                        if "exit_signal" in self.diagnostics
+                        else {}
+                    ),
+                },
             ) from exc
 
     def _watch_page(self, page: Any) -> None:
@@ -191,10 +206,18 @@ class ScraplingManager:
         assert self.process is not None
         while not path.is_file():
             wait = min(0.02, budget.remaining())
-            if self.process.process.poll() is not None:
+            if (returncode := self.process.process.poll()) is not None:
+                # Patchright reports the Chromium child's signal even when
+                # the Python launcher itself exits with status 1.
+                match = re.search(r"\bsignal=(SIG[A-Z0-9]+)\b", self.process.error())
+                signum = match[1] if match else None
+                if not signum and returncode < 0:
+                    with contextlib.suppress(ValueError):
+                        signum = signal.Signals(-returncode).name
                 raise BrowserRuntimeFailure(
                     "browser_context_create_failed",
-                    self.process.error() or "Scrapling Chromium subprocess exited.",
+                    f"Scrapling Chromium subprocess exited ({signum or returncode}).",
+                    details={"exit_signal": signum} if signum else {},
                 )
             if page is None:
                 time.sleep(wait)

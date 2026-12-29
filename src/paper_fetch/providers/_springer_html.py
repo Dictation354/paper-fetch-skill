@@ -22,9 +22,11 @@ from ..extraction.html.signals import summarize_html
 from ..failure import FailureDiagnostics
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+    HttpRequestPolicy,
     HttpTransport,
     RequestFailure,
 )
+from ..http.body import DEFAULT_MAX_RESPONSE_BYTES, FULLTEXT_MAX_RESPONSE_BYTES
 from ..models.schema import AssetProfile
 from ..page_diagnostics import PageDiagnosticRequest, capture_page_diagnostic
 from ..publisher_identity import validate_extracted_identity
@@ -206,6 +208,13 @@ def _fetch_html_response(
                     headers=self._headers(),
                     timeout=timeout,
                     max_redirects=5,
+                    request_policy=HttpRequestPolicy(
+                        timeout_seconds=timeout,
+                        retry_on_transient=True,
+                        max_response_bytes=None
+                        if table_page
+                        else FULLTEXT_MAX_RESPONSE_BYTES,
+                    ),
                     retry_on_transient=True,
                 )
             else:
@@ -227,6 +236,9 @@ def _fetch_html_response(
                         headers=self._headers(),
                         timeout=timeout,
                         failure_label="Springer landing page",
+                        max_response_bytes=DEFAULT_MAX_RESPONSE_BYTES
+                        if table_page
+                        else FULLTEXT_MAX_RESPONSE_BYTES,
                         cancel_check=context.cancel_check,
                     )
                 request_url = landing_url

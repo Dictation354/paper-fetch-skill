@@ -229,59 +229,51 @@ def _asset_checks(root: Path, record: ManifestRecord) -> list[dict[str, Any]]:
     return checks
 
 
-def verify_manifest(doi: str, path: Path, *, verify_assets: bool) -> dict[str, Any]:
-    """Check only the requested snapshot, including original files reused by this run."""
-    path = path.expanduser().absolute()
-    failure = {
-        "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
-        "contract": "paper-fetch/receipt",
-        "status": "not_found",
-        "doi": doi,
-        "manifest_path": str(path),
-        "lookup": {"fulltext_verified": False, "miss_reason": "verification_failed"},
-    }
+def verified_snapshot(doi: str | None, path: Path) -> ManifestRecord | None:
+    """Bind retained body and sections to this exact manifest."""
     archive = path.parent.parent.parent
     if (
         archive.name != ".paper-fetch-results"
         or path.name != "manifest.json"
         or ".." in path.parts
     ):
-        return failure
+        return None
     root = archive.parent
     opened = read_scoped_file(root, str(path))
     if opened is None:
-        return failure
+        return None
     try:
         record = parse_manifest_record(json.loads(opened[1]))
         expected = expected_doi_from_query(record.request.query)
     except ValueError:
-        return failure
+        return None
     observed = normalize_doi(record.acceptance.identity.doi)
     if (
         path.parent != run_receipt_directory(root, record.run_id) / str(record.index)
         or accepted_reading(record, pinned=True) is None
-        or not doi_matches_expected(doi, observed)
+        or not observed
+        or (doi is not None and not doi_matches_expected(doi, observed))
         or (expected and not doi_matches_expected(expected, observed))
     ):
-        return failure
+        return None
     body = reading_body_artifact(record)
     sections = section_index_artifact(record)
     if body is None or sections is None:
-        return failure
+        return None
     owner = Path(body.path).parent
     if record.archive_fallback:
         source = record.archive_fallback
         if owner / "manifest.json" != Path(
             source.source_manifest_path
         ) or owner.parent.name != str(source.source_run_id):
-            return failure
+            return None
     elif record.reused_from_manifest:
         if owner / "manifest.json" != Path(record.reused_from_manifest):
-            return failure
+            return None
     elif not record.resumed_from and owner != opened[0].parent:
-        return failure
+        return None
     if owner.parent.parent != opened[0].parents[2]:
-        return failure
+        return None
     for artifact, name in ((body, "body.md"), (sections, "sections.json")):
         if (
             Path(artifact.path) != owner / name
@@ -294,12 +286,37 @@ def verify_manifest(doi: str, path: Path, *, verify_assets: bool) -> dict[str, A
             )
             is None
         ):
-            return failure
+            return None
+    return record
+
+
+def verify_manifest(
+    doi: str, path: Path, *, verify_assets: bool, evidence_dirs: Sequence[Path] = ()
+) -> dict[str, Any]:
+    """Check only the requested snapshot, including original files reused by this run."""
+    path = path.expanduser().absolute()
+    failure = {
+        "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
+        "contract": "paper-fetch/receipt",
+        "status": "not_found",
+        "doi": doi,
+        "manifest_path": str(path),
+        "lookup": {"fulltext_verified": False, "miss_reason": "verification_failed"},
+    }
+    record = verified_snapshot(doi, path)
+    if record is None:
+        return failure
+    root = path.parents[3]
     receipt = _verified_receipt(record, path)
     lookup = receipt.setdefault("lookup", {})
     lookup["fulltext_verified"] = True
     if verify_assets:
+        from .asset_audit import audit_assets
+
         lookup["assets"] = _asset_checks(root, record)
+        lookup["asset_audit"] = audit_assets(
+            record, path, evidence_dirs, checks=lookup["assets"]
+        ).report
     return receipt
 
 

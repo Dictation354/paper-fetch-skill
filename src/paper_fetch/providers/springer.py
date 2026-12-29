@@ -234,7 +234,7 @@ class SpringerClient(ProviderClient):
             route_name="direct_pdf",
             source_url=pdf_result.final_url,
             content_type=PDF_MIME_TYPE,
-            body=pdf_result.pdf_bytes,
+            body=pdf_result.pdf_source,
             markdown_text=pdf_result.markdown_text,
             merged_metadata=attempt.merged_metadata,
             diagnostics={

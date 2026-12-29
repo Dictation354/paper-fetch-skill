@@ -1,0 +1,414 @@
+"""Read-only reconciliation of a pinned paper and explicitly supplied deliveries."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from collections import Counter, defaultdict
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ..manifest import ManifestRecord, parse_manifest_record
+from ..provider_catalog import accepts_attached_supplementary, provider_for_source
+from ..publisher_identity import normalize_doi
+from ..targeted_assets import AssetContext, context_from_index
+from ..workflow.batch_routing import expected_doi_from_query
+from ._scoped_fs import _scoped_file, read_scoped_file
+from .batch_resume import _verified_json
+from .lookup import _asset_checks, _manifest_files
+from .receipts import reading_body_artifact, run_receipt_directory
+from .supplementary_reuse import SupplementaryArchive
+
+
+@dataclass
+class AssetAudit:
+    report: dict[str, Any]
+    context: AssetContext | None
+    pending: list[str]
+    reuse: list[SupplementaryArchive]
+
+
+def _image_context(record, path):
+    body = reading_body_artifact(record)
+    if body is None:
+        return None
+    owner = Path(body.path).parent
+    indexes = [a for a in record.output_artifacts if a.kind == "image_index"]
+    if len(indexes) != 1:
+        return None
+    index = indexes[0]
+    if (
+        Path(index.path) != owner / "images.json"
+        or index.verification_status != "verified"
+        or not index.sha256
+        or not index.size
+    ):
+        return None
+    opened = read_scoped_file(
+        path.parents[3],
+        index.path,
+        expected_size=index.size,
+        expected_sha256=index.sha256,
+    )
+    if not opened:
+        return None
+    try:
+        state = context_from_index(path, record.acceptance.identity.doi, opened[1])
+        provider = provider_for_source(record.acceptance.provenance.source)
+        if provider and state.provider != provider:
+            return None
+        if any(
+            a.get("path") is not None and not isinstance(a["path"], str)
+            for a in state.assets
+        ):
+            return None
+        if len({a["asset_id"] for a in state.assets}) != len(state.assets):
+            return None
+        return state
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None
+
+
+def _file_status(root, item):
+    if (
+        not isinstance(item.get("path"), str)
+        or not item["path"]
+        or not Path(item["path"]).is_relative_to(root)
+    ):
+        return "unverified"
+    size, digest = item.get("size"), item.get("sha256")
+    if (
+        type(size) is not int
+        or size <= 0
+        or not isinstance(digest, str)
+        or not re.fullmatch("[0-9a-f]{64}", digest)
+    ):
+        return "unverified"
+    path = _scoped_file(root, item["path"])
+    if path is None:
+        return "missing"
+    try:
+        with path.open("rb") as stream:
+            if (
+                path.stat().st_size != size
+                or hashlib.file_digest(stream, "sha256").hexdigest() != digest
+            ):
+                return "corrupt"
+    except OSError:
+        return "missing"
+    return "verified"
+
+
+def _image_evidence(root, state):
+    for path in root.glob("*.json"):
+        opened = read_scoped_file(root, str(path))
+        if not opened:
+            continue
+        try:
+            data = json.loads(opened[1])
+        except ValueError:
+            continue
+        if (
+            not isinstance(data, dict)
+            or data.get("doi") != state.doi
+            or (
+                data.get("source_manifest_path") != state.source_manifest_path
+                or data.get("image_index_sha256") != state.image_index_sha256
+            )
+        ):
+            continue
+        compact = (
+            data.get("contract") == "paper-fetch/asset-receipt"
+            and data.get("schema_version") == 1
+        )
+        details = (
+            data.get("provider") == state.provider
+            and data.get("source_url") == state.source_url
+            and data.get("temporary") is False
+        )
+        if (
+            not (compact or details)
+            or not isinstance(data.get("results"), list)
+            or data.get("status") not in {"ok", "partial"}
+        ):
+            continue
+        for item in data["results"]:
+            if (
+                isinstance(item, dict)
+                and item.get("status") == "ok"
+                and isinstance(item.get("asset_id"), str)
+            ):
+                yield item
+
+
+def _inventory(root, record):
+    facet = record.acceptance.asset.supplementary
+    if not facet or not facet.identity_verified:
+        return None
+    for artifact in record.output_artifacts:
+        if (
+            artifact.kind != "diagnostic"
+            or Path(artifact.path).name != "diagnostics.json"
+        ):
+            continue
+        try:
+            inv = _verified_json(root, artifact)["diagnostics"][
+                "supplementary_inventory"
+            ]
+            items = inv["items"]
+            if (
+                inv.get("identity_verified") is not True
+                or inv.get("operation") != facet.operation
+                or inv["discovery_status"] != facet.discovery_status
+                or len(items) != facet.discovered
+                or not all(isinstance(i, dict) for i in items)
+            ):
+                return None
+            return items
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return None
+    return None
+
+
+def _supplements(record, root, roots, requested):
+    doi = normalize_doi(record.acceptance.identity.doi)
+    source = record.acceptance.provenance.source
+    provider = provider_for_source(source) or source
+    evidence = [(root, record)]
+    for directory in roots:
+        for path, data in _manifest_files(directory):
+            try:
+                other = parse_manifest_record(data)
+            except ValueError:
+                continue
+            identity = other.acceptance.identity
+            origin = other.acceptance.provenance.source
+            expected = expected_doi_from_query(other.request.query)
+            if (
+                other.acceptance.target == "supplementary"
+                and identity.status == "resolved"
+                and normalize_doi(identity.doi) == doi
+                and (not expected or expected == doi)
+                and (
+                    not identity.expected_doi
+                    or normalize_doi(identity.expected_doi) == doi
+                )
+                and (provider_for_source(origin) or origin) == provider
+                and path.parent
+                == run_receipt_directory(directory, other.run_id) / str(other.index)
+            ):
+                evidence.append((directory, other))
+
+    complete = False
+    conflict = False
+    keys: set[str] = set()
+    results: dict[str, dict[str, Any]] = {}
+    reuse: dict[Path, dict[str, dict]] = defaultdict(dict)
+    for directory, snapshot in evidence:
+        items = _inventory(directory, snapshot)
+        if items is None:
+            continue
+        facet = snapshot.acceptance.asset.supplementary
+        identifiers = [item.get("source_url_sha256") for item in items]
+        if not all(
+            isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key)
+            for key in identifiers
+        ):
+            conflict = True
+            continue
+        ids = set(identifiers)
+        if len(ids) != len(items):
+            conflict = True
+            continue
+        if (complete and not ids <= keys) or (
+            facet.discovery_complete and not keys <= ids
+        ):
+            conflict = True
+            continue
+        keys.update(ids)
+        complete |= facet.discovery_complete
+        local = {
+            a.path: a
+            for a in snapshot.output_artifacts
+            if a.kind == "local_asset" and a.verification_status == "verified"
+        }
+        for item in items:
+            key = item["source_url_sha256"]
+            row = results.setdefault(
+                key,
+                {
+                    "source_url_sha256": key,
+                    "name": item.get("name"),
+                    "status": "missing" if requested else "not_requested",
+                },
+            )
+            if item.get("status") != "verified":
+                if item.get("status") == "unverified" and row["status"] == "missing":
+                    row["status"] = "unverified"
+                if item.get("reason") and row["status"] != "verified":
+                    row["reason"] = item["reason"]
+                continue
+            file = local.get(item.get("path"))
+            if file and (
+                file.sha256 != item.get("sha256") or file.size != item.get("size")
+            ):
+                conflict = True
+                continue
+            status = _file_status(directory, item)
+            if status == "verified":
+                if row["status"] == "verified" and row["sha256"] != item["sha256"]:
+                    conflict = True
+                    continue
+                row.pop("reason", None)
+                row.update(status=status, path=item["path"], sha256=item["sha256"])
+                reuse[directory][key] = item
+            elif row["status"] != "verified":
+                row.update(status=status)
+    if conflict:
+        for row in results.values():
+            row.update(status="unverified", reason="inventory_conflict")
+        reuse.clear()
+    return (
+        list(results.values()),
+        complete and not conflict,
+        [SupplementaryArchive(d, f) for d, f in reuse.items()],
+        conflict,
+    )
+
+
+def _group(items, requested, complete):
+    counts = Counter(i["status"] for i in items)
+    return {
+        "requested": requested,
+        "discovery_status": "complete"
+        if complete
+        else "unknown"
+        if requested
+        else "not_requested",
+        "discovered": len(items) if complete or items else None,
+        **{
+            k: counts[k]
+            for k in ("verified", "missing", "corrupt", "unverified", "not_requested")
+        },
+        "satisfied": not requested
+        or (complete and counts["verified"] + counts["not_requested"] == len(items)),
+        "items": items,
+    }
+
+
+def audit_assets(
+    record: ManifestRecord,
+    path: Path,
+    evidence_dirs: Sequence[Path],
+    *,
+    profile: str | None = None,
+    checks=None,
+) -> AssetAudit:
+    root = path.parents[3]
+    roots = []
+    for directory in evidence_dirs:
+        directory = directory.expanduser().resolve()
+        roots.append(directory)
+        roots.extend(
+            p
+            for p in directory.glob(".paper-fetch-repairs/*/*")
+            if p.is_dir() and p.resolve() == p
+        )
+    roots = list(dict.fromkeys(roots))
+    asset = record.acceptance.asset
+    download = profile is not None or (
+        asset.requested and record.request.supplementary_operation == "download"
+    )
+    scope = profile or asset.profile
+    images = download and scope in {"body", "all"}
+    materials = (
+        download
+        and scope == "all"
+        and accepts_attached_supplementary(record.acceptance.provenance.source)
+    )
+    state = _image_context(record, path)
+    groups: dict[str, list[dict[str, Any]]] = {
+        kind: [] for kind in ("figure", "table", "formula")
+    }
+    pending = []
+    if state:
+        if checks is None:
+            checks = _asset_checks(root, record)
+        verified = {c["path"]: c["status"] for c in checks if c.get("path")}
+        extra = defaultdict(list)
+        for directory in roots:
+            for item in _image_evidence(directory, state):
+                extra[item["asset_id"]].append((directory, item))
+        for image in state.assets:
+            key = image["asset_id"]
+            requested = images and (
+                scope == "all"
+                or image.get("section") not in {"supplementary", "appendix"}
+            )
+            row = {
+                "asset_id": key,
+                "status": "missing" if requested else "not_requested",
+            }
+            if image.get("path"):
+                row.update(
+                    path=image["path"], status=verified.get(image["path"], "unverified")
+                )
+            for directory, item in extra[key]:
+                if row["status"] == "verified" and (
+                    not asset.require_full_size_body_assets
+                    or row.get("download_tier", image.get("download_tier"))
+                    == "full_size"
+                ):
+                    break
+                status = _file_status(directory, item)
+                if status == "unverified":
+                    continue
+                if status == "verified" or row["status"] in {
+                    "missing",
+                    "not_requested",
+                }:
+                    row.update(
+                        path=item.get("path"),
+                        status=status,
+                        download_tier=item.get("download_tier"),
+                    )
+            if (
+                requested
+                and row["status"] == "verified"
+                and asset.require_full_size_body_assets
+                and row.get("download_tier", image.get("download_tier")) != "full_size"
+            ):
+                row.update(status="unverified", reason="full_size_required")
+            if requested and (
+                row["status"] in {"missing", "corrupt"}
+                or (
+                    row.get("reason") == "full_size_required"
+                    and (image.get("full_size_url") or image.get("figure_page_url"))
+                )
+            ):
+                pending.append(key)
+            if row["status"] != "verified" and image.get("failures"):
+                row.setdefault("reason", image["failures"][-1].get("reason"))
+            if not requested and images:
+                row["status"] = "not_requested"
+            groups[image["kind"]].append(row)
+    report = {
+        kind: _group(items, images, bool(state and state.discovery_complete))
+        for kind, items in groups.items()
+    }
+    rows, complete, reuse, conflict = _supplements(record, root, roots, materials)
+    report["supplementary"] = _group(rows, materials, complete)
+    if conflict:
+        report["supplementary"]["reason"] = "inventory_conflict"
+    report["satisfied"] = all(group["satisfied"] for group in report.values())
+    if (
+        profile is None
+        and asset.requested
+        and (scope == "unknown" or record.request.supplementary_operation is None)
+    ):
+        report.update(satisfied=False, reason="download_intent_unknown")
+    report["profile"] = scope
+    return AssetAudit(report, state, pending, reuse)

@@ -7,6 +7,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from ....utils import normalize_text
+from .dom import looks_like_full_size_asset_url
 
 
 def html_asset_identity_key(asset: Mapping[str, Any]) -> str:
@@ -34,7 +35,9 @@ def html_asset_is_supplementary(asset: Mapping[str, Any]) -> bool:
     return kind == "supplementary" or section == "supplementary"
 
 
-def concrete_image_file(asset: Mapping[str, Any]) -> tuple[str, str] | None:
+def concrete_image_file(
+    asset: Mapping[str, Any], *, provider: str | None = None
+) -> tuple[str, str] | None:
     """Identify a direct image shared by source objects, including its query string."""
     kind = str(asset.get("kind") or "")
     if (
@@ -58,6 +61,14 @@ def concrete_image_file(asset: Mapping[str, Any]) -> tuple[str, str] | None:
     if len(urls) != 1:
         return None
     url = urls.pop()
+    # A PNAS preview and a confirmed single rendition can share a URL.
+    # Neither success nor failure is transferable between these objects.
+    if provider == "pnas" and not (
+        asset.get("download_url")
+        or asset.get("full_size_url")
+        or looks_like_full_size_asset_url(url)
+    ):
+        return None
     if (
         urlsplit(url)
         .path.lower()

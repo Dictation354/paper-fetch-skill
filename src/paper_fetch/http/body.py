@@ -29,6 +29,7 @@ from .content_types import (
 )
 from .errors import RequestErrorCategory, RequestFailure
 
+FULLTEXT_MAX_RESPONSE_BYTES = 64 * 1024 * 1024
 DEFAULT_MAX_RESPONSE_BYTES = 32 * 1024 * 1024
 DEFAULT_MAX_COMPRESSED_BODY_MULTIPLIER = 8
 STREAM_CHUNK_BYTES = 64 * 1024
@@ -92,6 +93,38 @@ def looks_like_html(body: bytes, content_type: str) -> bool:
     return prefix.startswith(b"<!doctype html") or b"<html" in prefix
 
 
+class _GzipInput(io.RawIOBase):
+    """Limit compressed input separately from the decoded response."""
+
+    def __init__(
+        self,
+        read_body: Callable[[int], bytes],
+        limit: int,
+        status: int | None,
+        url: str,
+    ):
+        self.read_body = read_body
+        self.limit = limit
+        self.status = status
+        self.url = url
+        self.received = 0
+
+    def read(self, size: int | None = -1) -> bytes:
+        amount = STREAM_CHUNK_BYTES if size is None or size < 0 else size
+        chunk = self.read_body(
+            min(amount, STREAM_CHUNK_BYTES, self.limit - self.received + 1)
+        )
+        self.received += len(chunk)
+        if self.received > self.limit:
+            raise RequestFailure(
+                self.status,
+                f"Compressed response body exceeded {self.limit} bytes for {self.url}",
+                url=self.url,
+                error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
+            )
+        return chunk
+
+
 def read_bounded_response_body(
     response: Any,
     *,
@@ -110,42 +143,42 @@ def read_bounded_response_body(
             return read_raw_response_bytes(response, limit)
 
     body_limit = max(0, int(max_response_bytes))
-    normalized_encoding = normalize_content_encoding(content_encoding)
-    if normalized_encoding == "gzip":
-        compressed_limit = (
-            max(body_limit, body_limit * DEFAULT_MAX_COMPRESSED_BODY_MULTIPLIER)
+    compressed = normalize_content_encoding(content_encoding) == "gzip"
+    wire_limit = body_limit
+    if compressed:
+        wire_limit = (
+            body_limit * DEFAULT_MAX_COMPRESSED_BODY_MULTIPLIER
             if max_compressed_response_bytes is None
             else max(0, int(max_compressed_response_bytes))
         )
-        body = read_body(compressed_limit + 1)
-        if len(body) > compressed_limit:
-            raise RequestFailure(
-                status_code,
-                (
-                    f"Compressed response body exceeded {compressed_limit} bytes "
-                    f"for {redact_url_for_cache(url)}"
-                ),
-                body=body[:compressed_limit],
-                url=redact_url_for_cache(url),
-                error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
-            )
-        return decompress_gzip_body(
-            body,
-            status_code=status_code,
-            url=url,
-            max_response_bytes=body_limit,
-        )
+    redacted = redact_url_for_cache(url)
+    output = io.BytesIO()
 
-    body = read_body(body_limit + 1)
-    if len(body) > body_limit:
-        raise RequestFailure(
-            status_code,
-            f"Response body exceeded {body_limit} bytes for {redact_url_for_cache(url)}",
-            body=body[:body_limit],
-            url=redact_url_for_cache(url),
-            error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
-        )
-    return body
+    with contextlib.ExitStack() as stack:
+        read = read_body
+        if compressed:
+            wire = _GzipInput(read_body, wire_limit, status_code, redacted)
+            read = stack.enter_context(gzip.GzipFile(fileobj=wire, mode="rb")).read
+        while True:
+            try:
+                chunk = read(min(STREAM_CHUNK_BYTES, body_limit - output.tell() + 1))
+            except (gzip.BadGzipFile, EOFError, zlib.error) as exc:
+                raise RequestFailure(
+                    status_code,
+                    f"Unable to decompress gzip response for {redacted}: {exc}",
+                    url=redacted,
+                ) from exc
+            if not chunk:
+                return output.getvalue()
+            output.write(chunk)
+            if output.tell() > body_limit:
+                raise RequestFailure(
+                    status_code,
+                    f"Response body exceeded {body_limit} bytes for {redacted}",
+                    body=output.getvalue()[:body_limit],
+                    url=redacted,
+                    error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
+                )
 
 
 def validate_stream_response_headers(
@@ -373,6 +406,7 @@ def decompress_gzip_body(
 __all__ = [
     "DEFAULT_MAX_COMPRESSED_BODY_MULTIPLIER",
     "DEFAULT_MAX_RESPONSE_BYTES",
+    "FULLTEXT_MAX_RESPONSE_BYTES",
     "STREAM_CHUNK_BYTES",
     "STREAM_PREVIEW_BYTES",
     "STRUCTURED_TEXT_MIME_TYPES",

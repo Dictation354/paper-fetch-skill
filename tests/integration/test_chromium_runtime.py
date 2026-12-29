@@ -614,7 +614,7 @@ def test_elsevier_pdf_route_downloads_in_owned_context_without_http_lane(
     config = _config(tmp_path, "elsevier")
 
     def converted(**kwargs):
-        assert kwargs["pdf_bytes"] == original
+        assert kwargs["pdf_bytes"].path.read_bytes() == original
         return PdfFetchResult(
             kwargs["source_url"], kwargs["final_url"], original, "Converter boundary"
         )
@@ -922,3 +922,71 @@ def test_wiley_page_image_captures_original_bytes_under_scrapling(prepared, tmp_
             assert fetcher.browser_backend == "scrapling"
         finally:
             fetcher.close()
+
+
+def test_canvas_pixel_limit_precedes_allocation(prepared, site, tmp_path):
+    from paper_fetch.providers.browser_workflow.fetchers.scripts import (
+        _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT,
+        _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT,
+    )
+
+    src = site[0] + "/image.png"
+    with browser_context(_config(tmp_path)) as session:
+        page = session.context.new_page()
+        page.set_content(f'<img src="{src}">')
+        page.evaluate("""() => {
+            Object.defineProperties(document.images[0], {
+                naturalWidth: {value: 8001}, naturalHeight: {value: 8000}
+            });
+            document.createElement = () => { throw Error('unexpected allocation'); };
+        }""")
+        for script in (
+            _ARTICLE_IMAGE_CANVAS_EXPORT_SCRIPT,
+            _LOADED_IMAGE_CANVAS_EXPORT_SCRIPT,
+        ):
+            result = page.evaluate(script, [src, 80, 80, False, True, 64000000])
+            assert result["reason"] == "asset_pixel_limit_exceeded"
+
+
+def test_large_tandf_embedded_table_in_browser(prepared, tmp_path):
+    from paper_fetch.providers._tandf_tables import _TANDF_READ_EMBEDDED_TABLES_SCRIPT
+
+    with browser_context(_config(tmp_path)) as session:
+        page = session.context.new_page()
+        page.evaluate("""() => {
+            const content = '<table><!--' + 'x'.repeat(2000000) + '-->'
+                + '<tr><td>A</td></tr>'.repeat(1000)
+                + '<tr>' + '<td>B</td>'.repeat(100) + '<td>last</td></tr></table>';
+            window.tandf = {tfviewerdata: {tables: [{id: 'T1', content}]}};
+        }""")
+        result = page.evaluate(
+            _TANDF_READ_EMBEDDED_TABLES_SCRIPT, {"start": 0, "batchSize": 1}
+        )
+        rows = result["tables"][0]["rows"]
+        assert len(rows) == 1001
+        assert rows[-1] == ["B"] * 100 + ["last"]
+
+
+def test_launch_signal_survives_without_launch_arguments(tmp_path, monkeypatch):
+    from unittest import mock
+
+    from paper_fetch.providers.browser_runtime.backends import scrapling
+
+    executable = tmp_path / "private-browser"
+    executable.touch()
+    config = BrowserRuntimeConfig("pnas", "10.1073/example", tmp_path, True, None)
+    manager = scrapling.ScraplingManager(config, native_profile=tmp_path)
+    process = mock.Mock()
+    process.process.poll.return_value = 1
+    process.error.return_value = f"<launching> {executable} --user-data-dir={tmp_path}\n<process did exit: exitCode=null, signal=SIGTRAP>"
+    monkeypatch.setattr(scrapling, "ManagedProcess", lambda *args: process)
+    monkeypatch.setattr(scrapling, "prepare_chromium", lambda *args, **kw: executable)
+    with pytest.raises(BrowserRuntimeFailure) as err:
+        manager.new_context()
+    assert err.value.kind == "browser_context_create_failed"
+    assert err.value.details["exit_signal"] == "SIGTRAP"
+    assert err.value.details["stage"] == "chromium_launch"
+    assert err.value.details["provider"] == "pnas"
+    assert str(executable) not in str(err.value) and "--user-data-dir" not in str(
+        err.value
+    )

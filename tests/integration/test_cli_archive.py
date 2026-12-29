@@ -110,7 +110,11 @@ def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch, capsys):
         a for a in legacy["output_artifacts"] if a["kind"] != "local_asset"
     ]
     manifest.write_text(json.dumps(legacy))
-    assert pinned(with_image, capsys)["lookup"]["assets"][0]["status"] == "unverified"
+    lookup = pinned(with_image, capsys)["lookup"]
+    assert lookup["assets"][0]["status"] == "unverified"
+    assert lookup["asset_audit"]["figure"]["unverified"] == 1
+    assert lookup["asset_audit"]["figure"]["missing"] == 0
+    assert not lookup["asset_audit"]["satisfied"]
     manifest.write_bytes(original)
     [again] = invoke(*args, "--asset-profile", "body")
     assert again["body_path"] == with_image["body_path"]

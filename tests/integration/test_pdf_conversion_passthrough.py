@@ -157,3 +157,59 @@ def test_concurrent_converter_processes_isolate_import_stdout_and_preserve_resul
     )
     assert json.loads(process.stdout) == ["# 原样😀\n\n  body with spaces  \n"] * 2
     assert process.stderr == ""
+
+
+@pytest.mark.parametrize("mode", ["timeout", "cancel", "pdf_only"])
+def test_blocked_pdf_worker_is_reaped(monkeypatch, mode):
+    import subprocess
+    import sys
+    import time
+
+    from paper_fetch.http import RequestCancelledError
+    from paper_fetch.runtime import RuntimeContext
+
+    real_popen = subprocess.Popen
+    workers = []
+
+    def delayed(command, **options):
+        assert command[2] == "paper_fetch.providers._pdf_worker"
+        worker = real_popen(
+            [sys.executable, "-c", "import time; time.sleep(60)"], **options
+        )
+        workers.append(worker)
+        if mode == "cancel":
+            runtime.fence_commits()
+        return worker
+
+    _pdf_common._clear_pdf_markdown_render_cache()
+    data = fulltext_pdf_bytes()
+    with RuntimeContext(env={}) as runtime:
+        monkeypatch.setattr(subprocess, "Popen", delayed)
+
+        def render():
+            return _pdf_common.pdf_fetch_result_from_bytes(
+                artifact_dir=None,
+                source_url="https://example.org/a.pdf",
+                final_url="https://example.org/a.pdf",
+                pdf_bytes=data,
+                context=runtime,
+                deadline=time.monotonic() + 0.5,
+                allow_pdf_only=mode != "timeout",
+            )
+
+        if mode == "pdf_only":
+            result = render()
+            assert result.pdf_bytes == data
+            assert (
+                result.markdown_text == ""
+                and _pdf_common.PDF_ONLY_MARKDOWN_WARNING in result.warnings
+            )
+        elif mode == "cancel":
+            with pytest.raises(RequestCancelledError):
+                render()
+        else:
+            with pytest.raises(_pdf_common.PdfFetchFailure) as caught:
+                render()
+            assert caught.value.kind == "pdf_fallback_timeout"
+        (worker,) = workers
+        assert worker.returncode is not None

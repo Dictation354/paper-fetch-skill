@@ -12,6 +12,7 @@ from string import ascii_letters, digits
 from typing import Any
 from uuid import UUID
 
+from ..acquisition import is_pdf_article
 from ..artifacts import ArtifactStore
 from ..manifest import (
     ManifestError,
@@ -504,10 +505,17 @@ _FAILURE_FIELDS = {
 
 
 def _failure_details(record: ManifestRecord) -> list[dict[str, Any]]:
-    if record.acceptance.content.has_fulltext or record.acceptance.target != "paper":
+    if record.acceptance.target != "paper" or (
+        record.acceptance.content.has_fulltext
+        and not is_pdf_article(record.acceptance.provenance)
+    ):
         return []
     details: list[dict[str, Any]] = []
     for event in record.trace:
+        if record.acceptance.content.has_fulltext and "html" not in (
+            event.route or event.component
+        ):
+            continue
         if event.outcome not in {
             "fail",
             "error",
@@ -519,6 +527,10 @@ def _failure_details(record: ManifestRecord) -> list[dict[str, Any]]:
         }:
             continue
         item = event.model_dump(include=_FAILURE_FIELDS, exclude_none=True)
+        if event.code == "browser_context_create_failed" and (
+            event.error_category or ""
+        ).startswith("sig"):
+            item["exit_signal"] = str(event.error_category).upper()
         if event.outcome in {"not_configured", "rate_limited", "abstract_only"}:
             item.setdefault("code", event.outcome)
         if not item.keys() - {"stage", "provider", "route"}:

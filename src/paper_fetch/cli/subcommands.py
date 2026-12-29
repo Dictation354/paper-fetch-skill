@@ -113,7 +113,10 @@ def run_lookup_command(command: LookupCommand) -> int:
     assert command.doi is not None
     result = (
         verify_manifest(
-            command.doi, command.manifest, verify_assets=command.verify_assets
+            command.doi,
+            command.manifest,
+            verify_assets=command.verify_assets,
+            evidence_dirs=command.evidence_dirs,
         )
         if command.manifest is not None
         else _lookup_results(command, {command.doi})[command.doi]
@@ -213,7 +216,30 @@ def _compact_asset_receipt(
             results.append(result)
         else:
             identity = "asset_id" if "asset_id" in item else "selector"
-            results.append({key: item[key] for key in ("status", identity, "reason")})
+            failure = {key: item[key] for key in ("status", identity, "reason")}
+            if item.get("candidate_reason"):
+                failure["candidate_reason"] = item["candidate_reason"]
+            for attempt in item.get("failures", []):
+                if attempt.get("reason") == item["reason"]:
+                    failure.update(
+                        {
+                            k: attempt[k]
+                            for k in (
+                                "width",
+                                "height",
+                                "pixels",
+                                "max_pixels",
+                                "budget_scope",
+                                "max_files",
+                                "max_bytes_total",
+                                "max_bytes_per_asset",
+                                "actual_bytes",
+                                "declared_bytes",
+                            )
+                            if k in attempt
+                        }
+                    )
+            results.append(failure)
 
     receipt: dict[str, Any] = {
         "schema_version": 1,
@@ -249,6 +275,10 @@ def _compact_asset_receipt(
 
 
 def run_fetch_assets_command(command: FetchAssetsCommand) -> int:
+    if command.missing:
+        from .repair import run_repairs
+
+        return run_repairs(command)
     state: AssetContext | None = None
     output_dir = command.output_dir
     asset_ids = list(command.asset_ids) if command.asset_ids is not None else None

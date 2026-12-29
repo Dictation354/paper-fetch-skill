@@ -14,6 +14,7 @@ from ....http.headers import header_value
 from ....image_tools import (
     ImageConversionFailure,
     convert_source_image_path_to_png,
+    eps_output_dimensions,
     source_image_format_from_payload,
 )
 from ....reason_codes import ASSET_BYTES_PER_ASSET_EXCEEDED, ASSET_CANCELLED
@@ -84,6 +85,9 @@ def _convert_staged_figure_response(
     try:
         with source_path.open("rb") as source_stream:
             source_prefix = source_stream.read(8192)
+            if b"BoundingBox:" in source_prefix and b"(atend)" in source_prefix:
+                source_stream.seek(max(8192, source_path.stat().st_size - 8192))
+                source_prefix += b"\n" + source_stream.read(8192)
     except OSError:
         return response.copy(), ""
 
@@ -100,6 +104,12 @@ def _convert_staged_figure_response(
     converted_reservation = asset_budget.reserve()
     converted_reservation.register_staging(converted_path)
     try:
+        if source_format == "tiff":
+            projected = image_dimensions_from_path(source_path, mime_type="image/tiff")
+        else:
+            projected = eps_output_dimensions(source_prefix)
+        if projected is not None:
+            converted_reservation.validate_pixels(*projected)
         path_conversion = convert_source_image_path_to_png(
             source_path,
             converted_path,
@@ -124,11 +134,9 @@ def _convert_staged_figure_response(
                 "max_bytes_per_asset": asset_budget.max_bytes_per_asset,
                 "boundary": "image_conversion",
             }
-            asset_budget.cancel(exc.reason_code, diagnostic=diagnostic)
             raise AssetBudgetExceeded(
                 exc.reason_code,
                 diagnostic=diagnostic,
-                fatal=True,
             ) from exc
         raise
     except BaseException:

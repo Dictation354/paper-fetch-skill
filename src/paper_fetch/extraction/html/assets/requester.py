@@ -21,10 +21,11 @@ from ....http import (
     classify_network_error,
     is_retryable_network_error,
 )
+from ....http.body import read_bounded_response_body
 from ....http.cache import redact_url_for_cache
+from ....http.headers import header_value
 from ....utils import normalize_text
 
-_READ_CHUNK_BYTES = 64 * 1024
 _SENSITIVE_REDIRECT_HEADERS = frozenset({"authorization", "cookie", "referer"})
 
 
@@ -143,14 +144,11 @@ def _read_bounded(
             error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
         )
 
-    chunks: list[bytes] = []
-    total = 0
-    while True:
+    def read_chunk(requested: int) -> bytes:
         if cancel_check is not None and cancel_check():
             raise RequestCancelledError("Request cancelled.")
-        requested = min(_READ_CHUNK_BYTES, max_response_bytes - total + 1)
         try:
-            chunk = response.read(requested)
+            return response.read(requested)
         except http.client.IncompleteRead as exc:
             raise RequestFailure(
                 None,
@@ -159,24 +157,18 @@ def _read_bounded(
                 error_category=classify_network_error(exc),
                 retryable=is_retryable_network_error(exc),
             ) from exc
-        if not chunk:
-            break
-        chunks.append(chunk)
-        total += len(chunk)
-        if total > max_response_bytes:
-            raise RequestFailure(
-                None,
-                (
-                    f"Response body exceeded {max_response_bytes} bytes for "
-                    f"{redact_url_for_cache(url)}"
-                ),
-                body=b"".join(chunks)[:max_response_bytes],
-                url=url,
-                error_category=RequestErrorCategory.RESPONSE_TOO_LARGE,
-            )
-        if len(chunk) < requested:
-            break
-    return b"".join(chunks)
+
+    return read_bounded_response_body(
+        response,
+        status_code=None,
+        url=url,
+        max_response_bytes=max_response_bytes,
+        max_compressed_response_bytes=max_response_bytes,
+        content_encoding=header_value(
+            getattr(response, "headers", None), "content-encoding"
+        ),
+        read_body=read_chunk,
+    )
 
 
 def cookie_header_for_url(

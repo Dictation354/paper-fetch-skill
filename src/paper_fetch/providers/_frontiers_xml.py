@@ -11,9 +11,14 @@ from typing import TYPE_CHECKING, Any
 from ..failure import FailureDiagnostics
 from ..http import (
     DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
+    HttpRequestPolicy,
     RequestFailure,
 )
-from ..http.body import looks_like_html, response_body_bytes
+from ..http.body import (
+    FULLTEXT_MAX_RESPONSE_BYTES,
+    looks_like_html,
+    response_body_bytes,
+)
 from ..http.headers import header_value
 from ..models.quality import QUALITY_FLAG_RETAINED_SOURCE_SECTIONS
 from ..models.render import (
@@ -111,6 +116,9 @@ def _fetch_xml_payload(
         response = self.transport.request(
             "GET",
             route.xml_url,
+            request_policy=HttpRequestPolicy(
+                max_response_bytes=FULLTEXT_MAX_RESPONSE_BYTES
+            ),
             headers=self._xml_headers(),
             timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
             retry_on_transient=True,

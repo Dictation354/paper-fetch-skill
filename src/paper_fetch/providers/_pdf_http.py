@@ -53,7 +53,7 @@ from ._registry import optional_provider_bundle
 
 
 def _compile_pdf_direct_route_policy(
-    request: PdfRequestContext, *, maximum_pdf_bytes: int
+    request: PdfRequestContext, *, maximum_pdf_bytes: int | None
 ) -> HttpRequestPolicy:
     provider_name = normalize_text(request.provider_name).lower() or None
     route_name: str | None = None
@@ -66,6 +66,7 @@ def _compile_pdf_direct_route_policy(
         allowed_hosts=request.allowed_hosts,
         max_response_bytes=maximum_pdf_bytes,
         max_compressed_response_bytes=maximum_pdf_bytes,
+        stream_pdf=True,
         timeout_seconds=max(1, int(math.ceil(request.timeout_seconds))),
         retry_on_transient=True,
     )
@@ -100,7 +101,7 @@ def fetch_pdf_over_http(
         else _pdf_deadline(context, timeout)
     )
     request_headers = {"Accept": PDF_ACCEPT_HEADER, **dict(headers or {})}
-    maximum_pdf_bytes = pdf_max_bytes()
+    maximum_pdf_bytes = pdf_max_bytes(context.env if context else None)
     route_policy = _compile_pdf_direct_route_policy(
         request, maximum_pdf_bytes=maximum_pdf_bytes
     )
@@ -243,7 +244,8 @@ def fetch_pdf_over_http(
             if transfer is not None and context is not None:
                 context.report_progress("stage", stage="pdf_conversion")
             result = _finalize_pdf_bytes_result(
-                pdf_bytes=body_bytes,
+                pdf_bytes=response.get("pdf_file") or body_bytes,
+                request=request.with_deadline(request_deadline),
                 bytes_transport="http",
                 artifact_dir=artifact_dir,
                 asset_profile=asset_profile,

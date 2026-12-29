@@ -30,6 +30,7 @@ from ..http import (
     RequestFailure,
     redact_url_for_diagnostics,
 )
+from ..http.body import FULLTEXT_MAX_RESPONSE_BYTES
 from ..http.headers import header_value
 from ..metadata.types import ProviderMetadata
 from ..models.schema import AssetProfile
@@ -292,6 +293,7 @@ class IeeeClient(ProviderClient):
                 timeout=DEFAULT_FULLTEXT_TIMEOUT_SECONDS,
                 retry_on_transient=True,
                 request_policy=HttpRequestPolicy(
+                    max_response_bytes=FULLTEXT_MAX_RESPONSE_BYTES,
                     cooldown_scope="provider:ieee:rest_html",
                     body_access_provider="ieee",
                 ),
@@ -490,7 +492,7 @@ class IeeeClient(ProviderClient):
             route_name=("browser_pdf" if direct_failure is not None else "direct_pdf"),
             source_url=pdf_result.final_url,
             content_type=PDF_MIME_TYPE,
-            body=pdf_result.pdf_bytes,
+            body=pdf_result.pdf_source,
             markdown_text=pdf_result.markdown_text,
             merged_metadata=landing_attempt.merged_metadata,
             diagnostics={PDF_FALLBACK: pdf_diagnostics},

@@ -1220,3 +1220,42 @@ def test_attached_files_are_checked_again_on_each_acceptance(tmp_path):
     assert local() == 0
     path.mkdir()
     assert local() == 0
+
+
+def test_pdf_receipt_keeps_html_launch_signal_and_success(tmp_path):
+    event = trace_event(
+        "chromium_launch",
+        "pnas_html",
+        "fail",
+        provider="pnas",
+        route="browser_html",
+        code="browser_context_create_failed",
+        error_category="SIGTRAP",
+        message="--user-data-dir=private",
+    )
+    envelope = _envelope(
+        trace=[
+            event,
+            trace_event(
+                "fulltext", "pnas", "ok", route="pdf_fallback", provider="pnas"
+            ),
+        ]
+    )
+    envelope.acquisition = envelope.article.acquisition = AcquisitionProvenance(
+        "pnas", "pdf_fallback", "pdf", "browser", True
+    )
+    envelope.source = envelope.article.source = "pnas"
+    record = build_manifest_record(
+        tool_version="9.0.2",
+        index=1,
+        attempt=1,
+        query=envelope.doi,
+        request_parameters={},
+        asset_profile="none",
+        envelope=envelope,
+    )
+    receipt = receipt_from_record(record, tmp_path / "manifest.json")
+    assert receipt["target_satisfied"] and receipt["acceptance"]["has_fulltext"]
+    assert receipt["failure_details"][0]["exit_signal"] == "SIGTRAP"
+    assert receipt["failure_details"][0]["stage"] == "chromium_launch"
+    assert "--user-data-dir" not in json.dumps(receipt)

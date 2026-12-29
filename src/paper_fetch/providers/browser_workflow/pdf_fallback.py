@@ -113,11 +113,16 @@ def fetch_seeded_browser_pdf_payload(
     if html_failure_reason:
         payload_trace.append(
             trace_event(
-                "fulltext",
+                failure_diagnostics.get("stage", "fulltext")
+                if failure_diagnostics.get("exit_signal")
+                else "fulltext",
                 f"{provider}_html",
                 "fail",
                 code=html_failure_reason,
                 message=html_failure_message,
+                provider=provider,
+                route="browser_html",
+                error_category=failure_diagnostics.get("exit_signal"),
             )
         )
     pdf_diagnostics = getattr(pdf_result, "diagnostics", None)
@@ -127,7 +132,7 @@ def fetch_seeded_browser_pdf_payload(
             route_kind=PDF_FALLBACK,
             source_url=pdf_result.final_url,
             content_type=PDF_MIME_TYPE,
-            body=pdf_result.pdf_bytes,
+            body=pdf_result.pdf_source,
             markdown_text=pdf_result.markdown_text,
             diagnostics={
                 **(

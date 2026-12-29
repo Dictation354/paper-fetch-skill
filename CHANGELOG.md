@@ -8,6 +8,14 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 9.0.3 - 2026-12-29
+
+- Verify assets across receipts with `lookup --verify-assets --evidence-dir`. Use `fetch-assets --missing` to download and recheck missing or damaged assets for one or more snapshots.
+- Add optional per-publisher denial thresholds (`--stop-after-denials`) and JSON batch summaries (`--batch-summary`).
+- Stream PDF downloads to temporary files. Allow configurable limits for PDF size, page count and expanded arXiv source archives. Preserve browser exit signals after a successful PDF fallback.
+- Exclude PNAS player controls and recognize single-rendition images in extraction revision 47. Continue trying other image candidates when one exceeds its resource limit.
+- Update the locked versions of browserforge, NumPy, @isaacs/nonrecursive-glob-match, glob, minimatch and path-scurry. Python 3.11 continues to use NumPy 2.4.6.
+
 ## 9.0.2 - 2026-12-28
 
 - Fix a race that could cause concurrent publisher lookups to miss a provider on first use.

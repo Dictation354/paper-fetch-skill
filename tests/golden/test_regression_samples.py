@@ -66,6 +66,7 @@ class FixtureTransport(RecordedStreamTransport, HttpTransport):
         retry_on_transient=False,
         transient_retries=2,
         transient_backoff_base_seconds=0.5,
+        request_policy=None,
     ):
         if url not in self.responses:
             raise RequestFailure(404, f"Missing fixture response for {url}")

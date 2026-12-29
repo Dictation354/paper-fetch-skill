@@ -107,6 +107,11 @@ def build_batch_record(
         code=failure.reason_code if failure else ERROR,
         retry_after_seconds=failure.retry_after_seconds if failure else None,
     )
+    error_payload["stage"] = (
+        "not_scheduled"
+        if result is None or result.submitted_at is None
+        else "cancelled"
+    )
     return _build_cli_manifest_record(
         build_context,
         attempt,

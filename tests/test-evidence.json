@@ -4826,6 +4826,13 @@
         "reason": "最小片段和边界 mock 验证当前迁移行为。"
       }
     },
+    "tests/integration/test_asset_repair.py": {
+      "default": {
+        "kind": "mechanism",
+        "scope": "固定快照核验、补缺复验、出版社暂停及有序批次汇总。",
+        "reason": "CLI 正常入口结合合成网络响应和真实文件读写验证交付契约。"
+      }
+    },
     "tests/integration/test_cli_archive.py": {
       "default": {
         "kind": "mechanism",

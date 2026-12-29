@@ -26,7 +26,7 @@ _CLASSIFY_CANVAS_ERROR = """  const classifyCanvasError = (error) => {
 
 _CANVAS_START = (
     """
-([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false]) => {
+([targetUrl, minWidth, minHeight, allowSmallFormula = false, requireTargetMatch = false, maxPixels = 64000000]) => {
   const normalizeUrl = (value) => {
     if ((allowSmallFormula || requireTargetMatch) && !value) return '';
     try {
@@ -39,14 +39,17 @@ _CANVAS_START = (
     + _CLASSIFY_CANVAS_ERROR
 )
 
-_CANVAS_EXPORT = """  const canvas = document.createElement('canvas');
-  canvas.width = image.naturalWidth || image.width || 0;
-  canvas.height = image.naturalHeight || image.height || 0;
-  const context = canvas.getContext('2d');
+_CANVAS_EXPORT = """  const width = image.naturalWidth || image.width || 0;
+  const height = image.naturalHeight || image.height || 0;
   const failed = (reason, error) => ({
     ok: false, found: true, reason, error, url: chosenUrl,
     title: document.title || '', contentType: document.contentType || '',
   });
+  if (width * height > maxPixels) return {...failed('asset_pixel_limit_exceeded'), width, height};
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
   if (!context || !canvas.width || !canvas.height) return failed('missing_canvas_context');
   try {
     context.drawImage(image, 0, 0);

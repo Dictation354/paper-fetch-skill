@@ -299,7 +299,9 @@ class ArxivClient(ProviderClient):
         effective_asset_profile = pdf_asset_profile_from_context(context)
         try:
             browser = self.browser(context, arxiv_id)
-            response = browser.read_file(url, limit=pdf_max_bytes())
+            response = browser.read_file(
+                url, limit=pdf_max_bytes(context.env if context else self.env)
+            )
         except RequestFailure as exc:
             raise _arxiv_request_failure(exc) from exc
         body, final_url = response["body"], response["url"]
@@ -322,7 +324,8 @@ class ArxivClient(ProviderClient):
                 artifact_dir=None,
                 source_url=url,
                 final_url=final_url,
-                pdf_bytes=body,
+                pdf_bytes=response.get("pdf_file") or body,
+                context=context,
                 bytes_transport="browser_response",
                 suggested_filename=filename_from_headers(headers),
                 asset_profile=effective_asset_profile,
@@ -342,7 +345,7 @@ class ArxivClient(ProviderClient):
             route_name="browser_pdf",
             source_url=final_url,
             content_type=PDF_MIME_TYPE,
-            body=pdf_result.pdf_bytes,
+            body=pdf_result.pdf_source,
             markdown_text=pdf_result.markdown_text,
             merged_metadata=abstract_metadata,
             diagnostics={

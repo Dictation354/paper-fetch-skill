@@ -37,13 +37,13 @@ from .download_results import _finish_candidate_loop
 from .figures import FigurePageFetcher
 from .recovery import (
     AssetFetchPolicy,
+    CandidateRecoveryResult,
     CandidateResolutionLoopState,
     DocumentFetcher,
     blocked_response_attempt,
     browser_asset_recovery_allowed,
     browser_first_candidate_recovery,
     browser_preview_upgrade,
-    budget_failure_resolution,
     preview_fallback_provenance,
     recover_failed_candidate,
     request_failure_attempt,
@@ -336,14 +336,11 @@ def _finish_direct_response(
         )
         return None
     except AssetBudgetExceeded as exc:
-        return budget_failure_resolution(
-            kind,
-            asset,
-            exc,
+        return loop_state.apply(
+            CandidateRecoveryResult(
+                budget_error=exc, budget_response=response, conversion_degraded=True
+            ),
             candidate_url,
-            preview_url=loop_state.preview_url,
-            full_size_url=loop_state.full_size_url,
-            response=response,
         )
 
     return resolution_from_attempt(
@@ -424,13 +421,8 @@ def _attempt_candidate(
             request_context=request_context,
         )
     except AssetBudgetExceeded as exc:
-        return budget_failure_resolution(
-            kind,
-            asset,
-            exc,
-            candidate_url,
-            preview_url=loop_state.preview_url,
-            full_size_url=loop_state.full_size_url,
+        return loop_state.apply(
+            CandidateRecoveryResult(budget_error=exc), candidate_url
         )
     except RequestFailure as exc:
         failed_attempt = request_failure_attempt(kind, asset, candidate_url, exc)
@@ -522,30 +514,6 @@ def _resolve_candidate_loop(
     active_budget = request_context.asset_budget
     fetch_policy = request_context.fetch_policy
 
-    if not initial_candidates and options.fallback_candidate_url_resolver is None:
-        failure = (
-            kind.failure_template(
-                asset,
-                "",
-                reason="Supplementary asset did not include a downloadable URL.",
-            )
-            if kind.name == "supplementary"
-            else None
-        )
-        return resolution_from_attempt(
-            asset=asset,
-            attempt=(
-                AssetDownloadAttempt(
-                    candidate_url="",
-                    failure=asset_failure(failure),
-                )
-                if failure is not None
-                else None
-            ),
-            preview_url=loop_state.preview_url,
-            full_size_url=loop_state.full_size_url,
-        )
-
     materialized_candidates = list(initial_candidates)
     for candidate_index, candidate_url in _iter_staged_candidates(
         kind,
@@ -583,6 +551,26 @@ def _resolve_candidate_loop(
         if resolved is not None:
             return resolved
 
+    # A caption-only figure (for example a rendered HTML table) has no
+    # downloadable object. Only emit diagnostics for actual download requests.
+    if not materialized_candidates and (
+        kind.name == "supplementary"
+        or asset.get("url")
+        or asset.get("asset_id")
+        or asset.get("preview_url")
+    ):
+        source = str(asset.get("url") or asset.get("preview_url") or "")
+        failure = kind.failure_template(asset, source, reason="no_download_candidate")
+        failure["candidate_reason"] = (
+            "missing_source_url"
+            if not source
+            else "original_or_single_rendition_unconfirmed"
+            if request_context.provider_name == "pnas"
+            else "no_eligible_rendition"
+        )
+        loop_state.last_attempt = AssetDownloadAttempt(
+            candidate_url="", failure=asset_failure(failure)
+        )
     return resolution_from_attempt(
         asset=asset,
         attempt=loop_state.last_attempt,
