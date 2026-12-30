@@ -8,34 +8,22 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11732
+token_estimate: 11767
 ---
 
 # Springtime arctic ozone depletion forces northern hemisphere climate anomalies
 
-### Marina Friedel
+**Marina Friedel** · [ORCID: orcid.org/0000-0001-7739-4691](https://orcid.org/0000-0001-7739-4691)
 
-[ORCID: orcid.org/0000-0001-7739-4691](https://orcid.org/0000-0001-7739-4691)
+**Gabriel Chiodo** · [ORCID: orcid.org/0000-0002-8079-6314](https://orcid.org/0000-0002-8079-6314)
 
-### Gabriel Chiodo
+**Andrea Stenke** · [ORCID: orcid.org/0000-0002-5916-4013](https://orcid.org/0000-0002-5916-4013)
 
-[ORCID: orcid.org/0000-0002-8079-6314](https://orcid.org/0000-0002-8079-6314)
+**Daniela I. V. Domeisen** · [ORCID: orcid.org/0000-0002-1463-929X](https://orcid.org/0000-0002-1463-929X)
 
-### Andrea Stenke
+**Stephan Fueglistaler** · [ORCID: orcid.org/0000-0002-0419-440X](https://orcid.org/0000-0002-0419-440X)
 
-[ORCID: orcid.org/0000-0002-5916-4013](https://orcid.org/0000-0002-5916-4013)
-
-### Daniela I. V. Domeisen
-
-[ORCID: orcid.org/0000-0002-1463-929X](https://orcid.org/0000-0002-1463-929X)
-
-### Stephan Fueglistaler
-
-[ORCID: orcid.org/0000-0002-0419-440X](https://orcid.org/0000-0002-0419-440X)
-
-### Julien G. Anet
-
-[ORCID: orcid.org/0000-0002-2949-1363](https://orcid.org/0000-0002-2949-1363)
+**Julien G. Anet** · [ORCID: orcid.org/0000-0002-2949-1363](https://orcid.org/0000-0002-2949-1363)
 
 ## Abstract
 

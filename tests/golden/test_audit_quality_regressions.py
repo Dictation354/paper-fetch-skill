@@ -500,7 +500,9 @@ def test_acs_table_graphic_counts_toward_strict_local_acceptance(
         if missing_table and "ao4c03987_0009" in str(asset.get("preview_url")):
             continue
         asset["path"] = str(tmp_path / f"{index}.png")
-        Path(asset["path"]).write_bytes(b"local boundary")
+        from tests.support.wiley_page_assets import png_bytes
+
+        Path(asset["path"]).write_bytes(png_bytes(320 + index))
     merged = _merge_download_attempt_results({"assets": assets}, {"assets": []})
     metadata = {"doi": fixture.doi, "title": fixture.title}
     article = AcsClient(FixtureHtmlTransport({}), {}).to_article_model(

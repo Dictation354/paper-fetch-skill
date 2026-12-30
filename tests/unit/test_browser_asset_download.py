@@ -557,7 +557,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         discovered_url = "https://example.test/images/viewer-original.jpg"
         figure_page_fetcher = mock.Mock(
             return_value=(
-                f'<meta property="og:image" content="{discovered_url}">',
+                f'<figure><img src="{discovered_url}"></figure>',
                 figure_page_url,
             )
         )
@@ -1166,7 +1166,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         def figure_page_fetcher(_url, **options):
             self.assertEqual(threading.get_ident(), main_thread_id)
             return SimpleNamespace(
-                html=f'<meta property="og:image" content="{discovered_url}">',
+                html=f'<figure><img src="{discovered_url}"></figure>',
                 final_url="https://example.test/figure-page",
                 browser_context_seed={},
             )
@@ -1770,7 +1770,7 @@ def test_silverchair_later_figure_discovery_precedes_parallel_http(
         if discovery == "failure":
             raise BrowserRuntimeFailure("no_result", "figure unavailable")
         return SimpleNamespace(
-            html=f'<meta property="og:image" content="{original_url}">'
+            html=f'<figure><img src="{original_url}"></figure>'
             if discovery == "original"
             else "<html></html>",
             final_url=url,

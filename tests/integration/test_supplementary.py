@@ -350,5 +350,5 @@ def test_cli_partial_download_preserves_files_and_index(
     assert (
         tmp_path / payload["supplementary"]["assets"][0]["path"]
     ).read_bytes() == b"a,b\n1,2\n"
-    assert "/missing.csv" in Path(receipt["body_path"]).read_text()
+    assert "/missing.csv" in Path(receipt["supplementary_index_path"]).read_text()
     assert sorted(calls) == ["/missing.csv", "/partial", "/support.csv"]

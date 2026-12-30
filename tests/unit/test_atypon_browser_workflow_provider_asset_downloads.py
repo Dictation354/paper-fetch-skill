@@ -222,7 +222,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                     final_url=figure_page_url,
                     html=(
                         "<html><head>"
-                        f"<meta property='og:image' content='{figure_url}' />"
+                        f"<figure><img src='{figure_url}' /></figure>"
                         "</head><body></body></html>"
                     ),
                     response_status=200,
@@ -593,7 +593,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                         final_url=figure_page_url,
                         html=(
                             "<html><head>"
-                            f"<meta property='og:image' content='{full_size_url}' />"
+                            f"<figure><img src='{full_size_url}' /></figure>"
                             "</head><body></body></html>"
                         ),
                         response_status=200,
@@ -685,7 +685,7 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
                     final_url=figure_page_url,
                     html=(
                         "<html><head>"
-                        f"<meta property='og:image' content='{full_size_url}' />"
+                        f"<figure><img src='{full_size_url}' /></figure>"
                         "</head><body></body></html>"
                     ),
                     response_status=200,

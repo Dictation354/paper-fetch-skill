@@ -2592,7 +2592,7 @@ class CliTests(unittest.TestCase):
                         "primary_markdown",
                         "reading_markdown",
                         "section_index",
-                        "image_index",
+                        "object_index",
                         "diagnostic",
                     ]
                     for item in result_lines

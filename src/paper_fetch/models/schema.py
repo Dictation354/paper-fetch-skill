@@ -16,6 +16,13 @@ from ..acquisition import (
 )
 from ..publication_dates import PublicationDate
 from ..tracing import TraceEvent
+from .attribution import (
+    AffiliationRecord,
+    AuthorNoteRecord,
+    AuthorRecord,
+    ContributionRecord,
+    FundingRecord,
+)
 from .render_map import RenderMap
 
 SourceKind = Literal[
@@ -105,7 +112,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 48
+EXTRACTION_REVISION = 49
 
 
 @dataclass
@@ -121,6 +128,11 @@ class Metadata:
     keywords: list[str] = field(default_factory=list)
     license_urls: list[str] = field(default_factory=list)
     landing_page_url: str | None = None
+    author_records: list[AuthorRecord] = field(default_factory=list)
+    affiliations: list[AffiliationRecord] = field(default_factory=list)
+    author_notes: list[AuthorNoteRecord] = field(default_factory=list)
+    contributions: list[ContributionRecord] = field(default_factory=list)
+    funding: list[FundingRecord] = field(default_factory=list)
 
 
 @dataclass
@@ -134,6 +146,10 @@ class Section:
     section_id: str | None = None
     parent_id: str | None = None
     continuation_of: str | None = None
+    region: str = ""
+    source_scope_id: str = ""
+    source_heading_level: int | None = None
+    source_order: int = 0
 
 
 @dataclass(frozen=True)
@@ -190,12 +206,25 @@ class Asset:
     recovery_attempts: list[dict[str, Any]] = field(default_factory=list)
     provenance: list[str] = field(default_factory=list)
     asset_timing: dict[str, Any] = field(default_factory=dict)
+    object_id: str | None = None
+    parent_anchor: str | None = None
+    parent_role: str | None = None
+    title: str | None = None
+    source_kind: str | None = None
+    capture_kind: str | None = None
+    conversion: dict[str, Any] | None = None
+    source_alt: str | None = None
+    export_order: int | None = None
+    caption_bound: bool = False
+    binding_status: str | None = None
 
 
 @dataclass
 class AssetDiagnostic:
     """Serializable, conservative facts for one logical asset."""
 
+    object_id: str | None = None
+    region: str = "body"
     request_profile: AssetProfile = "none"
     kind: AssetLogicalKind = "decoration"
     status: AssetDiagnosticStatus = "not_requested"
@@ -539,7 +568,9 @@ class ArticleModel:
         from .quality import _refresh_article_quality, apply_quality_assessment
 
         self.acquisition = coerce_acquisition_provenance(self.acquisition)
-        if not is_pdf_article(self):
+        if not is_pdf_article(self) and any(
+            not s.source_scope_id or not s.region for s in self.sections
+        ):
             from .sections import bind_section_scopes
 
             bind_section_scopes(self.sections)

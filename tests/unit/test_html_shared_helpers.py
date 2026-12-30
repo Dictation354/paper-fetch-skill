@@ -977,7 +977,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
             ),
         )
 
-        self.assertEqual(candidates[0], "https://example.test/full.png")
+        self.assertEqual(candidates, ["https://example.test/preview.png"])
 
     def test_download_assets_figure_kind_converts_eps_source_to_png_and_keeps_original(
         self,
@@ -1052,7 +1052,7 @@ class SharedHtmlHelperTests(unittest.TestCase):
             )
             self.assertEqual(asset["download_url"], source_url)
             self.assertEqual(asset["source_url"], source_url)
-            self.assertEqual(asset["download_tier"], "source_converted")
+            self.assertEqual(asset["conversion"]["output_format"], "png")
             self.assertEqual(asset["conversion_source_format"], "eps")
             self.assertEqual(asset["conversion_output_format"], "png")
             self.assertEqual(asset["conversion_tool"], "ghostscript")

@@ -674,7 +674,7 @@ class ArxivClient(ProviderClient):
             recovered = [
                 a
                 for a in downloaded_assets or ()
-                if a.get("download_tier") == "arxiv_source"
+                if a.get("source_kind") == "arxiv_source"
             ]
             if (
                 body_sections is not None

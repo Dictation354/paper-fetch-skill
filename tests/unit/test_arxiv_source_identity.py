@@ -65,7 +65,8 @@ def test_source_alias_is_not_inserted_again_and_other_occurrence_is_retained():
             "heading": f"Figure {n}",
             "url": "arxiv-source://1234.56789v1/shared.png",
             "original_url": remote,
-            "download_tier": "arxiv_source",
+            "source_kind": "arxiv_source",
+            "download_tier": "full_size",
         }
         for n in (1, 2)
     ]

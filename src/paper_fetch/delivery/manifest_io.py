@@ -505,6 +505,7 @@ def _build_cli_manifest_record(
             envelope=envelope,
             error=manifest_error,
             artifact_mode=options.artifact_mode,
+            asset_profile=options.asset_profile,
             output_dir=context.output_dir,
         ),
     )

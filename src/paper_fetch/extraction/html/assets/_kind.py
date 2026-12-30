@@ -72,7 +72,11 @@ def resolved_full_size_url(
         return primary_url
     for candidate_url in candidate_urls:
         candidate = normalize_text(candidate_url)
-        if candidate and candidate != preview_url:
+        if (
+            candidate
+            and candidate != preview_url
+            and looks_like_full_size_asset_url(candidate)
+        ):
             return candidate
     return ""
 

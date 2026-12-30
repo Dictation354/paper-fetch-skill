@@ -11,7 +11,7 @@ DOI / URL / arXiv ID / title / citation
         ↓
 Sections · formulas · tables · references · local assets
         ↓
-Markdown · section/image indexes · v2 JSON receipt & quality diagnostics
+Markdown · section/object indexes · v3 JSON receipt & quality diagnostics
 ```
 
 ## 为什么不只是 PDF → Markdown
@@ -137,7 +137,7 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 
 `fetch` 的 `--preset` 仅补全未显式传入的参数，显式命令行选项始终优先（完整矩阵见 [`presets.md`](skills/paper-fetch-skill/references/presets.md) 与 [`docs/cli.md`](docs/cli.md)）：
 
-- **`temporary_read`（`fetch` 默认）**：将完整正文、回执、章节与图片索引及诊断保存到独立的系统临时目录（退出后保留），默认跳过正文图片下载，适合一次性阅读。
+- **`temporary_read`（`fetch` 默认）**：将完整正文、回执、章节与对象索引及诊断保存到独立的系统临时目录（退出后保留），默认跳过正文图片下载，适合一次性阅读。
 - **持久目录阅读**：使用 `fetch --preset archive --query DOI` 保存到默认持久目录。
 - **单篇归档**：使用 `fetch --preset archive --query DOI --output-dir DIR` 指定目录。需要正文图表时加 `--asset-profile body`，连同补充材料一起归档用 `--asset-profile all`。
 - **批量可读性分诊**：使用 `paper-fetch check --query-file ...` 预先筛选一批条目的全文可用性。
@@ -150,7 +150,7 @@ paper-fetch-install-image-tools     # 可选：检测/配置 Ghostscript 与 lib
 ### 1. 临时阅读与按需补图
 
 ```bash
-# 默认 temporary_read：保存正文快照与索引至系统临时目录，stdout 返回 v2 JSON 回执
+# 默认 temporary_read：保存正文快照与索引至系统临时目录，stdout 返回 v3 JSON 回执
 paper-fetch fetch --query "10.1186/1471-2105-11-421"
 
 # 阅读到需要核对的公式图、插图或表格图时，凭逐篇 manifest 定向补取
@@ -173,7 +173,7 @@ paper-fetch fetch \
   --output-dir ./papers \
   --asset-profile body --reuse-existing > receipt.json
 
-# 在一个或多个项目目录中按 DOI 查找已验收全文，命中直接返回 v2 回执，避免重复联网
+# 在一个或多个项目目录中按 DOI 查找已验收全文，命中直接返回 v3 回执，避免重复联网
 paper-fetch lookup --doi "10.1038/s41586-026-10265-5" --output-dir ./papers
 ```
 
@@ -227,9 +227,9 @@ paper-fetch reextract --manifest "$manifest_path" --output-dir ./papers
 ## 输出契约与交付产物
 
 - **带受管 YAML front matter 的论文 Markdown**：记录 `title`、`authors`、`journal`、`doi`、`publication_dates`、`source`、`acquisition`（`provider`/`route`/`representation`/`transport`/`fallback_used`）及 `has_fulltext`、`content_kind`、`has_abstract`、`token_estimate`；正文按源结构恢复摘要、章节、表格、公式、figure caption 和 references。
-- **版本化紧凑回执（`paper-fetch/receipt`，`schema_version=2`）**：每条请求进入终态时均在 `.paper-fetch-results/<run_id>/<index>/receipt.json` 原子保存（`--output -` 时同样保留），顶层提供论文身份、`status`、`target_satisfied`、七分面 `acceptance`、`body_path`、`section_index_path`、`image_index_path`、`manifest_path`、`diagnostic_paths` 及稳定原因码。取得全文（含降级全文）且随文验收通过时退出 `0`，仅摘要/元数据或失败退出 `1`，参数错误退出 `2`。
-- **章节与图片位置索引**　`sections.json` v2 的 `content_ranges` 列出各节全部直属片段，含子节后的父节续段。`images.json` 的 `body_positions` 同时定位 Markdown 图片和表格内的 HTML 图片。两套位置均以内部 `body.md` 为准。
-- **逐篇 `manifest.json` 与脱敏诊断**　写入 schema v5，兼读 v3/v4。逻辑请求和交付路径分别记录。内部路径相对归档根目录，移动整个目录后可用 `lookup` 获取当前机器上的绝对路径。
+- **版本化紧凑回执（`paper-fetch/receipt`，`schema_version=3`）**：每条请求进入终态时均在 `.paper-fetch-results/<run_id>/<index>/receipt.json` 原子保存（`--output -` 时同样保留），顶层提供论文身份、`status`、`target_satisfied`、七分面 `acceptance`、`body_path`、`section_index_path`、`object_index_path`、`manifest_path`、`diagnostic_paths` 及稳定原因码。取得全文（含降级全文）且随文验收通过时退出 `0`，仅摘要/元数据或失败退出 `1`，参数错误退出 `2`。
+- **章节与对象索引**　`sections.json` v3 的 `content_ranges` 和 `subtree_ranges` 分别列出直属片段和整章区间。`objects.json` v1 分别记录来源对象、表示和文件。详见 [v10 迁移说明](docs/migration-v10.md)。
+- **逐篇 `manifest.json` 与脱敏诊断**　写入 schema v6。逻辑请求和交付路径分别记录。内部路径相对归档根目录，移动整个目录后可用 `lookup` 获取当前机器上的绝对路径。
 
 项目面向使用者与宿主提供两个主要入口（Python 包亦导出 `fetch_paper`、`resolve_paper` 等底层编程接口供库集成）：
 

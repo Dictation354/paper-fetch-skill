@@ -137,7 +137,7 @@ Inert atmospheric condition (N<sub>2</sub> gas).
 
 **Table 2.** Substrate Scope in the C–N Coupling of Benzylamine and OPD Using the ANCS Catalyst[a](https://pubs.acs.org/acsodf/article/9/33/35676/358560/Functionalized-Metal-Free-Carbon-Nanosphere#t2fn1)
 
-![Figure](acquisition/asset-evidence-2026-09-18/ca29e0235e631fa24f.png)
+![Table 2](acquisition/asset-evidence-2026-09-18/ca29e0235e631fa24f.png)
 
 a
 1.5 mmol OPD, 2.5 mmol benzylamine, 15 wt % catalyst with respect to OPD, 100 °C, 5 h, toluene (1 mL), and open-air conditions.
@@ -166,7 +166,7 @@ To further understand the catalytic role of ANCS nanomaterial in the C–N conde
 
 **Table 3.** Benzylamine Homocoupling Using the ANCS Catalyst[a](https://pubs.acs.org/acsodf/article/9/33/35676/358560/Functionalized-Metal-Free-Carbon-Nanosphere#t3fn1)
 
-![Figure](acquisition/asset-evidence-2026-09-18/c556584de587746b07.png)
+![Table 3](acquisition/asset-evidence-2026-09-18/c556584de587746b07.png)
 
 a
 1 mmol benzylamine, 10 wt % catalyst, 100 °C, 5 h, toluene (1 mL), and open-air conditions.

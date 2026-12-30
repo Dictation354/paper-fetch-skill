@@ -86,44 +86,54 @@ BODY_ABSTRACT_PARAGRAPH_NEAR_DUPLICATE_SIMILARITY_THRESHOLD = 0.989
 BODY_ABSTRACT_PARAGRAPH_NEAR_DUPLICATE_MAX_LENGTH_DELTA = 64
 
 
+def source_region(kind: str) -> str:
+    if kind in RETAINED_NON_BODY_SECTION_KINDS:
+        return "availability"
+    if kind in {"title", "front_matter"}:
+        return "front_matter"
+    if kind in {
+        "abstract",
+        "lead",
+        "appendix",
+        "floating_box",
+        "footnotes",
+        "supplementary",
+        "references",
+        "diagnostics",
+        "back_matter",
+    }:
+        return kind
+    return "body"
+
+
 def bind_section_scopes(sections: Sequence[Section]) -> None:
-    """Fill missing identities at assembly or when reading pre-scope models."""
-    ancestors: list[Section] = []
+    """Finalize provider identities. Only consecutive source headings share a stack."""
+    stack: list[Section] = []
     used = {s.section_id for s in sections if s.section_id}
     next_id = 1
-    for section in sections:
+    for order, section in enumerate(sections):
+        section.source_order = order
         if not section.section_id:
             while f"s{next_id}" in used:
                 next_id += 1
             section.section_id = f"s{next_id}"
             next_id += 1
-        if not section.heading and not section.continuation_of:
-            owner = next(
-                (
-                    s
-                    for s in reversed(ancestors)
-                    if s.level == section.level
-                    and s.kind == section.kind
-                    and s.source_selector == section.source_selector
-                ),
-                None,
-            )
-            if owner:
-                section.continuation_of = owner.section_id
-        if section.continuation_of:
-            while ancestors and ancestors[-1].section_id != section.continuation_of:
-                ancestors.pop()
-            section.parent_id = section.continuation_of
+        section.source_scope_id = section.source_scope_id or section.section_id
+        section.region = section.region or source_region(section.kind)
+        level = section.source_heading_level
+        if not level or not section.heading or section.continuation_of:
+            stack.clear()
             continue
-        while (
-            ancestors
-            and ancestors[-1].level >= section.level
-            and ancestors[-1].section_id != section.parent_id
+        if stack and (
+            stack[-1].source_scope_id != section.source_scope_id
+            or stack[-1].region != section.region
         ):
-            ancestors.pop()
-        if not section.parent_id and ancestors:
-            section.parent_id = ancestors[-1].section_id
-        ancestors.append(section)
+            stack.clear()
+        while stack and (stack[-1].source_heading_level or 0) >= level:
+            stack.pop()
+        if stack and section.parent_id in {None, stack[-1].parent_id}:
+            section.parent_id = stack[-1].section_id
+        stack.append(section)
 
 
 def section_kind_for_heading(heading: str) -> str:

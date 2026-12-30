@@ -186,7 +186,7 @@ def _compact_asset_receipt(
     if state and state.source_manifest_path:
         details.update(
             source_manifest_path=state.source_manifest_path,
-            image_index_sha256=state.image_index_sha256,
+            object_index_sha256=state.object_index_sha256,
             source_identity=state.source_identity,
         )
     results = []
@@ -194,10 +194,23 @@ def _compact_asset_receipt(
         if "path" in original:
             # Local paths can contain URL punctuation and must still open on disk.
             item["path"] = original["path"]
+        if item["status"] == "no_binary_required":
+            results.append(dict(status=item["status"], object_id=item["asset_id"]))
+            continue
         if item["status"] == "ok":
             result = {
                 key: item[key]
-                for key in ("status", "asset_id", "path", "size", "sha256")
+                for key in (
+                    "status",
+                    "asset_id",
+                    "object_id",
+                    "download_tier",
+                    "preview_accepted",
+                    "path",
+                    "size",
+                    "sha256",
+                )
+                if key in item
             }
             positions = item.get("body_positions")
             if isinstance(positions, Sequence) and not isinstance(
@@ -243,7 +256,7 @@ def _compact_asset_receipt(
             results.append(failure)
 
     receipt: dict[str, Any] = {
-        "schema_version": 1,
+        "schema_version": 2,
         "contract": "paper-fetch/asset-receipt",
         "doi": details["doi"],
         "status": details["status"],
@@ -251,7 +264,11 @@ def _compact_asset_receipt(
         "details_path": None,
         **{
             key: details[key]
-            for key in ("source_manifest_path", "image_index_sha256", "source_identity")
+            for key in (
+                "source_manifest_path",
+                "object_index_sha256",
+                "source_identity",
+            )
             if key in details
         },
     }

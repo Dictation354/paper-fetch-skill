@@ -581,6 +581,9 @@ def scoped_asset_extractor(
                 asset["source_page_url"] = source_url
             if info := table_graphics.get(asset.get("dom_id", "")):
                 asset["heading"], asset["caption"] = info
+                if not owner.find_parent(class_="table-wrap").find("table"):
+                    asset["kind"] = "table"
+                    asset["anchor_key"] = f"acs:table:{owner_id}:{i}"
             assets.append(asset)
     assets.extend(extract_formula_assets(str(soup), source_url))
     if kwargs.get("asset_profile") == "all":

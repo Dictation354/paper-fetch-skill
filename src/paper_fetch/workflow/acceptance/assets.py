@@ -36,6 +36,7 @@ def _audited_body_counts(q_summary: AssetQualitySummary) -> BodyAssetCounts:
             item
             for item in q_summary.diagnostics
             if item.kind in _BODY_ASSET_KINDS
+            and item.region not in {"supplementary", "pdf"}
             and item.status != "not_requested"
             # Inline semantic tables/formulas/figures without a separate binary
             # payload are not strict-local file obligations.
@@ -46,7 +47,7 @@ def _audited_body_counts(q_summary: AssetQualitySummary) -> BodyAssetCounts:
         local = [
             item
             for item in body_diagnostics
-            if item.path and item.status not in {"failed", "not_archived"}
+            if item.path and item.status == "available"
         ]
         preview = sum(
             normalize_text(item.download_tier).lower() == "preview" for item in local
@@ -108,6 +109,8 @@ def _collect_asset_summary(
     if envelope is None:
         return AssetAcceptanceSummary(requested=profile != "none", profile=profile)
 
+    from ...models.objects import object_totals
+
     quality = envelope.quality
     audit = quality.asset_summary
     audited = audit.audited and audit.profile == profile
@@ -124,7 +127,14 @@ def _collect_asset_summary(
     return AssetAcceptanceSummary.model_validate(
         {
             **vars(audit),
+            **object_totals(envelope, profile),
             "audited": audited,
+            "observations": ["tier_unknown"]
+            if any(
+                d.download_tier == "unknown" and d.status == "available"
+                for d in audit.diagnostics
+            )
+            else [],
             "body_assets": _audited_body_counts(audit),
             "failure_codes": _normalized_codes(audit.failure_codes),
             "issue_codes": _normalized_codes(issues),
@@ -171,6 +181,8 @@ def _asset_facet(
             issue_codes.append("asset_placeholder_suspected")
         if summary.remote_only_count and not summary.audited:
             issue_codes.append("asset_remote_only")
+    if materials and materials.placeholder_suspected:
+        issue_codes.append("asset_placeholder_suspected")
     if not local_satisfied:
         issue_codes.append("local_body_assets_required")
     if not full_size_satisfied:

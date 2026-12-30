@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
@@ -17,10 +16,10 @@ from ..manifest import (
 from ..quality.assets import is_full_size
 from ..workflow.acceptance import OverallAcceptanceStatus
 from ..workflow.acceptance.evaluate import reassess_body_requirements
-from ._scoped_fs import inspect_scoped_file, read_scoped_file
+from ._scoped_fs import read_scoped_file
 from .archive_reader import (
+    asset_file_evidence,
     bound_record,
-    legacy_asset_evidence,
     read_artifact,
     verified_json,
 )
@@ -29,42 +28,6 @@ from .receipts import (
     run_receipt_directory,
     target_satisfied,
 )
-
-_ASSET_JSON_KINDS = {"primary_json", "primary_both", "image_index"}
-
-
-def _legacy_asset_snapshots(
-    root: Path, record: ManifestRecord, deps: ManifestBuilderDependencies
-) -> tuple[ManifestOutputArtifact, ...] | None:
-    paths, audits = legacy_asset_evidence(root, record)
-    if len(paths) < record.acceptance.asset.local:
-        return None
-    snapshots = []
-    for path_text in sorted(paths):
-        audit = audits.get(path_text)
-        if audit is None:
-            return None
-        checked = inspect_scoped_file(
-            root,
-            path_text,
-            expected_size=audit["size"],
-            expected_sha256=audit["sha256"],
-        )
-        if checked is None:
-            return None
-        snapshots.append(
-            ManifestOutputArtifact(
-                path=path_text,
-                kind="local_asset",
-                scope="archive",
-                completed_at=deps.clock(),
-                size=checked.stat.st_size,
-                sha256=checked.sha256,
-                mtime=datetime.fromtimestamp(checked.stat.st_mtime, tz=UTC),
-                verification_status="verified",
-            )
-        )
-    return tuple(snapshots)
 
 
 def load_resumable_record(
@@ -163,11 +126,15 @@ def verify_record_outputs(
             or not asset.full_size_body_assets_satisfied
         ):
             return None
-        required = {
-            "reading_markdown",
-            "section_index",
-            "image_index",
-        }
+        required = (
+            {"supplementary_index", "object_index"}
+            if record.acceptance.target == "supplementary"
+            else {
+                "reading_markdown",
+                "section_index",
+                "object_index",
+            }
+        )
         required.update(
             a.kind
             for a in record.output_artifacts
@@ -181,78 +148,46 @@ def verify_record_outputs(
         ]
         if record.acceptance.target == "paper" and asset.supplementary is not None:
             required.add("supplementary_index")
-            if asset.supplementary.local:
-                diagnostics = next(
-                    (
-                        a
-                        for a in record.output_artifacts
-                        if a.kind == "diagnostic"
-                        and Path(a.path).name == "diagnostics.json"
-                    ),
-                    None,
-                )
-                if not diagnostics:
-                    return None
-                files = (
-                    verified_json(root, record, diagnostics)
-                    .get("diagnostics", {})
-                    .get("supplementary_files", [])
-                )
-                local_hashes = {a.path: a.sha256 for a in local_assets}
-                if len(files) != asset.supplementary.local or any(
-                    not f.get("source_url_sha256")
-                    or not f.get("sha256")
-                    or local_hashes.get(f["path"]) != f["sha256"]
-                    for f in files
-                ):
-                    return None
-        # Older manifests can list paths only in their JSON outputs, even
-        # when the aggregate local count is zero.
-        recover = not local_assets and (
-            asset.requested
-            or asset.profile != "none"
-            or asset.local > 0
-            or asset.supplementary is not None
-            or record.acceptance.target == "supplementary"
+        index = next(
+            (a for a in record.output_artifacts if a.kind == "object_index"), None
         )
+        if index is None:
+            return None
+        inventory = verified_json(root, record, index)
+        evidence = asset_file_evidence(record, inventory)
+        if any(not size or not digest for size, digest in evidence.values()):
+            return None
+        if asset.media_files != len(evidence):
+            return None
         kinds = {
             artifact.kind
             for artifact in record.output_artifacts
             if artifact.scope == "archive"
         }
         snapshot_deps = deps.for_snapshot()
-        verify_kinds = required | {"local_asset"}
-        if recover:
-            # read_scoped_file verifies these during recovery.
-            verify_kinds -= _ASSET_JSON_KINDS
+        verify_kinds = (required - {"object_index"}) | {"local_asset"}
         if not required <= kinds or any(
             verify_artifact(root, artifact, snapshot_deps) is None
             for artifact in record.output_artifacts
             if artifact.scope == "archive" and artifact.kind in verify_kinds
         ):
             return None
-        if recover:
-            snapshots = _legacy_asset_snapshots(root, record, deps)
-            if snapshots is None:
-                return None
-            if snapshots:
-                local_assets = list(snapshots)
-                record = record.model_copy(
-                    update={"output_artifacts": (*record.output_artifacts, *snapshots)}
-                )
         if asset.require_full_size_body_assets:
-            index = next(a for a in record.output_artifacts if a.kind == "image_index")
             files = {a.path for a in local_assets}
+            from ..models.objects import descriptors
+
             images = [
-                i for i in verified_json(root, record, index)["assets"] if i.get("path")
+                i
+                for i in descriptors(inventory)
+                if i.get("path")
+                and i.get("section") != "supplementary"
+                and i["kind"] != "pdf_extracted_image"
             ]
             if len(images) < asset.body_assets.discovered or any(
                 not is_full_size(i.get("download_tier")) or i["path"] not in files
                 for i in images
             ):
                 return None
-        if len(local_assets) < asset.local:
-            return None
         if all(a.scope == "archive" for a in record.output_artifacts):
             return record
         return record.model_copy(

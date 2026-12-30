@@ -8,6 +8,11 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 10.0.0 - 2026-12-30
+
+- Replace the image inventory with objects.json and separate source objects, representations and files. Track section ownership and rendered ranges.
+- Require v6 manifests for reuse. Import verified older source snapshots offline with reextract.
+
 ## 9.1.0 - 2026-12-29
 
 - Save a redacted source snapshot with `--save-source-snapshot` or `--artifact-mode all`. Run `paper-fetch reextract` on a complete snapshot offline. The new result preserves the original article and snapshot.

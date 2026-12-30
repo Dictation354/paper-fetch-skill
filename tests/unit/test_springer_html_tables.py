@@ -442,7 +442,7 @@ class SpringerOriginalFirstTests(unittest.TestCase):
                         target = direct if scenario == "duplicate" else restored
                         return {
                             "url": url,
-                            "body": f'<meta property="og:image" content="{target}">'.encode(),
+                            "body": f'<figure><img src="{target}"></figure>'.encode(),
                             "headers": {"content-type": "text/html"},
                             "status_code": 200,
                         }
@@ -644,7 +644,7 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
                 }
                 for url, fixture, mime in [
                     (
-                        NATURE13006_TABLE_IMAGE,
+                        NATURE13006_TABLE_IMAGE.replace("/lw403/", "/full/"),
                         golden_criteria_asset(
                             "10.1063/5.0129134", "body_assets/m_125205_1_f4.jpeg"
                         ),
@@ -689,6 +689,8 @@ def test_nature_body_all_scope_downloads_and_missing_evidence(tmp_path):
                 continue
             assert len(assets) == 2
             assert {a["kind"] for a in assets} == {"figure", "table"}
+            [figure] = [a for a in assets if a["kind"] == "figure"]
+            assert figure["anchor_key"] == NATURE13006_URL + "/figures/4"
             assert all(a["section"] == "supplementary" for a in assets)
             assert len(result["assets"]) == (1 if missing else 2)
             assert len(result["asset_failures"]) == int(missing)

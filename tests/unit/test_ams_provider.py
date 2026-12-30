@@ -931,6 +931,7 @@ def test_ams_caption_formula_ownership(scope, tmp_path):
     assets = image_index(
         _ams_assets.scoped_asset_extractor(body, AMS_LANDING_URL, asset_profile="body"),
         article_identity=AMS_DOI,
+        provider="ams",
     )
     assert [a["kind"] for a in assets if a["kind"] != "formula"] == ["figure", "table"]
     formulas = [a for a in assets if a["kind"] == "formula"]

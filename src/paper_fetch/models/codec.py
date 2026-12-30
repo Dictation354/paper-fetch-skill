@@ -27,7 +27,10 @@ from .schema import (
 def metadata_from_payload(value: Mapping[str, Any] | None) -> Metadata | None:
     if value is None:
         return None
+    from .attribution import attribution_fields
+
     return Metadata(
+        **attribution_fields(value),
         title=normalize_text(value.get("title")) or None,
         authors=[
             normalize_text(item)
@@ -84,6 +87,13 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
     metadata = metadata_from_payload(value.get("metadata"))
     if metadata is None:
         return None
+    if not str(value.get("source", "")).endswith("_pdf") and any(
+        not item.get("source_scope_id")
+        or not item.get("region")
+        or "parent_id" not in item
+        for item in value.get("sections") or []
+    ):
+        raise ValueError("Missing v10 source section ownership")
     sections = [
         Section(
             heading=normalize_text(entry.get("heading")) or "",
@@ -95,6 +105,10 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
             section_id=entry.get("section_id"),
             parent_id=entry.get("parent_id"),
             continuation_of=entry.get("continuation_of"),
+            source_order=entry.get("source_order", 0),
+            source_scope_id=entry.get("source_scope_id", ""),
+            source_heading_level=entry.get("source_heading_level"),
+            region=entry.get("region", ""),
         )
         for entry in value.get("sections") or []
         if isinstance(entry, Mapping)
@@ -153,6 +167,17 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
                 ],
                 provenance=coerce_asset_provenance(entry.get("provenance")),
                 asset_timing=coerce_asset_timing(entry.get("asset_timing")),
+                object_id=entry.get("object_id"),
+                parent_anchor=entry.get("parent_anchor"),
+                parent_role=entry.get("parent_role"),
+                title=entry.get("title"),
+                source_kind=entry.get("source_kind"),
+                capture_kind=entry.get("capture_kind"),
+                conversion=entry.get("conversion"),
+                source_alt=entry.get("source_alt"),
+                export_order=entry.get("export_order"),
+                caption_bound=bool(entry.get("caption_bound", entry.get("caption"))),
+                binding_status=entry.get("binding_status"),
             )
             for entry in value.get("assets") or []
             if isinstance(entry, Mapping)
@@ -204,7 +229,7 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         acquisition = coerce_acquisition_provenance(payload["acquisition"])
         trace = trace_from_payload(payload["trace"])
     supplementary = payload.get("supplementary")
-    return FetchEnvelope(
+    envelope = FetchEnvelope(
         doi=payload["doi"],
         source=payload["source"],
         target=payload["target"],
@@ -220,6 +245,13 @@ def envelope_from_payload(payload: Mapping[str, Any]) -> FetchEnvelope:
         metadata=metadata_from_payload(payload.get("metadata")),
         diagnostic_artifacts=[dict(item) for item in payload["diagnostic_artifacts"]],
     )
+
+    if "render_sections" in envelope.diagnostics:
+        envelope.__dict__["_render_sections"] = [
+            (pos, Section(**s))
+            for pos, s in envelope.diagnostics.pop("render_sections")
+        ]
+    return envelope
 
 
 def model_to_payload(
@@ -239,6 +271,11 @@ def model_to_payload(
         }
     else:
         payload = asdict(model)
+    if isinstance(model, FetchEnvelope) and hasattr(model, "_render_sections"):
+        payload["diagnostics"]["render_sections"] = [
+            (pos, {**asdict(section), "text": ""})
+            for pos, section in model.__dict__["_render_sections"]
+        ]
     article = payload if isinstance(model, ArticleModel) else payload.get("article")
     if article:
         for reference in article["references"]:

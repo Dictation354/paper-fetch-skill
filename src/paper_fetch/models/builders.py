@@ -137,6 +137,16 @@ def _asset_from_entry(
         ],
         provenance=_asset_provenance(entry),
         asset_timing=coerce_asset_timing(entry.get("asset_timing")),
+        object_id=entry.get("object_id"),
+        parent_anchor=entry.get("parent_anchor"),
+        parent_role=entry.get("parent_role"),
+        title=entry.get("title"),
+        source_kind=entry.get("source_kind"),
+        capture_kind=entry.get("capture_kind"),
+        conversion=entry.get("conversion"),
+        source_alt=entry.get("source_alt"),
+        export_order=entry.get("export_order"),
+        caption_bound=bool(entry.get("caption_bound", entry.get("caption"))),
     )
 
 
@@ -166,7 +176,10 @@ def _plain_metadata_abstract(value: Any) -> str:
 
 
 def build_metadata(metadata: Mapping[str, Any]) -> Metadata:
+    from .attribution import attribution_fields
+
     return Metadata(
+        **attribution_fields(metadata),
         title=normalize_inline_html_text(metadata.get("title")) or None,
         authors=normalize_authors(metadata.get("authors")),
         abstract=normalize_abstract_text(
@@ -332,6 +345,10 @@ def _insert_source_abstracts(
                     section_id=block.get("section_id"),
                     parent_id=block.get("parent_id"),
                     continuation_of=block.get("continuation_of"),
+                    source_order=block.get("source_order", 0),
+                    source_scope_id=block.get("source_scope_id", ""),
+                    source_heading_level=block.get("source_heading_level"),
+                    region=block.get("region", ""),
                 ),
             )
         else:

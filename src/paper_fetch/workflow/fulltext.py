@@ -174,6 +174,7 @@ def _try_official_provider(
             from ..source_snapshot import source_metadata
 
             snapshot_metadata = source_metadata(metadata)
+            context.viewer_pages.clear()
         provider_result = provider_client.fetch_result(
             doi,
             metadata,
@@ -206,7 +207,11 @@ def _try_official_provider(
             from ..source_snapshot import SourceSnapshotBundle
 
             article.__dict__["_source_snapshot"] = SourceSnapshotBundle.capture(
-                provider_name, doi, snapshot_metadata, provider_result.content
+                provider_name,
+                doi,
+                snapshot_metadata,
+                provider_result.content,
+                viewer_pages=context.viewer_pages,
             ).with_recovered_images(provider_result.artifacts.assets)
     except (ProviderFailure, RequestFailure) as error:
         article = _handle_provider_failure(
@@ -278,7 +283,7 @@ def _validate_provider_result(
                 for key, value in observed_article.diagnostics.items()
                 if key
                 in {
-                    "image_index",
+                    "object_index",
                     "image_discovery_complete",
                     "image_source_url",
                     "image_provider",

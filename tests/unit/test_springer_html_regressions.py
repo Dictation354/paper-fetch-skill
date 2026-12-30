@@ -807,6 +807,7 @@ def test_recognized_empty_main_does_not_reparse_page_markdown():
             "A magazine",
             "article > p:nth-of-type(1)",
             section_id="springer-1",
+            source_scope_id="springer-scope-0-root",
         )
     ]
 

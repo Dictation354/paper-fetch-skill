@@ -116,6 +116,9 @@ class RuntimeContext:
     download_dir: Path | None = None
     artifact_mode: ArtifactMode = DEFAULT_ARTIFACT_MODE
     save_source_snapshot: bool = False
+    viewer_pages: dict[str, tuple[str, str]] = field(
+        default_factory=dict, init=False, repr=False
+    )
     asset_profile: str | None = None
     asset_budget: AssetBudget | None = None
     cancel_check: Callable[[], bool] | None = None

@@ -645,8 +645,9 @@ def _pdf_image_asset(
 ) -> dict[str, Any]:
     relative_url = _pdf_image_relative_url(path, image_dir)
     asset: dict[str, Any] = {
-        "kind": "figure",
+        "kind": "pdf_extracted_image",
         "heading": heading,
+        "caption_bound": False,
         "url": relative_url,
         "path": str(path),
         "section": "body",
@@ -691,7 +692,7 @@ def _normalize_pdf_markdown_image_assets(
         path = _resolve_pdf_image_reference(image.url, image_dir)
         if path is None:
             return image.text
-        heading = normalize_text(image.alt) or f"Figure {len(assets) + 1}"
+        heading = image.alt
         if path not in seen_paths:
             seen_paths.add(path)
             assets.append(
@@ -702,6 +703,7 @@ def _normalize_pdf_markdown_image_assets(
                     source_url=source_url,
                 )
             )
+            assets[-1].update(source_alt=image.alt, export_order=len(assets))
         return replace_markdown_image_url(
             image, _pdf_image_relative_url(path, image_dir)
         )

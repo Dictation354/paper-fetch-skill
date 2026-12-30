@@ -403,7 +403,7 @@ def test_royal_figure_asset_uses_viewer_only_when_direct_original_is_missing() -
             final_url=figure_page_url,
             html=(
                 "<html><body>"
-                f'<img class="content-image" src="{full_size_url}" />'
+                f'<figure><img class="content-image" src="{full_size_url}" /></figure>'
                 "</body></html>"
             ),
             response_status=200,

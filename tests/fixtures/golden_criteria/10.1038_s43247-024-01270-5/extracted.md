@@ -8,46 +8,28 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 11649
+token_estimate: 11691
 ---
 
 # Earlier spring greening in Northern Hemisphere terrestrial biomes enhanced net ecosystem productivity in summer
 
-### Yijia Ren
+**Yijia Ren** · [ORCID: orcid.org/0000-0003-4903-2022](https://orcid.org/0000-0003-4903-2022)
 
-[ORCID: orcid.org/0000-0003-4903-2022](https://orcid.org/0000-0003-4903-2022)
+**Jianxiu Qiu** · [ORCID: orcid.org/0000-0002-1275-4171](https://orcid.org/0000-0002-1275-4171)
 
-### Jianxiu Qiu
+**Zhenzhong Zeng** · [ORCID: orcid.org/0000-0001-6851-2756](https://orcid.org/0000-0001-6851-2756)
 
-[ORCID: orcid.org/0000-0002-1275-4171](https://orcid.org/0000-0002-1275-4171)
+**Xiaoping Liu** · [ORCID: orcid.org/0000-0003-4242-5392](https://orcid.org/0000-0003-4242-5392)
 
-### Zhenzhong Zeng
+**Stephen Sitch** · [ORCID: orcid.org/0000-0003-1821-8561](https://orcid.org/0000-0003-1821-8561)
 
-[ORCID: orcid.org/0000-0001-6851-2756](https://orcid.org/0000-0001-6851-2756)
+**Kim Pilegaard** · [ORCID: orcid.org/0000-0002-5169-5717](https://orcid.org/0000-0002-5169-5717)
 
-### Xiaoping Liu
+**Sheng Wang** · [ORCID: orcid.org/0000-0003-3385-3109](https://orcid.org/0000-0003-3385-3109)
 
-[ORCID: orcid.org/0000-0003-4242-5392](https://orcid.org/0000-0003-4242-5392)
+**Wenping Yuan** · [ORCID: orcid.org/0000-0002-1469-4395](https://orcid.org/0000-0002-1469-4395)
 
-### Stephen Sitch
-
-[ORCID: orcid.org/0000-0003-1821-8561](https://orcid.org/0000-0003-1821-8561)
-
-### Kim Pilegaard
-
-[ORCID: orcid.org/0000-0002-5169-5717](https://orcid.org/0000-0002-5169-5717)
-
-### Sheng Wang
-
-[ORCID: orcid.org/0000-0003-3385-3109](https://orcid.org/0000-0003-3385-3109)
-
-### Wenping Yuan
-
-[ORCID: orcid.org/0000-0002-1469-4395](https://orcid.org/0000-0002-1469-4395)
-
-### Atul K. Jain
-
-[ORCID: orcid.org/0000-0002-4051-3228](https://orcid.org/0000-0002-4051-3228)
+**Atul K. Jain** · [ORCID: orcid.org/0000-0002-4051-3228](https://orcid.org/0000-0002-4051-3228)
 
 ## Abstract
 

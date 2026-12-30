@@ -251,7 +251,8 @@ def test_springer_supplementary_cli_discovery_replays_official_scope(
     assert [asset["url"] for asset in output["supplementary"]["assets"]] == (
         [material_url] if expected_assets else []
     )
-    index = Path(receipt["body_path"]).read_text()
+    assert receipt["body_path"] is None
+    index = Path(receipt["supplementary_index_path"]).read_text()
     assert (material_url in index) is bool(expected_assets)
     assert peer_url not in index
     del output["supplementary"]["discovery_status"]

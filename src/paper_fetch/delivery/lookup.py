@@ -22,6 +22,7 @@ from .archive_reader import (
     load_manifest,
     owner_directory,
     read_artifact,
+    verified_json,
 )
 from .receipts import (
     CLI_RECEIPT_SCHEMA_VERSION,
@@ -222,11 +223,18 @@ def lookup_receipts(
 
 
 def _asset_checks(root: Path, record: ManifestRecord) -> list[dict[str, Any]]:
-    asset = record.acceptance.asset
-    expected = asset.local + (asset.supplementary.local if asset.supplementary else 0)
-    evidence = asset_file_evidence(root, record)
-    if evidence is None:
+    index = next((a for a in record.output_artifacts if a.kind == "object_index"), None)
+    if not index:
         return [{"status": "unverified"}]
+    data = verified_json(root, record, index)
+    bindings = {m["media_id"]: m for m in data["media_files"]}
+    expected = {
+        rep["media_id"]
+        for obj in data["objects"]
+        for rep in obj["representations"]
+        if rep["acquisition_status"] == "available"
+    }
+    evidence = asset_file_evidence(record, data)
     checks: list[dict[str, Any]] = []
     for path_text, (size, digest) in evidence.items():
         path = _scoped_file(root, path_text)
@@ -246,8 +254,14 @@ def _asset_checks(root: Path, record: ManifestRecord) -> list[dict[str, Any]]:
                 else "corrupt"
             )
         checks.append({"path": str(root / path_text), "status": status})
-    if expected > len(checks):
-        checks.append({"status": "unverified", "count": expected - len(checks)})
+    for mid in expected:
+        media = bindings.get(mid)
+        if (
+            not media
+            or media["verification_status"] != "verified"
+            or evidence.get(media["path"]) != (media["byte_count"], media["sha256"])
+        ):
+            checks.append({"media_id": mid, "status": "unverified"})
     return checks
 
 
@@ -282,7 +296,7 @@ def verify_manifest(
 ) -> dict[str, Any]:
     """Check only the requested snapshot, including original files reused by this run."""
     path = path.expanduser().absolute()
-    failure = {
+    failure: dict[str, Any] = {
         "schema_version": CLI_RECEIPT_SCHEMA_VERSION,
         "contract": "paper-fetch/receipt",
         "status": "not_found",
@@ -290,6 +304,27 @@ def verify_manifest(
         "manifest_path": str(path),
         "lookup": {"fulltext_verified": False, "miss_reason": "verification_failed"},
     }
+    try:
+        root, record = load_manifest(path)
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        if "Unsupported manifest" in str(exc):
+            failure["lookup"]["miss_reason"] = "unsupported_manifest_version"
+        return failure
+    if record.acceptance.target == "supplementary":
+        if (
+            not doi_matches_expected(doi, record.acceptance.identity.doi or "")
+            or record.error
+        ):
+            return failure
+        receipt = receipt_from_record(record, path)
+        receipt["lookup"] = {"fulltext_verified": False, "supplementary_verified": True}
+        if verify_assets:
+            checks = _asset_checks(root, record)
+            receipt["lookup"].update(
+                assets=checks,
+                supplementary_verified=all(c["status"] == "verified" for c in checks),
+            )
+        return receipt
     result = verified_snapshot(doi, path)
     if result is None:
         return failure

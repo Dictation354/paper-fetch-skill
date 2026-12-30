@@ -114,7 +114,9 @@ def test_wiley_formula_positions_and_selection_from_retained_body(tmp_path):
             output_artifacts=artifacts,
         )
         manifest = write_manifest_record(delivery / "manifest.json", record)
-        assets = json.loads((delivery / "images.json").read_text())["assets"]
+        from paper_fetch.models.objects import descriptors
+
+        assets = list(descriptors(json.loads((delivery / "objects.json").read_text())))
         remote = next(asset for asset in assets if asset["url"] == remote_url)
         local = next(asset for asset in assets if asset["url"] == local_url)
 

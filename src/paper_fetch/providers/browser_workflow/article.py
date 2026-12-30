@@ -322,6 +322,8 @@ def browser_workflow_article_from_payload(
         else None
     )
 
+    if isinstance(extraction_payload, Mapping):
+        article_metadata.update(extraction_payload.get("attribution", {}))
     article = article_from_markdown(
         source=source_kind,
         pdf_representation=route == PDF_FALLBACK,

@@ -8,18 +8,14 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13854
+token_estimate: 13866
 ---
 
 # Hydrological drought forecasts using precipitation data depend on catchment properties and human activities
 
-### Samuel Jonson Sutanto
+**Samuel Jonson Sutanto** · [ORCID: orcid.org/0000-0003-4903-6445](https://orcid.org/0000-0003-4903-6445)
 
-[ORCID: orcid.org/0000-0003-4903-6445](https://orcid.org/0000-0003-4903-6445)
-
-### Inge de Graaf
-
-[ORCID: orcid.org/0000-0001-7748-868X](https://orcid.org/0000-0001-7748-868X)
+**Inge de Graaf** · [ORCID: orcid.org/0000-0001-7748-868X](https://orcid.org/0000-0001-7748-868X)
 
 ## Abstract
 

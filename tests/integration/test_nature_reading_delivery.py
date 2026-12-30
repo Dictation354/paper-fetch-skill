@@ -137,7 +137,7 @@ def test_nature_url_and_doi_share_one_fetch_and_deliver_timed_sections(
         manifest = json.loads(
             Path(receipt["manifest_path"]).read_text(encoding="utf-8")
         )
-        assert manifest["schema_version"] == 5
+        assert manifest["schema_version"] == 6
         section_artifact = next(
             a for a in manifest["output_artifacts"] if a["kind"] == "section_index"
         )

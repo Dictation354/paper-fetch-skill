@@ -54,6 +54,7 @@ def _summarize_supplementary(
     operation: Literal["index", "download"] | None,
     *,
     attached: bool = False,
+    envelope: FetchEnvelope | None = None,
 ) -> SupplementaryAcceptance:
     if result is None:
         result = SupplementaryResult()
@@ -61,7 +62,24 @@ def _summarize_supplementary(
         _local_material(asset) if attached else bool(asset.get("path"))
         for asset in result.assets
     )
+    suspected = 0
+    operation = operation or result.operation or "download"
+    if envelope and operation == "download":
+        from ...models.objects import audit_objects
+        from ...targeted_assets import context_from_envelope
+
+        rows, audit = audit_objects(envelope, context_from_envelope(envelope), "all")
+        for row in rows:
+            if "material_order" not in row:
+                continue
+            d = audit[row["object_id"]]
+            if d.kind in {"figure", "table"} and (
+                d.status == "placeholder_suspected"
+                or row.get("binding_status") in {"rejected", "ambiguous"}
+            ):
+                suspected += 1
     return SupplementaryAcceptance(
+        placeholder_suspected=suspected,
         operation=operation or result.operation or "download",
         discovery_status=result.discovery_status
         or (
@@ -124,7 +142,13 @@ def _evaluate_supplementary_acceptance(
         if completed
         else AssetAcceptanceStatus.FAILED
     )
+    from ...models.objects import object_totals
+
     assets = AssetAcceptanceFacet(
+        **object_totals(
+            envelope, "all" if materials.operation == "download" else "none"
+        ),
+        placeholder_suspected=materials.placeholder_suspected,
         requested=True,
         profile="all",
         audited=result.discovery_complete,
@@ -142,6 +166,9 @@ def _evaluate_supplementary_acceptance(
         issue_codes=_normalized_codes(
             [
                 *codes,
+                "asset_placeholder_suspected"
+                if materials.placeholder_suspected
+                else None,
                 "asset_not_archived" if unarchived else None,
             ]
         ),

@@ -103,7 +103,7 @@ def _extract_arxiv_html_assets(
 ) -> list[dict[str, Any]]:
     soup = BeautifulSoup(article_html, ARXIV_HTML_PARSER)
     graphics = soup.select("img[data-arxiv-graphic]")
-    if graphics:
+    if graphics or soup.select_one("figure img"):
         for index, image in enumerate(soup.find_all("img")):
             image["data-paper-fetch-order"] = str(index)
         article_html = str(soup)
@@ -113,6 +113,25 @@ def _extract_arxiv_html_assets(
         if item.get("kind") == "figure" and _asset_has_download_candidate(item)
     ]
     by_order = {item["source_order"]: item for item in assets if "source_order" in item}
+    for figure in soup.select("figure"):
+        panels = [
+            img
+            for img in figure.select("img")
+            if not img.find_parent("figcaption")
+            and (
+                img.find_parent("figure") is figure
+                or (
+                    "ltx_figure_panel" in img.find_parent("figure").get("class", [])
+                    and img.find_parent("figure").find_parent("figure") is figure
+                )
+            )
+        ]
+        if len(panels) > 1:
+            for img in panels:
+                if child := by_order.get(str(img.get("data-paper-fetch-order"))):
+                    child.update(
+                        parent_anchor=source_selector(figure), parent_role="panel"
+                    )
     for image in graphics:
         order = str(image["data-paper-fetch-order"])
         asset = by_order.get(order)

@@ -247,7 +247,16 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
     assert result.content.markdown_text in restored.markdown
     assert Path(materials.assets[0]["path"]).read_bytes() == attachment_bytes
     assert expected[0] not in restored.markdown
-    images = json.loads(paths["image_index"].read_text())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    objects = json.loads(paths["object_index"].read_text())
+    images = list(descriptors(objects))
+    assert all(
+        o["label"] is None and not o["caption_bound"]
+        for o in objects["objects"]
+        if o["kind"] == "pdf_extracted_image"
+    )
+    assert all(i["kind"] == "pdf_extracted_image" for i in images)
     assert len(images) == len(result.article.assets) > 1
     assert len({image["asset_id"] for image in images}) == len(images)
     body_lines = paths["reading_markdown"].read_text().splitlines()
@@ -258,7 +267,7 @@ def test_materials_keep_article_scope_through_html_and_pdf_delivery(
                 position["column"] - 1 :
             ].startswith("![")
     cached_payload = envelope.to_dict()
-    cached_payload["diagnostics"]["image_index"] = images[:1]
+    cached_payload["diagnostics"]["object_index"] = images[:1]
     cached = envelope_from_payload(cached_payload)
     assert [image["asset_id"] for image in context_from_envelope(cached).assets] == [
         image["asset_id"] for image in images

@@ -8,22 +8,16 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12747
+token_estimate: 12763
 ---
 
 # Embedding machine-learnt sub-grid variability improves climate model precipitation patterns
 
-### Daniel Giles
+**Daniel Giles** · [ORCID: orcid.org/0000-0002-3668-1851](https://orcid.org/0000-0002-3668-1851)
 
-[ORCID: orcid.org/0000-0002-3668-1851](https://orcid.org/0000-0002-3668-1851)
+**James Briant** · [ORCID: orcid.org/0000-0002-7329-3161](https://orcid.org/0000-0002-7329-3161)
 
-### James Briant
-
-[ORCID: orcid.org/0000-0002-7329-3161](https://orcid.org/0000-0002-7329-3161)
-
-### Cyril J. Morcrette
-
-[ORCID: orcid.org/0000-0002-4240-8472](https://orcid.org/0000-0002-4240-8472)
+**Cyril J. Morcrette** · [ORCID: orcid.org/0000-0002-4240-8472](https://orcid.org/0000-0002-4240-8472)
 
 ## Abstract
 

@@ -8,18 +8,14 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7480
+token_estimate: 7491
 ---
 
 # Intracellular thermometry uncovers spontaneous thermogenesis and associated thermal signaling
 
-### Kohki Okabe
+**Kohki Okabe** · [ORCID: orcid.org/0000-0001-7627-7370](https://orcid.org/0000-0001-7627-7370)
 
-[ORCID: orcid.org/0000-0001-7627-7370](https://orcid.org/0000-0001-7627-7370)
-
-### Seiichi Uchiyama
-
-[ORCID: orcid.org/0000-0003-4463-1034](https://orcid.org/0000-0003-4463-1034)
+**Seiichi Uchiyama** · [ORCID: orcid.org/0000-0003-4463-1034](https://orcid.org/0000-0003-4463-1034)
 
 ## Abstract
 

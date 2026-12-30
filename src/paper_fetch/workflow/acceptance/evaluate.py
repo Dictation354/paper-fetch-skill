@@ -155,7 +155,7 @@ def evaluate_fetch_acceptance(
                 expected_doi=expected_doi,
                 requested_outputs=requested_outputs,
                 materials=_summarize_supplementary(
-                    envelope.supplementary, supplementary_operation
+                    envelope.supplementary, supplementary_operation, envelope=envelope
                 ),
             )
         supplementary_operation = supplementary_operation or (
@@ -190,6 +190,7 @@ def evaluate_fetch_acceptance(
             envelope.supplementary if envelope is not None else None,
             supplementary_operation,
             attached=target == "paper",
+            envelope=envelope,
         )
 
     identity = _identity_facet(

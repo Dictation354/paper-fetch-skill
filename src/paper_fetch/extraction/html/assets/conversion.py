@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import re
 import time
 import urllib.parse
 from collections.abc import Mapping, Sequence
@@ -55,6 +56,9 @@ _SUPPLEMENTARY_PASSTHROUGH_FIELDS = (
     "category",
 )
 _FIGURE_PASSTHROUGH_FIELDS = (
+    "parent_anchor",
+    "parent_role",
+    "title",
     "anchor_key",
     "asset_id",
     "asset_type",
@@ -409,14 +413,21 @@ def _build_figure_entry(
     full_size_url = normalize_text(resolved.full_size_url)
     download_tier_override = normalize_text(resolved.download_tier_override)
     width, height = _response_dimensions(response) or (0, 0)
-    download_tier = download_tier_override or (
-        "preview"
-        if preview_url
-        and source_url == preview_url
+    if re.search(r"/lw[0-9]+/", final_url) or (
+        source_url == preview_url
         and source_url != full_size_url
         and not looks_like_full_size_asset_url(source_url.lower())
-        else "full_size"
-    )
+        and (full_size_url or asset.get("preview_url") or asset.get("figure_page_url"))
+    ):
+        download_tier = "preview"
+    elif (
+        source_url == full_size_url
+        or looks_like_full_size_asset_url(final_url)
+        or asset.get("download_tier") == "full_size"
+    ):
+        download_tier = "full_size"
+    else:
+        download_tier = "unknown"
     download: dict[str, Any] = {
         "kind": asset.get("kind", "figure"),
         "heading": asset.get("heading", "Figure"),
@@ -466,7 +477,13 @@ def _build_figure_entry(
         download["conversion_source_format"] = normalize_text(response.source_format)
         download["conversion_output_format"] = "png"
         download["conversion_tool"] = normalize_text(response.conversion_tool)
-        download["download_tier"] = "source_converted"
+        download["conversion"] = {
+            "source_format": response.source_format,
+            "output_format": "png",
+            "tool": response.conversion_tool,
+        }
+    if download_tier_override:
+        download["capture_kind"] = download_tier_override
     if width > 0 and height > 0:
         download["width"] = width
         download["height"] = height
@@ -493,6 +510,27 @@ def save_asset_resolution(
     content_type = header_value(response.get("headers"), "content-type")
     staging_path = response.payload.staging_path
 
+    if source_url != final_url and kind.name != "supplementary":
+        from urllib.parse import unquote, urlsplit
+
+        requested_path = unquote(urlsplit(source_url).path)
+        received_path = unquote(urlsplit(final_url).path)
+        if (
+            "/MediaObjects/" in requested_path
+            and requested_path.rsplit("/", 1)[-1] != received_path.rsplit("/", 1)[-1]
+        ):
+            rollback_response_reservation(response)
+            return AssetDownloadFailure(
+                kind.failure_template(
+                    asset,
+                    source_url,
+                    status=response.get("status_code"),
+                    content_type=content_type,
+                    final_url=final_url,
+                    reason="media_identity_mismatch",
+                ),
+                route_diagnostics=response.route_diagnostics,
+            )
     if not _has_non_empty_staged_file(staging_path, response):
         rollback_response_reservation(response)
         return AssetDownloadFailure(

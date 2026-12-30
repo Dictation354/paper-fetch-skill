@@ -204,7 +204,29 @@ def test_nested_grid_id_and_unlabelled_panel_keys_survive_image_discovery():
         provider="",
     )
     assert (
-        [a["anchor_key"] for a in result.assets[:-1]]
+        [a["anchor_key"] for a in result.assets]
         == [a["anchor_key"] for a in indexed]
-        == ["jats:fig:1", "jats:fig:1:panel:2", "jats:fig:2"]
+        == ["jats:fig:1", "jats:fig:1:panel:2", "jats:fig:2", "grid-source"]
     )
+
+
+def test_author_edges_only_follow_explicit_source_references():
+    from paper_fetch.models.codec import metadata_from_payload
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+
+    xml = b"""<article><front><article-meta><contrib-group>
+    <contrib id="a"><name><surname>Lee</surname></name><xref rid="uni note"/></contrib>
+    <contrib id="b"><name><surname>Lee</surname></name><xref rid="uni note equal"/></contrib>
+    </contrib-group><aff id="uni">University</aff>
+    <author-notes><corresp id="note">Address</corresp><fn fn-type="con" id="equal">Data</fn></author-notes>
+    <funding-group><award-group><funding-source>Agency</funding-source><award-id>123</award-id>
+    <principal-award-recipient><xref rid="b"/></principal-award-recipient></award-group>
+    <award-group><funding-source>For Lee</funding-source></award-group></funding-group>
+    </article-meta></front><body><p>Study</p></body></article>"""
+    metadata = metadata_from_payload(parse_jats_xml(xml).metadata)
+    first, second = metadata.author_records
+    assert first.affiliation_ids == second.affiliation_ids == ["uni"]
+    assert metadata.author_notes[0].author_ids == ["a", "b"]
+    assert first.contribution_ids == [] and second.contribution_ids == ["equal"]
+    assert metadata.contributions[0].author_ids == ["b"]
+    assert [f.recipient_ids for f in metadata.funding] == [["b"], []]

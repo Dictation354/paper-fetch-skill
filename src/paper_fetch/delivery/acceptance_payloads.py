@@ -12,7 +12,7 @@ __all__ = ["compact_acceptance_payload"]
 def compact_acceptance_payload(
     report: FetchAcceptanceReport,
 ) -> dict[str, Any]:
-    """Project the canonical report into the CLI receipt v2 contract."""
+    """Project the canonical report into the CLI receipt v3 contract."""
 
     asset = report.asset
     return {
@@ -41,6 +41,12 @@ def compact_acceptance_payload(
         "asset_summary": (
             {
                 "requested": True,
+                "object_counts": asset.object_counts,
+                "media_obligations": asset.media_obligations,
+                "media_files": asset.media_files,
+                "pdf_exports": asset.pdf_exports,
+                "observations": list(asset.observations),
+                "placeholder_suspected": asset.placeholder_suspected,
                 "profile": asset.profile,
                 **(
                     {"discovery_status": asset.discovery_status}

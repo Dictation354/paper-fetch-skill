@@ -136,7 +136,9 @@ def test_source_order_references_and_reading_files(doi, tmp_path):
                 == "#" * section.level + " " + section.heading
             )
     figure_images = fragment.select("._figclass img.figure_img")
-    images = json.loads((tmp_path / "images.json").read_text())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    images = list(descriptors(json.loads((tmp_path / "objects.json").read_text())))
     for original, asset in zip(figure_images, images, strict=True):
         (position,) = asset["body_positions"]
         assert original["src"] in lines[position["line"] - 1]

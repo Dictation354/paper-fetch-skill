@@ -115,22 +115,33 @@ def _supplementary_from_attempt(
         if html_assets is not None:
             # Use the prepared HTML's validated visual assets alongside the
             # publisher's file controls in their discovered order.
-            visual_assets = {
-                html_asset_identity_key(asset): {
-                    **asset,
-                    "source_page_url": attempt.response_url,
-                }
-                for asset in html_assets
-                if asset.get("kind") != "supplementary"
-                and html_asset_is_supplementary(asset)
-            }
+            visual_assets = [
+                {**a, "source_page_url": attempt.response_url}
+                for a in html_assets
+                if a.get("kind") != "supplementary" and html_asset_is_supplementary(a)
+            ]
             materials = []
             for asset in result.assets:
-                if asset.get("kind") == "supplementary":
+                match = next(
+                    (
+                        v
+                        for v in visual_assets
+                        if (
+                            v.get("figure_page_url")
+                            and v["figure_page_url"]
+                            in (asset.get("url"), asset.get("figure_page_url"))
+                            or html_asset_identity_key(v)
+                            == html_asset_identity_key(asset)
+                        )
+                    ),
+                    None,
+                )
+                if match is not None:
+                    materials.append(match)
+                    visual_assets.remove(match)
+                elif asset.get("kind") == "supplementary":
                     materials.append(asset)
-                elif visual := visual_assets.pop(html_asset_identity_key(asset), None):
-                    materials.append(visual)
-            result.assets = [*materials, *visual_assets.values()]
+            result.assets = [*materials, *visual_assets]
             if result.discovery_complete:
                 if result.assets:
                     result.discovery_status = "complete"

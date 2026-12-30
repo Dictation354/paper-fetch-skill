@@ -1777,7 +1777,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                     "headers": {"content-type": "text/html; charset=utf-8"},
                     "body": (
                         b"<html><head>"
-                        b"<meta property='og:image' content='https://example.test/images/original/figure1.png' />"
+                        b"<figure><img src='https://example.test/images/original/figure1.png' /></figure>"
                         b"</head><body></body></html>"
                     ),
                     "url": "https://example.test/figures/figure-1",
@@ -1839,7 +1839,7 @@ class ProviderRequestOptionsTests(unittest.TestCase):
                     "headers": {"content-type": "text/html; charset=utf-8"},
                     "body": (
                         b"<html><head>"
-                        b"<meta property='og:image' content='https://example.test/images/original/figure1.png' />"
+                        b"<figure><img src='https://example.test/images/original/figure1.png' /></figure>"
                         b"</head><body></body></html>"
                     ),
                     "url": "https://example.test/figures/figure-1",

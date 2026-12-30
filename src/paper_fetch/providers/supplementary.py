@@ -769,14 +769,45 @@ def _unresolved_frontiers_asset(result, asset):
 
 
 def finalize_supplementary_archive(result, downloaded, *, reused=()):
-    local_by_key = {
-        html_asset_identity_key(asset): asset
-        for asset in [*reused, *downloaded.get("assets", [])]
-    }
-    result.assets = [
-        {**asset, **local_by_key.get(html_asset_identity_key(asset), {})}
-        for asset in result.assets
-    ]
+    local: dict[Any, list[dict[str, Any]]] = {}
+    for item in [*reused, *downloaded.get("assets", [])]:
+        local.setdefault(html_asset_identity_key(item), []).append(item)
+    for asset in result.assets:
+        choices = local.get(html_asset_identity_key(asset), [])
+        if not choices:
+            continue
+        anchor = asset.get("anchor_key") or asset.get("key")
+        match = next(
+            (
+                a
+                for a in choices
+                if anchor and (a.get("anchor_key") or a.get("key")) == anchor
+            ),
+            None,
+        )
+        if match is None and len(choices) == 1:
+            match = choices[0]
+        if match is not None:
+            identity = {
+                k: v
+                for k, v in asset.items()
+                if k
+                in {
+                    "kind",
+                    "asset_id",
+                    "anchor_key",
+                    "source_href",
+                    "key",
+                    "heading",
+                    "caption",
+                    "section",
+                    "asset_order",
+                    "source_page_url",
+                    "source_url_sha256",
+                }
+            }
+            asset.update(match)
+            asset.update(identity)
     for asset in result.assets:
         if not asset.get("path"):
             asset["archive_state"] = "not_archived"

@@ -11,7 +11,7 @@ from ..artifacts import ArtifactStore
 from ..http.cache import redact_url_for_cache
 from ..publisher_identity import normalize_doi
 from ._scoped_fs import _scoped_file, copy_verified_file, inspect_scoped_file
-from .archive_reader import load_manifest, local_asset_audit, verified_json
+from .archive_reader import asset_file_evidence, load_manifest, verified_json
 
 
 def _asset_key(asset):
@@ -170,43 +170,25 @@ class SupplementaryArchive:
             raise ValueError(
                 "Reuse requires a supplementary manifest or an audited all-assets paper manifest."
             )
-        files = []
-        for artifact in record.output_artifacts:
-            if (
-                artifact.kind not in {"diagnostic", "primary_json", "primary_both"}
-                or artifact.verification_status != "verified"
-            ):
-                continue
-            if (
-                artifact.kind == "diagnostic"
-                and Path(artifact.path).name != "diagnostics.json"
-            ):
-                continue
-            try:
-                payload = verified_json(root, record, artifact)
-            except ValueError:
-                continue
-            if artifact.kind == "diagnostic":
-                files.extend(
-                    payload.get("diagnostics", {}).get("supplementary_files", [])
-                )
-            elif record.acceptance.target == "paper":
-                article = payload.get("article", payload)
-                summary = article.get("quality", {}).get("asset_summary", {})
-                if normalize_doi(article.get("doi")) == doi and summary.get("audited"):
-                    files.extend(
-                        _article_files(
-                            article.get("assets", []), summary.get("diagnostics", [])
-                        )
-                    )
+        artifact = next(a for a in record.output_artifacts if a.kind == "object_index")
+        index = verified_json(root, record, artifact)
+        files = [
+            item
+            for obj in index["objects"]
+            if (item := obj.get("supplementary"))
+            and item["status"] == "verified"
+            and item.get("sha256")
+            and item.get("size")
+        ]
+        proofs = asset_file_evidence(record, index)
         # A key associated with conflicting files is unsuitable for reuse.
         unique = {
-            (f["source_url_sha256"], f["path"], f["sha256"]): detail
+            (f["source_url_sha256"], f["path"], f["sha256"]): f
             for f in files
             if f.get("scope") != "external"
             and f.get("source_url_sha256")
             and f.get("path")
-            and (detail := local_asset_audit(root, record, f))
+            and proofs.get(f["path"]) == (f["size"], f["sha256"])
         }
         counts = Counter(k for k, _, _ in unique)
         return cls(root, {k: f for (k, _, _), f in unique.items() if counts[k] == 1})

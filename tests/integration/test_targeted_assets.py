@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from paper_fetch.models.objects import descriptors
 from tests.paths import REPO_ROOT
 from tests.support.asset_delivery_scenarios import GIF, PNG, SOURCE, asset_state
 
@@ -59,7 +60,7 @@ def compact_receipt(process, exit_code):
     assert process.returncode == exit_code, process.stderr
     (line,) = process.stdout.splitlines()
     receipt = json.loads(line)
-    assert receipt["schema_version"] == 1
+    assert receipt["schema_version"] == 2
     assert receipt["contract"] == "paper-fetch/asset-receipt"
     return receipt
 
@@ -102,7 +103,17 @@ def test_cli_fetch_assets_json_and_files_survive_process_exit(
             assert all(path.is_relative_to(details_dir) for path in paths)
         assert [item["path"] for item in details["results"]] == [str(p) for p in paths]
         assert all(
-            set(item) == {"asset_id", "path", "status", "size", "sha256"}
+            set(item)
+            == {
+                "asset_id",
+                "object_id",
+                "download_tier",
+                "preview_accepted",
+                "path",
+                "status",
+                "size",
+                "sha256",
+            }
             for item in payload["results"]
         )
     else:
@@ -245,6 +256,7 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
         def fetch(*args, **kwargs):
             envelope = sample_envelope(modes={"article", "markdown"})
             envelope._asset_context = asset_state()
+            envelope._asset_context.provider = "elsevier"
             envelope._asset_context.assets = targeted_assets.image_index([
                 *envelope._asset_context.assets,
                 *targeted_assets.discover_content_images(
@@ -281,11 +293,17 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     assert first.returncode == 0, first.stderr
     paper = json.loads(first.stdout)
     manifest = Path(paper["manifest_path"])
-    manifest.write_text(
-        json.dumps(dict(json.loads(manifest.read_bytes()), schema_version=3))
+    original = manifest.read_bytes()
+    manifest.write_text(json.dumps(dict(json.loads(original), schema_version=3)))
+    assert (
+        run_cli(
+            tmp_path, "fetch-assets", "--manifest", str(manifest), "--kind", "formula"
+        ).returncode
+        == 1
     )
-    index = json.loads(Path(paper["image_index_path"]).read_text(encoding="utf-8"))
-    selected = [item for item in index["assets"] if item["kind"] == "formula"]
+    manifest.write_bytes(original)
+    index = json.loads(Path(paper["object_index_path"]).read_text(encoding="utf-8"))
+    selected = [item for item in list(descriptors(index)) if item["kind"] == "formula"]
     assert len(selected) == 3
     selected = [selected[0], selected[2]]
     fetch = SETUP + textwrap.dedent("""
@@ -320,7 +338,16 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
     ]
     formula, other_formula = receipt["results"]
     assert formula["kind"] == "formula" and formula["lines"] == [2]
-    assert set(other_formula) == {"asset_id", "path", "status", "size", "sha256"}
+    assert set(other_formula) == {
+        "asset_id",
+        "object_id",
+        "download_tier",
+        "preview_accepted",
+        "path",
+        "status",
+        "size",
+        "sha256",
+    }
 
     for kind, lines in (("figure", [3, 5]), ("table", [4])):
         process = run_cli(
@@ -338,15 +365,20 @@ def test_cli_manifest_images_do_not_fetch_source_again(tmp_path):
         for payload in (compact, read_details(compact)):
             assert payload["source_manifest_path"] == paper["manifest_path"]
             assert (
-                payload["image_index_sha256"]
+                payload["object_index_sha256"]
                 == hashlib.sha256(
-                    Path(paper["image_index_path"]).read_bytes()
+                    Path(paper["object_index_path"]).read_bytes()
                 ).hexdigest()
             )
         (full,) = read_details(compact)["results"]
-        indexed = next(asset for asset in index["assets"] if asset["kind"] == kind)
+        indexed = next(
+            asset for asset in list(descriptors(index)) if asset["kind"] == kind
+        )
         assert item == {
             "asset_id": indexed["asset_id"],
+            "object_id": indexed["object_id"],
+            "download_tier": full["download_tier"],
+            "preview_accepted": full["preview_accepted"],
             "kind": kind,
             "lines": lines,
             "status": "ok",
@@ -369,6 +401,7 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
         def fetch(*args, **kwargs):
             envelope = sample_envelope(modes={"article", "markdown"})
             state = asset_state()
+            state.provider = "elsevier"
             source = b'<article><figure id="f1"><img src="/fig1.png"/><figcaption>Figure 1. First observation.</figcaption></figure><figure id="f2"><img src="/fig1.png"/><figcaption>Figure 2. Second observation.</figcaption></figure></article>'
             state.assets = targeted_assets.discover_content_images(ProviderContent(route_kind="html", content_type="text/html", source_url=SOURCE, body=source), provider="", article_identity=state.doi)
             envelope._asset_context = state
@@ -389,9 +422,9 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     )
     assert first.returncode == 0, first.stderr
     paper = json.loads(first.stdout)
-    path = Path(paper["image_index_path"])
+    path = Path(paper["object_index_path"])
     index = json.loads(path.read_text())
-    left, right = index["assets"]
+    left, right = list(descriptors(index))
     assert left["asset_id"] != right["asset_id"]
     url = left["url"]
     assert right["url"] == url
@@ -409,7 +442,7 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
         payload = json.loads(process.stdout)
         assert payload["source_manifest_path"] == paper["manifest_path"]
         assert (
-            payload["image_index_sha256"]
+            payload["object_index_sha256"]
             == hashlib.sha256(path.read_bytes()).hexdigest()
         )
         return payload["results"]
@@ -421,15 +454,28 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     assert [row["body_positions"][0]["line"] for row in both] == [3, 5]
     assert both[0]["path"] == both[1]["path"]
 
-    # Restore a legacy ID with a saved file. The other object has an independent
-    # full-size candidate and cannot inherit that saved result from its preview.
-    left["asset_id"] = "img_historical"
-    left.pop("anchor_key")
+    # A verified local representation for one object cannot supply a different original.
     saved = path.parent / "historical.png"
     saved.write_bytes(Path(both[0]["path"]).read_bytes())
     left["path"] = saved.relative_to(tmp_path / "paper").as_posix()
     left["scope"] = "archive"
     right["full_size_url"] = SOURCE + "/original.png"
+    index["objects"][0]["representations"][0].update(
+        media_id="media-test", acquisition_status="available"
+    )
+    index["media_files"].append(
+        dict(
+            media_id="media-test",
+            path=left["path"],
+            scope="archive",
+            sha256=hashlib.sha256(saved.read_bytes()).hexdigest(),
+            byte_count=saved.stat().st_size,
+            verification_status="verified",
+        )
+    )
+    index["objects"][1]["representations"][0]["source_locator"]["full_size_url"] = (
+        right["full_size_url"]
+    )
     path.write_text(json.dumps(index))
     rejected = run_cli(
         tmp_path,
@@ -437,12 +483,14 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
         "--manifest",
         paper["manifest_path"],
         "--asset-id",
-        "img_historical",
+        left["asset_id"],
     )
-    assert rejected.returncode == 1 and "verification failed" in rejected.stderr
+    assert rejected.returncode == 1 and "Unverified JSON artifact" in rejected.stderr
     manifest = Path(paper["manifest_path"])
     record = json.loads(manifest.read_bytes())
-    artifact = next(a for a in record["output_artifacts"] if a["kind"] == "image_index")
+    artifact = next(
+        a for a in record["output_artifacts"] if a["kind"] == "object_index"
+    )
     artifact.update(
         size=path.stat().st_size, sha256=hashlib.sha256(path.read_bytes()).hexdigest()
     )
@@ -456,7 +504,7 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
         )
     )
     manifest.write_text(json.dumps(record))
-    (old,) = select("--asset-id", "img_historical")
+    (old,) = select("--asset-id", left["asset_id"])
     data = Path(old["path"]).read_bytes()
     assert (old["size"], old["sha256"]) == (len(data), hashlib.sha256(data).hexdigest())
     assert old["caption"] == left["caption"] and old["status"] == "ok"

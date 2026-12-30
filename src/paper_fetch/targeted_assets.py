@@ -41,7 +41,16 @@ URL_FIELDS = (
     "preview_url",
     "source_url",
 )
-IMAGE_KINDS = {"figure", "formula", "table"}
+IMAGE_KINDS = {
+    "figure",
+    "formula",
+    "table",
+    "pdf_extracted_image",
+    "figure_panel",
+    "table_graphic",
+    "box",
+    "decoration",
+}
 
 
 def asset_urls(asset: Mapping[str, Any]) -> set[str]:
@@ -53,28 +62,41 @@ def image_index(
     *,
     article_identity: str = "",
     pdf: bool = False,
+    provider: str = "",
 ) -> list[dict[str, Any]]:
     """Index source objects and attach uniquely identifiable model/file records."""
+    from .models.objects import identity as make_id
+    from .models.objects import source_kind
+
     result: list[dict[str, Any]] = []
     keyed: dict[tuple[str, str], int] = {}
     by_url: dict[tuple[str, str], set[int]] = defaultdict(set)
-    ordered = sorted(
-        assets, key=lambda asset: not (asset.get("anchor_key") or asset.get("key"))
-    )
-    for raw in ordered:
+    for raw in assets:
         asset = dict(raw)
         if not asset.get("url") and asset.get("link"):
             asset["url"] = asset["link"]
         kind = str(asset.get("kind") or asset.get("asset_type") or "").lower()
         urls = {str(asset["url"])} if pdf and asset.get("url") else asset_urls(asset)
-        if kind not in IMAGE_KINDS or (not urls and not asset.get("path")):
+        if kind not in IMAGE_KINDS or (
+            kind != "table"
+            and not asset.get("no_binary_required")
+            and not urls
+            and not asset.get("path")
+        ):
             continue
         asset["kind"] = kind
+        if kind == "table" and not urls and not asset.get("path"):
+            asset["no_binary_required"] = True
         anchor = (
-            asset.get("url") if pdf else asset.get("anchor_key") or asset.get("key")
+            (str(asset.get("export_order") or asset.get("url")))
+            if pdf
+            else asset.get("anchor_key")
+            or asset.get("key")
+            or asset.get("dom_id")
+            or asset.get("source_anchor")
         )
         index = keyed.get((kind, anchor)) if anchor else None
-        if not anchor:
+        if not anchor and ("render_state" in asset or asset.get("path")):
             candidates = [by_url[kind, url] for url in urls if (kind, url) in by_url]
             if candidates:
                 matches = set.intersection(*candidates)
@@ -83,14 +105,11 @@ def image_index(
                 index = matches.pop()
         if index is None:
             index = len(result)
-            identity = anchor or next(
-                (asset[key] for key in URL_FIELDS if asset.get(key)), asset.get("path")
+            source_anchor = anchor or asset.get("source_anchor") or f"source-{index}"
+            asset["source_anchor"] = source_anchor
+            asset["asset_id"] = asset["object_id"] = make_id(
+                article_identity, provider, source_kind(asset), source_anchor
             )
-            digest = json.dumps(
-                [article_identity, kind, identity], ensure_ascii=False
-            ).encode()
-            if pdf or not asset.get("asset_id"):
-                asset["asset_id"] = "img_" + hashlib.sha256(digest).hexdigest()[:20]
             result.append(asset)
         else:
             existing = result[index]
@@ -105,7 +124,31 @@ def image_index(
             keyed[kind, anchor] = index
         for url in urls:
             by_url[kind, url].add(index)
-    return result
+    parents = {a["source_anchor"]: a for a in result}
+    ordered_result = []
+    for asset in result:
+        if parent := asset.get("parent_anchor"):
+            if parent not in parents and asset.get("parent_role") in {
+                "panel",
+                "table_cell",
+            }:
+                parent_kind = "figure" if asset["parent_role"] == "panel" else "table"
+                oid = make_id(article_identity, provider, parent_kind, parent)
+                parents[parent] = dict(
+                    anchor_key=parent,
+                    source_anchor=parent,
+                    asset_id=oid,
+                    object_id=oid,
+                    kind=parent_kind,
+                    heading=asset.get("heading"),
+                    section=asset.get("section"),
+                    no_binary_required=True,
+                )
+                ordered_result.append(parents[parent])
+            if parent in parents:
+                asset["parent_object_id"] = parents[parent]["asset_id"]
+        ordered_result.append(asset)
+    return ordered_result
 
 
 @dataclass
@@ -121,7 +164,7 @@ class AssetContext:
     route_kind: str = "html"
     lock: Any = field(default_factory=threading.RLock, repr=False)
     source_manifest_path: str | None = None
-    image_index_sha256: str | None = None
+    object_index_sha256: str | None = None
     source_identity: dict[str, Any] | None = None
     archive_root: Path | None = None
     archive_files: dict[str, tuple[int | None, str]] = field(
@@ -141,7 +184,7 @@ class AssetContext:
             browser_context_seed=copy.deepcopy(self.browser_context_seed),
             route_kind=self.route_kind,
             source_manifest_path=self.source_manifest_path,
-            image_index_sha256=self.image_index_sha256,
+            object_index_sha256=self.object_index_sha256,
             source_identity=self.source_identity,
             archive_root=self.archive_root,
             archive_files=self.archive_files,
@@ -226,10 +269,28 @@ def discover_content_images(
                 asset_profile="body",
                 noise_profile=provider,
             )
+    if representation == "html" and (
+        b"<table" in content.body or b"c-article-box__container" in content.body
+    ):
+        from bs4 import BeautifulSoup
+
+        from .extraction.html.parsing import choose_parser
+        from .extraction.html.structural_objects import add_structural_objects
+
+        soup = BeautifulSoup(
+            decode_html(content.body, content_type=content.content_type),
+            choose_parser(),
+        )
+        if provider == "pnas":
+            from .providers._pnas_html import register_structured_tables
+
+            register_structured_tables(soup, assets)
+        add_structural_objects(assets, soup, content.source_url)
     indexed = image_index(
         assets,
         article_identity=article_identity or content.source_url,
         pdf=_representation(content) == "pdf",
+        provider=provider,
     )
     if provider == "science":
         extraction = content.diagnostics.get("extraction") or {}
@@ -313,6 +374,27 @@ def _xml_image_assets(
     panels = {}
     for ordinal, node in enumerate(root.iter()):
         name = local_name(node)
+        if name == "table-wrap" and any(
+            local_name(child) == "table" for child in node.iter()
+        ):
+            label = next(iter(iter_children(node, "label")), None)
+            caption = next(iter(iter_children(node, "caption")), None)
+            assets.append(
+                dict(
+                    kind="table",
+                    anchor_key=node.get("id")
+                    or next(
+                        child.get("id")
+                        for child in node.iter()
+                        if local_name(child) == "table"
+                    )
+                    or f"jats:table:{ordinal}",
+                    heading=render_inline_text(label) if label is not None else "",
+                    caption=render_inline_text(caption) if caption is not None else "",
+                    no_binary_required=True,
+                    section="body",
+                )
+            )
         if name == "fig":
             figure_number += 1
             entries = _figure_entries(
@@ -390,12 +472,14 @@ def capture_asset_context(
             content.extracted_assets,
             article_identity=article.doi or content.source_url,
             pdf=_representation(content) == "pdf",
+            provider=provider,
         )
         complete = False
     assets = image_index(
         [*assets, *(asdict(asset) for asset in article.assets)],
         article_identity=article.doi or content.source_url,
         pdf=_representation(content) == "pdf",
+        provider=provider,
     )
     reuse = context.get_session_cache(("image-reuse",), copy_value=False)
     for image in assets:
@@ -426,7 +510,7 @@ def capture_asset_context(
     article.__dict__["_asset_context"] = state
     article.diagnostics["image_source_url"] = state.source_url
     article.diagnostics["image_provider"] = provider
-    article.diagnostics["image_index"] = state.assets
+    article.diagnostics["object_index"] = state.assets
     article.diagnostics["image_discovery_complete"] = state.discovery_complete
 
 
@@ -441,7 +525,7 @@ def context_from_envelope(envelope: Any) -> AssetContext:
     pdf = is_pdf_article(envelope.article or envelope)
     assets = image_index(
         [
-            *envelope.diagnostics.get("image_index", []),
+            *envelope.diagnostics.get("object_index", []),
             *(
                 [asdict(asset) for asset in envelope.article.assets]
                 if envelope.article
@@ -451,6 +535,9 @@ def context_from_envelope(envelope: Any) -> AssetContext:
         article_identity=envelope.doi
         or envelope.diagnostics.get("image_source_url", ""),
         pdf=pdf,
+        provider=envelope.diagnostics.get("image_provider")
+        or provider_for_source(envelope.source)
+        or envelope.source,
     )
     return AssetContext(
         doi=envelope.doi,
@@ -616,7 +703,9 @@ def _load_source(state: AssetContext, runtime: RuntimeContext) -> None:
                 client=client,
                 context=runtime,
             ),
-        ]
+        ],
+        article_identity=state.doi or source_url,
+        provider=state.provider,
     )
     state.source_url = source_url
     state.discovery_complete = True
@@ -773,7 +862,15 @@ def _select_assets(
             )
         else:
             for asset in match:
-                selected[asset["asset_id"]] = asset
+                children = [
+                    a
+                    for a in state.assets
+                    if a.get("parent_object_id") == asset["asset_id"]
+                    and a.get("parent_role") in {"panel", "table_cell", "table_note"}
+                    and a["kind"] != "formula"
+                ]
+                for child in children or [asset]:
+                    selected[child["asset_id"]] = child
     if urls is not None:
         return [
             asset for asset in state.assets if asset["asset_id"] in selected
@@ -878,7 +975,20 @@ def _download_missing(
                 {
                     k: v
                     for k, v in record.items()
-                    if k not in {"asset_id", "kind", "body_positions", "caption"}
+                    if k
+                    not in {
+                        "asset_id",
+                        "object_id",
+                        "kind",
+                        "body_positions",
+                        "caption",
+                        "heading",
+                        "source_anchor",
+                        "anchor_key",
+                        "parent_role",
+                        "parent_object_id",
+                        "section",
+                    }
                 }
             )
             failures.pop(key, None)
@@ -991,7 +1101,9 @@ def fetch_selected_assets(
             local_files = _selected_local_files(state, selected)
             for asset in selected:
                 local = local_files[asset["asset_id"]]
-                if local is None:
+                if asset.get("no_binary_required"):
+                    by_id[asset["asset_id"]] = dict(asset, status="no_binary_required")
+                elif local is None:
                     pending.append(asset)
                 else:
                     by_id[asset["asset_id"]] = _deliver_image(
@@ -1007,7 +1119,12 @@ def fetch_selected_assets(
                         asset, Path(asset["path"]), state.source_url, store, overwrite
                     )
             results = [*missing, *(by_id[asset["asset_id"]] for asset in selected)]
-            successes = sum(result["status"] == "ok" for result in results)
+            for item in results:
+                if "asset_id" in item:
+                    item["object_id"] = item["asset_id"]
+            successes = sum(
+                result["status"] in {"ok", "no_binary_required"} for result in results
+            )
             return {
                 "status": "ok"
                 if successes == len(results)
@@ -1022,7 +1139,7 @@ def fetch_selected_assets(
                 **(
                     {
                         "source_manifest_path": state.source_manifest_path,
-                        "image_index_sha256": state.image_index_sha256,
+                        "object_index_sha256": state.object_index_sha256,
                         "source_identity": state.source_identity,
                     }
                     if state.source_manifest_path
@@ -1037,7 +1154,7 @@ def fetch_selected_assets(
 
 def context_from_manifest(path: Path) -> AssetContext:
     """Restore durable identity and image descriptors without resolving or fetching a body."""
-    from .delivery.archive_reader import asset_file_evidence, load_manifest
+    from .delivery.archive_reader import load_manifest
     from .delivery.asset_audit import verified_image_context
 
     path = path.expanduser().absolute()
@@ -1045,48 +1162,32 @@ def context_from_manifest(path: Path) -> AssetContext:
     state = verified_image_context(record, path, root)
     if not state:
         raise ValueError("Image index verification failed.")
-    # Bind checksums now. Only selected files are opened and checked at delivery.
-    if any(image.get("path") for image in state.assets):
-        state.archive_files = {
-            str(root / name): (size, digest)
-            for name, (size, digest) in (
-                asset_file_evidence(root, record) or {}
-            ).items()
-            if digest
-        }
     for image in state.assets:
-        if image.get("path") not in state.archive_files:
+        if image.get("path") not in state.archive_files or image.get(
+            "binding_status"
+        ) in {"ambiguous", "rejected"}:
             image.pop("path", None)
     return state
 
 
-def context_from_index(
-    path: Path, doi: str | None, index_bytes: bytes, *, legacy_root: str | None = None
-) -> AssetContext:
+def context_from_index(path: Path, doi: str | None, index_bytes: bytes) -> AssetContext:
     from .archive_paths import map_file_fields
 
-    data = map_file_fields(json.loads(index_bytes), legacy_root=legacy_root)
+    data = map_file_fields(json.loads(index_bytes))
     if data.get("doi") != doi:
         raise ValueError("Image index identity does not match manifest.")
-    if not isinstance(data.get("assets"), list):
-        raise ValueError("Missing image inventory.")
-    indexed = []
-    for asset in data["assets"]:
-        if not asset.get("asset_id"):
-            indexed.extend(
-                image_index([asset], article_identity=doi or data["source_url"])
-            )
-        elif asset.get("kind") in IMAGE_KINDS:
-            asset_id = asset["asset_id"]
-            if not isinstance(asset_id, str) or not all(
-                c.isalnum() or c in "-_" for c in asset_id
-            ):
-                raise ValueError("Invalid asset ID in image index.")
-            indexed.append(asset)
+    from .models.objects import descriptors
+
+    indexed = list(descriptors(data))
+    for asset in indexed:
+        if not asset["asset_id"] or not all(
+            c.isalnum() or c in "-_" for c in asset["asset_id"]
+        ):
+            raise ValueError("Invalid object ID")
     return AssetContext(
         doi=doi,
         source_manifest_path=str(path.absolute()),
-        image_index_sha256=hashlib.sha256(index_bytes).hexdigest(),
+        object_index_sha256=hashlib.sha256(index_bytes).hexdigest(),
         provider=data["provider"],
         source_url=data["source_url"],
         assets=indexed,

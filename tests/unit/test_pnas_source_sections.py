@@ -298,3 +298,86 @@ def test_single_table_rendition_is_downloadable_without_becoming_an_original():
     ]:
         [image] = _body_images(fragment)
         assert not candidates(image)
+
+
+def test_bitmap_and_collapsible_table_have_separate_source_objects(tmp_path):
+    import json
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.schema import RenderOptions
+    from paper_fetch.providers.base import ProviderContent, RawFulltextPayload
+    from paper_fetch.runtime import RuntimeContext
+    from paper_fetch.targeted_assets import capture_asset_context
+    from paper_fetch.workflow.rendering import build_fetch_envelope
+
+    # Reduced from 2311086121. The cell graphic is a constructed variant.
+    prose = (
+        "We recorded water temperature across the sampling sites in every season. " * 12
+    )
+    html = f"""<article><h1>Measurements</h1><section id="bodymatter"><h2>Results</h2>
+    <p>{prose}</p>
+    <div class="figure-wrap"><header><div class="label">Table 1.</div></header>
+    <figure id="t01" class="table"><figcaption>Sampling schedule</figcaption>
+    <img src="/large/chart.jpg"><div class="notes">Weekly collections.</div></figure></div>
+    <figure class="graphic" id="fig01"><img src="/large/chart.jpg"><figcaption>Comparison</figcaption></figure>
+    <div class="figure-wrap"><header><div class="label">Table 2.</div></header>
+    <figure id="t02" class="table"><figcaption>Model coefficients</figcaption>
+    <div class="collapsible-wrapper"><div class="table-wrap"><table>
+    <thead><tr><th>Parameter</th><th>Value</th></tr></thead>
+    <tbody><tr><td>AR1</td><td>1.12</td></tr></tbody></table></div></div>
+    <div class="collapsible-figure-btn__wrapper"><button class="collapsible-figure-btn" aria-expanded="false" aria-controls="t02">EXPAND FOR MORE</button></div>
+    <div class="notes">Model component abbreviations.</div></figure></div>
+    <figure class="table" id="t03"><table><tr><td><img src="/cell.png"></td></tr></table></figure>
+    </section></article>"""
+    content = ProviderContent(
+        route_kind="html",
+        source_url=_PAGE,
+        content_type="text/html",
+        body=html.encode(),
+    )
+    with RuntimeContext(env={}, asset_profile="body") as context:
+        client = PnasClient(context.transport, {})
+        article = client.to_article_model(
+            {"doi": "10.1073/pnas.1222477110"},
+            RawFulltextPayload(provider="pnas", content=content),
+            context=context,
+        )
+        capture_asset_context(
+            article, content, provider="pnas", client=client, context=context
+        )
+        envelope = build_fetch_envelope(
+            article,
+            modes={"article", "markdown"},
+            render=RenderOptions(asset_profile="body"),
+        )
+        save_reading_artifacts(
+            tmp_path, envelope=envelope_from_payload(envelope.to_dict())
+        )
+    md = (tmp_path / "body.md").read_bytes()
+    rows = json.loads((tmp_path / "objects.json").read_text())["objects"]
+    assert [row["kind"] for row in rows] == [
+        "table",
+        "figure",
+        "table",
+        "table",
+        "table_graphic",
+    ]
+    bitmap, figure, structured, parent, cell = rows
+    assert bitmap["label"] == "Table 1." and structured["label"] == "Table 2."
+    assert bitmap["object_id"] != figure["object_id"]
+    assert (
+        cell["parent_object_id"] == parent["object_id"]
+        and cell["parent_role"] == "table_cell"
+    )
+    assert (
+        structured["representations"][0]["acquisition_status"] == "no_binary_required"
+    )
+    [pos] = [o for o in structured["occurrences"] if o["role"] == "table_body"]
+    assert b"1.12" in md[pos["start_byte"] : pos["end_byte"]]
+    assert b"![Table 1](" in md and b"EXPAND FOR MORE" not in md
+    assert (
+        md.index(b"Weekly collections.")
+        < md.index(b"Model coefficients")
+        < md.index(b"Model component abbreviations.")
+    )

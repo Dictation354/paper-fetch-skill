@@ -397,6 +397,8 @@ def _coerce_asset_diagnostic(value: Any) -> AssetDiagnostic | None:
     if isinstance(value, AssetDiagnostic):
         payload: Mapping[str, Any] = {
             "request_profile": value.request_profile,
+            "region": value.region,
+            "object_id": value.object_id,
             "kind": value.kind,
             "status": value.status,
             "download_tier": value.download_tier,
@@ -417,6 +419,8 @@ def _coerce_asset_diagnostic(value: Any) -> AssetDiagnostic | None:
         return None
     return AssetDiagnostic(
         request_profile=_asset_profile(payload.get("request_profile")),
+        region=payload.get("region", "body"),
+        object_id=payload.get("object_id"),
         kind=_asset_logical_kind(payload.get("kind")),
         status=_asset_diagnostic_status(payload.get("status")),
         download_tier=normalize_text(payload.get("download_tier")) or None,

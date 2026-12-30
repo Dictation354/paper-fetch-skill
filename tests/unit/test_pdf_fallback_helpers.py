@@ -1127,7 +1127,9 @@ class PdfFallbackHelperTests(unittest.TestCase):
             "![](10.1234_test_assets/paper-0001-00.png)", result.markdown_text
         )
         self.assertEqual(len(result.assets), 1)
-        self.assertEqual(result.assets[0]["kind"], "figure")
+        self.assertEqual(result.assets[0]["kind"], "pdf_extracted_image")
+        self.assertFalse(result.assets[0]["caption_bound"])
+        self.assertEqual(result.assets[0]["source_alt"], "")
         self.assertEqual(result.assets[0]["section"], "body")
         self.assertEqual(result.assets[0]["render_state"], "inline")
         self.assertEqual(

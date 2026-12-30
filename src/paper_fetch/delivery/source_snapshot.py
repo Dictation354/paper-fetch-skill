@@ -49,6 +49,15 @@ _ASSET_FIELDS = {
     "image_id",
     "dom_id",
     "asset_order",
+    "source_anchor",
+    "parent_anchor",
+    "parent_role",
+    "capture_kind",
+    "binding_status",
+    "conversion",
+    "source_alt",
+    "export_order",
+    "caption_bound",
     "label",
 }
 
@@ -111,7 +120,7 @@ def save_source_snapshot(
 ) -> tuple[ManifestOutputArtifactSpec, ...]:
     folder = directory / "source_snapshot"
     store = ArtifactStore.from_download_dir(folder)
-    info = dict(bundle.info)
+    info: dict[str, Any] = dict(bundle.info, schema_version=2)
     info["asset_bindings"] = _asset_bindings(root, envelope, bundle)
     if envelope.supplementary:
         materials = envelope.supplementary
@@ -183,7 +192,7 @@ def save_source_snapshot(
 
 
 def read_source_snapshot(
-    root: Path, record: ManifestRecord
+    root: Path, record: ManifestRecord, *, allow_legacy: bool = False
 ) -> tuple[SourceSnapshotBundle, str]:
     """Only source members are required. Exports and reading views are independent."""
     sources = [a for a in record.output_artifacts if a.kind.startswith("source_")]
@@ -208,7 +217,7 @@ def read_source_snapshot(
     info = json.loads(opened[1])
     if (
         not isinstance(info, dict)
-        or info.get("schema_version") != 1
+        or info.get("schema_version") not in ({1, 2} if allow_legacy else {2})
         or not doi_matches_expected(
             normalize_doi(info.get("doi")),
             normalize_doi(record.acceptance.identity.doi),

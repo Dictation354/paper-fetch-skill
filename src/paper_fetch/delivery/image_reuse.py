@@ -58,7 +58,7 @@ class ImageReuse:
                 and a.sha256
             }
             for artifact in record.output_artifacts:
-                if artifact.kind != "image_index":
+                if artifact.kind != "object_index":
                     continue
                 try:
                     index = verified_json(self.archive.root, record, artifact)
@@ -70,9 +70,18 @@ class ImageReuse:
                     or normalize_doi(index.get("doi")) != doi
                 ):
                     continue
-                for image in index.get("assets", []):
+                from ..models.objects import descriptors
+
+                for image in descriptors(index):
                     local = files.get(image.get("path"))
-                    if not local or not image.get("asset_id"):
+                    if (
+                        not local
+                        or not image.get("asset_id")
+                        or image.get("binding_status") != "verified"
+                        or image.get("suspected_reasons")
+                        or (image.get("downloaded_bytes"), image.get("sha256"))
+                        != (local.size, local.sha256)
+                    ):
                         continue
                     if not is_full_size(image.get("download_tier")) and (
                         self.require_full_size
@@ -90,7 +99,7 @@ class ImageReuse:
                                 "run_id": str(record.run_id),
                                 "record_id": str(record.record_id),
                                 "index": record.index,
-                                "image_index_sha256": artifact.sha256,
+                                "object_index_sha256": artifact.sha256,
                             },
                         )
                     )
@@ -99,7 +108,7 @@ class ImageReuse:
         pending, restored = [], []
         normalized_doi = normalize_doi(doi)
         for asset in assets:
-            indexed = image_index([asset], article_identity=doi)
+            indexed = image_index([asset], article_identity=doi, provider=provider)
             matches = (
                 self.sources.get((provider, normalized_doi, indexed[0]["asset_id"]), [])
                 if indexed

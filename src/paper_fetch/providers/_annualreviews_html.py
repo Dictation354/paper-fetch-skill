@@ -654,6 +654,10 @@ def _extract_assets_from_scopes(
             source_selector(image),
             {"kind": "formula", "heading": "Formula", "section": "body", "url": url},
         )
+        if image.find_parent("figcaption") and (owner := image.find_parent("figure")):
+            details.update(
+                parent_anchor=f"{source_selector(owner)}:image-1", parent_role="caption"
+            )
         assets.append(
             dict(details, anchor_key=source_selector(image), render_state="inline")
         )

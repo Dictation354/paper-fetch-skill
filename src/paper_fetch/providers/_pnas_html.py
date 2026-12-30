@@ -129,7 +129,8 @@ UI = (
     "#abstracts > .core-container > .core-first-page-image, "
     ".signup-alert-ad, #bodymatter > .core-container > .denial-block, "
     "#bibliography .truncation-wrapper > button[aria-controls], "
-    ".figure-wrap > button.figure-pop-btn[data-open=viewer]"
+    ".figure-wrap > button.figure-pop-btn[data-open=viewer], "
+    ".collapsible-figure-btn__wrapper > button.collapsible-figure-btn[aria-expanded]"
 )
 
 
@@ -169,19 +170,22 @@ def _content_roots(article):
     ]
 
 
+def _asset_body_roots(root):
+    body = _roots(root, BODY)
+    if body:
+        return body
+    # Asset replay can supply an isolated article with direct figure children.
+    if root.name == "article":
+        return root.find_all("figure", recursive=False)
+    return root.select("article > figure")
+
+
 def extract_asset_html_scopes(root: Tag, *, source_url: str) -> tuple[str, str]:
     from ..extraction.html.shared import mark_asset_sources
 
     mark_asset_sources(root)
     _remove_controls(root)
-    body = _roots(root, BODY)
-    if not body:
-        # Asset replay can supply an isolated article with direct figure children.
-        body = (
-            root.select("article > figure")
-            if root.name != "article"
-            else root.find_all("figure", recursive=False)
-        )
+    body = _asset_body_roots(root)
     supplements = [
         n
         for n in _roots(root, SUPPLEMENTS)
@@ -225,6 +229,12 @@ def _bibliography(article, source_url):
     return refs
 
 
+def _figure_label(figure):
+    wrapper = figure.find_parent(class_="figure-wrap")
+    label = wrapper.select_one(":scope > header > .label") if wrapper else None
+    return label or figure.select_one(":scope > figcaption > .label")
+
+
 def _prepare_objects(root, soup, source_url, losses):
     # Formula normalization replaces images with Markdown before section rendering.
     for image in root.select("img[src]"):
@@ -235,11 +245,8 @@ def _prepare_objects(root, soup, source_url, losses):
     _normalize_inline_formula_image_nodes(root, losses)
     captions = []
     for figure in root.select("figure"):
-        wrapper = figure.find_parent(class_="figure-wrap")
-        label = wrapper.select_one(":scope > header > .label") if wrapper else None
+        label = _figure_label(figure)
         caption = figure.find("figcaption", recursive=False)
-        if label is None and caption:
-            label = caption.select_one(":scope > .label")
         label_text = label.get_text(" ", strip=True) if label else ""
         if label and caption:
             label.decompose()
@@ -270,23 +277,33 @@ def _prepare_objects(root, soup, source_url, losses):
                         url=urljoin(source_url, image["src"]),
                     )
                 )
+        is_table = figure.css.match("figure.table") and not figure.find("table")
         figure.name = "div"
         figure["data-paper-fetch-nonprose"] = "1"
         for img in figure.select("img[src]"):
             block = soup.new_tag("div", attrs={"data-paper-fetch-markdown": "1"})
             block.string = render_markdown_image(
-                "figure",
-                img.get("alt") or label_text.rstrip(".") or "Figure",
+                "table" if is_table else "figure",
+                (label_text if is_table else "")
+                or img.get("alt")
+                or label_text.rstrip("."),
                 urljoin(source_url, img["src"]),
             )
             img.replace_with(block)
     return captions
 
 
-def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
-    article = soup.select_one(
+def _article_root(soup):
+    return soup.select_one(
         'article:has(#bodymatter), article:has(.article__body), article:has([property="articleBody"])'
     ) or soup.select_one("article, main.article__fulltext")
+
+
+def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
+    from ._attribution import html_attribution
+
+    article = _article_root(soup)
+    attribution = html_attribution(article, source_url) if article else {}
     if article is None:
         raise HtmlExtractionFailure(
             "article_container_not_found", "PNAS article container is missing."
@@ -346,6 +363,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     for section in sections:
         section.text = normalize_markdown_text(section.text)
     markdown, payload = source_section_payload(sections, title=title)
+    payload["attribution"] = attribution
     metadata = dict(metadata or {})
     if payload["abstract_text"]:
         metadata["abstract"] = payload["abstract_text"]
@@ -409,9 +427,29 @@ def _figure_assets(html_text, source_url):
     from ..extraction.html.assets import extract_figure_assets
 
     assets = extract_figure_assets(html_text, source_url)
-    if "inline-graphic" not in html_text and all(asset.get("url") for asset in assets):
-        return assets
     soup = BeautifulSoup(html_text, "lxml")
+    by_anchor = {a["anchor_key"]: a for a in assets if a.get("anchor_key")}
+    for figure in soup.select("figure.table"):
+        images = figure.select("img[src]")
+        for image in images:
+            key = source_selector(
+                figure if len(images) == 1 and not image.get("id") else image
+            )
+            asset = by_anchor.get(key)
+            if not asset or image.find_parent("figure") is not figure:
+                continue
+            if image.find_parent(["th", "td"]) and image.find_parent("table"):
+                asset.update(
+                    kind="table",
+                    anchor_key=source_selector(image),
+                    parent_anchor=source_selector(figure),
+                    parent_role="table_cell",
+                )
+            elif image.parent is figure and not figure.find("table"):
+                asset["kind"] = "table"
+                if label := _figure_label(figure):
+                    asset["heading"] = label.get_text(" ", strip=True)
+
     # A standalone inline graphic in prose has no figure wrapper. Keep
     # equation and table children with their existing source objects.
     from ..extraction.html.assets.figures import _figure_assets_from_soup_node
@@ -440,6 +478,47 @@ def _figure_assets(html_text, source_url):
         for asset in assets
         if asset.get("url") or asset.get("anchor_key") not in non_image_anchors
     ]
+
+
+def register_structured_tables(soup, assets):
+    from ..extraction.html.shared import mark_asset_sources
+
+    article = _article_root(soup)
+    if article is None:
+        return
+    mark_asset_sources(article)
+    for body in _asset_body_roots(article):
+        for figure in _roots(body, "figure.table"):
+            if not any(
+                t.find_parent("figure") is figure and t.find("tr")
+                for t in figure.find_all("table")
+            ):
+                continue
+            anchor = source_selector(figure)
+            label = _figure_label(figure)
+            caption = figure.find("figcaption", recursive=False)
+            order = int(figure["data-paper-fetch-order"])
+            pos = next(
+                (
+                    i
+                    for i, a in enumerate(assets)
+                    if a.get("parent_anchor") == anchor
+                    or int(a.get("source_order", order)) > order
+                ),
+                len(assets),
+            )
+            assets.insert(
+                pos,
+                dict(
+                    kind="table",
+                    section="body",
+                    anchor_key=anchor,
+                    heading=label.get_text(" ", strip=True) if label else "",
+                    caption=caption.get_text(" ", strip=True) if caption else "",
+                    no_binary_required=True,
+                    source_order=str(order),
+                ),
+            )
 
 
 def _register_single_renditions(body_html_text, source_url, assets):
@@ -476,13 +555,8 @@ def _register_single_renditions(body_html_text, source_url, assets):
         anchor = source_selector(owner if figure and not image.get("id") else image)
         asset = by_anchor.get(("figure" if figure else "formula", anchor))
         inline = owner.css.match(".inline-graphic, figure.table")
-        table = image.find_parent("figure", class_="table")
-        if inline and table:
-            asset = by_anchor.get(("figure", anchor)) or by_anchor.get(
-                ("figure", source_selector(table))
-            )
-        if table and asset and asset["kind"] == "figure" and (inline or figure):
-            asset["kind"] = "table"
+        if inline and image.find_parent("figure", class_="table"):
+            asset = by_anchor.get(("table", anchor)) or asset
         if (
             not asset
             or asset.get("full_size_url")

@@ -236,7 +236,10 @@ def extract_scoped_assets(
                 **(
                     {"formula_source": formula_image_source(image)}
                     if kind == "formula"
-                    else {}
+                    else {
+                        "parent_anchor": source_selector(table),
+                        "parent_role": "table_cell",
+                    }
                 ),
                 heading=label.get_text(strip=True) if label else kind.title(),
                 url=url,

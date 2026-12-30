@@ -34,7 +34,7 @@ from ..workflow.rendering import (
 )
 from .acceptance_payloads import compact_acceptance_payload
 
-CLI_RECEIPT_SCHEMA_VERSION = 2
+CLI_RECEIPT_SCHEMA_VERSION = 3
 _ATX_HEADING = re.compile(r" {0,3}(#{1,6})(?:[ \t]+(.*)|$)")
 _CLOSING_HASHES = re.compile(r"(?:^|[ \t]+)#+[ \t]*$")
 _SETEXT_UNDERLINE = re.compile(r" {0,3}(=+|-+)[ \t]*")
@@ -88,6 +88,9 @@ def _scanned_sections(markdown: str) -> list[tuple[int, Section]]:
         sections.append((starts[start_line - 1], Section(title, level, "body", "")))
     from ..models.sections import bind_section_scopes
 
+    for _, section in sections:
+        section.source_scope_id = "markdown"
+        section.source_heading_level = section.level
     bind_section_scopes([s for _, s in sections])
     return sections
 
@@ -96,7 +99,11 @@ def section_index(
     markdown: str, blocks: list[tuple[int, Section]] | None = None
 ) -> dict[str, Any]:
     """Settle direct and subtree ranges only after all body replacements."""
-    blocks = blocks or _scanned_sections(markdown)
+    from ..models.sections import source_region
+
+    index_source = "markdown_scan" if blocks is None else "render_map"
+    if blocks is None:
+        blocks = _scanned_sections(markdown)
     rows: dict[str, dict[str, Any]] = {}
     total_bytes = 0
     next_line = 1
@@ -130,8 +137,6 @@ def section_index(
             if owner in rows:
                 raise ValueError("Duplicate rendered section ID")
             parent = section.parent_id if section.parent_id in rows else None
-            if parent is None and section.level > 1 and "article" in rows:
-                parent = "article"
             rows[owner] = {
                 "section_id": owner,
                 "parent_id": parent,
@@ -139,20 +144,41 @@ def section_index(
                 "source_selector": section.source_selector,
                 "title": section.heading,
                 "level": section.level,
-                **direct,
+                "source_scope_id": section.source_scope_id or owner,
+                "region": section.region or source_region(section.kind),
+                "source_order": section.source_order,
+                "source_heading_level": section.source_heading_level,
+                "heading_level": section.level,
+                "heading": section.heading,
+                "language": section.language,
+                "continuation_of": section.continuation_of,
+                "subtree_ranges": [],
                 "content_ranges": [],
             }
         row = rows[owner]
         row["content_ranges"].append(direct)
         while True:
-            row.update(
-                subtree_end_byte=total_bytes, subtree_end_line=direct["end_line"]
-            )
+            ranges = row["subtree_ranges"]
+            if ranges and ranges[-1]["end_byte"] == start_byte:
+                ranges[-1].update(end_byte=total_bytes, end_line=direct["end_line"])
+            else:
+                ranges.append(direct.copy())
             if row["parent_id"] is None:
                 break
             row = rows[row["parent_id"]]
+    for row in rows.values():
+        if len(row["content_ranges"]) == 1:
+            row.update(row["content_ranges"][0])
+        if len(row["subtree_ranges"]) == 1:
+            row.update(
+                {
+                    f"subtree_{key}": value
+                    for key, value in row["subtree_ranges"][0].items()
+                }
+            )
     return {
-        "schema_version": 2,
+        "schema_version": 3,
+        "index_source": index_source,
         "total_lines": markdown.count("\n")
         + int(bool(markdown) and not markdown.endswith("\n")),
         "total_bytes": total_bytes + len(markdown[previous:].encode()),
@@ -295,12 +321,40 @@ def _image_body_positions(
     ]
 
 
+def _occurrences(markdown: str, cursors: RenderMap):
+    result: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    starts = [0, *(m.end() for m in re.finditer("\n", markdown))]
+    blocks = [start for start, _ in cursors.sections]
+    for start, end, index, role in sorted(cursors.occurrences):
+        if start >= end or end > len(markdown):
+            continue
+        line = bisect_right(starts, start)
+        owner = bisect_right(blocks, start) - 1
+        section = cursors.sections[owner][1] if owner >= 0 else None
+        result[index].append(
+            dict(
+                artifact="body.md",
+                role=role,
+                section_id=(section.continuation_of or section.section_id)
+                if section
+                else None,
+                start_line=line,
+                end_line=bisect_right(starts, end - 1),
+                column=start - starts[line - 1] + 1,
+                start_byte=len(markdown[:start].encode()),
+                end_byte=len(markdown[:end].encode()),
+            )
+        )
+    return result
+
+
 def save_reading_artifacts(
     directory: Path,
     *,
     envelope: Any = None,
     error: Any = None,
     artifact_mode: str = "none",
+    asset_profile: str | None = None,
     output_dir: Path | None = None,
 ) -> list[ManifestOutputArtifactSpec]:
     store = ArtifactStore.from_download_dir(directory)
@@ -310,10 +364,16 @@ def save_reading_artifacts(
     body = directory / "body.md"
     markdown = None
     state = context_from_envelope(envelope) if envelope is not None else None
-    if state is not None and envelope.markdown is not None:
+    if (
+        state is not None
+        and envelope.target == "paper"
+        and envelope.markdown is not None
+    ):
         cursors = RenderMap(
             sections=list(getattr(envelope, "_render_sections", ())),
         )
+        if not is_pdf_article(envelope.article or envelope):
+            cursors.mark_objects(envelope.markdown, state.assets)
         markdown = rewrite_markdown_asset_links(
             envelope.markdown,
             envelope,
@@ -324,7 +384,14 @@ def save_reading_artifacts(
         )
         store.write_text_file(body, markdown)
         sections = store.write_json_file(
-            directory / "sections.json", section_index(markdown, cursors.sections)
+            directory / "sections.json",
+            section_index(
+                markdown,
+                None
+                if is_pdf_article(envelope.article or envelope)
+                or not hasattr(envelope, "_render_sections")
+                else cursors.sections,
+            ),
         )
         artifacts.extend(
             (
@@ -337,27 +404,6 @@ def save_reading_artifacts(
             )
         )
     if state is not None:
-        assets = state.assets
-        if markdown:
-            assets = _image_body_positions(assets, markdown, body=body, cursors=cursors)
-        # These descriptors are sufficient for selective downloads; never persist browser seeds.
-        index = store.write_json_file(
-            directory / "images.json",
-            {
-                "schema_version": 1,
-                "doi": state.doi,
-                "provider": state.provider
-                or (envelope.acquisition.provider if envelope.acquisition else ""),
-                "source_url": state.source_url,
-                "metadata": state.metadata,
-                "route_kind": state.route_kind,
-                "discovery_complete": state.discovery_complete,
-                "assets": map_file_fields(assets, root=output_dir or directory),
-            },
-        )
-        artifacts.append(
-            ManifestOutputArtifactSpec(path=str(index.resolve()), kind="image_index")
-        )
         if envelope.target == "paper" and envelope.source == "science":
             extraction = envelope.diagnostics.get("extraction") or {}
             if letters := extraction.get("eletters_markdown"):
@@ -371,7 +417,7 @@ def save_reading_artifacts(
                             path=str(path.resolve()), kind="eletters"
                         )
                     )
-        if envelope.target == "paper" and envelope.supplementary is not None:
+        if envelope.supplementary is not None:
             from ..workflow.supplementary import render_supplementary_index
 
             materials = store.write_text_file(
@@ -395,6 +441,36 @@ def save_reading_artifacts(
         if envelope is not None
         else []
     )
+    if state is not None:
+        from ..models.objects import registry
+
+        root = output_dir or directory
+        inventory = supplementary_inventory(envelope, files)
+        positions = _occurrences(markdown, cursors) if markdown else {}
+        data = registry(envelope, state, root, inventory, positions, asset_profile)
+        if envelope.supplementary is not None:
+            offsets = 0
+            lines = materials.read_bytes().splitlines(keepends=True)
+            rows = sorted(
+                (obj for obj in data["objects"] if obj["supplementary"]),
+                key=lambda obj: obj["supplementary"]["source_order"],
+            )
+            for n, (obj, line) in enumerate(zip(rows, lines, strict=True), 1):
+                obj["occurrences"].append(
+                    dict(
+                        artifact="supplementary.md",
+                        role="definition",
+                        start_line=n,
+                        end_line=n,
+                        start_byte=offsets,
+                        end_byte=offsets + len(line),
+                    )
+                )
+                offsets += len(line)
+        index = store.write_json_file(directory / "objects.json", data)
+        artifacts.append(
+            ManifestOutputArtifactSpec(path=str(index.resolve()), kind="object_index")
+        )
     supplementary_clicks = (
         _supplementary_click_diagnostics(envelope) if envelope is not None else []
     )
@@ -414,14 +490,15 @@ def save_reading_artifacts(
                     **({"body_path": str(body.resolve())} if markdown else {}),
                     **({"error": error} if error is not None else {}),
                     "diagnostics": {
-                        **envelope.diagnostics,
+                        **{
+                            k: v
+                            for k, v in envelope.diagnostics.items()
+                            if k != "object_index"
+                        },
                         **(
                             {"eletters_error": eletters_error} if eletters_error else {}
                         ),
                         **({"supplementary_files": files} if files else {}),
-                        "supplementary_inventory": supplementary_inventory(
-                            envelope, files
-                        ),
                         **(
                             {"supplementary_failures": material_failures}
                             if material_failures
@@ -675,7 +752,7 @@ def receipt_from_record(
             else {}
         ),
         "diagnostic_paths": paths("diagnostic"),
-        "image_index_path": next(iter(paths("image_index")), None),
+        "object_index_path": next(iter(paths("object_index")), None),
         **(
             {"eletters_path": letter_paths[0]}
             if (letter_paths := paths("eletters"))

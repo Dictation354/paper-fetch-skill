@@ -191,7 +191,11 @@ def test_legacy_graphics_in_source_order_and_retained_body(tmp_path):
                     doi=doi, source=model.source, article=model, markdown=md
                 ),
             )
-            rows = json.loads((directory / "images.json").read_text())["assets"]
+            from paper_fetch.models.objects import descriptors
+
+            rows = list(
+                descriptors(json.loads((directory / "objects.json").read_text()))
+            )
             assert [a["full_size_url"] for a in rows] == urls
             assert [a["source_order"] for a in rows] == [
                 orders[id(img)] for img in images
@@ -271,12 +275,27 @@ def test_pnas_movie_and_table_variant_through_provider_and_index(tmp_path):
             doi=fixture.doi, source="pnas", article=restored, markdown=md
         )
         save_reading_artifacts(tmp_path, envelope=envelope, error=None)
-    images = json.loads((tmp_path / "images.json").read_bytes())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    index = json.loads((tmp_path / "objects.json").read_bytes())
+    images = list(descriptors(index))
+    table = soup.select_one("#bodymatter figure.table:has(table)")
+    assert table["id"] == "t01" and len(table.select("table tr")) == 13
+    original = index["objects"][-2]
+    assert original["label"] == table.parent.select_one("header .label").get_text(
+        strip=True
+    )
+    assert original["caption"] == table.figcaption.get_text(" ", strip=True)
+    assert images[-2]["no_binary_required"]
+    [occurrence] = [r for r in original["occurrences"] if r["role"] == "table_body"]
+    saved = (tmp_path / "body.md").read_bytes()
+    assert b"467.7 (16.7)" in saved[occurrence["start_byte"] : occurrence["end_byte"]]
     assert [i["anchor_key"] for i in images] == [
         "#fig01",
         "#fig02",
         "#fig03",
         "#fig04",
+        "#t01",
         "#tv",
     ]
     assert images[-1]["download_url"] == urljoin(fixture.source_url, url)

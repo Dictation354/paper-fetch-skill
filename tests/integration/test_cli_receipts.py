@@ -419,7 +419,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     receipts = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
     receipt = receipts[4]
     assert receipt["doi"] == doi and receipt["index"] == 5
-    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 5
+    assert json.loads(Path(receipt["manifest_path"]).read_text())["schema_version"] == 6
 
     from paper_fetch.delivery import lookup as lookup_delivery
 
@@ -464,7 +464,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
     first, invalid, missing, last = map(json.loads, process.stdout.splitlines())
     assert first == {**receipt, "index": 3}
     assert invalid == {
-        "schema_version": 2,
+        "schema_version": 3,
         "contract": "paper-fetch/receipt",
         "index": 4,
         "query": "not-a-doi",
@@ -472,7 +472,7 @@ def test_lookup_query_file_preserves_input_order_and_exit_status(
         "status": "invalid_doi",
     }
     assert missing == {
-        "schema_version": 2,
+        "schema_version": 3,
         "contract": "paper-fetch/receipt",
         "index": 5,
         "doi": "10.1000/missing",
@@ -774,7 +774,7 @@ def test_lookup_and_batch_preserve_formula_receipts(tmp_path):
                     "unknown_image": 1,
                 }
             )
-        assert record["schema_version"] == 5 and receipt["schema_version"] == 2
+        assert record["schema_version"] == 6 and receipt["schema_version"] == 3
 
     historical = None
     for doi in dois:

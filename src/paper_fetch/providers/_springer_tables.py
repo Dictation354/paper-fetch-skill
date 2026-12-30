@@ -176,7 +176,13 @@ def _springer_table_image_asset(
         else "body",
     }
     if image_url:
-        asset["full_size_url"] = image_url
+        if re.search(r"/lw[0-9]+/", image_url):
+            asset["preview_url"] = image_url
+            if full := _springer_dom.promote_springer_media_url_to_full_size(image_url):
+                asset["full_size_url"] = full
+        elif "/full/" in image_url:
+            asset["full_size_url"] = image_url
+        asset["anchor_key"] = page_url
     if page_url and page_url != image_url:
         asset["figure_page_url"] = page_url
     return asset

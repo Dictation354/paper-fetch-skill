@@ -8,58 +8,34 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15212
+token_estimate: 15274
 ---
 
 # Widespread spring phenology effects on drought recovery of Northern Hemisphere ecosystems
 
-### Yang Li
+**Yang Li** · [ORCID: orcid.org/0000-0002-6463-6441](https://orcid.org/0000-0002-6463-6441)
 
-[ORCID: orcid.org/0000-0002-6463-6441](https://orcid.org/0000-0002-6463-6441)
+**Christopher R. Schwalm** · [ORCID: orcid.org/0000-0002-5035-5681](https://orcid.org/0000-0002-5035-5681)
 
-### Christopher R. Schwalm
+**Pierre Gentine** · [ORCID: orcid.org/0000-0002-0845-8345](https://orcid.org/0000-0002-0845-8345)
 
-[ORCID: orcid.org/0000-0002-5035-5681](https://orcid.org/0000-0002-5035-5681)
+**William K. Smith** · [ORCID: orcid.org/0000-0002-5785-6489](https://orcid.org/0000-0002-5785-6489)
 
-### Pierre Gentine
+**Philippe Ciais** · [ORCID: orcid.org/0000-0001-8560-4943](https://orcid.org/0000-0001-8560-4943)
 
-[ORCID: orcid.org/0000-0002-0845-8345](https://orcid.org/0000-0002-0845-8345)
+**Antonio Gazol** · [ORCID: orcid.org/0000-0001-5902-9543](https://orcid.org/0000-0001-5902-9543)
 
-### William K. Smith
+**Steven A. Kannenberg** · [ORCID: orcid.org/0000-0002-4097-9140](https://orcid.org/0000-0002-4097-9140)
 
-[ORCID: orcid.org/0000-0002-5785-6489](https://orcid.org/0000-0002-5785-6489)
+**Anping Chen** · [ORCID: orcid.org/0000-0003-2085-3863](https://orcid.org/0000-0003-2085-3863)
 
-### Philippe Ciais
+**Shilong Piao** · [ORCID: orcid.org/0000-0001-8057-2292](https://orcid.org/0000-0001-8057-2292)
 
-[ORCID: orcid.org/0000-0001-8560-4943](https://orcid.org/0000-0001-8560-4943)
+**Hongyan Liu** · [ORCID: orcid.org/0000-0002-6721-4439](https://orcid.org/0000-0002-6721-4439)
 
-### Antonio Gazol
+**Deliang Chen** · [ORCID: orcid.org/0000-0003-0288-5618](https://orcid.org/0000-0003-0288-5618)
 
-[ORCID: orcid.org/0000-0001-5902-9543](https://orcid.org/0000-0001-5902-9543)
-
-### Steven A. Kannenberg
-
-[ORCID: orcid.org/0000-0002-4097-9140](https://orcid.org/0000-0002-4097-9140)
-
-### Anping Chen
-
-[ORCID: orcid.org/0000-0003-2085-3863](https://orcid.org/0000-0003-2085-3863)
-
-### Shilong Piao
-
-[ORCID: orcid.org/0000-0001-8057-2292](https://orcid.org/0000-0001-8057-2292)
-
-### Hongyan Liu
-
-[ORCID: orcid.org/0000-0002-6721-4439](https://orcid.org/0000-0002-6721-4439)
-
-### Deliang Chen
-
-[ORCID: orcid.org/0000-0003-0288-5618](https://orcid.org/0000-0003-0288-5618)
-
-### Xiuchen Wu
-
-[ORCID: orcid.org/0000-0003-0396-7439](https://orcid.org/0000-0003-0396-7439)
+**Xiuchen Wu** · [ORCID: orcid.org/0000-0003-0396-7439](https://orcid.org/0000-0003-0396-7439)
 
 ## Abstract
 

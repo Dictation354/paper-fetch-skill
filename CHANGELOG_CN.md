@@ -8,6 +8,11 @@
 
 <!-- SCAFFOLD: changelog-unreleased -->
 
+## 10.0.0 - 2026-12-30
+
+- 统一使用 objects.json 记录来源对象、表示与文件，保留章节归属和渲染区间。
+- 复用要求 v6 清单。旧来源快照经核验后可通过 reextract 离线重提取。
+
 ## 9.1.0 - 2026-12-29
 
 - 正文抓取新增 `--save-source-snapshot`，可保存脱敏后的来源，`--artifact-mode all` 自动包含此功能。使用 `paper-fetch reextract` 可从完整快照离线重新提取正文，结果单独保存，原文和原快照保持不变。

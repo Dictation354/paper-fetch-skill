@@ -109,19 +109,14 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
     first = json.loads(capsys.readouterr().out)
     assert first["acceptance"]["asset_summary"]["local"] == 1
     assert requested == [["a.csv", "b.csv"]]
-    if previous == "intact":
-        legacy = dict(json.loads(extra.read_bytes()), schema_version=3)
-        extra.write_text(json.dumps(legacy))
-        Path(first["manifest_path"]).write_bytes(extra.read_bytes())
     if previous == "tampered":
         (old / "a.csv").write_bytes(b"changed")
     if previous == "missing_hash":
-        # Legacy manifest with an authentic diagnostics artifact but no per-file checksums.
         manifest = Path(first["manifest_path"])
         record = json.loads(manifest.read_bytes())
-        path = Path(first["diagnostic_paths"][0])
+        path = Path(first["object_index_path"])
         details = json.loads(path.read_bytes())
-        del details["diagnostics"]["supplementary_files"]
+        del details["objects"][0]["supplementary"]["sha256"]
         data = json.dumps(details).encode()
         path.write_bytes(data)
         artifact = next(
@@ -143,9 +138,15 @@ def test_supplementary_resume_validates_files_before_skipping_downloads(
     files = json.loads(Path(receipt["diagnostic_paths"][0]).read_bytes())[
         "diagnostics"
     ]["supplementary_files"]
-    inventory = json.loads(Path(receipt["diagnostic_paths"][0]).read_bytes())[
-        "diagnostics"
-    ]["supplementary_inventory"]
+    inventory = {
+        "items": [
+            o["supplementary"]
+            for o in json.loads(Path(receipt["object_index_path"]).read_bytes())[
+                "objects"
+            ]
+            if o.get("supplementary")
+        ]
+    }
     assert [i["source_url_sha256"] for i in inventory["items"]] == [
         f["source_url_sha256"] for f in files
     ]
@@ -224,7 +225,6 @@ def test_interrupted_springer_read_reaches_cli_receipt_and_diagnostics(
 def test_legacy_audited_paper_json_supplies_supplement_checksum(
     tmp_path, monkeypatch, capsys
 ):
-    from paper_fetch.artifacts import ArtifactStore
     from paper_fetch.delivery.supplementary_reuse import SupplementaryArchive
     from paper_fetch.models.schema import Asset, AssetDiagnostic, AssetQualitySummary
 
@@ -275,8 +275,5 @@ def test_legacy_audited_paper_json_supplies_supplement_checksum(
         a for a in record["output_artifacts"] if a["kind"] == "primary_json"
     ]
     manifest.write_text(json.dumps(record))
-    archive = SupplementaryArchive.load(manifest, DOI)
-    pending, reused = archive.select(
-        [asset], tmp_path, ArtifactStore.from_download_dir(tmp_path)
-    )
-    assert not pending and reused == [{**asset, "path": str(local)}]
+    with pytest.raises(ValueError, match="Missing reading artifacts"):
+        SupplementaryArchive.load(manifest, DOI)

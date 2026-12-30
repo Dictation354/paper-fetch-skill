@@ -8,14 +8,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 16408
+token_estimate: 16412
 ---
 
 # A quasi-integral controller for adaptation of genetic modules to variable ribosome demand
 
-### Yili Qian
-
-[ORCID: orcid.org/0000-0002-1097-0401](https://orcid.org/0000-0002-1097-0401)
+**Yili Qian** · [ORCID: orcid.org/0000-0002-1097-0401](https://orcid.org/0000-0002-1097-0401)
 
 ## Abstract
 

@@ -162,7 +162,8 @@ def _arxiv_source_downloaded_asset(
         "content_type": content_type,
         "path": saved_path,
         "downloaded_bytes": output_bytes,
-        "download_tier": "arxiv_source",
+        "download_tier": "full_size",
+        "source_kind": "arxiv_source",
         "section": "body",
     }
     if width is not None and height is not None:

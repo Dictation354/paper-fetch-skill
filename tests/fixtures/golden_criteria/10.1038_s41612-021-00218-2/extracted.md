@@ -8,22 +8,16 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15406
+token_estimate: 15423
 ---
 
 # Northern Hemisphere drought risk in a warming climate
 
-### Daniel F. Balting
+**Daniel F. Balting** · [ORCID: orcid.org/0000-0001-9767-9256](https://orcid.org/0000-0001-9767-9256)
 
-[ORCID: orcid.org/0000-0001-9767-9256](https://orcid.org/0000-0001-9767-9256)
+**Amir AghaKouchak** · [ORCID: orcid.org/0000-0003-4689-8357](https://orcid.org/0000-0003-4689-8357)
 
-### Amir AghaKouchak
-
-[ORCID: orcid.org/0000-0003-4689-8357](https://orcid.org/0000-0003-4689-8357)
-
-### Monica Ionita
-
-[ORCID: orcid.org/0000-0001-8240-4380](https://orcid.org/0000-0001-8240-4380)
+**Monica Ionita** · [ORCID: orcid.org/0000-0001-8240-4380](https://orcid.org/0000-0001-8240-4380)
 
 ## Abstract
 

@@ -8,26 +8,18 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15565
+token_estimate: 15590
 ---
 
 # Thermal adaptation best explains Bergmann’s and Allen’s Rules across ecologically diverse shorebirds
 
-### Alexandra McQueen
+**Alexandra McQueen** · [ORCID: orcid.org/0000-0002-2375-963X](https://orcid.org/0000-0002-2375-963X)
 
-[ORCID: orcid.org/0000-0002-2375-963X](https://orcid.org/0000-0002-2375-963X)
+**Marcel Klaassen** · [ORCID: orcid.org/0000-0003-3907-9599](https://orcid.org/0000-0003-3907-9599)
 
-### Marcel Klaassen
+**Glenn J. Tattersall** · [ORCID: orcid.org/0000-0002-6591-6760](https://orcid.org/0000-0002-6591-6760)
 
-[ORCID: orcid.org/0000-0003-3907-9599](https://orcid.org/0000-0003-3907-9599)
-
-### Glenn J. Tattersall
-
-[ORCID: orcid.org/0000-0002-6591-6760](https://orcid.org/0000-0002-6591-6760)
-
-### Matthew R. E. Symonds
-
-[ORCID: orcid.org/0000-0002-9785-6045](https://orcid.org/0000-0002-9785-6045)
+**Matthew R. E. Symonds** · [ORCID: orcid.org/0000-0002-9785-6045](https://orcid.org/0000-0002-9785-6045)
 
 ## Abstract
 

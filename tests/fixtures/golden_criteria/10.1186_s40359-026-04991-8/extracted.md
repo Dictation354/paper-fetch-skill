@@ -8,14 +8,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 7930
+token_estimate: 7936
 ---
 
 # Phubbing in pregnancy as a predictor of postpartum depressive symptoms: preliminary results
 
-### Małgorzata Sobol
-
-[ORCID: orcid.org/0000-0003-0634-9134](https://orcid.org/0000-0003-0634-9134)
+**Małgorzata Sobol** · [ORCID: orcid.org/0000-0003-0634-9134](https://orcid.org/0000-0003-0634-9134)
 
 ## Abstract
 

@@ -299,6 +299,7 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete)
 
     envelope = sample_envelope(modes={"article", "markdown"}, doi="10.1000/example")
     envelope.__dict__["_asset_context"] = asset_state()
+    envelope.__dict__["_asset_context"].provider = "elsevier"
     delivery_dir = tmp_path / "delivery"
     artifacts = save_reading_artifacts(delivery_dir, envelope=envelope)
     record = build_manifest_record(
@@ -312,12 +313,13 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete)
         output_artifacts=artifacts,
     )
     manifest_path = write_manifest_record(delivery_dir / "manifest.json", record)
-    index_path = delivery_dir / "images.json"
+    index_path = delivery_dir / "objects.json"
     index = json.loads(index_path.read_text())
     index["discovery_complete"] = complete
-    index["assets"][0]["asset_id"] = "img_original"
-    # Historical descriptors may acquire a new URL while retaining their ID.
-    index["assets"][0]["source_url"] = index["assets"][1]["url"]
+    from paper_fetch.models.objects import descriptors
+
+    # A source locator change must invalidate the saved digest.
+    index["objects"][0]["representations"][0]["source_locator"]["source_url"] = SOURCE
     index_path.write_text(json.dumps(index))
     with pytest.raises(ValueError, match="verification failed"):
         assets.context_from_manifest(manifest_path)
@@ -341,7 +343,7 @@ def test_context_from_manifest_reads_acceptance_identity_doi(tmp_path, complete)
     )
     write_manifest_record(manifest_path, record)
     restored = assets.context_from_manifest(manifest_path)
-    assert restored.assets == index["assets"]
+    assert restored.assets == list(descriptors(index))
     assert restored.doi == "10.1000/example"
     assert restored.source_url == SOURCE
     assert len(restored.assets) == 4
@@ -415,7 +417,7 @@ def test_default_none_captures_index_without_download(monkeypatch):
             asset_profile="none",
             context=context,
         )
-    assert len(result.article.diagnostics["image_index"]) == 4
+    assert len(result.article.diagnostics["object_index"]) == 4
     assert "secret" not in result.article.to_json()
 
 
@@ -643,7 +645,9 @@ def test_image_index_preserves_failures_by_object(tmp_path):
         save_reading_artifacts(
             tmp_path, envelope=build_envelope(article), output_dir=tmp_path
         )
-    entries = json.loads((tmp_path / "images.json").read_text())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    entries = descriptors(json.loads((tmp_path / "objects.json").read_text()))
     assert [a["failures"] for a in entries] == [[failure] for failure in failures]
 
 
@@ -680,3 +684,43 @@ def test_elsevier_targeted_assets_keep_source_route(
     assert args["options"].route_name == route
     assert args["assets"][0]["download_url"] == url
     assert "download_url" not in selected[0]
+
+
+def test_structural_table_and_shared_source_objects_do_not_collapse():
+    source = ProviderContent(
+        route_kind="html",
+        source_url=SOURCE,
+        content_type="text/html",
+        body=b"<article><table id='t1'><caption>Numbers</caption><tr><td>42</td></tr></table></article>",
+    )
+    [table] = assets.discover_content_images(source, provider="")
+    assert table["kind"] == "table" and table["no_binary_required"]
+    state = assets.AssetContext(
+        "10.1234/paper", "", SOURCE, assets=[table], discovery_complete=True
+    )
+    with runtime(ImageTransport()) as context:
+        result = assets.fetch_selected_assets(state, kind="table", runtime=context)
+    assert result["results"][0]["status"] == "no_binary_required"
+    images = assets.image_index([{"kind": "figure", "url": SOURCE + "/common.png"}] * 2)
+    assert len({i["asset_id"] for i in images}) == 2
+
+
+def test_figure_viewer_requires_object_media_not_page_chrome():
+    from paper_fetch.extraction.html.assets.figures import (
+        extract_full_size_figure_image_url,
+    )
+
+    page = "https://journal.test/article/figures/3"
+    asset = {"figure_page_url": page, "url": "https://cdn.test/a.png"}
+    html = '<meta property="og:image" content="/logo.svg"><header><img src="/logo.svg"></header>'
+    assert extract_full_size_figure_image_url(html, page, asset=asset) is None
+    html += '<figure><img src="/a.png"><img src="/b.png"></figure>'
+    assert (
+        extract_full_size_figure_image_url(html, page[:-1] + "4", asset=asset) is None
+    )
+    for name in ("a", "b"):
+        panel = dict(asset, parent_role="panel", url=f"https://cdn.test/{name}.png")
+        assert (
+            extract_full_size_figure_image_url(html, page, asset=panel)
+            == f"https://journal.test/{name}.png"
+        )

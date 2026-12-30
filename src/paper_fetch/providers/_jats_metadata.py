@@ -59,6 +59,103 @@ def _article_meta(root: ET.Element) -> ET.Element | None:
     return first_descendant(front, "article-meta")
 
 
+def _attribution(meta):
+    from collections import defaultdict
+
+    from ..models.attribution import (
+        AffiliationRecord,
+        AuthorNoteRecord,
+        AuthorRecord,
+        ContributionRecord,
+        FundingRecord,
+    )
+
+    owners: dict[str, list[AuthorRecord]] = defaultdict(list)
+    authors: list[AuthorRecord] = []
+    for node in iter_descendants(meta, "contrib"):
+        if node.get("contrib-type", "author") != "author" or not (
+            display := _extract_contrib_name(node)
+        ):
+            continue
+        order = len(authors)
+        key = node.get("id") or f"author-{order + 1}"
+        author = AuthorRecord(
+            key,
+            display,
+            order,
+            source_selector="#" + key if node.get("id") else f"contrib[{order + 1}]",
+        )
+        author.identifiers = [
+            render_inline_text(n) for n in iter_children(node, "contrib-id")
+        ]
+        authors.append(author)
+        for ref in iter_descendants(node, "xref"):
+            for target in ref.get("rid", "").split():
+                if author not in owners[target]:
+                    owners[target].append(author)
+    affiliations = []
+    for i, node in enumerate(iter_descendants(meta, "aff"), 1):
+        key = node.get("id") or f"aff[{i}]"
+        affiliations.append(
+            AffiliationRecord(
+                key, child_text(node, "label") or None, render_inline_text(node), key
+            )
+        )
+        for author in owners[key]:
+            author.affiliation_ids.append(key)
+    notes: list[AuthorNoteRecord] = []
+    contributions: list[AuthorNoteRecord] = []
+    for group in iter_descendants(meta, "author-notes"):
+        for node in group:
+            role = node.get("fn-type", node.tag.rsplit("}", 1)[-1])
+            key = node.get("id") or f"note-{len(notes) + len(contributions) + 1}"
+            contribution = role in {"con", "contribution", "contrib"}
+            for author in owners[key]:
+                (author.contribution_ids if contribution else author.note_ids).append(
+                    key
+                )
+            cls = ContributionRecord if contribution else AuthorNoteRecord
+            (contributions if contribution else notes).append(
+                cls(
+                    key,
+                    role,
+                    [a.author_id for a in owners[key]],
+                    render_inline_text(node),
+                    [_href(n) for n in node.iter() if _href(n)],
+                    key,
+                )
+            )
+    funding = []
+    for i, group in enumerate(iter_descendants(meta, "award-group"), 1):
+        key = group.get("id") or f"award-{i}"
+        recipients = {
+            id
+            for n in iter_descendants(group, "principal-award-recipient")
+            for ref in n.iter()
+            for id in ref.get("rid", "").split()
+        }
+        funding.append(
+            FundingRecord(
+                key,
+                child_text(group, "funding-source") or None,
+                [render_inline_text(n) for n in iter_children(group, "award-id")],
+                [a.author_id for a in authors if a.author_id in recipients],
+                render_inline_text(group),
+                key,
+            )
+        )
+    from dataclasses import asdict
+
+    records: dict[str, Any] = dict(
+        author_records=authors,
+        affiliations=affiliations,
+        author_notes=notes,
+        contributions=contributions,
+        funding=funding,
+    )
+    return {k: [asdict(a) for a in group] for k, group in records.items() if group}
+
+
 def _journal_meta(root: ET.Element) -> ET.Element | None:
     front = first_child(root, "front")
     return first_descendant(front, "journal-meta")
@@ -165,6 +262,7 @@ def extract_jats_metadata(
                     )
                 ],
             ],
+            **_attribution(article_meta),
             "authors": extract_jats_authors(root) or list(base.get("authors") or []),
             "abstract": abstract_text
             or normalize_text(str(base.get("abstract") or ""))

@@ -73,6 +73,7 @@ class SpringerHtmlAttempt:
     inline_table_assets: list[dict[str, Any]]
     diagnostics: Any
     site_family: str
+    attribution: dict[str, Any] = field(default_factory=dict)
     body_sections: list[Section] | None = None
     body_markdown: str | None = None
     asset_body_html: str = ""
@@ -173,6 +174,7 @@ def _springer_extraction_diagnostics_payload(
             "abstract_sections": list(attempt.abstract_sections),
             "section_hints": list(attempt.section_hints),
             "extracted_authors": list(attempt.extracted_authors),
+            "attribution": attempt.attribution,
             "references": list(attempt.extracted_references),
             "inline_table_assets": list(attempt.inline_table_assets),
         },

@@ -161,6 +161,11 @@ def to_article_model(
         article_metadata["authors"] = dedupe_authors(
             [*extracted_authors, *existing_authors]
         )
+    if isinstance(extraction_payload, Mapping):
+        article_metadata = {
+            **article_metadata,
+            **extraction_payload.get("attribution", {}),
+        }
     body_sections = content.body_sections
     if body_sections is None and isinstance(extraction_payload, Mapping):
         body_sections = extraction_payload.get("body_sections")

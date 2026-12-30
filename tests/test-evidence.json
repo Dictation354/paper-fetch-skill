@@ -3133,6 +3133,14 @@
         ]
       }
     },
+    "tests/golden/test_source_object_contract.py": {
+      "default": {
+        "kind": "content",
+        "scope": "正常入口回放原始章节、表内图、分图和图注公式，核对往返后的文件位置与父对象。",
+        "primary": ["source"],
+        "auxiliary": ["asset", "snapshot"]
+      }
+    },
     "tests/golden/test_nature_source_sections.py": {
       "default": {
         "kind": "content",

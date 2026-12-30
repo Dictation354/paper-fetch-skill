@@ -47,7 +47,7 @@ def test_complete_fulltext_has_separate_fetch_content_and_overall_statuses() -> 
         requested_outputs={"article", "markdown"},
     )
 
-    assert report.schema_version == FETCH_ACCEPTANCE_SCHEMA_VERSION == 3
+    assert report.schema_version == FETCH_ACCEPTANCE_SCHEMA_VERSION == 4
     assert report.overall == OverallAcceptanceStatus.COMPLETE
     assert report.fetch.status == FetchAcceptanceStatus.OK
     assert report.content.status == ContentAcceptanceStatus.FULLTEXT
@@ -886,7 +886,7 @@ def test_report_round_trip_schema_and_additive_v3_compatibility() -> None:
 
     Draft202012Validator.check_schema(schema)
     Draft202012Validator(schema).validate(payload)
-    assert payload["schema_version"] == 3
+    assert payload["schema_version"] == 4
     assert "minimum_reader_schema_version" not in payload
     assert parse_fetch_acceptance_report(payload) == report
 
@@ -894,7 +894,7 @@ def test_report_round_trip_schema_and_additive_v3_compatibility() -> None:
     assert parse_fetch_acceptance_report(payload) == report
 
 
-@pytest.mark.parametrize("schema_version", [None, 1, 2, 4])
+@pytest.mark.parametrize("schema_version", [None, 1, 2, 3])
 def test_missing_or_incompatible_schema_version_is_rejected(
     schema_version: int | None,
 ) -> None:
@@ -978,7 +978,7 @@ def test_formula_image_acceptance_round_trip(tmp_path, source, state):
     article.sections[0].text += f" ![Formula]({url})"
     article.diagnostics.update(
         image_provider="elsevier",
-        image_index=image_index(
+        object_index=image_index(
             [
                 dict(
                     kind="formula",
@@ -1260,3 +1260,29 @@ def test_pdf_receipt_keeps_html_launch_signal_and_success(tmp_path):
     assert receipt["failure_details"][0]["exit_signal"] == "SIGTRAP"
     assert receipt["failure_details"][0]["stage"] == "chromium_launch"
     assert "--user-data-dir" not in json.dumps(receipt)
+
+
+@pytest.mark.parametrize("binding", ["ambiguous", "rejected"])
+def test_wrong_object_cannot_meet_local_delivery_even_with_intact_file(
+    tmp_path, binding
+):
+    path = tmp_path / "figure.png"
+    path.write_bytes(png_bytes())
+    envelope = _envelope(
+        assets=[
+            Asset(
+                kind="figure",
+                heading="Figure",
+                path=str(path),
+                binding_status=binding,
+                download_tier="full_size",
+            )
+        ]
+    )
+    report = evaluate_fetch_acceptance(
+        envelope, asset_profile="body", require_local_body_assets=True
+    )
+    assert report.asset.body_assets.local == 0
+    assert report.asset.body_assets.failed == 1
+    assert report.asset.media_files == 1
+    assert not report.asset.local_body_assets_satisfied

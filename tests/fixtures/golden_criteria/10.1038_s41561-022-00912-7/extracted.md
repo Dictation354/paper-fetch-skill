@@ -8,26 +8,18 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14784
+token_estimate: 14807
 ---
 
 # Drought self-propagation in drylands due to land-atmosphere feedbacks
 
-### Dominik L. Schumacher
+**Dominik L. Schumacher** · [ORCID: orcid.org/0000-0003-2699-2880](https://orcid.org/0000-0003-2699-2880)
 
-[ORCID: orcid.org/0000-0003-2699-2880](https://orcid.org/0000-0003-2699-2880)
+**Jessica Keune** · [ORCID: orcid.org/0000-0001-6104-2165](https://orcid.org/0000-0001-6104-2165)
 
-### Jessica Keune
+**Paul Dirmeyer** · [ORCID: orcid.org/0000-0003-3158-1752](https://orcid.org/0000-0003-3158-1752)
 
-[ORCID: orcid.org/0000-0001-6104-2165](https://orcid.org/0000-0001-6104-2165)
-
-### Paul Dirmeyer
-
-[ORCID: orcid.org/0000-0003-3158-1752](https://orcid.org/0000-0003-3158-1752)
-
-### Diego G. Miralles
-
-[ORCID: orcid.org/0000-0001-6186-5751](https://orcid.org/0000-0001-6186-5751)
+**Diego G. Miralles** · [ORCID: orcid.org/0000-0001-6186-5751](https://orcid.org/0000-0001-6186-5751)
 
 ## Abstract
 

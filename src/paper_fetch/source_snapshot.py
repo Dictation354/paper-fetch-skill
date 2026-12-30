@@ -28,6 +28,10 @@ _PRIVATE = re.compile(
     r"(?:^|[-_])(?:auth|jwt|sid|csrfmiddlewaretoken)$",
     re.I,
 )
+# PNAS embeds signed playback and thumbnail paths in the video widget.
+_VIDEO_TOKEN = re.compile(
+    r"(//videodelivery\.net/)eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(?=/)"
+)
 _QUERY = re.compile(r"[?#][^\s\"'<>#)]+")
 _CREDENTIALS = re.compile(r"(?i)((?:https:|http:)?//)[^/?#\s\"'<>]*@")
 _ASSIGNMENT = re.compile(
@@ -46,6 +50,7 @@ def public_text(text: str) -> str:
                 return ""
         return match[0]
 
+    text = _VIDEO_TOKEN.sub(r"\1[redacted]", text)
     return _QUERY.sub(query, _CREDENTIALS.sub(r"\1", text))
 
 
@@ -268,12 +273,18 @@ class SourceSnapshotBundle:
     def with_recovered_images(
         self, assets: Sequence[Mapping[str, Any]]
     ) -> SourceSnapshotBundle:
-        recovered = tuple(a for a in assets if a.get("download_tier") == "arxiv_source")
+        recovered = tuple(a for a in assets if a.get("source_kind") == "arxiv_source")
         return replace(self, recovered_images=recovered) if recovered else self
 
     @classmethod
     def capture(
-        cls, provider: str, doi: str, metadata: dict[str, Any], content: ProviderContent
+        cls,
+        provider: str,
+        doi: str,
+        metadata: dict[str, Any],
+        content: ProviderContent,
+        *,
+        viewer_pages: Mapping[str, tuple[str, str]] | None = None,
     ) -> SourceSnapshotBundle:
         from .targeted_assets import _representation
 
@@ -317,7 +328,7 @@ class SourceSnapshotBundle:
                 }
         info = public_data(
             dict(
-                schema_version=1,
+                schema_version=2,
                 provider=provider,
                 doi=doi,
                 route_kind=content.route_kind,
@@ -335,6 +346,22 @@ class SourceSnapshotBundle:
             original = inputs.primary if inputs.primary is not None else content.body
             primary = sanitized_source(original, representation, charset)
             resources = {}
+            if viewer_pages:
+                viewers = []
+                for i, (requested, (final, html)) in enumerate(
+                    sorted(viewer_pages.items()), 1
+                ):
+                    name = f"viewer-{i}.html"
+                    evidence = public_data(
+                        {"requested_url": requested, "final_url": final}
+                    )
+                    try:
+                        resources[name] = sanitized_source(html.encode(), "html")
+                        evidence["name"] = name
+                    except ValueError:
+                        evidence["unavailable"] = "unsafe_to_retain"
+                    viewers.append(evidence)
+                info["parameters"]["viewer_pages"] = viewers
             if (
                 provider == "tandf"
                 and representation == "html"

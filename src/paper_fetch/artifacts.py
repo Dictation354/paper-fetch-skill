@@ -525,6 +525,17 @@ class ArtifactStore:
 
         from .quality.formulas import audit_formula_images
 
+        source_ids = {
+            (item.get("kind"), item.get("anchor_key")): item["asset_id"]
+            for item in article.diagnostics.get("object_index", [])
+            if item.get("anchor_key") and item.get("asset_id")
+        }
+        for asset in article.assets:
+            if asset.anchor_key:
+                asset.object_id = source_ids.get(
+                    (asset.kind, asset.anchor_key), asset.object_id
+                )
+
         summary = build_asset_quality_summary(
             article.assets,
             asset_failures=(

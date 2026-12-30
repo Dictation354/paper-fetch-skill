@@ -42,11 +42,16 @@ def test_default_receipt_delivers_retained_full_body(isolated, capsys):
     stdout, stderr = capsys.readouterr()
     receipt = json.loads(stdout)
     assert (
-        receipt["contract"] == "paper-fetch/receipt" and receipt["schema_version"] == 2
+        receipt["contract"] == "paper-fetch/receipt" and receipt["schema_version"] == 3
     )
     assert receipt["content_kind"] == "fulltext"
     assert receipt["target_satisfied"] is True and receipt["error"] is None
-    for key in ("body_path", "manifest_path", "image_index_path", "section_index_path"):
+    for key in (
+        "body_path",
+        "manifest_path",
+        "object_index_path",
+        "section_index_path",
+    ):
         path = Path(receipt[key])
         assert path.is_absolute() and path.is_file()
     manifest_path = Path(receipt["manifest_path"])
@@ -112,7 +117,7 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
         == 0
     )
     receipt = json.loads(capsys.readouterr().out)
-    assert receipt["schema_version"] == 2
+    assert receipt["schema_version"] == 3
     assert receipt["identity"].keys() == {
         "status",
         "doi",
@@ -125,6 +130,12 @@ def test_receipt_v2_projects_compact_fields_across_lookup(
         "requested": True,
         "profile": "body",
         "discovered": 2,
+        "object_counts": {},
+        "media_obligations": {"body": 0, "supplementary": 0},
+        "media_files": 0,
+        "observations": [],
+        "placeholder_suspected": 0,
+        "pdf_exports": {},
         "local": 1,
         "full_size": 0,
         "accepted_preview": accepted,
@@ -254,8 +265,19 @@ def test_section_index_uses_written_body_lines_and_leaves_stdout_export_intact(
             assert markdown.encode()[start : section.pop(key + "_byte")] == b"".join(
                 lines[section["start_line"] - 1 : section[key + "_line"]]
             )
+    for s in index["sections"]:
+        assert s["source_scope_id"] == "markdown" and s["region"] == "body"
+        assert s["source_heading_level"] == s["heading_level"] == s["level"]
+    index["sections"] = [
+        {
+            k: s[k]
+            for k in ("title", "level", "start_line", "end_line", "subtree_end_line")
+        }
+        for s in index["sections"]
+    ]
     assert index == {
-        "schema_version": 2,
+        "schema_version": 3,
+        "index_source": "markdown_scan",
         "sections": [
             {
                 "title": "论文🧪",
@@ -440,7 +462,7 @@ def test_manifest_assets_require_v3_and_never_fetch_body(
     response = json.loads(capsys.readouterr().out)
     if manifest_version == 2:
         assert exit_code == 1
-        assert response["status"] == "error" and "schema_version" in response["reason"]
+        assert response["status"] == "error" and "version" in response["reason"]
         assert seen == []
         return
     assert exit_code == 0
@@ -668,7 +690,7 @@ def test_persistent_body_evaluates_acceptance_once(isolated, tmp_path, monkeypat
     assert evaluate.call_count == 1
 
 
-@pytest.mark.parametrize("version", [3, 4])
+@pytest.mark.parametrize("version", [3, 4, 5, 6])
 def test_pinned_manifest_scope_and_identity(isolated, tmp_path, capsys, version):
     from paper_fetch.delivery.lookup import verify_manifest
 
@@ -681,6 +703,12 @@ def test_pinned_manifest_scope_and_identity(isolated, tmp_path, capsys, version)
     path = Path(receipt["manifest_path"])
     record = dict(json.loads(path.read_bytes()), schema_version=version)
     path.write_text(json.dumps(record))
+    if version < 6:
+        assert (
+            verify_manifest(doi, path, verify_assets=False)["lookup"]["miss_reason"]
+            == "unsupported_manifest_version"
+        )
+        return
     assert verify_manifest(doi, path, verify_assets=False) == {
         **receipt,
         "lookup": {"fulltext_verified": True},
@@ -805,17 +833,20 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
                 render_state="inline",
             )
         )
+    from paper_fetch.models.sections import bind_section_scopes
+
+    bind_section_scopes(article.sections)
     data = article.to_dict()
     if legacy:
         for s in data["sections"]:
             for field in ("section_id", "parent_id", "continuation_of"):
                 s.pop(field)
         data["quality"].pop("extraction_revision")
+        with pytest.raises(ValueError, match="ownership"):
+            article_from_payload(data)
+        return
     article = article_from_payload(data)
-    if legacy:
-        assert article.quality.extraction_revision is None
-    else:
-        assert article.sections[2].continuation_of == "parent"
+    assert article.sections[2].continuation_of == "parent"
     result = build_fetch_envelope(
         article,
         modes={"article", "markdown"},
@@ -832,7 +863,7 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
     assert "elsevier-gone" not in text and "缺失 [引用](#elsevier-keep) `abc`X" in text
     assert TRUNCATION_WARNING in result.quality.warnings and "不可见结尾" not in text
     index = json.loads((directory / "sections.json").read_bytes())
-    assert index["schema_version"] == 2 and index["total_bytes"] == len(raw)
+    assert index["schema_version"] == 3 and index["total_bytes"] == len(raw)
     parent, one, two, last = [s for s in index["sections"] if s["kind"] == "body"]
     assert one["parent_id"] == two["parent_id"] == parent["section_id"]
     assert one["title"] == two["title"] == "相同"
@@ -846,14 +877,16 @@ def test_final_body_ranges_follow_nested_source_after_budget_and_provider_edits(
         return chunk
 
     first, continued = parent["content_ranges"]
-    assert direct(first) == direct(parent) and "父文" in direct(first)
+    assert "start_byte" not in parent and "父文" in direct(first)
     assert one["subtree_end_byte"] == continued["start_byte"]
     assert "父续文 保留" in direct(continued) and "重复段落" not in direct(continued)
     assert continued["end_byte"] == two["start_byte"]
     assert two["subtree_end_byte"] == parent["subtree_end_byte"] == last["start_byte"]
     assert "有限预算下只保留开头" in direct(last)
     assert last["end_byte"] == len(raw)
-    images = json.loads((directory / "images.json").read_bytes())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    images = list(descriptors(json.loads((directory / "objects.json").read_bytes())))
     for item, section in zip(images, (one, two), strict=True):
         link = f"![Figure](../../local%20{item['anchor_key']}.png)"
         assert link in direct(section)
@@ -905,7 +938,9 @@ def test_rsc_inline_table_and_markdown_share_image_order_and_settled_positions(
     raw = (directory / "body.md").read_bytes()
     index = json.loads((directory / "sections.json").read_bytes())
     assert raw[index["sections"][-1]["start_byte"] :].startswith(b"## Next")
-    images = json.loads((directory / "images.json").read_bytes())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    images = list(descriptors(json.loads((directory / "objects.json").read_bytes())))
     for item, expected in zip(
         images,
         ("![Figure](../f1.png)", '<img src="../f2.png" alt="结构">'),
@@ -943,7 +978,9 @@ def test_body_position_tracks_unique_filename_and_markdown_links_stay_in_archive
     body = root / "internal"
     save_reading_artifacts(body, envelope=result, output_dir=root)
     assert (body / "body.md").read_text() == "图 ![Figure](../a.png)"
-    (image,) = json.loads((body / "images.json").read_bytes())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    (image,) = descriptors(json.loads((body / "objects.json").read_bytes()))
     assert image["body_positions"] == [{"line": 1, "column": 3}]
     index = render_supplementary_index(
         SupplementaryResult(assets=[{"path": str(path)}, {"path": str(outside)}]),

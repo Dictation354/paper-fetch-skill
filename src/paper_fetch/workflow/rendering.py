@@ -290,6 +290,11 @@ def rewrite_markdown_asset_links(
         archive_root=archive_root,
     )
     if article is None:
+        for image in images:
+            if (index := matches.get(image.start)) is not None:
+                cursors.occurrences.append(
+                    (image.start, image.end, index, "inline_media")
+                )
         cursors.images = [(start, i) for start, i in matches.items() if i is not None]
         return markdown
 
@@ -389,6 +394,8 @@ def rewrite_markdown_asset_links(
     pos = 0
     for image in images:
         value = rewrite_image(image)
+        if (index := matches.get(image.start)) is not None:
+            cursors.occurrences.append((image.start, image.end, index, "inline_media"))
         parts.extend((markdown[pos : image.start], value))
         if len(value) != image.end - image.start:
             edits.append((image.start, image.end, len(value)))
@@ -524,7 +531,7 @@ def build_fetch_envelope(
         metadata=metadata,
         diagnostic_artifacts=[dict(item) for item in (diagnostic_artifacts or [])],
     )
-    if cursors.sections and not is_pdf_article(article):
+    if not is_pdf_article(article):
         envelope.__dict__["_render_sections"] = cursors.sections
     if snapshot := getattr(article, "_source_snapshot", None):
         envelope.__dict__["_source_snapshot"] = snapshot

@@ -97,7 +97,10 @@ def extract_html_payload(
             ):
                 source_url = target.geturl()
     soup = BeautifulSoup(html_text, choose_parser())
+    from ._attribution import html_attribution
+
     roots = structured_article_roots(soup, source_url)
+    attribution = html_attribution(roots[0], source_url) if roots else {}
     if roots:
         article, main = roots
         mark_article_sources(article)
@@ -173,6 +176,7 @@ def extract_html_payload(
     return {
         **payload,
         "extracted_authors": extracted_authors,
+        "attribution": attribution,
         "references": extracted_references,
     }
 

@@ -514,6 +514,7 @@ def _extract_attempt(
         body_sections=body_sections,
         abstract_sections=abstract_sections,
         section_hints=section_hints,
+        attribution=extraction_payload.get("attribution", {}),
         extracted_authors=list(extraction_payload.get("extracted_authors") or []),
         extracted_references=list(extraction_payload.get("references") or []),
         inline_table_assets=table_assets,

@@ -8,14 +8,12 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13660
+token_estimate: 13665
 ---
 
 # Stagnated Development of Home Language Vocabulary in Japanese–Chinese Bilingual Children at Risk for Autism Spectrum Disorder
 
-### Mikimasa Omori
-
-[ORCID: orcid.org/0009-0000-2068-0320](https://orcid.org/0009-0000-2068-0320)
+**Mikimasa Omori** · [ORCID: orcid.org/0009-0000-2068-0320](https://orcid.org/0009-0000-2068-0320)
 
 ## Abstract
 

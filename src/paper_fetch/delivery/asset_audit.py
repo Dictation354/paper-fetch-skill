@@ -41,12 +41,12 @@ def verified_image_context(record, path, root):
     if body is None:
         return None
     owner = Path(body.path).parent
-    indexes = [a for a in record.output_artifacts if a.kind == "image_index"]
+    indexes = [a for a in record.output_artifacts if a.kind == "object_index"]
     if len(indexes) != 1:
         return None
     index = indexes[0]
     if (
-        Path(index.path) != owner / "images.json"
+        Path(index.path) != owner / "objects.json"
         or index.verification_status != "verified"
         or not index.sha256
         or not index.size
@@ -56,21 +56,28 @@ def verified_image_context(record, path, root):
     if not opened:
         return None
     try:
-        prefix = record.delivery_binding.get("legacy_root")
         state = context_from_index(
             path,
             record.acceptance.identity.doi,
             opened[1],
-            legacy_root=prefix if isinstance(prefix, str) else None,
         )
         origin = reading_owner(root, record)
         state.source_identity = {
             "run_id": str(origin.run_id),
             "record_id": str(origin.record_id),
             "index": origin.index,
-            "image_index_sha256": index.sha256,
+            "object_index_sha256": index.sha256,
         }
+        from .archive_reader import asset_file_evidence
+
         state.archive_root = root
+        state.archive_files = {
+            str(root / name): (size, digest)
+            for name, (size, digest) in asset_file_evidence(
+                record, json.loads(opened[1])
+            ).items()
+            if digest
+        }
         for item in state.assets:
             if item.get("scope") == "external":
                 item.pop("path", None)
@@ -132,19 +139,13 @@ def _image_evidence(root, state):
         if (
             not isinstance(data, dict)
             or data.get("doi") != state.doi
-            or (
-                data.get("source_identity") != state.source_identity
-                if "source_identity" in data
-                else (
-                    data.get("source_manifest_path") != state.source_manifest_path
-                    or data.get("image_index_sha256") != state.image_index_sha256
-                )
-            )
+            or not state.source_identity
+            or data.get("source_identity") != state.source_identity
         ):
             continue
         compact = (
             data.get("contract") == "paper-fetch/asset-receipt"
-            and data.get("schema_version") == 1
+            and data.get("schema_version") == 2
         )
         details = (
             data.get("provider") == state.provider
@@ -161,7 +162,8 @@ def _image_evidence(root, state):
             if (
                 isinstance(item, dict)
                 and item.get("status") == "ok"
-                and isinstance(item.get("asset_id"), str)
+                and isinstance(item.get("object_id"), str)
+                and item.get("object_id") == item.get("asset_id")
             ):
                 yield item
 
@@ -171,16 +173,16 @@ def _inventory(root, record):
     if not facet or not facet.identity_verified:
         return None
     for artifact in record.output_artifacts:
-        if (
-            artifact.kind != "diagnostic"
-            or Path(artifact.path).name != "diagnostics.json"
-        ):
+        if artifact.kind != "object_index":
             continue
         try:
-            inv = verified_json(root, record, artifact)["diagnostics"][
-                "supplementary_inventory"
+            data = verified_json(root, record, artifact)
+            inv = data["supplementary"]
+            items = [
+                obj["supplementary"]
+                for obj in data["objects"]
+                if obj.get("supplementary")
             ]
-            items = inv["items"]
             if (
                 inv.get("identity_verified") is not True
                 or inv.get("operation") != facet.operation
@@ -234,9 +236,9 @@ def _supplements(record, root, roots, requested):
         if items is None:
             continue
         facet = snapshot.acceptance.asset.supplementary
-        identifiers = [item.get("source_url_sha256") for item in items]
+        identifiers = [item.get("object_id") for item in items]
         if not all(
-            isinstance(key, str) and re.fullmatch("[0-9a-f]{64}", key)
+            isinstance(key, str) and re.fullmatch("obj_[0-9a-f]{24}", key)
             for key in identifiers
         ):
             conflict = True
@@ -260,11 +262,12 @@ def _supplements(record, root, roots, requested):
             and a.verification_status == "verified"
         }
         for item in items:
-            key = item["source_url_sha256"]
+            key = item["object_id"]
             row = results.setdefault(
                 key,
                 {
-                    "source_url_sha256": key,
+                    "object_id": key,
+                    "source_url_sha256": item["source_url_sha256"],
                     "name": item.get("name"),
                     "status": "missing" if requested else "not_requested",
                 },
@@ -292,7 +295,7 @@ def _supplements(record, root, roots, requested):
                     path=str(directory / item["path"]),
                     sha256=item["sha256"],
                 )
-                reuse[directory][key] = item
+                reuse[directory][item["source_url_sha256"]] = item
             elif row["status"] != "verified":
                 row.update(status=status)
     if conflict:
@@ -371,6 +374,11 @@ def audit_assets(
             for item in _image_evidence(directory, state):
                 extra[item["asset_id"]].append((directory, item))
         for image in state.assets:
+            if (
+                image.get("no_binary_required")
+                or image.get("section") == "supplementary"
+            ):
+                continue
             key = image["asset_id"]
             requested = images and (
                 scope == "all"
@@ -435,7 +443,20 @@ def audit_assets(
                 row.setdefault("reason", image["failures"][-1].get("reason"))
             if not requested and images:
                 row["status"] = "not_requested"
-            groups[image["kind"]].append(row)
+            if (
+                requested
+                and evidence is image
+                and (
+                    image.get("binding_status") in {"ambiguous", "rejected"}
+                    or image.get("suspected_reasons")
+                )
+                and row["status"] == "verified"
+            ):
+                row.update(status="unverified", reason="object_binding_unverified")
+            kind = {"figure_panel": "figure", "table_graphic": "table"}.get(
+                image["kind"], image["kind"]
+            )
+            groups.setdefault(kind, []).append(row)
     report = {
         kind: _group(items, images, bool(state and state.discovery_complete))
         for kind, items in groups.items()

@@ -192,9 +192,12 @@ def _sections(
     evidence: list[Section] | None,
 ) -> list[Section]:
     sections: list[Section] = []
-    current = Section("", 2, kind, "", selector)
+    current = Section(
+        "", 2, kind, "", selector, source_scope_id=f"springer-scope-{offset}-root"
+    )
     scope = current
     parents: list[tuple[Section, Section]] = []
+    titles: dict[int, Section] = {}
     paragraphs: list[str] = []
 
     def record_paragraph(text: str) -> None:
@@ -210,9 +213,11 @@ def _sections(
             current.source_selector == "#author-information" and not current.text
         ):
             current.section_id = f"springer-{offset + len(sections) + 1}"
-            if parents:
+            if parents and current.parent_id is None:
                 parent = parents[-1][1]
-                current.parent_id = parent.continuation_of or parent.section_id
+                current.parent_id = (
+                    parent.continuation_of or parent.section_id or parent.parent_id
+                )
             sections.append(current)
         lines.clear()
 
@@ -229,6 +234,10 @@ def _sections(
                 or current.kind,
                 "",
                 _source_selector(node),
+                source_scope_id=f"springer-scope-{offset}-{len(sections)}-{len(parents)}",
+                parent_id=current.continuation_of
+                or current.section_id
+                or current.parent_id,
             )
             if scope.kind == "abstract":
                 scope.language = html_node_language_hint(node) or current.language
@@ -240,6 +249,7 @@ def _sections(
                 heading="",
                 text="",
                 section_id=None,
+                source_heading_level=None,
                 continuation_of=previous.continuation_of or previous.section_id,
             )
         else:
@@ -249,8 +259,16 @@ def _sections(
                 scope,
                 heading=render_heading_text_from_html(heading),
                 level=int(heading.name[1]),
+                source_heading_level=int(heading.name[1]),
                 source_selector=heading["data-paper-fetch-source"],
             )
+            if owner:
+                if "c-article-section__title" in heading.get("class", []):
+                    titles[id(owner)] = current
+                elif id(owner) in titles:
+                    current.parent_id = titles[id(owner)].section_id
+            if heading.find_parent(class_="c-article-box__container"):
+                current.region = "floating_box"
             if heading_kind := _declared_section_kind(heading):
                 current.kind = heading_kind
             if current.kind == "abstract":
@@ -632,6 +650,10 @@ def extract_structured_sections(
     soup: BeautifulSoup, source_url: str, article: Tag, main: Tag | None
 ) -> dict:
     nature = is_nature_url(source_url)
+    for number in article.select(
+        "ol.u-list-style-none > li > span.u-custom-list-number"
+    ):
+        number["class"] = [*number.get("class", []), "list-label"]
     for caption in article.select("figcaption.c-article-table__figcaption"):
         figure = caption.parent
         link = figure.select_one("a[data-test='table-link'][href]")
@@ -800,10 +822,15 @@ def extract_structured_sections(
         links = item.select("a.js-orcid[href]")
         author_sections.append(
             Section(
-                name.get_text(" ", strip=True),
-                3,
+                "",
+                2,
                 "front_matter",
-                "\n\n".join(render_clean_text_from_html(link) for link in links),
+                " · ".join(
+                    [
+                        f"**{name.get_text(' ', strip=True)}**",
+                        *(render_clean_text_from_html(link) for link in links),
+                    ]
+                ),
                 _source_selector(item),
             )
         )

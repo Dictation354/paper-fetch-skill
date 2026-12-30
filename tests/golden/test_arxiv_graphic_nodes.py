@@ -266,6 +266,36 @@ def test_ddpm_model_and_final_image_index_cover_every_source_object(tmp_path):
     )
     soup = BeautifulSoup(payload.content.body, "lxml")
     nodes = soup.select("article figure img[src], article figure svg.ltx_picture")
+    parents = [
+        item
+        for item in indexed
+        if item.get("no_binary_required") and item["kind"] == "figure"
+    ]
+    tables = [item for item in indexed if item["kind"] == "table"]
+    assert [soup.select_one(t["anchor_key"])["id"] for t in tables] == [
+        "Ax1.T3",
+        "Ax1.T4",
+    ]
+    for parent in parents:
+        children = [
+            item
+            for item in indexed
+            if item.get("parent_object_id") == parent["object_id"]
+        ]
+        assert [i["image_id"] for i in children] == [
+            img["id"]
+            for img in soup.select_one(parent["anchor_key"]).select(
+                "img[src], svg.ltx_picture"
+            )
+        ]
+    assert len(parents) == len(
+        [
+            f
+            for f in soup.select("article figure")
+            if len(f.select("img[src], svg.ltx_picture")) > 1
+        ]
+    )
+    indexed = [item for item in indexed if not item.get("no_binary_required")]
     assert len(nodes) == len(article.assets) == len(indexed) == 25
     assert len({item["url"] for item in indexed}) == 23
     assert len({item["asset_id"] for item in indexed}) == 25

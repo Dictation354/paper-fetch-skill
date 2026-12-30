@@ -254,3 +254,53 @@ def test_iop_data_page_is_optional_for_article_replay(tmp_path):
     assert restored.primary == bundle.primary
     assert not restored.info["replay_capabilities"]["supplementary"]
     assert not restored.info["supplementary"]["discovery_complete"]
+
+
+def test_v1_is_only_an_offline_source_and_never_a_reuse_candidate(
+    retained, tmp_path, capsys
+):
+    from hashlib import sha256
+
+    from paper_fetch.delivery.archive_reader import load_manifest
+
+    manifest = Path(retained["manifest_path"])
+    old = json.loads(manifest.read_bytes())
+    old.update(schema_version=5, extraction_revision=48, tool_version="9.1.0")
+    old["acceptance"]["schema_version"] = 3
+    proof = next(a for a in old["output_artifacts"] if a["kind"] == "source_snapshot")
+    snapshot = tmp_path / proof["path"]
+    source = json.loads(snapshot.read_bytes())
+    source["schema_version"] = 1
+    snapshot.write_text(json.dumps(source))
+    proof.update(
+        size=snapshot.stat().st_size, sha256=sha256(snapshot.read_bytes()).hexdigest()
+    )
+    manifest.write_text(json.dumps(old))
+    original = {p: p.read_bytes() for p in manifest.parent.rglob("*") if p.is_file()}
+    with pytest.raises(ValueError, match="Unsupported manifest"):
+        load_manifest(manifest)
+    assert (
+        cli.main(
+            [
+                "reextract",
+                "--manifest",
+                str(manifest),
+                "--output-dir",
+                str(tmp_path / "new"),
+            ]
+        )
+        == 0
+    )
+    receipt = json.loads(capsys.readouterr().out)
+    replay = Path(receipt["manifest_path"])
+    data = json.loads(replay.read_bytes())
+    assert data["schema_version"] == 6 and data["acceptance"]["schema_version"] == 4
+    assert data["run_id"] != old["run_id"] and data["acquired_at"] == old["acquired_at"]
+    assert (
+        json.loads((replay.parent / "source_snapshot/snapshot.json").read_bytes())[
+            "schema_version"
+        ]
+        == 2
+    )
+    assert "Local experiment" in Path(receipt["body_path"]).read_text()
+    assert all(p.read_bytes() == b for p, b in original.items())

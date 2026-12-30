@@ -11,9 +11,9 @@ from ..models.schema import ArticleModel
 def audit_formula_images(article: ArticleModel) -> None:
     from ..targeted_assets import asset_urls
 
-    if "image_index" not in article.diagnostics or is_pdf_article(article):
+    if "object_index" not in article.diagnostics or is_pdf_article(article):
         return
-    images = [a for a in article.diagnostics["image_index"] if a["kind"] == "formula"]
+    images = [a for a in article.diagnostics["object_index"] if a["kind"] == "formula"]
     text = "\n".join(field for s in article.sections for field in (s.heading, s.text))
     missing = text.count("[Formula unavailable")
     if not images and not missing:
@@ -33,8 +33,8 @@ def audit_formula_images(article: ArticleModel) -> None:
     quality = article.quality
     losses = quality.semantic_losses
     files = {
-        (a.anchor_key, d.path)
-        for a, d in zip(article.assets, quality.asset_summary.diagnostics, strict=False)
+        (d.object_id, d.path)
+        for d in quality.asset_summary.diagnostics
         if d.kind == "formula"
         and d.status == "available"
         and d.path
@@ -53,7 +53,7 @@ def audit_formula_images(article: ArticleModel) -> None:
         if source == "structured":
             source = "conversion_fallback"
         asset["formula_source"] = source
-        local = (asset.get("anchor_key"), asset.get("path")) in files
+        local = (asset["asset_id"], asset.get("path")) in files
         asset["formula_local"] = local
         diagnostics.append(
             dict(

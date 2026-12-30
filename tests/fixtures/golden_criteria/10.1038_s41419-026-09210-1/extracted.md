@@ -8,26 +8,18 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 22803
+token_estimate: 22820
 ---
 
 # PTTG1-driven self-amplifying loop with SP1 and ENO1 promotes IRF4-mediated myeloma progression and bone destruction
 
-### Xingding Zhang
+**Xingding Zhang** · [ORCID: orcid.org/0000-0002-2759-5185](https://orcid.org/0000-0002-2759-5185)
 
-[ORCID: orcid.org/0000-0002-2759-5185](https://orcid.org/0000-0002-2759-5185)
+**Yafei Wang** · [ORCID: orcid.org/0000-0001-6610-496X](https://orcid.org/0000-0001-6610-496X)
 
-### Yafei Wang
+**Zongwei Li** · [ORCID: orcid.org/0009-0001-2727-6651](https://orcid.org/0009-0001-2727-6651)
 
-[ORCID: orcid.org/0000-0001-6610-496X](https://orcid.org/0000-0001-6610-496X)
-
-### Zongwei Li
-
-[ORCID: orcid.org/0009-0001-2727-6651](https://orcid.org/0009-0001-2727-6651)
-
-### Huan Liu
-
-[ORCID: orcid.org/0000-0002-2314-5136](https://orcid.org/0000-0002-2314-5136)
+**Huan Liu** · [ORCID: orcid.org/0000-0002-2314-5136](https://orcid.org/0000-0002-2314-5136)
 
 ## Abstract
 

@@ -206,3 +206,57 @@ def test_numbered_items_outside_bibliography_keep_their_prose():
         for s in article.sections
         if s.kind == "body"
     )
+
+
+def test_protocol_request_isolated_from_research_and_references():
+    # Reduced backmatter structure observed in sciadv.ade8501.
+    href = "https://en.bio-protocol.org/cjrap.aspx?eid=10.1126/science.example"
+    control = f'<a href="{href}">View/request a protocol for this paper from <i>Bio-protocol</i>.</a>'
+    prose = "The observations were repeated for each independent station. " * 10
+    article = _article(
+        f'<p>{prose}<a href="{href}">Cited protocol</a></p>',
+        f"""<section id="supplementary-materials"><h2>Supplementary Materials</h2><p>Recorded data.</p></section>
+        <div role="paragraph">{control}</div>
+        <div role="paragraph">Independent comparison with <a href="{href}">Bio-protocol</a>.</div>
+        <div role="paragraph"><a href="{href}2">Another article</a></div>
+        <div role="paragraph"><a href="https://en.bio-protocol.org/research">Experimental procedure</a></div>
+        <section id="bibliography"><h2>References</h2><p>Research note.</p></section>""",
+    )
+    restored = article_from_payload(model_to_payload(article))
+    assert not any("View/request" in s.text for s in restored.sections)
+    md = restored.to_ai_markdown(max_tokens="full_text", asset_profile="all")
+    assert "View/request" not in md
+    assert md.count(f"]({href})") == 2
+    assert (
+        md.index("Cited protocol")
+        < md.index("Recorded data.")
+        < md.index("Independent comparison")
+        < md.index("Another article")
+        < md.index("Experimental procedure")
+        < md.index("Research note.")
+    )
+
+
+def test_labelled_acknowledgment_paragraphs_keep_original_text_and_links():
+    prose = "The observations were repeated for each independent station. " * 10
+    article = _article(f"""<p>{prose}</p>
+        <section id="acknowledgments"><h2>Acknowledgments</h2>
+        <div role="paragraph"><b>Funding:</b> Supported by grant ABC (Y.Y.).</div>
+        <div role="paragraph"><b>Author contributions:</b> Y.Y. designed the research.</div>
+        <div role="paragraph">We studied <b>Funding:</b> a survey.</div>
+        <div role="paragraph"><b>Competing interests:</b> None.</div></section>""")
+    restored = article_from_payload(model_to_payload(article))
+    [funding] = restored.metadata.funding
+    [contribution] = restored.metadata.contributions
+    assert funding.source_text == "Funding: Supported by grant ABC (Y.Y.)."
+    assert (
+        contribution.source_text == "Author contributions: Y.Y. designed the research."
+    )
+    assert funding.recipient_ids == contribution.author_ids == []
+    md = restored.to_ai_markdown()
+    assert (
+        md.count("Supported by grant ABC")
+        == md.count("Y.Y. designed the research.")
+        == 1
+    )
+    assert "a survey." in md and "Competing interests:" in md

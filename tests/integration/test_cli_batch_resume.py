@@ -405,9 +405,7 @@ def test_lookup_verifies_historical_files_and_fetch_ignores_legacy_envelope(tmp_
     assert lookup.returncode == 1, lookup.stderr
     assert json.loads(history.read_bytes()) == legacy
     hit, miss = map(json.loads, lookup.stdout.splitlines())
-    for key in ("body_path", "section_index_path", "manifest_path", "image_index_path"):
-        assert hit[key] == receipts[1][key]
-    assert hit["index"] == 1 and hit["target_satisfied"]
+    assert hit["index"] == 1 and hit["status"] == "not_found"
     assert miss["index"] == 2 and miss["status"] == "not_found"
     assert (tmp_path / "fetches").read_text().splitlines() == [historical, damaged]
 
@@ -794,10 +792,12 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
 
     legacy_path = Path(receipts[3]["manifest_path"])
     legacy_path.write_text(json.dumps(legacy))
-    checks = verify_manifest(queries[2], legacy_path, verify_assets=True)["lookup"][
-        "assets"
-    ]
-    assert len(checks) == 1 and checks[0]["status"] == "verified"
+    assert (
+        verify_manifest(queries[2], legacy_path, verify_assets=True)["lookup"][
+            "miss_reason"
+        ]
+        == "unsupported_manifest_version"
+    )
     for path in [
         receipts[4]["body_path"],
         receipts[5]["section_index_path"],
@@ -817,7 +817,7 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         completed,
     ):
         no_overwrite, conflict_receipts = completed(1)
-    assert all(record["schema_version"] == 5 for record in no_overwrite)
+    assert all(record["schema_version"] == 6 for record in no_overwrite)
     assert no_overwrite[5]["record_status"] == "failed"
     conflict = conflict_receipts[6]
     assert conflict["error"]["status"] == "output_conflict"
@@ -838,12 +838,12 @@ def test_resume_rechecks_each_output_and_uses_legacy_audit_hashes(tmp_path):
         completed,
     ):
         records, resumed = completed(0)
-    assert (tmp_path / "fetches").read_text().splitlines() == queries[3:]
+    assert (tmp_path / "fetches").read_text().splitlines() == queries[2:]
     assert [record["request"]["query"] for record in records] == queries
     assert [
         index for index, record in sorted(resumed.items()) if "resumed_from" in record
-    ] == [1, 2, 3]
-    assert resumed[3]["image_index_path"] == receipts[3]["image_index_path"]
+    ] == [1, 2]
+    assert resumed[3]["object_index_path"] != receipts[3]["object_index_path"]
     assert any(a["kind"] == "local_asset" for a in records[2]["output_artifacts"])
     replacement_asset = next(
         item for item in records[6]["output_artifacts"] if item["kind"] == "local_asset"

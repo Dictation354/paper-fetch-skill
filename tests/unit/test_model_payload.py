@@ -55,6 +55,8 @@ class ModelPayloadTests(unittest.TestCase):
                 "asset_download_diagnostics", "article_payload.json"
             ).read_text(encoding="utf-8")
         )
+        for index, section in enumerate(payload["sections"]):
+            section.update(source_scope_id=f"s{index}", parent_id=None, region="body")
         payload["assets"][0]["provenance"] = [
             "conversion_degraded",
             "conversion_degraded",

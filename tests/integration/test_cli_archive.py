@@ -111,11 +111,7 @@ def test_reuse_existing_keeps_query_and_rechecks_assets(archive_fetch, capsys):
         a for a in legacy["output_artifacts"] if a["kind"] != "local_asset"
     ]
     manifest.write_text(json.dumps(legacy))
-    lookup = pinned(with_image, capsys)["lookup"]
-    assert lookup["assets"][0]["status"] == "unverified"
-    assert lookup["asset_audit"]["figure"]["unverified"] == 1
-    assert lookup["asset_audit"]["figure"]["missing"] == 0
-    assert not lookup["asset_audit"]["satisfied"]
+    assert pinned(with_image, capsys, code=1)["status"] == "not_found"
     manifest.write_bytes(original)
     [again] = invoke(*args, "--asset-profile", "body")
     assert again["body_path"] == with_image["body_path"]
@@ -296,7 +292,7 @@ def test_fallback_records_attempt_and_keeps_original_lookup_time(
     [fallback] = invoke("fetch", "--query", DOI)
     assert calls == [DOI, DOI]
     assert fallback["target_satisfied"] and fallback["error"] is None
-    for field in ("body_path", "section_index_path", "image_index_path", "acceptance"):
+    for field in ("body_path", "section_index_path", "object_index_path", "acceptance"):
         assert fallback[field] == old[field]
     assert pinned(fallback, capsys)["archive_fallback"] == fallback["archive_fallback"]
     details = fallback["archive_fallback"]
@@ -523,13 +519,17 @@ def test_pnas_per_image_reuse_after_export_conflict(
     primary.write_text("manual edit")
     [conflict] = invoke("fetch", "--query", doi, "--asset-profile", "body", code=1)
     assert conflict["error"]["status"] == "output_conflict"
-    old = json.loads(Path(conflict["image_index_path"]).read_text())["assets"]
+    from paper_fetch.models.objects import descriptors
+
+    old = list(descriptors(json.loads(Path(conflict["object_index_path"]).read_text())))
     assert len(old) == len(transport.calls) == 4
     primary.unlink()
     transport.calls.clear()
     [recovered] = invoke(*args, "--reuse-existing")
     assert not transport.calls
-    images = json.loads(Path(recovered["image_index_path"]).read_text())["assets"]
+    images = list(
+        descriptors(json.loads(Path(recovered["object_index_path"]).read_text()))
+    )
     assert len(images) == 4
     for image, prior in zip(images, old, strict=True):
         assert (
@@ -597,10 +597,11 @@ def test_attached_materials_gate_and_resume(
         assert summary["identity_verified"] == (state != "unverified")
         assert not failed["target_satisfied"] and Path(failed["body_path"]).is_file()
         assert Path(failed["supplementary_index_path"]).is_file()
-    inventory = json.loads(
-        Path(failed["manifest_path"]).with_name("diagnostics.json").read_bytes()
-    )["diagnostics"]["supplementary_inventory"]
-    one, two = inventory["items"]
+    one, two = [
+        o["supplementary"]
+        for o in json.loads(Path(failed["object_index_path"]).read_bytes())["objects"]
+        if o.get("supplementary")
+    ]
     assert one["status"] == "verified" and one["size"] == len(b"attachment 0")
     assert two["status"] == "failed" and two["reason"] == "http_404"
     assert not pinned(failed, capsys)["target_satisfied"]
@@ -772,44 +773,20 @@ def test_legacy_asset_needs_size_for_relocation(
         size=path.stat().st_size, sha256=sha256(path.read_bytes()).hexdigest()
     )
     manifest.write_text(json.dumps(data))
-    [file] = pinned(receipt, capsys)["lookup"]["assets"]
-    assert file["status"] == ("verified" if verified else "unverified")
+    assert pinned(receipt, capsys, code=1)["status"] == "not_found"
     from paper_fetch.targeted_assets import context_from_manifest
 
-    [entry] = context_from_manifest(manifest).assets
-    assert ("path" in entry) is verified
-    if verified:
-        assert (
-            cli.main(
-                [
-                    "fetch-assets",
-                    "--manifest",
-                    str(manifest),
-                    "--kind",
-                    "figure",
-                    "--output-dir",
-                    str(tmp_path / "selected"),
-                ]
-            )
-            == 0
-        )
-        [selected] = json.loads(capsys.readouterr().out)["results"]
-        assert (
-            selected["sha256"]
-            == sha256((tmp_path / image["path"]).read_bytes()).hexdigest()
-        )
-    [new] = invoke(*args, "--reuse-existing")
-    assert calls == ([DOI] if verified else [DOI, DOI])
-    assert ("resumed_from" in new) is verified
+    with pytest.raises(ValueError):
+        context_from_manifest(manifest)
+    [new] = invoke(*args, "--reuse-existing", "--overwrite")
+    assert calls == [DOI, DOI]
+    assert "resumed_from" not in new
 
 
-@pytest.mark.parametrize("version", [3, 4, 5])
+@pytest.mark.parametrize("version", [3, 4, 5, 6])
 def test_relocate_reading_and_image_evidence(
     version, archive_fetch, tmp_path, monkeypatch, capsys
 ):
-    from hashlib import sha256
-
-    from paper_fetch.manifest import build_manifest_request_fingerprint
 
     results, calls, _ = archive_fetch
     results[DOI] = ("complete", "Portable reading", None)
@@ -824,37 +801,14 @@ def test_relocate_reading_and_image_evidence(
     receipt = run(*args, "--output-dir", root)
     manifest = Path(receipt["manifest_path"])
     data = json.loads(manifest.read_bytes())
-    image = Path(receipt["image_index_path"])
-    if version < 5:
+    image = Path(receipt["object_index_path"])
+    if version < 6:
         data.update(schema_version=version)
-        parameters = data["request"]["parameters"]
-        parameters.update(data.pop("delivery_binding"), output_dir=str(root))
-        parameters["render"]["asset_profile"] = "body"
-        for key in ("target", "save_source_snapshot", "supplementary_operation"):
-            parameters.pop(key)
-        data["request_fingerprint"] = build_manifest_request_fingerprint(
-            data["request"]
-        )
-        data.pop("extraction_revision")
-        data.pop("acquired_at")
-        index = json.loads(image.read_bytes())
-        for asset in index["assets"]:
-            asset["path"] = str(root / asset["path"])
-            asset.pop("scope")
-        image.write_text(json.dumps(index))
-        for artifact in data["output_artifacts"]:
-            artifact.pop("scope")
-            artifact["path"] = str(root / artifact["path"])
-            if artifact["kind"] == "image_index":
-                artifact.update(
-                    sha256=sha256(image.read_bytes()).hexdigest(),
-                    size=image.stat().st_size,
-                )
-        manifest.write_text(json.dumps(data))
-        assert parse_manifest_record(data).extraction_revision is None
-    else:
-        assert str(root) not in manifest.read_text()
-        assert str(root) not in image.read_text()
+        with pytest.raises(ValueError):
+            parse_manifest_record(data)
+        return
+    assert str(root) not in manifest.read_text()
+    assert str(root) not in image.read_text()
     original = (manifest.read_bytes(), image.read_bytes())
     selected = run(
         "fetch-assets",
@@ -1111,3 +1065,75 @@ def test_reuse_requires_explicit_full_size_evidence_and_bound_alias(
     assert calls == [DOI, DOI] and "resumed_from" not in strict
     assert strict["target_satisfied"] and strict["acceptance"]["overall"] == "degraded"
     assert "full_size_body_assets_required" in strict["warning_codes"]
+
+
+@pytest.mark.parametrize("target", ["paper", "supplementary"])
+@pytest.mark.parametrize("shared", [False, True])
+def test_visual_material_checks_preserve_source_objects_and_file(
+    archive_fetch, monkeypatch, tmp_path, target, shared
+):
+    from paper_fetch.models.schema import FetchEnvelope, SupplementaryResult
+
+    _, _, invoke = archive_fetch
+    image = tmp_path / "material.png"
+    image.write_bytes(png_bytes())
+
+    def fetch(query, *, modes, **kwargs):
+        result = (
+            sample_envelope(modes=set(modes), doi=query)
+            if target == "paper"
+            else FetchEnvelope(doi=query, source="elsevier_xml", target=target)
+        )
+        result.quality.flags.clear()
+        url = "https://example.test/one.png"
+        materials = SupplementaryResult(
+            operation="download",
+            discovery_complete=True,
+            identity_verified=True,
+            discovery_status="complete",
+        )
+        result.supplementary = materials
+        if target == "paper":
+            result.article.assets.append(
+                Asset(
+                    kind="figure",
+                    heading="Figure 1",
+                    anchor_key="#main",
+                    url=url,
+                    path=str(image),
+                )
+            )
+        else:
+            materials.assets.append(
+                dict(kind="figure", anchor_key="#main", url=url, path=str(image))
+            )
+        materials.assets.append(
+            dict(
+                kind="figure",
+                anchor_key="#extended",
+                url=url if shared else "https://example.test/two.png",
+                path=str(image),
+            )
+        )
+        return result
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    args = (
+        ["--asset-profile", "all"]
+        if target == "paper"
+        else ["--target", "supplementary"]
+    )
+    [receipt] = invoke("fetch", DOI, *args, code=0 if shared else 1)
+    assert receipt["target_satisfied"] is shared
+    data = json.loads(Path(receipt["object_index_path"]).read_bytes())
+    assert data["inventory_scope"] == target
+    assert len({o["object_id"] for o in data["objects"]}) == 2
+    [media] = data["media_files"]
+    assert (
+        media["verification_status"] == "verified"
+        and (tmp_path / media["path"]).read_bytes() == png_bytes()
+    )
+    for obj in data["objects"]:
+        rep = obj["representations"][0]
+        assert rep["media_id"] == media["media_id"]
+        assert ("duplicate_sha256" in rep["suspected_reasons"]) is not shared

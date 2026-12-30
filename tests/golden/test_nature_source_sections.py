@@ -671,10 +671,13 @@ def test_springer_author_list_retains_identifiers_under_their_own_names(doi):
     previous = 0
     for (name, item, link), section in zip(expected, sections, strict=True):
         assert (
-            section.heading == name
+            not section.heading
+            and f"**{name}**" in section.text
             and source.select_one(section.source_selector) is item
         )
-        assert link.get_text(" ", strip=True) == visible_markdown(section.text)
+        assert visible_markdown(section.text) == name + " · " + link.get_text(
+            " ", strip=True
+        )
         target = link["href"]
         assert markdown.count(target) == 1
         previous = markdown.index(target, previous) + len(target)

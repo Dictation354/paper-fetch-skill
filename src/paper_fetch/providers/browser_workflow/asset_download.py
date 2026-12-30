@@ -342,6 +342,12 @@ def _build_attempt_figure_page_fetcher(
                     attempt_seed, html_result.browser_context_seed
                 )
             )
+        context = recovery.runtime_context
+        if context and context.retain_source_snapshot:
+            context.viewer_pages[figure_page_url] = (
+                html_result.final_url,
+                html_result.html,
+            )
         return html_result.html, html_result.final_url
 
     return _MemoizedFigurePageFetcher(fetch)

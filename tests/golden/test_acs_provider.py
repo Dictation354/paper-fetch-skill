@@ -117,12 +117,15 @@ def test_acs_silverchair_structure_fixture_extracts_complete_current_article() -
     assert [a["url"] for a in assets if a["heading"] == "Visual Abstract"] == [
         graphic.get("data-src") or graphic["src"]
     ]
-    assert sum(asset["kind"] == "figure" for asset in assets) == 11
+    assert sum(asset["kind"] == "figure" for asset in assets) == 9
     figures = [asset for asset in assets if asset.get("dom_id", "").startswith("fig")]
     table_graphics = [
         asset for asset in assets if asset.get("dom_id") in {"gr8", "gr9"}
     ]
-    assert len(table_graphics) == 2
+    assert [a["heading"] for a in table_graphics if a["kind"] == "table"] == [
+        "Table 2",
+        "Table 3",
+    ]
     assert all("Expires=" in asset["url"] for asset in table_graphics)
     assert all(not asset.get("full_size_url") for asset in table_graphics)
     assert all(

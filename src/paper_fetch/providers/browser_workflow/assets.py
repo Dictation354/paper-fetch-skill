@@ -294,7 +294,9 @@ def _discover_browser_workflow_figure_original_url(
     if page_result is None:
         return ""
     page_html, page_url = page_result
-    return normalize_text(extract_full_size_figure_image_url(page_html, page_url))
+    return normalize_text(
+        extract_full_size_figure_image_url(page_html, page_url, asset=asset)
+    )
 
 
 def _discover_browser_workflow_figure_originals(

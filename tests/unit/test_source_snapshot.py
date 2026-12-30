@@ -205,3 +205,37 @@ def test_only_explicit_snapshot_policies_retain_sources(tmp_path):
     assert source_only.save_source_snapshot
     assert source_only.asset_profile == options().asset_profile == "none"
     assert source_only.artifact_mode == options().artifact_mode
+
+
+def test_viewer_members_have_no_reusable_signatures_or_session_state():
+    content = ProviderContent(
+        route_kind="html",
+        source_url="https://example.org/paper",
+        content_type="text/html",
+        body=b"<article>Body</article>",
+    )
+    url = "https://example.org/figures/3?X-Amz-Signature=PRIVATE"
+    html = '<script>const secret="PRIVATE"</script><figure><img src="/F3.png?X-Amz-Signature=PRIVATE"></figure>'
+    bundle = SourceSnapshotBundle.capture(
+        "springer", "10.1000/example", {}, content, viewer_pages={url: (url, html)}
+    )
+    [viewer] = bundle.info["parameters"]["viewer_pages"]
+    assert (
+        viewer["requested_url"]
+        == viewer["final_url"]
+        == "https://example.org/figures/3"
+    )
+    assert b"/F3.png" in bundle.resources[viewer["name"]]
+    assert "PRIVATE" not in repr(bundle)
+
+
+def test_signed_pnas_player_paths_are_redacted_without_removing_captions():
+    from paper_fetch.source_snapshot import sanitized_source
+
+    page = b"""<figure><div data-video-src="https://videodelivery.net/eyJabc.PRIVATE.xyz/manifest/video.m3u8">
+    <img src="https://videodelivery.net/eyJabc.PRIVATE.xyz/thumbnails/thumbnail.jpg"></div>
+    <figcaption>Observations. <a href="https://videodelivery.net/public/watch">Movie</a></figcaption></figure>"""
+    saved = sanitized_source(page, "html")
+    assert b"PRIVATE" not in saved
+    assert saved.count(b"videodelivery.net/[redacted]/") == 2
+    assert b'Observations. <a href="https://videodelivery.net/public/watch">' in saved

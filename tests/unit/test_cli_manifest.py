@@ -193,7 +193,7 @@ def test_single_manifest_is_explicit_atomic_and_hashes_final_output(
     body = output_path.read_bytes()
     assert record.run_id == RUN_ID
     assert record.record_id == RECORD_ID
-    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 5
+    assert record.schema_version == MANIFEST_RECORD_SCHEMA_VERSION == 6
     assert record.tool_version == "3.1.0"
     assert record.started_at == STARTED_AT
     assert record.completed_at == COMPLETED_AT
@@ -254,7 +254,7 @@ def test_single_manifest_hashes_primary_and_saved_markdown_outputs(
         "saved_markdown",
         "reading_markdown",
         "section_index",
-        "image_index",
+        "object_index",
         "diagnostic",
     }
     for artifact in record.output_artifacts:
@@ -341,7 +341,7 @@ def test_resume_reads_each_asset_json_once(tmp_path, monkeypatch, capsys, profil
     paths = [
         Path(a.path)
         for a in record.output_artifacts
-        if a.kind in {"primary_json", "image_index"}
+        if a.kind in {"primary_json", "object_index"}
     ]
     assert len(paths) == 2
     for path in paths:
@@ -1674,6 +1674,18 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     payload = record.model_dump(mode="json")
     version = "10.48550/arxiv.2401.12345v2"
     payload["acceptance"]["identity"]["doi"] = version
+    artifact = next(
+        a for a in payload["output_artifacts"] if a["kind"] == "object_index"
+    )
+    object_path = tmp_path / artifact["path"]
+    original_object_index = object_path.read_bytes()
+    object_path.write_text(
+        json.dumps({**json.loads(object_path.read_bytes()), "doi": version})
+    )
+    artifact.update(
+        sha256=hashlib.sha256(object_path.read_bytes()).hexdigest(),
+        size=object_path.stat().st_size,
+    )
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload))
     tmp.replace(path)
@@ -1687,6 +1699,7 @@ def test_archive_index_refreshes_only_changed_manifests(tmp_path, monkeypatch):
     assert not index.candidates(doi=doi)
     assert not index.candidates(doi=version)
     assert read.call_count == 4
+    object_path.write_bytes(original_object_index)
     write_manifest_record(path, record)
     assert read.call_count == 4
     assert index.candidates(doi=doi) == [(record, path)]

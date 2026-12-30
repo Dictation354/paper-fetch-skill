@@ -156,7 +156,9 @@ def test_acs_distinct_table_downloads_survive_merging_and_strict_acceptance(
     assert len(assets) == 2
     for i, asset in enumerate(assets):
         asset["path"] = str(tmp_path / f"{i}.png")
-        Path(asset["path"]).write_bytes(b"local asset boundary")
+        from tests.support.wiley_page_assets import png_bytes
+
+        Path(asset["path"]).write_bytes(png_bytes(64 + i, 64))
     result = _merge_download_attempt_results({"assets": assets}, {"assets": []})
     assert len(result["assets"]) == 2
     if missing_table:

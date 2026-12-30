@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 
 from bs4 import BeautifulSoup, NavigableString, Tag
 
@@ -14,6 +14,7 @@ from ..formula.validation import capture_formula_diagnostics
 from ..markdown.images import render_markdown_image
 from ..models.markdown import normalize_markdown_text
 from ..models.schema import Section, SemanticLosses
+from ..publisher_identity import extract_doi_from_url, normalize_doi
 from ..quality.html_availability import (
     assess_html_fulltext_availability,
     require_source_html_fulltext,
@@ -173,6 +174,24 @@ def _prepare_objects(scope, soup, source_url, losses):
     return captions
 
 
+def _remove_protocol_request(scope: Tag, doi: str) -> None:
+    # The publisher inserts a standalone request control between materials
+    # and references. Links embedded in author prose belong to the paper.
+    for link in scope.select(
+        '#backmatter > .core-container > #supplementary-materials + div[role="paragraph"] > a[href]:only-child'
+    ):
+        target = urlsplit(link["href"])
+        if target.hostname != "en.bio-protocol.org" or target.path != "/cjrap.aspx":
+            continue
+        paragraph = link.parent
+        if any(
+            isinstance(n, NavigableString) and n.strip() for n in paragraph.children
+        ):
+            continue
+        if doi and parse_qs(target.query).get("eid") == [doi]:
+            paragraph.decompose()
+
+
 def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
     from ._science_html import science_before_block_normalization
 
@@ -200,6 +219,14 @@ def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
         if ctl.get("href") == "#":
             ctl.unwrap()
     _prepare_license(scope)
+    for owner in scope.select('section[data-type="license"]'):
+        heading = owner.find(["h2", "h3", "h4"], recursive=False)
+        if (
+            heading
+            and not owner.select_one("a[href],img,math,table,figure")
+            and owner.get_text(strip=True) == heading.get_text(strip=True)
+        ):
+            heading.decompose()
     science_before_block_normalization(scope)
     for selector, kind in [
         ('#abstract, section[role="doc-abstract"], section.abstract', "abstract"),
@@ -259,6 +286,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         render_source_sections,
         source_section_payload,
     )
+    from ._attribution import html_attribution
     from ._science_html import (
         _REFERENCE_CONTROLS,
         _citation_contents,
@@ -274,6 +302,17 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         raise HtmlExtractionFailure(
             "article_container_not_found", "Science article container is missing."
         )
+    # Science Advances also publishes one labelled paragraph per statement.
+    for paragraph in article.select("#acknowledgments > div[role=paragraph]"):
+        labels = paragraph.find_all(["b", "strong"], recursive=False)
+        if len(labels) != 1 or paragraph.find(recursive=False) is not labels[0]:
+            continue
+        if any(str(n).strip() for n in labels[0].previous_siblings):
+            continue
+        role = labels[0].get_text(strip=True).casefold()
+        if role in {"funding:", "author contributions:"}:
+            paragraph["data-paper-fetch-statement"] = role[:-1]
+    attribution = html_attribution(article, source_url)
     scope = article.select_one('[data-core-wrapper="content"]') or article
     mark_source_selectors(scope)
     for node in scope.select(
@@ -283,6 +322,8 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
         "#bodymatter > .core-container"
     ):
         node["data-paper-fetch-source"] = source_selector(node)
+    doi = normalize_doi((metadata or {}).get("doi") or extract_doi_from_url(source_url))
+    _remove_protocol_request(scope, doi)
     _prepare_scopes(scope, soup)
     for entry in _reference_entries(scope):
         for component in [
@@ -354,6 +395,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     for section in sections:
         section.text = normalize_markdown_text(section.text)
     markdown, payload = source_section_payload(sections, title=title)
+    payload["attribution"] = attribution
     metadata = dict(metadata or {})
     if payload["abstract_text"]:
         metadata["abstract"] = payload["abstract_text"]

@@ -8,18 +8,14 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 20077
+token_estimate: 20090
 ---
 
 # Encoded and non-genetic protein variants expand the human functional proteome
 
-### Vyacheslav Tretyachenko
+**Vyacheslav Tretyachenko** · [ORCID: orcid.org/0000-0001-9421-4664](https://orcid.org/0000-0001-9421-4664)
 
-[ORCID: orcid.org/0000-0001-9421-4664](https://orcid.org/0000-0001-9421-4664)
-
-### Yitzhak Pilpel
-
-[ORCID: orcid.org/0000-0003-3200-9344](https://orcid.org/0000-0003-3200-9344)
+**Yitzhak Pilpel** · [ORCID: orcid.org/0000-0003-3200-9344](https://orcid.org/0000-0003-3200-9344)
 
 ## Abstract
 

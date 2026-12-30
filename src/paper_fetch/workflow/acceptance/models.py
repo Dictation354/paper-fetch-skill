@@ -14,7 +14,7 @@ from ...provider_catalog import (
     accepts_attached_supplementary,
 )
 
-FETCH_ACCEPTANCE_SCHEMA_VERSION = 3
+FETCH_ACCEPTANCE_SCHEMA_VERSION = 4
 
 
 class OverallAcceptanceStatus(StrEnum):
@@ -171,6 +171,8 @@ class SupplementaryAcceptance(_AcceptanceModel):
     failed: int = Field(ge=0)
     not_archived: int = Field(ge=0)
 
+    placeholder_suspected: int = Field(default=0, ge=0)
+
     def satisfies(self, *, allow_empty: bool) -> bool:
         return (
             self.identity_verified
@@ -180,7 +182,8 @@ class SupplementaryAcceptance(_AcceptanceModel):
             and (
                 self.operation == "index"
                 or (
-                    self.failed == 0
+                    self.placeholder_suspected == 0
+                    and self.failed == 0
                     and self.not_archived == 0
                     and self.local == self.discovered
                 )
@@ -193,6 +196,11 @@ class AssetAcceptanceSummary(_AcceptanceModel):
 
     requested: bool
     profile: AcceptanceAssetProfile = "unknown"
+    observations: tuple[str, ...] = ()
+    object_counts: dict[str, dict[str, int]] = Field(default_factory=dict)
+    media_obligations: dict[str, int] = Field(default_factory=dict)
+    media_files: int = Field(default=0, ge=0)
+    pdf_exports: dict[str, int] = Field(default_factory=dict)
     audited: bool = False
     discovery_status: SupplementaryDiscoveryStatus | None = None
     supplementary: SupplementaryAcceptance | None = Field(
@@ -261,7 +269,7 @@ class ProvenanceAcceptanceFacet(_AcceptanceModel):
 class FetchAcceptanceReport(_AcceptanceModel):
     """Canonical acceptance report shared by all external adapters."""
 
-    schema_version: Literal[3]
+    schema_version: Literal[4]
     overall: OverallAcceptanceStatus
     target: Literal["paper", "supplementary"] = "paper"
     identity: IdentityAcceptanceFacet
@@ -291,25 +299,13 @@ class FetchAcceptanceReport(_AcceptanceModel):
             return (
                 operation is None or summary.operation == operation
             ) and summary.satisfies(allow_empty=attached)
-        # Legacy independent records carry discovery and archive facts directly.
-        return bool(
-            not attached
-            and self.identity.status == IdentityAcceptanceStatus.RESOLVED
-            and self.asset.audited
-            and self.asset.discovered
-            and (
-                operation == "index"
-                or (
-                    self.asset.failed == 0 and self.asset.local == self.asset.discovered
-                )
-            )
-        )
+        return False
 
 
 def parse_fetch_acceptance_report(
     payload: Mapping[str, Any],
 ) -> FetchAcceptanceReport:
-    """Load the public v3 acceptance contract."""
+    """Load the public v4 acceptance contract."""
 
     return FetchAcceptanceReport.model_validate(dict(payload))
 

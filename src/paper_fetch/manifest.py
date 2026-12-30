@@ -24,7 +24,7 @@ from pydantic import (
     model_validator,
 )
 
-from .archive_paths import Scope, archive_path, legacy_path, stored_path
+from .archive_paths import Scope, archive_path, stored_path
 from .models.schema import AssetProfile, FetchEnvelope
 from .reason_codes import OUTPUT_CONFLICT
 from .tracing import TraceEvent
@@ -40,10 +40,10 @@ from .workflow.acceptance import (
     evaluate_fetch_acceptance,
 )
 
-MANIFEST_RECORD_SCHEMA_VERSION = 5
-MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v5.schema.json"
+MANIFEST_RECORD_SCHEMA_VERSION = 6
+MANIFEST_RECORD_SCHEMA_RESOURCE = "manifest-record-v6.schema.json"
 MANIFEST_RECORD_SCHEMA_ID = (
-    "https://paper-fetch.local/schema/manifest-record-v5.schema.json"
+    "https://paper-fetch.local/schema/manifest-record-v6.schema.json"
 )
 
 
@@ -171,11 +171,6 @@ class ManifestTraceEvent(_ManifestModel):
     duration_ms: float | None = None
 
 
-class _V3TraceEvent(ManifestTraceEvent):
-    span_id: str | None = None
-    parent_span_id: str | None = None
-
-
 class ManifestError(_ManifestModel):
     """Structured failure with transport-specific additive facts preserved."""
 
@@ -262,7 +257,7 @@ class ManifestArchiveFallback(_ManifestModel):
 class ManifestRecord(_ManifestModel):
     """One versioned fetch result record."""
 
-    schema_version: Literal[5]
+    schema_version: Literal[6]
     delivery_binding: dict[str, JsonValue]
     extraction_revision: int | None
     acquired_at: AwareDatetime
@@ -661,98 +656,17 @@ def build_manifest_record(
     )
 
 
-def _upgrade_legacy(payload: Mapping[str, Any], root: Path | None) -> dict[str, Any]:
-    original = payload.get("request", {}).get("parameters", {})
-    recorded = original.get("output_dir")
-    prefix = recorded or (str(root) if root else None)
-    artifacts = []
-    for item in payload.get("output_artifacts", ()):
-        path, scope = legacy_path(item["path"], prefix)
-        artifacts.append(dict(item, path=path, scope=scope))
-    fallback = payload.get("archive_fallback")
-    acquired = payload.get("acquired_at") or payload.get("completed_at")
-    if fallback:
-        fallback = dict(fallback)
-        for key in ("source_manifest_path", "attempt_manifest_path"):
-            fallback[key] = legacy_path(fallback[key], prefix)[0]
-        acquired = fallback["acquired_at"]
-    elif payload.get("resumed_from"):
-        acquired = next(
-            (a["completed_at"] for a in artifacts if a["kind"] == "reading_markdown"),
-            acquired,
-        )
-    return dict(
-        payload,
-        schema_version=5,
-        output_artifacts=artifacts,
-        archive_fallback=fallback,
-        acquired_at=acquired,
-        extraction_revision=payload.get("extraction_revision"),
-        delivery_binding=payload.get("delivery_binding")
-        or {
-            "legacy_root": prefix,
-            **{
-                k: original[k]
-                for k in (
-                    "format",
-                    "artifact_mode",
-                    "modes",
-                    "save_markdown",
-                    "output",
-                    "output_dir",
-                    "save_output_copy",
-                    "primary_output_to_output_dir",
-                )
-                if k in original
-            },
-        },
-    )
-
-
 def parse_manifest_record(
     payload: Mapping[str, Any], *, archive_root: Path | None = None
 ) -> ManifestRecord:
-    """Validate historical trace fields before applying the shared record checks."""
-    if isinstance(payload, Mapping) and payload.get("schema_version") == 3:
-        payload = dict(payload, schema_version=4)
-        if isinstance(payload.get("trace"), (list, tuple)):
-            events = []
-            for entry in payload["trace"]:
-                old = _V3TraceEvent.model_validate(entry)
-                event = old.model_dump(exclude={"span_id", "parent_span_id"})
-                if old.attempt_id is None:
-                    event["attempt_id"] = old.span_id
-                events.append(event)
-            payload["trace"] = events
-
-    if isinstance(payload, Mapping) and payload.get("schema_version") == 4:
-        payload = _upgrade_legacy(payload, archive_root)
-        # Validate the original fingerprint before adapting the old CLI request.
-        record = ManifestRecord.model_validate(payload)
-        original = record.request.parameters
-        if "output_dir" in original:
-            render = dict(original.get("render") or {})
-            render.pop("asset_profile", None)
-            request = ManifestRequest(
-                query=record.request.query,
-                parameters={
-                    "target": original.get("target", "paper"),
-                    "strategy": original.get("strategy", {}),
-                    "render": render,
-                    "supplementary_operation": None
-                    if record.acceptance.target == "paper"
-                    and record.acceptance.asset.profile == "none"
-                    else record.request.supplementary_operation,
-                    "save_source_snapshot": False,
-                },
-            )
-            return record.model_copy(
-                update={
-                    "request": request,
-                    "request_fingerprint": build_manifest_request_fingerprint(request),
-                }
-            )
-        return record
+    if (
+        isinstance(payload, Mapping)
+        and "schema_version" in payload
+        and payload.get("schema_version") != MANIFEST_RECORD_SCHEMA_VERSION
+    ):
+        raise ValueError(
+            "Unsupported manifest version. Only reextract accepts legacy source snapshots."
+        )
     return ManifestRecord.model_validate(payload)
 
 

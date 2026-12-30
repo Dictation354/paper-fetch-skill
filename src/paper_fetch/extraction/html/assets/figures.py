@@ -14,7 +14,6 @@ from bs4 import BeautifulSoup, Tag
 from ....http import DEFAULT_FULLTEXT_TIMEOUT_SECONDS, HttpTransport, RequestFailure
 from ....http.headers import header_value
 from ....utils import dedupe_normalized, normalize_text
-from .._metadata import parse_html_metadata
 from .._runtime import decode_html
 from ..formula_rules import (
     formula_image_url_from_node,
@@ -619,46 +618,87 @@ def extract_full_size_figure_image_url(
     html_text: str,
     source_url: str,
     *,
+    asset: Mapping[str, Any] | None = None,
     promote: Callable[[str], str | None] | None = None,
 ) -> str | None:
-    metadata = parse_html_metadata(html_text, source_url)
-    raw_meta = metadata.get("raw_meta") if isinstance(metadata, Mapping) else {}
-    if isinstance(raw_meta, Mapping):
-        for key in ("twitter:image", "twitter:image:src", "og:image"):
-            for value in raw_meta.get(key, []):
-                candidate = urllib.parse.urljoin(
-                    source_url, normalize_text(str(value or ""))
-                )
-                if candidate:
-                    return candidate
-
+    """A viewer link identifies a page, not every image on that page."""
+    asset = asset or {}
+    requested = urllib.parse.urlsplit(str(asset.get("figure_page_url") or source_url))
+    final = urllib.parse.urlsplit(source_url)
+    if (requested.hostname, requested.path.rstrip("/")) != (
+        final.hostname,
+        final.path.rstrip("/"),
+    ):
+        return None
     soup = BeautifulSoup(html_text, choose_parser())
-    promoted_candidate = None
-    fallback_candidate = None
-    seen: set[str] = set()
-    for tag in soup.find_all(["img", "source"]):
-        candidate = _soup_attr_url(
-            tag,
-            *FULL_SIZE_IMAGE_ATTRS,
-            "data-src",
-            "src",
-            "data-lazy-src",
-            "srcset",
-            "data-srcset",
+    targets = soup.select(
+        ".figure-wrapper .fig-section .graphic-wrap, .c-article-section__figure-picture, .c-article-table-image"
+    )
+    if not targets:
+        targets = soup.select(
+            "figure, .fig-section .graphic-wrap, .figure-viewer, .fig-viewer"
         )
-        if not candidate:
-            continue
-        absolute_candidate = urllib.parse.urljoin(source_url, candidate)
-        if not absolute_candidate or absolute_candidate in seen:
-            continue
-        seen.add(absolute_candidate)
-        if looks_like_full_size_asset_url(absolute_candidate.lower()):
-            return absolute_candidate
-        if promote is not None and promoted_candidate is None:
-            promoted_candidate = promote(absolute_candidate)
-        if fallback_candidate is None:
-            fallback_candidate = absolute_candidate
-    return promoted_candidate or fallback_candidate
+    expected = {
+        urllib.parse.unquote(urllib.parse.urlsplit(str(asset[k])).path).rsplit("/", 1)[
+            -1
+        ]
+        for k in ("url", "preview_url", "original_url")
+        if asset.get(k)
+    }
+    dom_id = asset.get("dom_id")
+    candidates: dict[str, bool] = {}
+    for target in targets:
+        for tag in target.select("img") or target.select("source"):
+            value = _soup_attr_url(
+                tag,
+                *FULL_SIZE_IMAGE_ATTRS,
+                "data-src",
+                "src",
+                "data-lazy-src",
+                "srcset",
+                "data-srcset",
+            )
+            if not value:
+                continue
+            url = urllib.parse.urljoin(source_url, value)
+            path = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
+            name = path.rsplit("/", 1)[-1]
+            media = re.search(r"/art:(10\.[^/]+/.+?)/MediaObjects/", path, re.I)
+            if media:
+                number = re.search(r"/figures/(\d+)/?$", final.path)
+                figure = re.search(r"_Fig(\d+)_", name)
+                if number and figure and number[1] != figure[1]:
+                    continue
+                article = (
+                    urllib.parse.unquote(final.path)
+                    .split("/figures/")[0]
+                    .split("/tables/")[0]
+                )
+                if not article.lower().endswith(
+                    "/" + media[1].lower()
+                ) and not article.lower().endswith(
+                    "/" + media[1].split("/", 1)[1].lower()
+                ):
+                    continue
+                if (
+                    expected
+                    and any("_Fig" in n or "_Tab" in n for n in expected)
+                    and name not in expected
+                ):
+                    continue
+            owner = tag.find_parent(["figure", "div"], attrs={"data-id": True})
+            if dom_id and owner and owner.get("data-id") != dom_id:
+                continue
+            candidates[url] = name in expected or bool(
+                dom_id and tag.find_parent(id=dom_id)
+            )
+    matched = [u for u, ok in candidates.items() if ok]
+    if asset.get("parent_role") == "panel" and not matched:
+        return None
+    if len(matched or candidates) != 1:
+        return None
+    selected = next(iter(matched or candidates))
+    return (promote(selected) if promote else None) or selected
 
 
 def figure_download_candidates(
@@ -712,7 +752,9 @@ def figure_download_candidates(
                     content_type=header_value(response.get("headers"), "content-type"),
                 )
                 page_url = str(response["url"] or figure_page_url)
-            full_size_url = extract_full_size_figure_image_url(page_html, page_url)
+            full_size_url = extract_full_size_figure_image_url(
+                page_html, page_url, asset=asset
+            )
             if full_size_url:
                 candidates.append(full_size_url)
         except RequestFailure:

@@ -33,7 +33,7 @@ def inline_arxiv_source_assets_in_markdown(
     images = list(iter_markdown_images(markdown_text))
     represented: set[int] = set()
     for asset in assets:
-        if normalize_text(str(asset.get("download_tier") or "")) != "arxiv_source":
+        if normalize_text(str(asset.get("source_kind") or "")) != "arxiv_source":
             continue
         heading = normalize_text(str(asset.get("heading") or ""))
         inline_url = normalize_text(str(asset.get("url") or ""))

@@ -1602,7 +1602,8 @@ class ArxivProviderTests(unittest.TestCase):
             self.assertTrue(result.artifacts.assets)
             self.assertEqual(len(result.article.assets), 1)
             asset = result.article.assets[0]
-            self.assertEqual(asset.download_tier, "arxiv_source")
+            self.assertEqual(asset.download_tier, "full_size")
+            self.assertEqual(asset.source_kind, "arxiv_source")
             self.assertEqual(asset.final_fetcher, "direct_http")
             self.assertEqual(asset.source_path, "fig_1_tau_picture.png")
             self.assertTrue(asset.path and Path(asset.path).is_file())
@@ -1670,7 +1671,7 @@ class ArxivProviderTests(unittest.TestCase):
         (binding,) = [
             a
             for a in verified.info["asset_bindings"]
-            if a.get("download_tier") == "arxiv_source"
+            if a.get("source_kind") == "arxiv_source"
         ]
         self.assertTrue(binding["dom_id"])
         self.assertEqual(binding["asset_order"], "0")
@@ -1756,7 +1757,8 @@ class ArxivProviderTests(unittest.TestCase):
 
         self.assertEqual(result["asset_failures"], [])
         self.assertEqual(len(result["assets"]), 1)
-        self.assertEqual(result["assets"][0]["download_tier"], "arxiv_source")
+        self.assertEqual(result["assets"][0]["download_tier"], "full_size")
+        self.assertEqual(result["assets"][0]["source_kind"], "arxiv_source")
         recovered = result["assets"][0]
         self.assertEqual(recovered["final_fetcher"], "replay")
         self.assertEqual(

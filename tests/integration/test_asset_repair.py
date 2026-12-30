@@ -69,9 +69,9 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
             tmp_path
             / number
             / Path(
-                json.loads(Path(receipt["image_index_path"]).read_bytes())["assets"][0][
-                    "path"
-                ]
+                json.loads(Path(receipt["object_index_path"]).read_bytes())[
+                    "media_files"
+                ][0]["path"]
             )
         )
         local.write_bytes(b"corrupt!")
@@ -127,9 +127,9 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
     assert [r["executed"] for r in batch] == [False, True]
     assert json.loads(summary.read_text())["executed"] == 1
     assert calls == [*snapshots, snapshots[-1]]
-    Path(receipt["image_index_path"]).write_bytes(b"{}")
+    Path(receipt["object_index_path"]).write_bytes(b"{}")
     [bad] = invoke(capsys, *args, code=1)
-    assert bad["failures"][0]["reason"] == "image_index_verification_failed"
+    assert bad["failures"][0]["reason"] == "snapshot_verification_failed"
     assert len(calls) == 3
 
 
@@ -393,7 +393,7 @@ def test_pnas_indexed_single_rendition_and_unconfirmed_preview(
         env = sample_envelope(modes=modes, doi=query)
         env.source = env.article.source = "pnas"
         env.diagnostics.update(
-            image_index=[preview, table],
+            object_index=[preview, table],
             image_provider="pnas",
             image_source_url=page,
             image_discovery_complete=True,

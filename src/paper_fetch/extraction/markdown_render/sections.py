@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections.abc import Callable, Iterator
 from copy import deepcopy
@@ -818,6 +819,8 @@ def render_source_sections(
     )
     if current.kind == "abstract":
         current.language = html_node_language_hint(root)
+    prefix = hashlib.sha256(source_selector(root).encode()).hexdigest()[:12]
+    current.source_scope_id = f"{prefix}-root"
     scope = current
     stack: list[tuple[Section, Section]] = []
     result: list[Section] = []
@@ -826,6 +829,7 @@ def render_source_sections(
     def flush(lines: list[str]) -> None:
         text = "\n".join(lines).strip()
         if text or current.heading:
+            current.section_id = f"{prefix}-{len(result) + 1}"
             result.append(replace(current, text=text))
         if evidence is not None and paragraphs:
             evidence.append(replace(current, text="\n\n".join(paragraphs)))
@@ -843,7 +847,15 @@ def render_source_sections(
             stack.append((scope, current))
             role = str(node.get("data-paper-fetch-section-kind") or current.kind)
             scope = current = Section(
-                "", current.level, role, "", source_selector(node)
+                "",
+                current.level,
+                role,
+                "",
+                source_selector(node),
+                parent_id=current.continuation_of
+                or current.section_id
+                or current.parent_id,
+                source_scope_id=f"{prefix}-scope-{len(result)}-{len(stack)}",
             )
             if role == "abstract":
                 current.language = (
@@ -851,12 +863,20 @@ def render_source_sections(
                 )
         elif event == "leave":
             scope, parent = stack.pop()
-            current = replace(parent, heading="", text="")
+            current = replace(
+                parent,
+                heading="",
+                text="",
+                section_id=None,
+                source_heading_level=None,
+                continuation_of=parent.continuation_of or parent.section_id,
+            )
         else:
             current = replace(
                 scope,
                 heading=render_heading_text_from_html(node),
                 level=int(node.name[1]),
+                source_heading_level=int(node.name[1]),
                 source_selector=source_selector(node),
             )
             if current.kind == "abstract":

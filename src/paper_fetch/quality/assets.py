@@ -85,16 +85,20 @@ def logical_asset_kind(asset: AssetLike) -> AssetLogicalKind:
     """Collapse provider labels into the five manifest-level kinds."""
 
     kind = _text_field(asset, "kind").lower()
-    section = _text_field(asset, "section").lower()
     if kind in {"formula", "equation", "math", "inline_formula"}:
         return "formula"
-    if kind in {"table", "table_image"}:
+    if kind in {"table", "table_image", "table_graphic"}:
         return "table"
-    if kind in {"supplement", "supplementary", "source_data", "attachment"} or (
-        section in {"supplement", "supplementary", "source_data"}
-    ):
+    if kind in {"supplement", "supplementary", "source_data", "attachment"}:
         return "supplement"
-    if kind in {"figure", "fig", "image", "graphical_abstract"}:
+    if kind in {
+        "figure",
+        "fig",
+        "image",
+        "graphical_abstract",
+        "figure_panel",
+        "pdf_extracted_image",
+    }:
         return "figure"
     return "decoration"
 
@@ -267,7 +271,12 @@ def _diagnose_asset(
     base_dir: Path | None,
 ) -> tuple[AssetDiagnostic, bool, bool, str]:
     kind = logical_asset_kind(asset)
-    requested = _asset_requested(kind, profile)
+    region = _text_field(asset, "section") or "body"
+    if _text_field(asset, "kind") == "pdf_extracted_image":
+        region = "pdf"
+    requested = _asset_requested(kind, profile) and (
+        region != "supplementary" or profile == "all"
+    )
     raw_path, resolved_path = _local_path(asset, base_dir)
     has_remote = asset_has_remote_link(asset)
     suspected_reasons: list[str] = []
@@ -294,7 +303,11 @@ def _diagnose_asset(
             path_failure_code = "unreadable_path"
         if byte_count == 0:
             suspected_reasons.append("zero_byte")
-        elif byte_count is not None and byte_count < PLACEHOLDER_SUSPECT_MAX_BYTES:
+        elif (
+            kind != "supplement"
+            and byte_count is not None
+            and byte_count < PLACEHOLDER_SUSPECT_MAX_BYTES
+        ):
             suspected_reasons.append("tiny_file")
         if kind in _BODY_ASSET_KINDS | {"decoration"} and not (
             real_mime or ""
@@ -319,6 +332,9 @@ def _diagnose_asset(
         # Request policy is authoritative for this run: stale path metadata
         # must not turn profile=none/body exclusions into download failures.
         status: AssetDiagnosticStatus = "not_requested"
+    elif _text_field(asset, "binding_status") in {"ambiguous", "rejected"}:
+        status = "failed"
+        path_failure_code = "binding_" + _text_field(asset, "binding_status")
     elif path_failure_code == "unreadable_path":
         status = "failed"
     elif path_exists:
@@ -338,6 +354,8 @@ def _diagnose_asset(
 
     diagnostic = AssetDiagnostic(
         request_profile=profile,
+        object_id=_text_field(asset, "object_id") or None,
+        region=region,
         kind=kind,
         status=status,
         download_tier=_text_field(asset, "download_tier") or None,
@@ -367,8 +385,15 @@ def _apply_duplicate_sha_suspicions(
             path_exists
             and diagnostic.sha256
             and diagnostic.kind in _DUPLICATE_SHA_ASSET_KINDS
-            and diagnostic.status != "failed"
+            and diagnostic.status not in {"failed", "not_requested"}
+            and _text_field(_asset, "parent_role") != "table_cell"
+            and diagnostic.region != "pdf"
         ):
+            identity = (
+                _text_field(_asset, "url")
+                or _text_field(_asset, "original_url")
+                or identity
+            )
             by_sha.setdefault(diagnostic.sha256, []).append((diagnostic, identity))
     for duplicates in by_sha.values():
         if len({identity for _diagnostic, identity in duplicates}) <= 1:
@@ -457,13 +482,13 @@ def build_asset_quality_summary(
     for _asset, diagnostic, has_remote, path_exists, _identity in typed_rows:
         counts = by_kind[diagnostic.kind]
         counts.total += 1
-        if _asset_requested(diagnostic.kind, diagnostic.request_profile):
+        if diagnostic.status != "not_requested":
             counts.requested += 1
         if has_remote:
             remote_link_count += 1
             if diagnostic.path is None:
                 remote_only_count += 1
-        if path_exists:
+        if path_exists and diagnostic.status != "failed":
             local += 1
         if diagnostic.status == "failed":
             counts.failed += 1
@@ -471,12 +496,12 @@ def build_asset_quality_summary(
             counts.not_requested += 1
         elif diagnostic.status == "not_archived":
             counts.not_archived += 1
-        if diagnostic.suspected_reasons:
+        if diagnostic.suspected_reasons and diagnostic.status != "not_requested":
             counts.placeholder_suspected += 1
         if (
             path_exists
             and diagnostic.download_tier == "preview"
-            and diagnostic.status != "failed"
+            and diagnostic.status in {"available", "placeholder_suspected"}
         ):
             if diagnostic.preview_accepted:
                 counts.accepted_preview += 1
@@ -484,7 +509,7 @@ def build_asset_quality_summary(
                 counts.fallback_preview += 1
         elif (
             path_exists
-            and diagnostic.status != "failed"
+            and (diagnostic.status == "available" or diagnostic.kind == "decoration")
             and (
                 diagnostic.kind not in _BODY_ASSET_KINDS
                 or is_full_size(diagnostic.download_tier)

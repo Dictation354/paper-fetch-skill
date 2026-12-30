@@ -297,13 +297,20 @@ def _springer_media_asset(node, image, source, soup, source_url, *, single_image
         and not caption
     ):
         return None
-    asset = {
+    asset: dict[str, Any] = {
         "kind": "figure",
         "heading": heading,
         "caption": caption or alt_text,
         "url": absolute_full or promoted_preview or absolute_preview,
         "section": "body",
     }
+    title = node.select_one(
+        "figcaption b, figcaption strong, .c-article-section__figure-caption"
+    )
+    if title:
+        text = title.get_text(" ", strip=True)
+        asset["title"] = text.removeprefix(heading).lstrip(".: ")
+    asset["caption_bound"] = bool(caption)
     if absolute_preview:
         asset["preview_url"] = absolute_preview
     if absolute_full:
@@ -351,7 +358,9 @@ def extract_supplementary_assets(
         if link is not None:
             preview = str(link.get("data-supp-info-image") or "").strip()
             preview_url = urllib.parse.urljoin(source_url, preview) if preview else ""
-            item.update(kind="figure", figure_page_url=url, url=preview_url)
+            item.update(
+                kind="figure", anchor_key=url, figure_page_url=url, url=preview_url
+            )
             if preview_url:
                 item["preview_url"] = preview_url
                 promoted_url = promote_springer_media_url_to_full_size(preview_url)
@@ -613,8 +622,14 @@ def figure_download_candidates(
                 content_type=header_value(response.get("headers"), "content-type"),
             )
             page_url = str(response["url"] or figure_page_url)
+            context = _kwargs.get("snapshot_context")
+            if context and context.retain_source_snapshot:
+                context.viewer_pages[figure_page_url] = (page_url, page_html)
             full_size_url = extract_full_size_figure_image_url(
-                page_html, page_url, promote=promote_springer_media_url_to_full_size
+                page_html,
+                page_url,
+                asset=asset,
+                promote=promote_springer_media_url_to_full_size,
             )
             if full_size_url:
                 candidates.append(full_size_url)
@@ -674,7 +689,11 @@ def download_assets_for_springer(
             candidate_builder=lambda _transport, *, asset, **_kwargs: (
                 _known_figure_candidates(asset)
             ),
-            fallback_candidate_builder=figure_download_candidates,
+            fallback_candidate_builder=lambda transport, **kwargs: (
+                figure_download_candidates(
+                    transport, snapshot_context=runtime_context, **kwargs
+                )
+            ),
             asset_download_concurrency=asset_download_concurrency,
             provider_name="springer",
             runtime_context=runtime_context,

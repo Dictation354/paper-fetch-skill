@@ -8,62 +8,36 @@ source: "springer_html"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 14470
+token_estimate: 14545
 ---
 
 # Global ecological predictors of the soil priming effect
 
-### Asmeret Asefaw Berhe
+**Asmeret Asefaw Berhe** · [ORCID: orcid.org/0000-0002-6986-7943](https://orcid.org/0000-0002-6986-7943)
 
-[ORCID: orcid.org/0000-0002-6986-7943](https://orcid.org/0000-0002-6986-7943)
+**Nick A. Cutler** · [ORCID: orcid.org/0000-0003-1746-7769](https://orcid.org/0000-0003-1746-7769)
 
-### Nick A. Cutler
+**Antonio Gallardo** · [ORCID: orcid.org/0000-0002-2674-4265](https://orcid.org/0000-0002-2674-4265)
 
-[ORCID: orcid.org/0000-0003-1746-7769](https://orcid.org/0000-0003-1746-7769)
+**Stephen C. Hart** · [ORCID: orcid.org/0000-0002-9023-6943](https://orcid.org/0000-0002-9023-6943)
 
-### Antonio Gallardo
+**Patrick E. Hayes** · [ORCID: orcid.org/0000-0001-7554-4588](https://orcid.org/0000-0001-7554-4588)
 
-[ORCID: orcid.org/0000-0002-2674-4265](https://orcid.org/0000-0002-2674-4265)
+**Nico Jehmlich** · [ORCID: orcid.org/0000-0002-5638-6868](https://orcid.org/0000-0002-5638-6868)
 
-### Stephen C. Hart
+**Hans Lambers** · [ORCID: orcid.org/0000-0002-4118-2272](https://orcid.org/0000-0002-4118-2272)
 
-[ORCID: orcid.org/0000-0002-9023-6943](https://orcid.org/0000-0002-9023-6943)
+**Sigrid Neuhauser** · [ORCID: orcid.org/0000-0003-0305-1615](https://orcid.org/0000-0003-0305-1615)
 
-### Patrick E. Hayes
+**Fernanda Santos** · [ORCID: orcid.org/0000-0001-9155-5623](https://orcid.org/0000-0001-9155-5623)
 
-[ORCID: orcid.org/0000-0001-7554-4588](https://orcid.org/0000-0001-7554-4588)
+**Christina Siebe** · [ORCID: orcid.org/0000-0002-2636-6778](https://orcid.org/0000-0002-2636-6778)
 
-### Nico Jehmlich
+**Mark A. Williams** · [ORCID: orcid.org/0000-0002-4766-9399](https://orcid.org/0000-0002-4766-9399)
 
-[ORCID: orcid.org/0000-0002-5638-6868](https://orcid.org/0000-0002-5638-6868)
+**José Luis Moreno** · [ORCID: orcid.org/0000-0002-6063-7156](https://orcid.org/0000-0002-6063-7156)
 
-### Hans Lambers
-
-[ORCID: orcid.org/0000-0002-4118-2272](https://orcid.org/0000-0002-4118-2272)
-
-### Sigrid Neuhauser
-
-[ORCID: orcid.org/0000-0003-0305-1615](https://orcid.org/0000-0003-0305-1615)
-
-### Fernanda Santos
-
-[ORCID: orcid.org/0000-0001-9155-5623](https://orcid.org/0000-0001-9155-5623)
-
-### Christina Siebe
-
-[ORCID: orcid.org/0000-0002-2636-6778](https://orcid.org/0000-0002-2636-6778)
-
-### Mark A. Williams
-
-[ORCID: orcid.org/0000-0002-4766-9399](https://orcid.org/0000-0002-4766-9399)
-
-### José Luis Moreno
-
-[ORCID: orcid.org/0000-0002-6063-7156](https://orcid.org/0000-0002-6063-7156)
-
-### Manuel Delgado-Baquerizo
-
-[ORCID: orcid.org/0000-0002-6499-576X](https://orcid.org/0000-0002-6499-576X)
+**Manuel Delgado-Baquerizo** · [ORCID: orcid.org/0000-0002-6499-576X](https://orcid.org/0000-0002-6499-576X)
 
 ## Abstract
 

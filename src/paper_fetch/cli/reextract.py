@@ -7,6 +7,7 @@ import os
 import shlex
 import sys
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -43,7 +44,7 @@ from ..providers._replay import extract_source_payload
 from ..providers.base import ProviderClient, ProviderFetchResult
 from ..quality.access_boundary import check_payload_paywall
 from ..runtime import RuntimeContext
-from ..source_snapshot import SourceSnapshotBundle
+from ..source_snapshot import SourceSnapshotBundle, sanitized_source
 from ..targeted_assets import asset_urls, capture_asset_context, discover_content_images
 from ..version import package_version
 from ..workflow.fulltext import _validate_provider_result
@@ -185,6 +186,74 @@ def _restore_assets(root, record, bundle, client, payload, context):
         else None
     )
     stored = bundle.info["asset_bindings"]
+    if bundle.info["schema_version"] == 1:
+        # Bind only the actual response locator. An old preview or viewer URL
+        # alone does not prove that a downloaded file depicts its object.
+        fresh = (
+            discover_content_images(
+                payload.content,
+                provider=client.name,
+                article_identity=bundle.info["doi"],
+                client=client,
+                context=context,
+            )
+            if bundle.info["representation"] != "pdf"
+            else []
+        )
+        if materials:
+            supplements = [
+                a
+                for a in payload.content.extracted_assets
+                if a.get("kind") == "supplementary"
+                or a.get("section") == "supplementary"
+            ]
+            materials = SupplementaryResult(
+                operation=record.request.supplementary_operation,
+                source_urls=[payload.content.source_url],
+                identity_verified=True,
+                discovery_complete=bool(supplements),
+                discovery_status="complete" if supplements else "incomplete",
+            )
+            fresh = [
+                a for a in fresh if a.get("section") != "supplementary"
+            ] + supplements
+        verified = []
+        for obj in fresh:
+            urls = asset_urls(obj)
+            matches = [
+                a
+                for a in stored
+                if a.get("path")
+                and (a.get("source_url") or a.get("download_url")) in urls
+                and a.get("download_url") in urls
+            ]
+            attached = bool(
+                materials
+                and (
+                    obj.get("section") == "supplementary"
+                    or obj.get("kind") == "supplementary"
+                )
+            )
+            entry = dict(obj, attached=attached, urls=sorted(urls))
+            if len(matches) == 1:
+                old = matches[0]
+                url = old["download_url"]
+                tier = (
+                    "full_size"
+                    if url == obj.get("full_size_url")
+                    else "preview"
+                    if url == obj.get("preview_url")
+                    else "unknown"
+                )
+                entry.update(
+                    {k: old[k] for k in ("path", "size", "sha256")},
+                    download_url=url,
+                    download_tier=tier,
+                )
+            elif not attached:
+                continue
+            verified.append(entry)
+        stored = verified
     images = []
     if bundle.info["representation"] != "pdf" and any(
         i.get("path") and not i.get("attached") for i in stored
@@ -212,7 +281,7 @@ def _restore_assets(root, record, bundle, client, payload, context):
                 )
                 and asset_urls(img).intersection(item["urls"])
             ]
-            if len(matches) != 1 and item.get("download_tier") != "arxiv_source":
+            if len(matches) != 1 and item.get("source_kind") != "arxiv_source":
                 continue
         asset = {
             k: v
@@ -322,6 +391,12 @@ def _extract(
         article, modes={"article", "markdown"}, render=options.render
     )
     envelope.supplementary = materials
+    # Older PNAS captures retained signed playback paths in the player DOM.
+    if client.name == "pnas" and info["representation"] == "html" and bundle.primary:
+        bundle = replace(
+            bundle,
+            primary=sanitized_source(bundle.primary, "html", info["charset"]),
+        )
     envelope.__dict__["_source_snapshot"] = bundle.with_recovered_images(restored)
     return envelope
 
@@ -349,9 +424,9 @@ def run_reextract(command: ReextractCommand) -> int:
     deps = DEFAULT_MANIFEST_BUILDER_DEPENDENCIES
     started = deps.clock()
     try:
-        root, source = load_manifest(command.manifest)
-        bundle, digest = read_source_snapshot(root, source)
-        owner = reading_owner(root, source)
+        root, source = load_manifest(command.manifest, source_only=True)
+        bundle, digest = read_source_snapshot(root, source, allow_legacy=True)
+        owner = reading_owner(root, source, source_only=True)
         directory = command.output_dir.expanduser().resolve()
         options = _options(source, directory)
         prepare_output_dir(directory)
