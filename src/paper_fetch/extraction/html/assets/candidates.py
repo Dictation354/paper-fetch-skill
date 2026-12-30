@@ -35,6 +35,7 @@ from .conversion import (
 )
 from .download_results import _finish_candidate_loop
 from .figures import FigurePageFetcher
+from .media import media_conflict, same_media
 from .recovery import (
     AssetFetchPolicy,
     CandidateRecoveryResult,
@@ -394,6 +395,19 @@ def _attempt_candidate(
         )
         return None
 
+    if kind.name == "figure" and media_conflict(
+        asset, candidate_url, request_context.article_id
+    ):
+        loop_state.last_attempt = AssetDownloadAttempt(
+            candidate_url=candidate_url,
+            failure=asset_failure(
+                kind.failure_template(
+                    asset, candidate_url, reason="media_identity_mismatch"
+                )
+            ),
+        )
+        return None
+
     if fetch_policy == "browser_only" or (
         fetch_policy == "browser_first"
         and should_use_document_fetcher_for_candidate(
@@ -495,6 +509,23 @@ def _attempt_candidate(
             ),
         )
 
+    final_url = urllib.parse.urljoin(
+        candidate_url, response.get("url") or candidate_url
+    )
+    if (
+        kind.name == "figure" or (content_type or "").lower().startswith("image/")
+    ) and not same_media(candidate_url, final_url):
+        rollback_response_reservation(response)
+        loop_state.last_attempt = blocked_response_attempt(
+            kind,
+            asset,
+            candidate_url,
+            response,
+            candidate_url,
+            "media_identity_mismatch",
+        )
+        loop_state.mark_non_preview_failure(candidate_url)
+        return None
     return _finish_direct_response(
         kind, asset, options, loop_state, candidate_url, response
     )

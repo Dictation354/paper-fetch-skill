@@ -543,8 +543,8 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
     def test_springer_provider_owned_html_downloads_figure_assets_when_enabled(
         self,
     ) -> None:
-        landing_url = "https://www.nature.com/articles/example"
-        figure_page_url = "https://www.nature.com/articles/example/figures/1"
+        landing_url = "https://link.springer.com/article/10.1007/test"
+        figure_page_url = "https://link.springer.com/article/10.1007/test/figures/1"
         preview_image_url = "https://media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Ftest/MediaObjects/Fig1.png"
         full_image_url = "https://media.springernature.com/full/springer-static/image/art%3A10.1007%2Ftest/MediaObjects/Fig1.png"
         preview_bytes = b"\x89PNG\r\n\x1a\npreview-image"
@@ -572,7 +572,7 @@ class ServicePdfAndProviderFallbackTests(unittest.TestCase):
                         b'<picture class="c-article-section__figure-picture">'
                         b'<img aria-describedby="figure-1-desc" src="//media.springernature.com/lw685/springer-static/image/art%3A10.1007%2Ftest/MediaObjects/Fig1.png" alt="Preview image" />'
                         b"</picture>"
-                        b'<div class="c-article-section__figure-link"><a href="/articles/example/figures/1" aria-label="Full size image figure 1">Full size image</a></div>'
+                        b'<div class="c-article-section__figure-link"><a href="/article/10.1007/test/figures/1" aria-label="Full size image figure 1">Full size image</a></div>'
                         b"</div>"
                         b'<div class="c-article-section__figure-description" id="figure-1-desc"><p>Figure showing a woodland canopy.</p></div>'
                         b"</article></body></html>"

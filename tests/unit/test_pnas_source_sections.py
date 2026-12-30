@@ -381,3 +381,95 @@ def test_bitmap_and_collapsible_table_have_separate_source_objects(tmp_path):
         < md.index(b"Model coefficients")
         < md.index(b"Model component abbreviations.")
     )
+
+
+def test_nested_mathjax_replaces_one_presentation_per_formula():
+    from bs4 import BeautifulSoup
+
+    from paper_fetch.providers.atypon_browser_workflow.formulas import (
+        _inline_math_replacement_target,
+    )
+
+    formula = """<span class="core-math"><mjx-container>
+    <mjx-math><mjx-utext>μ</mjx-utext></mjx-math>
+    <mjx-assistive-mml><mjx-container><mjx-assistive-mml>
+    <math><mi>μ</mi></math>
+    </mjx-assistive-mml></mjx-container></mjx-assistive-mml>
+    </mjx-container></span>"""
+    source = BeautifulSoup(f"<p>μ{formula}m {formula}s</p>", "lxml")
+    for node in source.select("math"):
+        _inline_math_replacement_target(node).replace_with("$μ$")
+    assert source.p.get_text() == "μ$μ$m $μ$s"
+
+
+def test_table_layout_graphic_requires_sole_content_and_explicit_label():
+    html = """<div class="figure-wrap"><header><div class="label">Table 1.</div></header>
+    <figure class="table" id="t01"><div class="table-wrap"><table><tbody><tr><td>
+    <div role="paragraph"><span class="inline-graphic"><img src="/table.gif"></span></div>
+    </td></tr></tbody></table></div></figure></div>"""
+    [bitmap] = _body_images(html)
+    assert bitmap["kind"] == "table" and bitmap["anchor_key"] == "#t01"
+    assert not bitmap.get("parent_role")
+    for variant in (
+        html.replace("header", "aside"),
+        html.replace("</td>", "42</td>"),
+        html.replace("</tr>", "<td>2</td></tr>"),
+    ):
+        [cell] = _body_images(variant)
+        assert cell["parent_role"] == "table_cell"
+
+
+def test_box_alone_keeps_body_scope_and_source_anchor():
+    from paper_fetch.providers.base import ProviderContent
+    from paper_fetch.targeted_assets import discover_content_images
+
+    prose = (
+        "The protocol records one observation per sample and reviews the confidence intervals. "
+        * 8
+    )
+    body = f"""<section id="bodymatter"><section id="results"><h3>Results</h3><p>{prose}</p>
+    <div class="figure-wrap"><header><div class="label">Box 1. Framework</div></header>
+    <figure class="boxed-text" data-type="boxed-text" id="core-id-generated">
+    <p>Inside box.</p></figure></div><p>After box.</p></section></section>"""
+    md, payload = extract(body)
+    assert md.count("Box 1. Framework") == 1
+    parent, box, after = payload["body_sections"][-3:]
+    assert box["kind"] == "floating_box" and box["source_heading_level"] is None
+    assert box["parent_id"] == after["continuation_of"] == parent["section_id"]
+    assert box["text"] == "Inside box." and after["text"] == "After box."
+    content = ProviderContent(
+        route_kind="html",
+        source_url=_PAGE,
+        content_type="text/html",
+        body=f"<article>{body}</article>".encode(),
+    )
+    [obj] = discover_content_images(content, provider="pnas")
+    assert obj["kind"] == "box" and obj["no_binary_required"]
+    assert obj["source_anchor"] == box["source_selector"]
+    assert (obj["heading"], obj["title"]) == ("Box 1", "Framework")
+
+
+def test_pnas_display_label_precedes_dom_sequence_and_preserves_links():
+    import re
+
+    prose = (
+        "The observations were recorded independently for each experimental condition. "
+        * 7
+    )
+    formulas = "".join(
+        f'<div class="display-formula" id="{ident}">{label}'
+        '<div role="math"><img src="/x.gif"></div></div>'
+        for ident, label in (
+            ("eqn7", '<div class="label">[5a]</div>'),
+            ("eqn8", '<div class="label">[R2]</div>'),
+            ("ueqn1", ""),
+            ("eqn9", ""),
+        )
+    )
+    md, _ = extract(
+        f'<section id="bodymatter"><p>{prose}<a href="#eqn7">5a</a></p>'
+        f"{formulas}</section>"
+    )
+    assert re.findall(r"\*\*Equation (.+?)\.\*\*", md) == ["5a", "R2", "9"]
+    assert md.count("https://www.pnas.org/x.gif") == 4
+    assert "[5a](https://www.pnas.org/doi/full/10.1073/example#eqn7)" in md

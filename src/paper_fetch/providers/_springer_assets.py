@@ -52,18 +52,20 @@ from ..http.transport import HttpTransport
 from ..utils import normalize_text
 from ._springer_dom import (
     SPRINGER_EXTENDED_DATA_SECTION_TITLES,
+    SPRINGER_FIGURE_TITLE_SELECTOR,
     SPRINGER_PEER_REVIEW_TOKENS,
     SPRINGER_TABLE_LABEL_PATTERN,
+    _clean_springer_asset_caption,
     _springer_collect_asset_sections,
     _springer_expected_table_number,
     _springer_figure_caption,
+    _springer_figure_contexts,
     _springer_figure_heading,
     _springer_figure_page_url,
     _springer_section_title_key,
     _springer_table_image_candidate_score,
     _springer_table_image_candidate_urls,
     _springer_table_image_roots,
-    _springer_table_meta_image_urls,
     promote_springer_media_url_to_full_size,
 )
 
@@ -108,6 +110,14 @@ def extract_springer_table_image_url(
     article_doi = (
         "10.1038/" + article_path.removeprefix("/articles/") if nature_article else ""
     )
+    from ..extraction.html.assets.media import media_article
+
+    article_doi = article_doi or media_article(table_url or source_url)
+    if article_doi and any(
+        str(meta["content"]).lower() != article_doi.lower()
+        for meta in soup.select('meta[name="citation_doi"][content]')
+    ):
+        return None
     article_link_matches = any(
         urllib.parse.urlparse(
             urllib.parse.urljoin(source_url, str(a.get("href") or ""))
@@ -115,29 +125,13 @@ def extract_springer_table_image_url(
         == article_path
         for a in soup.select(".c-article-satellite-subtitle a[href]")
     )
+    if (
+        soup.select_one(".c-article-satellite-subtitle a[href]")
+        and not article_link_matches
+    ):
+        return None
     scored_candidates: list[tuple[int, int, str]] = []
     order = 0
-
-    for meta_url in _springer_table_meta_image_urls(soup, source_url):
-        meta_path = urllib.parse.unquote(urllib.parse.urlparse(meta_url).path)
-        media_doi = re.search(
-            r"/art:(10\.[^/]+/.+?)/MediaObjects/", meta_path, re.IGNORECASE
-        )
-        if (
-            article_doi
-            and media_doi
-            and media_doi.group(1).lower() != article_doi.lower()
-        ):
-            continue
-        score = _springer_table_image_candidate_score(
-            meta_url,
-            node=None,
-            table_number=table_number,
-            from_meta=True,
-        )
-        if score >= 0:
-            scored_candidates.append((score, order, meta_url))
-            order += 1
 
     seen_roots: set[int] = set()
     for root in _springer_table_image_roots(soup):
@@ -164,7 +158,6 @@ def extract_springer_table_image_url(
                 candidate_url,
                 node=tag,
                 table_number=table_number,
-                from_meta=False,
                 verified_legacy_table_image=bool(
                     label_matches
                     and article_link_matches
@@ -264,6 +257,15 @@ def extract_figure_assets(html_text: str, source_url: str) -> list[dict[str, str
     ] or extract_generic_figure_assets(html_text, source_url)
 
 
+def _figure_title(text: str) -> str:
+    return re.sub(
+        r"^(?:(?:Extended Data|Supplementary) )?Fig(?:ure)?\.?\s*[A-Za-z]?\d+[a-z]?\b[.:]?\s*",
+        "",
+        text,
+        flags=re.I,
+    ).lstrip(": ")
+
+
 def _springer_media_asset(node, image, source, soup, source_url, *, single_image):
     preview_url = _soup_attr_url(image, *PREVIEW_IMAGE_ATTRS) if image else ""
     if not preview_url:
@@ -281,13 +283,20 @@ def _springer_media_asset(node, image, source, soup, source_url, *, single_image
     figure_page_url = _springer_figure_page_url(
         node, image, source_url, single_image=single_image
     )
-    caption = _springer_figure_caption(node, image, soup)
+    figcaption = node.find("figcaption", recursive=False)
+    title_node = (
+        figcaption.select_one(SPRINGER_FIGURE_TITLE_SELECTOR) if figcaption else None
+    )
+    title = normalize_text(title_node.get_text()) if title_node else ""
+    caption = _springer_figure_caption(node, image, soup, source_url)
+    if not caption and figcaption:
+        caption = _clean_springer_asset_caption(figcaption, source_url)
     alt_text = (
         normalize_text(str(image.get("alt") or "")) if isinstance(image, Tag) else ""
     )
     heading = _springer_figure_heading(
         figure_page_url,
-        caption=caption,
+        caption=title or caption,
         alt_text=alt_text,
     )
     if (
@@ -295,22 +304,31 @@ def _springer_media_asset(node, image, source, soup, source_url, *, single_image
         and not absolute_full
         and not figure_page_url
         and not caption
+        and not title
     ):
         return None
     asset: dict[str, Any] = {
         "kind": "figure",
         "heading": heading,
-        "caption": caption or alt_text,
+        "caption": caption if title else caption or alt_text,
         "url": absolute_full or promoted_preview or absolute_preview,
         "section": "body",
     }
-    title = node.select_one(
-        "figcaption b, figcaption strong, .c-article-section__figure-caption"
-    )
     if title:
-        text = title.get_text(" ", strip=True)
-        asset["title"] = text.removeprefix(heading).lstrip(".: ")
+        asset["title"] = _figure_title(title) or None
     asset["caption_bound"] = bool(caption)
+    asset["reference_targets"] = list(
+        dict.fromkeys(
+            str(target["id"])
+            for target in (
+                image,
+                *_springer_figure_contexts(node),
+                figcaption,
+                title_node,
+            )
+            if target and target.get("id")
+        )
+    )
     if absolute_preview:
         asset["preview_url"] = absolute_preview
     if absolute_full:
@@ -345,7 +363,7 @@ def extract_supplementary_assets(
             heading
         ):
             continue
-        item = dict(asset)
+        item: dict[str, Any] = dict(asset)
         url = item.get("url", "")
         parsed_url = urllib.parse.urlparse(url)
         if (
@@ -358,8 +376,30 @@ def extract_supplementary_assets(
         if link is not None:
             preview = str(link.get("data-supp-info-image") or "").strip()
             preview_url = urllib.parse.urljoin(source_url, preview) if preview else ""
+            owner = link.find_parent(class_="c-article-supplementary__item")
+            title = normalize_text(link.get_text())
+            descriptions = (
+                owner.select(
+                    ":scope > .c-article-supplementary__description, :scope > p"
+                )
+                if owner
+                else []
+            )
+            caption = "\n\n".join(
+                _clean_springer_asset_caption(d, source_url) for d in descriptions
+            )
             item.update(
-                kind="figure", anchor_key=url, figure_page_url=url, url=preview_url
+                kind="figure",
+                anchor_key=url,
+                figure_page_url=url,
+                url=preview_url,
+                heading=_springer_figure_heading(url, caption=title, alt_text=""),
+                title=_figure_title(title) or None,
+                caption=caption,
+                caption_bound=bool(caption),
+                reference_targets=[str(owner["id"])]
+                if owner and owner.get("id")
+                else [],
             )
             if preview_url:
                 item["preview_url"] = preview_url

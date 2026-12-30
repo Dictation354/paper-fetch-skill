@@ -149,6 +149,8 @@ def article_from_payload(value: Mapping[str, Any] | None) -> ArticleModel | None
                 anchor_key=normalize_text(entry.get("anchor_key")) or None,
                 download_tier=normalize_text(entry.get("download_tier")) or None,
                 download_url=normalize_text(entry.get("download_url")) or None,
+                preview_url=normalize_text(entry.get("preview_url")) or None,
+                full_size_url=normalize_text(entry.get("full_size_url")) or None,
                 original_url=normalize_text(entry.get("original_url")) or None,
                 source_url=normalize_text(entry.get("source_url")) or None,
                 source_path=normalize_text(entry.get("source_path")) or None,

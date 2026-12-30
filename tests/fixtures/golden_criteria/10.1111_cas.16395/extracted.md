@@ -6,12 +6,12 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 12754
+token_estimate: 12825
 ---
 
 # Current status and future direction of cancer research using artificial intelligence for clinical application
 
-### Ryuji Hamamoto
+**Ryuji Hamamoto**
 
 Corresponding Author
 
@@ -27,7 +27,7 @@ Ryuji Hamamoto, Division of Medical AI Research and Development, National Cancer
 
 Email: [rhamamot@ncc.go.jp](mailto:rhamamot@ncc.go.jp)
 
-### Masaaki Komatsu
+**Masaaki Komatsu**
 
 [orcid.org/0000-0003-0421-8085](https://orcid.org/0000-0003-0421-8085)
 
@@ -35,17 +35,17 @@ Division of Medical AI Research and Development, National Cancer Center Research
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
-### Masayoshi Yamada
+**Masayoshi Yamada**
 
 Department of Endoscopy, National Cancer Center Hospital, Tokyo, Japan
 
-### Kazuma Kobayashi
+**Kazuma Kobayashi**
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
-### Masamichi Takahashi
+**Masamichi Takahashi**
 
 [orcid.org/0000-0001-8792-1993](https://orcid.org/0000-0001-8792-1993)
 
@@ -53,21 +53,21 @@ Department of Neurosurgery and Neuro-Oncology, National Cancer Center Hospital, 
 
 Department of Neurosurgery, School of Medicine, Tokai University, Isehara, Kanagawa, Japan
 
-### Mototaka Miyake
+**Mototaka Miyake**
 
 Department of Diagnostic Radiology, National Cancer Center Hospital, Tokyo, Japan
 
-### Shunichi Jinnai
+**Shunichi Jinnai**
 
 Department of Dermatologic Oncology, National Cancer Center Hospital East, Kashiwa, Japan
 
-### Takafumi Koyama
+**Takafumi Koyama**
 
 [orcid.org/0000-0001-5807-8458](https://orcid.org/0000-0001-5807-8458)
 
 Department of Experimental Therapeutics, National Cancer Center Hospital, Tokyo, Japan
 
-### Nobuji Kouno
+**Nobuji Kouno**
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
@@ -75,7 +75,7 @@ Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Proje
 
 Department of Surgery, Graduate School of Medicine, Kyoto University, Kyoto, Japan
 
-### Hidenori Machino
+**Hidenori Machino**
 
 [orcid.org/0000-0001-6843-7696](https://orcid.org/0000-0001-6843-7696)
 
@@ -83,23 +83,23 @@ Division of Medical AI Research and Development, National Cancer Center Research
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
-### Satoshi Takahashi
+**Satoshi Takahashi**
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
-### Ken Asada
+**Ken Asada**
 
 Division of Medical AI Research and Development, National Cancer Center Research Institute, Tokyo, Japan
 
 Cancer Translational Research Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
-### Naonori Ueda
+**Naonori Ueda**
 
 Disaster Resilience Science Team, RIKEN Center for Advanced Intelligence Project, Tokyo, Japan
 
-### Syuzo Kaneko
+**Syuzo Kaneko**
 
 [orcid.org/0000-0003-4558-9800](https://orcid.org/0000-0003-4558-9800)
 

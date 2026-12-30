@@ -6,6 +6,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any
+from urllib.parse import urljoin
 
 from ....asset_budget import AssetBudgetExceeded
 from ....http import RequestCancelledError, RequestFailure
@@ -26,6 +27,7 @@ from ._kind import (
     requires_image_payload as _requires_image_payload,
 )
 from .conversion import conversion_failure_attempt, converted_figure_response
+from .media import same_media
 from .state import (
     AssetDownloadAttempt,
     AssetDownloadResolution,
@@ -167,6 +169,13 @@ def fetch_document_fallback(
     if not isinstance(body, bytes | bytearray):
         return None
     content_type = header_value(response.get("headers"), "content-type")
+    if (
+        kind.name == "figure" or (content_type or "").lower().startswith("image/")
+    ) and not same_media(
+        candidate_url, urljoin(candidate_url, response.get("url") or candidate_url)
+    ):
+        rollback_response_reservation(response)
+        return None
     if kind.response_block_reason(content_type, bytes(body)):
         response.rollback()
         return None

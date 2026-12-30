@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from ..extraction.html.assets.media import image_binding, same_locator
 from ..publisher_identity import normalize_doi
 from ..quality.assets import is_full_size, preview_asset_is_accepted
 from ..targeted_assets import asset_urls, image_index
@@ -78,6 +79,7 @@ class ImageReuse:
                         not local
                         or not image.get("asset_id")
                         or image.get("binding_status") != "verified"
+                        or image_binding(image, doi) != "verified"
                         or image.get("suspected_reasons")
                         or (image.get("downloaded_bytes"), image.get("sha256"))
                         != (local.size, local.sha256)
@@ -118,11 +120,12 @@ class ImageReuse:
             for previous, artifact, manifest in matches:
                 if (
                     previous["kind"] != asset.get("kind")
-                    or previous.get("url") != asset.get("url")
+                    or not same_locator(previous.get("url"), asset.get("url"))
                     or previous.get("anchor_key") != asset.get("anchor_key")
                     or not urls
-                    or not urls <= asset_urls(previous)
-                    or previous.get("download_url") not in urls
+                    or not any(
+                        same_locator(previous.get("download_url"), url) for url in urls
+                    )
                 ):
                     continue
                 opened = read_scoped_file(
@@ -144,6 +147,7 @@ class ImageReuse:
                     **asset,
                     "path": str(path),
                     "final_fetcher": "archive",
+                    "binding_status": "verified",
                     "downloaded_bytes": artifact.size,
                 }
                 for key in (

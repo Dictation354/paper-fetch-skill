@@ -152,8 +152,17 @@ def _prepare_objects(scope, soup, source_url, losses):
             rendered = text
             if label != "Figure":
                 rendered = f"**{label}** {_strip_caption_label(text, label)}".strip()
+            title = caption.select_one(":scope > .caption")
+            heading = caption.select_one(".heading, .label")
             captions.append(
                 {
+                    "anchor_key": source_selector(figure),
+                    "heading": label.rstrip(".")
+                    if heading and label != "Figure"
+                    else None,
+                    "title": _strip_caption_label(_render_caption_text(title), label)
+                    if title and caption.select_one(":scope > .notes")
+                    else None,
                     "caption": rendered,
                     "dom_id": figure.get("id", ""),
                     "url": img["src"] if img else "",
@@ -249,6 +258,10 @@ def _prepare_scopes(scope: Tag, soup: BeautifulSoup) -> None:
     ]:
         for node in scope.select(selector):
             node["data-paper-fetch-section-kind"] = kind
+    for node in scope.select(
+        "#bodymatter > .core-container > :is(#acknowledgments, #acknowledgements)"
+    ):
+        node["data-paper-fetch-independent"] = ""
     for node in scope.select("#ppv-message"):
         label = node.select_one('[role="paragraph"] > b:first-child')
         if (
@@ -318,7 +331,7 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
     for node in scope.select(
         "#acknowledgments :is(b,strong), #acknowledgements :is(b,strong), "
         "#ppv-message [role=paragraph] > b:first-child, .related-item.has-correction, "
-        "#abstracts figure, section.abstract figure, section[role=doc-abstract] figure, "
+        "figure, "
         "#bodymatter > .core-container"
     ):
         node["data-paper-fetch-source"] = source_selector(node)

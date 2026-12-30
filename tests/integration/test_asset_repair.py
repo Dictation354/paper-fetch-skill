@@ -27,12 +27,15 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
     def fetch(query, *, modes, context, **kwargs):
         env = sample_envelope(modes=modes, doi=query)
         path = context.download_dir / "file.png"
-        path.write_bytes(b"original")
+        from tests.support.wiley_page_assets import png_bytes
+
+        path.write_bytes(png_bytes())
         env.article.assets = [
             Asset(
                 kind="figure",
                 heading="Figure 1",
                 url="https://example.org/figure.png",
+                download_url="https://example.org/figure.png",
                 path=str(path),
             )
         ]
@@ -43,7 +46,9 @@ def test_missing_rechecks_hashes_and_never_reuses_a_different_snapshot(
         assert len(items) == 1 and "path" not in items[0]
         calls.append(state.source_manifest_path)
         path = output / "new.png"
-        path.write_bytes(b"replacement")
+        from tests.support.wiley_page_assets import png_bytes
+
+        path.write_bytes(png_bytes(width=1200))
         return {
             "assets": [{**items[0], "path": str(path), "download_tier": "full_size"}]
         }

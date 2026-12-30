@@ -461,8 +461,9 @@ def test_manifest_selects_shared_figure_urls_in_source_order(tmp_path):
     left["scope"] = "archive"
     right["full_size_url"] = SOURCE + "/original.png"
     index["objects"][0]["representations"][0].update(
-        media_id="media-test", acquisition_status="available"
+        media_id="media-test", acquisition_status="available", binding_status="verified"
     )
+    index["objects"][0]["representations"][0]["source_locator"]["download_url"] = url
     index["media_files"].append(
         dict(
             media_id="media-test",

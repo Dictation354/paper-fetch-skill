@@ -971,6 +971,7 @@ def test_download_assets_publishes_streamed_file_and_commits_budget(
         png,
         headers={"content-type": "image/png", "content-length": str(len(png))},
     )
+    response.url = "https://assets.example/file.png"
     transport = _transport_with_response(
         monkeypatch,
         response,

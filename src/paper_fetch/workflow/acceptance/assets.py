@@ -121,6 +121,33 @@ def _collect_asset_summary(
             asset_profile=profile,
             archive_enabled=bool(quality.asset_failures),
         )
+    # The article summary predates attached downloads. Check the combined
+    # inventory before counting a local image towards strict requirements.
+    if profile != "none" and envelope.article:
+        from ...models.objects import bound_assets
+        from ...targeted_assets import context_from_envelope
+
+        rows = bound_assets(envelope, context_from_envelope(envelope))
+        if any(
+            row.get("path")
+            and (
+                row.get("binding_status") == "rejected"
+                or row.get("binding_status") == "ambiguous"
+                and row.get("download_tier")
+                or row.get("download_tier") == "unknown"
+                or row.get("section") == "supplementary"
+                and profile == "all"
+                or row.get("download_tier") == "preview"
+                and row.get("binding_status") == "verified"
+            )
+            for row in rows
+        ):
+            audit = build_asset_quality_summary(
+                rows,
+                asset_failures=quality.asset_failures,
+                asset_profile=profile,
+                archive_enabled=True,
+            )
     issues = list(audit.issue_codes)
     if not audited and audit.requested and audit.remote_only_count:
         issues.append("asset_remote_only")

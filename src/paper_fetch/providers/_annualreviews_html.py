@@ -433,6 +433,7 @@ def _article_dom(soup: BeautifulSoup, source_url: str) -> Tag:
             attrs={
                 "data-paper-fetch-section-kind": "front_matter",
                 "data-paper-fetch-source": source_selector(keywords),
+                "data-paper-fetch-independent": "",
             },
         )
         keywords.wrap(group)

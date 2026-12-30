@@ -468,6 +468,24 @@ def _extract_attempt(
     asset_body_html, asset_supplementary_html, asset_source_data_html = (
         extraction_payload.get("asset_scopes", ("", "", ""))
     )
+    structured = {
+        a["anchor_key"]: a for a in table_assets if a.get("no_binary_required")
+    }
+    if structured:
+        from bs4 import BeautifulSoup
+
+        from ..extraction.html.parsing import choose_parser
+
+        # Count only the same media nodes as ordered_image_scope, after scope selection.
+        scope = BeautifulSoup(asset_body_html, choose_parser())
+        order = 0
+        for node in scope.select(
+            "img, math, [data-altimg], [data-paper-fetch-table-url]"
+        ):
+            if url := node.get("data-paper-fetch-table-url"):
+                structured[url]["before_image"] = order
+            else:
+                order += 1
     body_sections = extraction_payload.get("body_sections")
     markdown_text = extraction_payload[MARKDOWN_TEXT_KEY]
     abstract_sections = list(extraction_payload["abstract_sections"])

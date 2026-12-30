@@ -578,6 +578,7 @@ def _normalize_official_html_latexml_notes(article: Any) -> int:
                     attrs={
                         "data-paper-fetch-section-kind": "back_matter",
                         "data-paper-fetch-source": address,
+                        "data-paper-fetch-local-note": "",
                     },
                 )
                 title = factory.new_tag(

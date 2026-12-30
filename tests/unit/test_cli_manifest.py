@@ -576,6 +576,8 @@ def test_cli_adapter_exposes_fulltext_limited_and_asset_acceptance(
                     kind="figure",
                     heading="Figure 1",
                     path=str(preview_path),
+                    preview_url="https://example.test/preview/1.png",
+                    download_url="https://example.test/preview/1.png",
                     download_tier="preview",
                 )
             ]

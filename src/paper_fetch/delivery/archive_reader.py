@@ -46,10 +46,29 @@ def _source_record(payload, *, archive_root):
     return parse_manifest_record(payload, archive_root=archive_root)
 
 
+def _current_record(payload, *, archive_root):
+    from ..models.schema import EXTRACTION_REVISION
+
+    record = parse_manifest_record(payload, archive_root=archive_root)
+    provenance = record.acceptance.provenance
+    pdf = (
+        provenance.acquisition.representation == "pdf"
+        if provenance.acquisition
+        else (provenance.source or "").endswith("_pdf")
+    )
+    if (
+        not pdf
+        and record.extraction_revision != EXTRACTION_REVISION
+        and any(a.kind == "object_index" for a in record.output_artifacts)
+    ):
+        raise ValueError("Extraction revision mismatch")
+    return record
+
+
 def bound_record(
     root: Path, manifest: Path, data: dict[str, Any], *, source_only: bool = False
 ) -> ManifestRecord:
-    parse = _source_record if source_only else parse_manifest_record
+    parse = _source_record if source_only else _current_record
     record = parse(data, archive_root=root)
     own = owner_directory(record)
     if manifest.absolute() != root.absolute() / own / "manifest.json":
@@ -200,7 +219,7 @@ def load_manifest(
         raise ValueError("Invalid manifest")
     if canonical:
         return root, bound_record(root, path, data, source_only=source_only)
-    parse = _source_record if source_only else parse_manifest_record
+    parse = _source_record if source_only else _current_record
     record = parse(data, archive_root=root)
     # A standalone library record may own co-located files. A CLI manifest
     # copy must agree with the authority in the specified run directory.

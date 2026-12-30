@@ -131,8 +131,10 @@ def _html_assets(
         supplementary_html_text=attempt.asset_supplementary_html,
         source_data_html_text=attempt.asset_source_data_html,
     )
+    # Structured tables enter the object index through extraction diagnostics.
+    media = [a for a in attempt.inline_table_assets if not a.get("no_binary_required")]
     return _filter_springer_assets_for_profile(
-        [*assets, *attempt.inline_table_assets], asset_profile=asset_profile
+        [*assets, *media], asset_profile=asset_profile
     )
 
 

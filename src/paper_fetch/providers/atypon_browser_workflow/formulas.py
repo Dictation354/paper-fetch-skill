@@ -275,6 +275,15 @@ def _inline_math_replacement_target(node: Tag) -> Tag:
         node.find_parent("mjx-assistive-mml"),
     ):
         if isinstance(current, Tag):
+            # A second MathJax render can itself sit in the assistive layer.
+            while (
+                current.parent
+                and current.parent.name == "mjx-assistive-mml"
+                and (outer := current.parent.parent) is not None
+                and outer.name == "mjx-container"
+                and len(outer.find_all("math")) == 1
+            ):
+                current = outer
             return current
     return node
 

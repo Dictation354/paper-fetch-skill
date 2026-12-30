@@ -18,6 +18,7 @@ from paper_fetch.models.schema import (
     AssetDiagnostic,
     AssetQualitySummary,
     SemanticLosses,
+    SupplementaryResult,
 )
 from paper_fetch.reason_codes import METADATA_ONLY, NO_ACCESS, RATE_LIMITED
 from paper_fetch.targeted_assets import image_index
@@ -1286,3 +1287,48 @@ def test_wrong_object_cannot_meet_local_delivery_even_with_intact_file(
     assert report.asset.body_assets.failed == 1
     assert report.asset.media_files == 1
     assert not report.asset.local_body_assets_satisfied
+
+
+def test_missing_supplementary_figure_is_not_a_suspect_download() -> None:
+    env = _envelope()
+    env.article.source = env.source = "springer_html"
+    env.supplementary = SupplementaryResult(
+        assets=[
+            dict(kind="figure", anchor_key="f1", url="https://example.test/f1.png")
+        ],
+        discovery_complete=True,
+        identity_verified=True,
+        operation="download",
+    )
+    report = evaluate_fetch_acceptance(env, asset_profile="all")
+    assert report.asset.supplementary.not_archived == 1
+    assert report.asset.supplementary.placeholder_suspected == 0
+    assert not report.supplementary_goal_satisfied("download")
+
+
+def test_supplementary_image_bytes_require_matching_download_evidence(tmp_path) -> None:
+    env = _envelope()
+    env.article.source = env.source = "springer_html"
+    path = tmp_path / "extra.png"
+    path.write_bytes(png_bytes())
+    url = "https://example.test/extra.png"
+    asset = dict(
+        kind="supplementary",
+        original_url=url,
+        download_url=url,
+        source_url="https://example.test/header.png",
+        path=str(path),
+    )
+    env.supplementary = SupplementaryResult(
+        assets=[asset],
+        discovery_complete=True,
+        identity_verified=True,
+        operation="download",
+    )
+    report = evaluate_fetch_acceptance(env, asset_profile="all")
+    assert report.asset.supplementary.placeholder_suspected == 1
+    assert not report.supplementary_goal_satisfied("download")
+    asset["source_url"] = url
+    assert evaluate_fetch_acceptance(
+        env, asset_profile="all"
+    ).supplementary_goal_satisfied("download")

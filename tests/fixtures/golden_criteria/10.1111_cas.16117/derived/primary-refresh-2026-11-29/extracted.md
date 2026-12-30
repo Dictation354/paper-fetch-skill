@@ -6,16 +6,16 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 9383
+token_estimate: 9394
 ---
 
 # Cell cycle heterogeneity and plasticity of colorectal cancer stem cells
 
-### Tsunaki Higa
+**Tsunaki Higa**
 
 Department of Molecular and Cellular Biology, Medical Institute of Bioregulation, Kyushu University, Fukuoka, Japan
 
-### Keiichi I. Nakayama
+**Keiichi I. Nakayama**
 
 Corresponding Author
 

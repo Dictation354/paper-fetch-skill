@@ -87,6 +87,7 @@ class AssetRequestContext:
     transfer_report: Callable[..., None] | None = None
     transfer_diagnostics: list[dict[str, Any]] | None = None
     source_data: bool = False
+    article_id: str = ""
 
     def for_asset(
         self,

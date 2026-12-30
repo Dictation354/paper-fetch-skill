@@ -6,12 +6,12 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 15688
+token_estimate: 15706
 ---
 
 # Declining coupling between vegetation and drought over the past three decades
 
-### Delong Li
+**Delong Li**
 
 Corresponding Author
 
@@ -25,7 +25,7 @@ Delong Li and Lei Shen, Institute of Geographical Sciences and Natural Resources
 
 Email: [lidelong@igsnrr.ac.cn](mailto:lidelong@igsnrr.ac.cn) and [shenl@igsnrr.ac.cn](mailto:shenl@igsnrr.ac.cn)
 
-### Li An
+**Li An**
 
 [orcid.org/0000-0002-7547-0221](https://orcid.org/0000-0002-7547-0221)
 
@@ -33,13 +33,13 @@ Institute of Geographical Sciences and Natural Resources Research, Chinese Acade
 
 University of Chinese Academy of Sciences, Beijing, China
 
-### Shuai Zhong
+**Shuai Zhong**
 
 [orcid.org/0000-0001-7529-454X](https://orcid.org/0000-0001-7529-454X)
 
 Institute of Geographical Sciences and Natural Resources Research, Chinese Academy of Sciences, Beijing, China
 
-### Lei Shen
+**Lei Shen**
 
 Corresponding Author
 
@@ -59,7 +59,7 @@ Delong Li and Lei Shen, Institute of Geographical Sciences and Natural Resources
 
 Email: [lidelong@igsnrr.ac.cn](mailto:lidelong@igsnrr.ac.cn) and [shenl@igsnrr.ac.cn](mailto:shenl@igsnrr.ac.cn)
 
-### Shuyao Wu
+**Shuyao Wu**
 
 [orcid.org/0000-0002-0057-5483](https://orcid.org/0000-0002-0057-5483)
 

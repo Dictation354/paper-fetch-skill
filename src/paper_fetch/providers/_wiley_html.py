@@ -430,6 +430,10 @@ def _prepare_source_objects(scope, source_url, losses):
     _normalize_display_formula_blocks(scope, losses)
     _normalize_inline_math_nodes(scope, losses)
     _normalize_inline_formula_image_nodes(scope, losses)
+    for glossary in scope.select(".list-paired__title + .list-paired"):
+        title = glossary.find_previous_sibling()
+        group = title.wrap(Tag(name="section"))
+        group.append(glossary.extract())
     # Wiley lays out paired glossary items in a table with a row heading in
     # every row. Preserve the first definition as a peer of the following ones.
     for pairs in scope.select(".list-paired > table > tbody:only-of-type"):
@@ -571,7 +575,11 @@ def _author_card_sections(article, source_url, article_sections):
                         section.text += "\n\n" + part
                 continue
         section = Section(
-            name, 3, "front_matter", "\n\n".join(parts), source_selector(card)
+            "",
+            2,
+            "front_matter",
+            "\n\n".join([f"**{name}**", *parts]),
+            source_selector(card),
         )
         sections.append(section)
         if panel:

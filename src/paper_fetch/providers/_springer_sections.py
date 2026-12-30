@@ -111,6 +111,9 @@ def _prepare_objects(article: Tag, soup: BeautifulSoup, source_url: str) -> None
         image[INLINE_FIGURE_ALT_ATTR] = link.get_text(" ", strip=True)
         image[INLINE_FIGURE_SRC_ATTR] = image["src"]
         link.parent.insert_after(image)
+        # The figure heading ends at its item, before any sibling table.
+        if item := link.find_parent(class_="c-article-supplementary__item"):
+            item["data-paper-fetch-section-kind"] = "supplementary"
     for box_image in article.select(".c-article-box__content > img[src]"):
         box_image["src"] = (
             promote_springer_media_url_to_full_size(box_image["src"])

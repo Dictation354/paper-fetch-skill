@@ -10,8 +10,12 @@ All notable public changes to `paper-fetch-skill` are documented in this file.
 
 ## 10.0.0 - 2026-12-30
 
+- Verify article, object and media identity through redirects, offline replay, repair and reuse. Distinguish preview, original and unknown resolution, flag duplicate scientific images across body and supplementary material, and keep independent source sections separate. HTML/XML reuse requires extraction revision 52.
+- Use explicit PNAS equation numbers. Bind Nature figure and table references to their source links, separate titles from captions, and index structured tables from saved table pages without requesting image files (extraction revision 51).
+- Require matching media on figure viewers, preserve Wiley section boundaries, and correct PNAS math, tables, boxes and PNAS/Science figure metadata (extraction revision 50).
 - Replace the image inventory with objects.json and separate source objects, representations and files. Track section ownership and rendered ranges.
 - Require v6 manifests for reuse. Import verified older source snapshots offline with reextract.
+- Update the locked versions of anyio, curl-cffi and regex for browser fetching, and glob and minimatch for the formula tools.
 
 ## 9.1.0 - 2026-12-29
 

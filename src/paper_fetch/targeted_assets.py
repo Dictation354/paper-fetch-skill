@@ -117,7 +117,9 @@ def image_index(
                 {
                     key: value
                     for key, value in asset.items()
-                    if value and not existing.get(key)
+                    if value
+                    and not existing.get(key)
+                    and not (key == "heading" and existing.get(key, "") is None)
                 }
             )
         if anchor:
@@ -269,8 +271,27 @@ def discover_content_images(
                 asset_profile="body",
                 noise_profile=provider,
             )
+    if provider == "springer" and representation == "html":
+        extraction = content.diagnostics.get("extraction") or {}
+        for table in extraction.get("inline_table_assets", ()):
+            if not table.get("no_binary_required"):
+                continue
+            pos = len(assets)
+            if "before_image" in table:
+                pos = next(
+                    (
+                        i
+                        for i, asset in enumerate(assets)
+                        if asset.get("section") == "supplementary"
+                        or int(asset.get("source_order", -1)) >= table["before_image"]
+                    ),
+                    pos,
+                )
+            assets.insert(pos, table)
     if representation == "html" and (
-        b"<table" in content.body or b"c-article-box__container" in content.body
+        b"<table" in content.body
+        or b"c-article-box__container" in content.body
+        or (provider == "pnas" and b"boxed-text" in content.body)
     ):
         from bs4 import BeautifulSoup
 
@@ -282,9 +303,9 @@ def discover_content_images(
             choose_parser(),
         )
         if provider == "pnas":
-            from .providers._pnas_html import register_structured_tables
+            from .providers._pnas_html import register_structural_objects
 
-            register_structured_tables(soup, assets)
+            register_structural_objects(soup, assets)
         add_structural_objects(assets, soup, content.source_url)
     indexed = image_index(
         assets,
@@ -292,23 +313,30 @@ def discover_content_images(
         pdf=_representation(content) == "pdf",
         provider=provider,
     )
-    if provider == "science":
+    if provider in {"science", "pnas"}:
         extraction = content.diagnostics.get("extraction") or {}
         captions = extraction.get("rendered_figure_captions") or []
+        by_anchor = {}
         by_dom_id = defaultdict(list)
         by_url = defaultdict(list)
         for asset in indexed:
             if asset["kind"] == "figure":
+                if asset.get("anchor_key"):
+                    by_anchor[asset["anchor_key"]] = asset
                 if asset.get("dom_id"):
                     by_dom_id[asset["dom_id"]].append(asset)
                 for url in asset_urls(asset):
                     by_url[url].append(asset)
         for caption in captions:
             matches = by_dom_id.get(caption["dom_id"], [])
-            if len(matches) != 1 and caption["url"]:
+            if caption.get("anchor_key") in by_anchor:
+                matches = [by_anchor[caption["anchor_key"]]]
+            elif not caption["dom_id"] and caption["url"]:
                 matches = by_url.get(urljoin(content.source_url, caption["url"]), [])
             if len(matches) == 1:
-                matches[0]["caption"] = caption["caption"]
+                for key in ("caption", "heading", "title"):
+                    if key in caption:
+                        matches[0][key] = caption[key]
     return indexed
 
 
@@ -357,17 +385,20 @@ def _xml_image_assets(
     parents = {child: parent for parent in root.iter() for child in parent}
 
     def image_fields(node):
-        kind = "figure"
+        fields = {"kind": "figure", "section": "body"}
         while (node := parents.get(node)) is not None:
             name = local_name(node)
             if name in {"disp-formula", "inline-formula"}:
-                return {
-                    "kind": "formula",
-                    "formula_source": xml_formula_image_source(node),
-                }
-            if name in {"table-wrap", "table"}:
-                kind = "table"
-        return {"kind": kind}
+                fields.update(
+                    kind="formula", formula_source=xml_formula_image_source(node)
+                )
+            if name in {"table-wrap", "table"} and fields["kind"] != "formula":
+                fields["kind"] = "table"
+            if name in {"supplementary-material", "inline-supplementary-material"} or (
+                name == "sec" and node.get("sec-type") == "supplementary-material"
+            ):
+                fields["section"] = "supplementary"
+        return fields
 
     figure_number = 0
     represented = set()
@@ -424,7 +455,6 @@ def _xml_image_assets(
                     "heading": node.get("id") or name,
                     "anchor_key": node.get("id") or f"jats:{name}:{ordinal}",
                     "url": urljoin(source_url, href),
-                    "section": "body",
                 }
             )
     if provider == "plos":
@@ -888,6 +918,10 @@ def _selected_local_files(state: AssetContext, selected):
 
     shared: dict[tuple[str, str] | None, Path] = {}
     for asset in state.assets:
+        if asset.get("binding_status") in {"rejected", "ambiguous"} or asset.get(
+            "suspected_reasons"
+        ):
+            continue
         if (key := concrete_image_file(asset, provider=state.provider)) and (
             local := _local_file(asset)
         ):
@@ -969,8 +1003,35 @@ def _download_missing(
                 failures[key]["reason"] = failure["reason"]
                 if failure.get("candidate_reason"):
                     failures[key]["candidate_reason"] = failure["candidate_reason"]
+    from .extraction.html.assets.media import image_binding, image_tier
+
     for record in downloaded.get("assets") or []:
         if (key := matched_id(record)) and _local_file(record) is not None:
+            source = by_id[key]
+            if source["kind"] in {"figure", "figure_panel", "table", "table_graphic"}:
+                transfer = dict(
+                    source,
+                    binding_status=record.get("binding_status"),
+                    download_url=record.get("download_url"),
+                    source_url=record.get("source_url"),
+                )
+                if (
+                    record.get("anchor_key")
+                    and source.get("anchor_key")
+                    and record["anchor_key"] != source["anchor_key"]
+                    or record.get("suspected_reasons")
+                    or image_binding(transfer, state.doi or "") != "verified"
+                ):
+                    failures[key]["reason"] = "object_binding_unverified"
+                    continue
+                requested = transfer["download_url"] or transfer["source_url"]
+                record = dict(
+                    record,
+                    binding_status="verified",
+                    download_tier=image_tier(
+                        transfer, requested, transfer["source_url"] or requested
+                    ),
+                )
             by_id[key].update(
                 {
                     k: v
@@ -980,8 +1041,13 @@ def _download_missing(
                         "asset_id",
                         "object_id",
                         "kind",
+                        "url",
+                        "preview_url",
                         "body_positions",
                         "caption",
+                        "title",
+                        "parent_anchor",
+                        "source_order",
                         "heading",
                         "source_anchor",
                         "anchor_key",
@@ -1103,6 +1169,14 @@ def fetch_selected_assets(
                 local = local_files[asset["asset_id"]]
                 if asset.get("no_binary_required"):
                     by_id[asset["asset_id"]] = dict(asset, status="no_binary_required")
+                elif (
+                    asset.get("binding_status") == "rejected"
+                    or asset.get("suspected_reasons")
+                    or (local and asset.get("binding_status") == "ambiguous")
+                ):
+                    by_id[asset["asset_id"]] = dict(
+                        asset, status="failed", reason="object_binding_unverified"
+                    )
                 elif local is None:
                     pending.append(asset)
                 else:
@@ -1163,9 +1237,7 @@ def context_from_manifest(path: Path) -> AssetContext:
     if not state:
         raise ValueError("Image index verification failed.")
     for image in state.assets:
-        if image.get("path") not in state.archive_files or image.get(
-            "binding_status"
-        ) in {"ambiguous", "rejected"}:
+        if image.get("path") not in state.archive_files:
             image.pop("path", None)
     return state
 

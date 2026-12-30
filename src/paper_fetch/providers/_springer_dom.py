@@ -34,11 +34,13 @@ from ..extraction.html.ui_tokens import (
     SPRINGER_FULL_SIZE_IMAGE_LABEL,
     SPRINGER_NATURE_SOURCE_DATA_LABEL,
 )
+from ..extraction.markdown_render.sections import render_container_markdown
 from ..metadata.types import MetadataMergeRule, merge_metadata_layers
 from ..publisher_identity import normalize_doi
 from ..utils import dedupe_authors, dedupe_normalized, normalize_text
 from ._springer_authors import normalize_display_authors
 from .html_springer_nature import (
+    _normalize_springer_nature_inline_mathjax,
     clean_springer_nature_text_fragment,
     is_springer_nature_url,
     is_springerlink_url,
@@ -64,6 +66,7 @@ def access_check_html(html_text: str) -> str:
 
 
 SPRINGER_MEDIA_SIZE_SEGMENT_PATTERN = re.compile(r"^(?:lw|w|m|h)\d+(?:h\d+)?$")
+SPRINGER_FIGURE_TITLE_SELECTOR = ".c-article-section__figure-caption, :scope > b:first-child, :scope > strong:first-child"
 SPRINGER_FIGURE_DESCRIPTION_SELECTORS = (".c-article-section__figure-description",)
 # Springer figure headings are extracted from captions, alt text, and page URLs;
 # keep the caption regex provider-scoped while deriving its core label syntax.
@@ -244,10 +247,19 @@ def strip_figure_controls(node: Tag) -> None:
             link.decompose()
 
 
-def _clean_springer_asset_caption(node: Tag) -> str:
+def _clean_springer_asset_caption(node: Tag, source_url: str) -> str:
     caption = deepcopy(node)
+    if caption.name == "figcaption" and (
+        title := caption.select_one(SPRINGER_FIGURE_TITLE_SELECTOR)
+    ):
+        title.decompose()
     strip_figure_controls(caption)
-    return normalize_text(caption.get_text(" ", strip=True))
+    _normalize_springer_nature_inline_mathjax(caption)
+    for link in caption.select("a[href]"):
+        link["href"] = urllib.parse.urljoin(source_url, link["href"])
+    lines: list[str] = []
+    render_container_markdown(caption, lines, level=2)
+    return "\n".join(lines).strip()
 
 
 def _springer_section_title_key(node: Any) -> str:
@@ -317,19 +329,24 @@ def _springer_figure_contexts(node):
         yield wrapper
 
 
-def _springer_figure_caption(node, image, soup) -> str:
+def _springer_figure_caption(node, image, soup, source_url):
     if image and (described_by := image.get("aria-describedby")):
-        for target in str(described_by).split():
-            description = soup.find(id=target)
-            if description and (caption := _clean_springer_asset_caption(description)):
-                return caption
+        descriptions = [
+            _clean_springer_asset_caption(description, source_url)
+            for target in str(described_by).split()
+            if (description := soup.find(id=target))
+        ]
+        if caption := "\n\n".join(filter(None, descriptions)):
+            return caption
     for context in _springer_figure_contexts(node):
-        for selector in ("figcaption", *SPRINGER_FIGURE_DESCRIPTION_SELECTORS):
-            for description in context.select(selector):
-                owner = description.find_parent("figure")
-                if owner is None or owner is node:
-                    if caption := _clean_springer_asset_caption(description):
-                        return caption
+        for selector in SPRINGER_FIGURE_DESCRIPTION_SELECTORS:
+            descriptions = [
+                _clean_springer_asset_caption(description, source_url)
+                for description in context.select(selector)
+                if (owner := description.find_parent("figure")) is None or owner is node
+            ]
+            if caption := "\n\n".join(filter(None, descriptions)):
+                return caption
     return ""
 
 
@@ -398,7 +415,7 @@ def promote_springer_media_url_to_full_size(url: str | None) -> str | None:
         return None
     parsed = urllib.parse.urlsplit(candidate)
     hostname = normalize_text(parsed.netloc).lower()
-    if "media.springernature.com" not in hostname:
+    if hostname != "media.springernature.com":
         return None
     path = parsed.path or ""
     if not path.startswith("/"):
@@ -531,29 +548,11 @@ def _springer_table_image_candidate_urls(
     return candidates
 
 
-def _springer_table_meta_image_urls(
-    soup: BeautifulSoup,
-    source_url: str,
-) -> list[str]:
-    urls: list[str] = []
-    for tag in soup.find_all("meta"):
-        if not isinstance(tag, Tag):
-            continue
-        key = normalize_text(str(tag.get("property") or tag.get("name") or "")).lower()
-        if key not in {"og:image", "twitter:image", "twitter:image:src"}:
-            continue
-        candidate = normalize_text(str(tag.get("content") or ""))
-        if candidate:
-            urls.append(urllib.parse.urljoin(source_url, candidate))
-    return urls
-
-
 def _springer_table_image_candidate_score(
     url: str,
     *,
     node: Tag | None,
     table_number: str,
-    from_meta: bool,
     verified_legacy_table_image: bool = False,
 ) -> int:
     if not SPRINGER_TABLE_IMAGE_EXTENSION_PATTERN.search(url):
@@ -585,11 +584,6 @@ def _springer_table_image_candidate_score(
         or (is_table_context and verified_legacy_table_image)
     ):
         return -1
-    if from_meta and not (
-        number_matches or (is_esm_mediaobject and has_table_semantics)
-    ):
-        return -1
-
     blob = _springer_table_image_url_blob(url)
     score = 0
     if number_matches:

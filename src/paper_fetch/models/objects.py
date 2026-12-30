@@ -105,7 +105,26 @@ def source_objects(envelope, state):
             if len(matches) == 1:
                 row = rows[matches[0]]
                 used.add(matches[0])
-                row.update(item)
+                for key, value in item.items():
+                    if (
+                        key
+                        in {
+                            "url",
+                            "full_size_url",
+                            "preview_url",
+                            "dom_id",
+                            "heading",
+                            "title",
+                            "caption",
+                            "parent_role",
+                            "parent_anchor",
+                            "source_order",
+                            "source_href",
+                        }
+                        and row.get(key) is not None
+                    ):
+                        continue
+                    row[key] = value
             else:
                 row = dict(item)
                 rows.append(row)
@@ -133,14 +152,38 @@ def source_objects(envelope, state):
     return rows
 
 
+def bound_assets(envelope, state):
+    from ..extraction.html.assets.media import verify_image_record
+
+    rows = source_objects(envelope, state)
+    for row in rows:
+        if row.get("path") and source_kind(row) in {
+            "figure",
+            "figure_panel",
+            "table",
+            "table_graphic",
+        }:
+            verify_image_record(row, state.doi or "")
+    return rows
+
+
 def audit_objects(envelope, state, profile):
     from ..quality.assets import build_asset_quality_summary
 
-    rows = source_objects(envelope, state)
+    rows = bound_assets(envelope, state)
     audit = build_asset_quality_summary(
         rows, asset_profile=profile, archive_enabled=True
     )
-    return rows, {d.object_id: d for d in audit.diagnostics}
+    diagnostics = {d.object_id: d for d in audit.diagnostics}
+    for row in rows:
+        diagnostic = diagnostics[row["object_id"]]
+        if source_kind(row) == "attachment" and (diagnostic.real_mime or "").startswith(
+            "image/"
+        ):
+            from ..extraction.html.assets.media import verify_image_record
+
+            verify_image_record(row, state.doi or "")
+    return rows, diagnostics
 
 
 def object_totals(envelope, profile):
@@ -231,11 +274,20 @@ def registry(envelope, state, root, inventory, positions, profile=None):
                     root, obj.supplementary["path"]
                 )
             if (
-                kind in {"figure", "table", "figure_panel", "table_graphic"}
-                and d.suspected_reasons
+                (
+                    kind in {"figure", "table", "figure_panel", "table_graphic"}
+                    or (d.real_mime or "").startswith("image/")
+                )
+                and a.get("path")
+                and (
+                    d.suspected_reasons
+                    or d.status == "failed"
+                    or a.get("binding_status") in {"rejected", "ambiguous"}
+                )
             ):
                 obj.supplementary.update(
-                    status="unverified", reason="placeholder_suspected"
+                    status="unverified",
+                    reason=d.failure_code or "placeholder_suspected",
                 )
         mid = None
         status = d.status
@@ -256,7 +308,8 @@ def registry(envelope, state, root, inventory, positions, profile=None):
                 d.height,
                 verification,
             )
-            status = "available" if verification == "verified" else "failed"
+            if verification != "verified":
+                status = "failed"
         structured = a.get("no_binary_required")
         if structured:
             status = "no_binary_required"
@@ -293,7 +346,8 @@ def registry(envelope, state, root, inventory, positions, profile=None):
             "not_applicable"
             if structured
             else "verified"
-            if mid or locator
+            if mid
+            and kind in {"attachment", "source_data", "formula", "pdf_extracted_image"}
             else "ambiguous"
         )
         obj.representations.append(
@@ -325,7 +379,7 @@ def registry(envelope, state, root, inventory, positions, profile=None):
                     oid + "-viewer",
                     "viewer_entry",
                     {"url": locator["figure_page_url"]},
-                    "verified",
+                    "not_applicable",
                     None,
                     "no_binary_required",
                 )
@@ -341,7 +395,7 @@ def registry(envelope, state, root, inventory, positions, profile=None):
                     oid + "-alternative",
                     "image",
                     {"url": locator[other + "_url"]},
-                    "verified",
+                    "ambiguous",
                     other,
                     "not_requested",
                 )
@@ -414,6 +468,11 @@ def descriptors(index):
                 downloaded_bytes=file["byte_count"],
                 sha256=file["sha256"],
             )
+            if kind in {"figure", "figure_panel", "table", "table_graphic"}:
+                from ..extraction.html.assets.media import verify_image_record
+
+                if a["binding_status"] == "verified":
+                    verify_image_record(a, index.get("doi") or "")
         if obj["occurrences"]:
             a["body_positions"] = [
                 {"line": o["start_line"], "column": o.get("column", 1)}

@@ -235,16 +235,57 @@ def _figure_label(figure):
     return label or figure.select_one(":scope > figcaption > .label")
 
 
+def _table_bitmap(figure):
+    """A labelled PNAS table rendered as one graphic inside a layout cell."""
+    table = figure.select_one(":scope > .table-wrap > table:only-child")
+    if not table or not _figure_label(figure) or table.get_text(strip=True):
+        return None
+    return table.select_one(
+        ":scope > tbody:only-child > tr:only-child > td:only-child > "
+        'div[role="paragraph"]:only-child > span.inline-graphic:only-child > img[src]:only-child'
+    )
+
+
+_BOX = '.figure-wrap > figure.boxed-text[data-type="boxed-text"]'
+
+
+def _box_anchor(box):
+    if str(box.get("id", "")).startswith("core-id-"):
+        return source_selector(box.parent) + " > figure.boxed-text"
+    return source_selector(box)
+
+
 def _prepare_objects(root, soup, source_url, losses):
+    for table in root.select("figure.table"):
+        if image := _table_bitmap(table):
+            table.select_one(":scope > .table-wrap > table").replace_with(
+                image.extract()
+            )
+    for box in root.select(_BOX):
+        label = _figure_label(box)
+        if label:
+            anchor = _box_anchor(box)
+            box["data-paper-fetch-section-kind"] = "floating_box"
+            box["data-paper-fetch-source"] = anchor
+            label.name = "h4"
+            label["data-paper-fetch-source"] = anchor
+            box.insert(0, label.extract())
     # Formula normalization replaces images with Markdown before section rendering.
     for image in root.select("img[src]"):
         if image["src"]:
             image["src"] = urljoin(source_url, image["src"])
+    for label in root.select(".display-formula > .label"):
+        number = label.get_text(strip=True).rstrip(".").strip("[]() ")
+        if number:
+            label.parent["data-equation-label"] = f"Equation {number}."
     _normalize_display_formula_blocks(root, losses)
     _normalize_inline_math_nodes(root, losses)
     _normalize_inline_formula_image_nodes(root, losses)
     captions = []
     for figure in root.select("figure"):
+        if figure.get("data-paper-fetch-section-kind") == "floating_box":
+            figure.name = "div"
+            continue
         label = _figure_label(figure)
         caption = figure.find("figcaption", recursive=False)
         label_text = label.get_text(" ", strip=True) if label else ""
@@ -273,6 +314,8 @@ def _prepare_objects(root, soup, source_url, losses):
                         caption=render_retained_text_from_html(
                             caption, source_url=source_url
                         ),
+                        anchor_key=source_selector(figure),
+                        heading=label_text.rstrip(".") or None,
                         dom_id=figure.get("id", ""),
                         url=urljoin(source_url, image["src"]),
                     )
@@ -309,6 +352,8 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             "article_container_not_found", "PNAS article container is missing."
         )
     mark_source_selectors(article)
+    for figure in article.select("figure"):
+        figure["data-paper-fetch-source"] = source_selector(figure)
     # The archived legacy preview has one unmarked direct article section.
     # Its heading identifies the abstract; it supplies no main-body evidence.
     direct_sections = article.find_all("section", recursive=False)
@@ -361,6 +406,8 @@ def extract_source_markdown(soup, source_url, *, title, metadata, html_text):
             )
         )
     for section in sections:
+        if section.kind == "floating_box":
+            section.source_heading_level = None
         section.text = normalize_markdown_text(section.text)
     markdown, payload = source_section_payload(sections, title=title)
     payload["attribution"] = attribution
@@ -438,7 +485,13 @@ def _figure_assets(html_text, source_url):
             asset = by_anchor.get(key)
             if not asset or image.find_parent("figure") is not figure:
                 continue
-            if image.find_parent(["th", "td"]) and image.find_parent("table"):
+            if _table_bitmap(figure) is image:
+                asset.update(
+                    kind="table",
+                    anchor_key=source_selector(figure),
+                    heading=_figure_label(figure).get_text(" ", strip=True),
+                )
+            elif image.find_parent(["th", "td"]) and image.find_parent("table"):
                 asset.update(
                     kind="table",
                     anchor_key=source_selector(image),
@@ -463,6 +516,7 @@ def _figure_assets(html_text, source_url):
             continue
         if node.select_one("img[src]"):
             assets.extend(_figure_assets_from_soup_node(node, soup, source_url))
+    boxes = {source_selector(box) for box in soup.select(_BOX)}
     non_image_anchors = {
         source_selector(figure)
         for figure in soup.select(
@@ -476,20 +530,54 @@ def _figure_assets(html_text, source_url):
     return [
         asset
         for asset in assets
-        if asset.get("url") or asset.get("anchor_key") not in non_image_anchors
+        if asset.get("anchor_key") not in boxes
+        and (asset.get("url") or asset.get("anchor_key") not in non_image_anchors)
     ]
 
 
-def register_structured_tables(soup, assets):
+def register_structural_objects(soup, assets):
     from ..extraction.html.shared import mark_asset_sources
 
     article = _article_root(soup)
     if article is None:
         return
+
+    def insert(node, anchor, asset):
+        order = int(node["data-paper-fetch-order"])
+        asset.update(
+            anchor_key=anchor, source_order=str(order), no_binary_required=True
+        )
+        pos = next(
+            (
+                i
+                for i, a in enumerate(assets)
+                if a.get("parent_anchor") == anchor
+                or int(a.get("source_order", order)) > order
+            ),
+            len(assets),
+        )
+        assets.insert(pos, asset)
+
     mark_asset_sources(article)
     for body in _asset_body_roots(article):
+        for box in body.select(_BOX):
+            label = _figure_label(box)
+            if not label:
+                continue
+            text = " ".join(label.stripped_strings)
+            match = re.fullmatch(r"(Box\s+\d+[A-Za-z]?)\.\s+(.+)", text)
+            insert(
+                box,
+                _box_anchor(box),
+                dict(
+                    kind="box",
+                    section="floating_box",
+                    heading=" ".join(match[1].split()) if match else text,
+                    title=match[2] if match else None,
+                ),
+            )
         for figure in _roots(body, "figure.table"):
-            if not any(
+            if _table_bitmap(figure) or not any(
                 t.find_parent("figure") is figure and t.find("tr")
                 for t in figure.find_all("table")
             ):
@@ -497,26 +585,14 @@ def register_structured_tables(soup, assets):
             anchor = source_selector(figure)
             label = _figure_label(figure)
             caption = figure.find("figcaption", recursive=False)
-            order = int(figure["data-paper-fetch-order"])
-            pos = next(
-                (
-                    i
-                    for i, a in enumerate(assets)
-                    if a.get("parent_anchor") == anchor
-                    or int(a.get("source_order", order)) > order
-                ),
-                len(assets),
-            )
-            assets.insert(
-                pos,
+            insert(
+                figure,
+                anchor,
                 dict(
                     kind="table",
                     section="body",
-                    anchor_key=anchor,
                     heading=label.get_text(" ", strip=True) if label else "",
                     caption=caption.get_text(" ", strip=True) if caption else "",
-                    no_binary_required=True,
-                    source_order=str(order),
                 ),
             )
 
@@ -552,7 +628,13 @@ def _register_single_renditions(body_html_text, source_url, assets):
         figure = owner.name == "figure" or (
             owner.css.match(".inline-graphic") and not owner.find_parent("figure")
         )
-        anchor = source_selector(owner if figure and not image.get("id") else image)
+        table = image.find_parent("figure", class_="table")
+        if table and _table_bitmap(table) is image:
+            owner = table
+            figure = True
+        anchor = source_selector(
+            owner if figure and (owner is table or not image.get("id")) else image
+        )
         asset = by_anchor.get(("figure" if figure else "formula", anchor))
         inline = owner.css.match(".inline-graphic, figure.table")
         if inline and image.find_parent("figure", class_="table"):

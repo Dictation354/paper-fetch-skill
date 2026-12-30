@@ -312,7 +312,9 @@ def test_wiley_correspondence_cards_and_author_contributions_keep_owners():
         [section] = [
             s
             for s in article.sections
-            if s.kind == "front_matter" and s.heading == name
+            if s.kind == "front_matter"
+            and not s.heading
+            and s.text.startswith(f"**{name}**")
         ]
         for field in card.select(
             ":scope > p:has(a.corr-email), :scope > p.author-type"
@@ -349,7 +351,9 @@ def test_wiley_author_card_fields_without_correspondence(doi):
         [section] = [
             s
             for s in article.sections
-            if s.kind == "front_matter" and s.heading == name
+            if s.kind == "front_matter"
+            and not s.heading
+            and s.text.startswith(f"**{name}**")
         ]
         position = 0
         fields = visible_markdown(section.text)

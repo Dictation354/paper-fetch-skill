@@ -384,6 +384,8 @@ def test_wiley_preview_is_asset_degradation_not_text_failure() -> None:
         kind="figure",
         heading="Figure 1",
         path=str(VALID_JPEG),
+        preview_url="https://example.test/preview/1.jpg",
+        download_url="https://example.test/preview/1.jpg",
         download_tier="preview",
         provenance=["wiley_preview_fallback"],
     )
@@ -426,6 +428,8 @@ def test_accepted_preview_is_complete_and_fallback_preview_is_fidelity_only() ->
         kind="figure",
         heading="Figure 1",
         path=str(VALID_JPEG),
+        preview_url="https://example.test/preview/1.jpg",
+        download_url="https://example.test/preview/1.jpg",
         download_tier="preview",
         preview_accepted=True,
     )

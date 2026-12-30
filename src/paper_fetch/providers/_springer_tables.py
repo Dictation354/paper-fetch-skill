@@ -18,6 +18,7 @@ from ..common_patterns import (
     table_label_prefix_for_match,
 )
 from ..extraction.html._runtime import decode_html
+from ..extraction.html.assets.media import limited_image, media_article
 from ..extraction.html.parsing import choose_parser
 from ..extraction.html.shared import short_text
 from ..extraction.html.tables import (
@@ -169,14 +170,14 @@ def _springer_table_image_asset(
     asset = {
         "kind": "table",
         "heading": heading,
-        "caption": normalize_text(caption),
+        "title": normalize_text(caption),
         "url": image_url,
         "section": "supplementary"
         if _springer_extended_data_table_number(label)
         else "body",
     }
     if image_url:
-        if re.search(r"/lw[0-9]+/", image_url):
+        if limited_image(image_url):
             asset["preview_url"] = image_url
             if full := _springer_dom.promote_springer_media_url_to_full_size(image_url):
                 asset["full_size_url"] = full
@@ -195,7 +196,7 @@ def _springer_table_image_markdown(asset: Mapping[str, Any], *, label: str) -> s
     image_url = normalize_text(
         str(asset.get("url") or asset.get("full_size_url") or "")
     )
-    caption = normalize_text(str(asset.get("caption") or ""))
+    caption = normalize_text(str(asset.get("title") or ""))
     if not image_url:
         return ""
     lines = [render_markdown_image("table", heading, image_url)]
@@ -294,6 +295,24 @@ def _render_table_page_markdown(
     if allow_image_asset and _springer_looks_like_image_response(
         response, response_url
     ):
+        expected = _springer_dom._springer_expected_table_number(
+            fallback_label, table_url
+        )
+        if (
+            media_article(response_url)
+            and media_article(response_url) != media_article(table_url)
+        ) or not _springer_dom._springer_table_image_url_has_expected_number(
+            response_url, expected
+        ):
+            reason = f"Springer image does not identify the requested {fallback_label}."
+            return (
+                _springer_degraded_table_placeholder(
+                    fallback_label, reason, fallback_caption, table_url
+                ),
+                reason,
+                None,
+            )
+
         asset = _springer_table_image_asset(
             label=fallback_label,
             caption=fallback_caption,
@@ -355,7 +374,19 @@ def _render_table_page_markdown(
                 reason,
                 None,
             )
-        return markdown + notes, None, None
+        return (
+            markdown + notes,
+            None,
+            dict(
+                kind="table",
+                section="body",
+                heading=_springer_table_label_heading(label),
+                title=caption,
+                caption=notes.strip(),
+                anchor_key=table_url,
+                no_binary_required=True,
+            ),
+        )
 
     if allow_image_asset:
         image_url = _springer_assets.extract_springer_table_image_url(
@@ -373,6 +404,7 @@ def _render_table_page_markdown(
                 image_url=image_url,
                 page_url=response_url,
             )
+            asset["caption"] = notes.strip()
             return (
                 _springer_table_image_markdown(asset, label=fallback_label) + notes,
                 None,
@@ -528,6 +560,16 @@ def apply_table_responses(
                 )
 
         if asset is not None:
+            asset["reference_targets"] = [
+                str(target["id"])
+                for target in [
+                    node,
+                    *node.select(
+                        "figure[id], figcaption[id], [data-test='table-caption'][id]"
+                    ),
+                ]
+                if target.get("id")
+            ]
             asset["render_state"] = "inline"
             if supplementary:
                 asset["section"] = "supplementary"
@@ -535,6 +577,8 @@ def apply_table_responses(
         block = soup.new_tag("p")
         block.string = rendered_page_markdown
         block["data-paper-fetch-markdown"] = "1"
+        if asset and asset.get("no_binary_required"):
+            block["data-paper-fetch-table-url"] = table_url
         if supplementary:
             block["data-paper-fetch-supplementary"] = "1"
             if _springer_extended_data_table_number(label):

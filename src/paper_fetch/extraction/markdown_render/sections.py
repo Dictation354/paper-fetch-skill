@@ -844,17 +844,27 @@ def render_source_sections(
         nonlocal current, scope
         flush(lines)
         if event == "enter":
-            stack.append((scope, current))
             role = str(node.get("data-paper-fetch-section-kind") or current.kind)
+            # A heading in the flat article stream does not own an independent
+            # region. Within a section, keep the enclosing source relationship.
+            independent = node.has_attr("data-paper-fetch-independent") or (
+                not stack
+                and role != scope.kind
+                and scope.kind == "body"
+                and not node.has_attr("data-paper-fetch-local-note")
+            )
+            stack.append((scope, current))
             scope = current = Section(
                 "",
                 current.level,
                 role,
                 "",
                 source_selector(node),
-                parent_id=current.continuation_of
-                or current.section_id
-                or current.parent_id,
+                parent_id=None
+                if independent
+                else (
+                    current.continuation_of or current.section_id or current.parent_id
+                ),
                 source_scope_id=f"{prefix}-scope-{len(result)}-{len(stack)}",
             )
             if role == "abstract":

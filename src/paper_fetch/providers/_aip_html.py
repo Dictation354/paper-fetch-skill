@@ -185,6 +185,7 @@ def _retain_figshare_records(body: Tag) -> None:
             attrs={
                 "data-paper-fetch-section-kind": "supplementary",
                 "data-paper-fetch-source": source_selector(viewer),
+                "data-paper-fetch-independent": "",
             },
         )
         if item:

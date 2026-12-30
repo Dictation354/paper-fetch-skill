@@ -386,3 +386,104 @@ def test_frontiers_empty_api_is_incomplete_for_both_inventories(
                 assert failure["source_href"] == asset["source_href"]
                 assert failure["message"] == asset["not_archived_reason"]
             assert not _summarize_supplementary(index, None).satisfies(allow_empty=True)
+
+
+@pytest.mark.parametrize(
+    "provider,doi",
+    [
+        (p, d)
+        for p, d in ROWS
+        if p in {"pnas", "wiley", "annualreviews", "oxfordacademic"}
+    ],
+)
+def test_independent_attachment_nodes_sharing_a_url(
+    provider, doi, tmp_path, monkeypatch
+):
+    from paper_fetch.extraction.html.assets.conversion import _build_supplementary_entry
+    from paper_fetch.extraction.html.assets.identity import (
+        html_asset_identity_key as key,
+    )
+    from paper_fetch.extraction.html.assets.state import AssetFetchResponse
+    from paper_fetch.providers.supplementary import fetch_provider_supplementary
+
+    dest = tmp_path
+
+    def archive(rows):
+        return [
+            _build_supplementary_entry(
+                asset=a,
+                response=AssetFetchResponse(),
+                source_url=key(a),
+                final_url=key(a),
+                saved_path=f"{i}.pdf",
+                content_type="application/pdf",
+            )
+            for i, a in enumerate(rows)
+        ]
+
+    def fields(rows):
+        return [
+            (a.get("anchor_key"), a.get("heading"), a.get("caption") or "")
+            for a in rows
+            if key(a) == url
+        ]
+
+    with RuntimeContext(
+        env={}, transport=FixtureHtmlTransport({}), asset_profile="all"
+    ) as ctx:
+        client = ctx.get_clients()[provider]
+        raw, inv, expected = _replay(client, doi, ctx, None, monkeypatch)
+        original = inv.assets[0]
+        url = key(original)
+        html = BeautifulSoup(raw.content.body, "lxml")
+        anchor = html.find("a", href=original["source_href"])
+        dup = deepcopy(anchor)
+        dup.string = "Repeated file, independent role"
+        dup["id"] = "second-reference"
+        anchor.insert_after(dup)
+        raw.content = replace(
+            raw.content,
+            body=str(html).encode(),
+            content_type="text/html; charset=utf-8",
+        )
+        result = attached_supplementary(client, doi, {"doi": doi}, raw, dest, ctx)
+        before = fields(result.assets)
+        finish_attached_supplementary(client, result, archive(result.assets), [])
+        monkeypatch.setattr(
+            "paper_fetch.providers.supplementary._fetch_browser_index",
+            lambda *args, **kwargs: SimpleNamespace(
+                html=str(html),
+                final_url=raw.content.source_url,
+                browser_context_seed=None,
+            ),
+        )
+        if provider == "oxfordacademic":
+            ctx.transport.responses[f"https://doi.org/{doi}"] = http_response(
+                raw.content.source_url, raw.content.body, "text/html; charset=utf-8"
+            )
+            monkeypatch.setattr(
+                type(client),
+                "download_related_assets",
+                lambda self, doi, meta, raw, *args, **kw: {
+                    "assets": archive(raw.content.extracted_assets),
+                    "asset_failures": [],
+                },
+            )
+        else:
+            monkeypatch.setattr(
+                type(client),
+                "_download_browser_backed_related_assets",
+                lambda *args, assets, **kwargs: {
+                    "assets": archive(assets),
+                    "asset_failures": [],
+                },
+            )
+        standalone, _ = fetch_provider_supplementary(
+            client, doi, {"doi": doi}, dest, context=ctx
+        )
+        for mode, final in [("attached", result), ("standalone", standalone)]:
+            after = fields(final.assets)
+            paths = [a.get("path") for a in final.assets if key(a) == url]
+            assert len({item[0] for item in before}) == 2
+            assert after == before, mode
+            assert len(paths) == 2 and all(paths)

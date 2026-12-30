@@ -785,7 +785,14 @@ def finalize_supplementary_archive(result, downloaded, *, reused=()):
             ),
             None,
         )
-        if match is None and len(choices) == 1:
+        if (
+            match is None
+            and len(choices) == 1
+            and (
+                not anchor
+                or not (choices[0].get("anchor_key") or choices[0].get("key"))
+            )
+        ):
             match = choices[0]
         if match is not None:
             identity = {
@@ -803,6 +810,12 @@ def finalize_supplementary_archive(result, downloaded, *, reused=()):
                     "section",
                     "asset_order",
                     "source_page_url",
+                    "title",
+                    "parent_anchor",
+                    "parent_role",
+                    "source_order",
+                    "dom_id",
+                    "image_id",
                     "source_url_sha256",
                 }
             }

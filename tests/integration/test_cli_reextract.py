@@ -304,3 +304,211 @@ def test_v1_is_only_an_offline_source_and_never_a_reuse_candidate(
     )
     assert "Local experiment" in Path(receipt["body_path"]).read_text()
     assert all(p.read_bytes() == b for p, b in original.items())
+
+
+def test_springer_reextract_registers_table_without_media(
+    tmp_path, monkeypatch, capsys
+):
+    from paper_fetch.acquisition import AcquisitionProvenance
+
+    doi = "10.1038/example"
+    url = "https://www.nature.com/articles/example"
+    table = url + "/tables/1"
+    content = ProviderContent(
+        route_kind="html",
+        route_name="direct_html",
+        source_url=url,
+        content_type="text/html",
+        body=f"""<html><head><meta name="citation_doi" content="{doi}">
+        <meta name="citation_title" content="Example Article"></head>
+        <body><article><h1>Example Article</h1><div class="c-article-body"><div class="main-content">
+        <section data-title="Results"><h2>Results</h2><p>{"Measured soil moisture increased across the study area. " * 40}
+        See <a href="#Tab1">1</a>.</p><div class="c-article-table"><figure>
+        <figcaption><b data-test="table-caption" id="Tab1">Table 1 Moisture</b></figcaption>
+        <a data-test="table-link" href="{table}">Full size table</a></figure></div>
+        </section></div></div></article></body></html>""".encode(),
+        source_inputs=SourceInputs(
+            parameters={
+                "tables": [
+                    dict(
+                        status="acquired",
+                        url=table,
+                        final_url=table,
+                        name="table-001.html",
+                        content_type="text/html",
+                    )
+                ]
+            },
+            resources={
+                "table-001.html": b"""<table><tr><th>Site</th><th>Value</th></tr>
+            <tr><td>Site A</td><td>12</td></tr></table>
+            <div class="c-article-table-footer">Mean of three samples.</div>"""
+            },
+        ),
+    )
+
+    def fetch(query, *, modes, **kwargs):
+        result = sample_envelope(modes=set(modes), doi=query)
+        result.source = result.article.source = "springer_html"
+        result.acquisition = result.article.acquisition = AcquisitionProvenance(
+            "springer", "direct_html", "html", "http"
+        )
+        result._source_snapshot = SourceSnapshotBundle.capture(
+            "springer", doi, {"doi": doi, "title": "Example Article"}, content
+        )
+        return result
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+
+    def run(*args):
+        code = cli.main(list(args))
+        captured = capsys.readouterr()
+        assert code == 0, captured
+        return json.loads(captured.out)
+
+    saved = run("fetch", doi, "--output-dir", str(tmp_path), "--save-source-snapshot")
+    replay = run(
+        "reextract",
+        "--manifest",
+        saved["manifest_path"],
+        "--output-dir",
+        str(tmp_path / "replay"),
+    )
+    index = json.loads(Path(replay["object_index_path"]).read_bytes())
+    assert not index["media_files"]
+    [obj] = index["objects"]
+    assert (obj["label"], obj["title"], obj["caption"]) == (
+        "Table 1",
+        "Moisture",
+        "Mean of three samples.",
+    )
+    assert [o["role"] for o in obj["occurrences"]] == [
+        "cross_reference",
+        "caption",
+        "table_body",
+        "caption",
+    ]
+    receipt = run(
+        "lookup", "--doi", doi, "--manifest", replay["manifest_path"], "--verify-assets"
+    )
+    assert (
+        receipt["lookup"]["fulltext_verified"]
+        and receipt["lookup"]["asset_audit"]["satisfied"]
+    )
+    selected = run(
+        "fetch-assets",
+        "--manifest",
+        replay["manifest_path"],
+        "--asset-id",
+        obj["object_id"],
+        "--compact",
+        "--output-dir",
+        str(tmp_path / "media"),
+    )
+    assert selected["results"] == [
+        {"object_id": obj["object_id"], "status": "no_binary_required"}
+    ]
+
+
+@pytest.mark.parametrize("correct", [False, True])
+def test_reextract_checks_the_download_not_just_the_preview(
+    tmp_path, monkeypatch, capsys, correct
+):
+    from paper_fetch.acquisition import AcquisitionProvenance
+    from paper_fetch.models.schema import Asset
+    from tests.support.wiley_page_assets import png_bytes
+
+    doi = "10.1038/example"
+    url = "https://www.nature.com/articles/example"
+    page = url + "/figures/1"
+    preview = "https://cdn.test/paper/preview/f1.png"
+    original = "https://cdn.test/paper/full/f1.png"
+    requested = original if correct else "https://cdn.test/other/full/f1.png"
+    content = ProviderContent(
+        route_kind="html",
+        route_name="direct_html",
+        source_url=url,
+        content_type="text/html",
+        body=f"""<html><head><meta name="citation_doi" content="{doi}">
+        <meta name="citation_title" content="Example Article"></head>
+        <body><article><h1>Example Article</h1><div class="c-article-body"><div class="main-content">
+        <section data-title="Results"><h2>Results</h2><p>{"Measured soil moisture increased across the study area. " * 40}</p>
+        <figure id="Fig1"><figcaption>Fig. 1: Water.</figcaption><img src="{preview}">
+        <a data-test="figure-link" href="{page}">Full size image</a></figure>
+        </section></div></div></article></body></html>""".encode(),
+    )
+
+    def fetch(query, *, modes, context, **kw):
+        result = sample_envelope(modes=set(modes), doi=query)
+        result.source = result.article.source = "springer_html"
+        result.acquisition = result.article.acquisition = AcquisitionProvenance(
+            "springer", "direct_html", "html", "http"
+        )
+        file = context.download_dir / "saved.png"
+        file.write_bytes(png_bytes())
+        result.article.assets = [
+            Asset(
+                kind="figure",
+                heading="Figure 1",
+                anchor_key="#Fig1",
+                url=preview,
+                preview_url=preview,
+                full_size_url=requested,
+                download_url=requested,
+                source_url=requested,
+                path=str(file),
+                download_tier="full_size",
+            )
+        ]
+        result._source_snapshot = SourceSnapshotBundle.capture(
+            "springer",
+            doi,
+            {"doi": doi, "title": "Example Article"},
+            content,
+            viewer_pages={
+                page: (page, f'<figure id="Fig1"><img src="{original}"></figure>')
+            },
+        )
+        return result
+
+    monkeypatch.setattr(fetch_runner, "fetch_paper", fetch)
+    assert (
+        cli.main(
+            [
+                "fetch",
+                doi,
+                "--output-dir",
+                str(tmp_path),
+                "--asset-profile",
+                "body",
+                "--save-source-snapshot",
+            ]
+        )
+        == 0
+    )
+    saved = json.loads(capsys.readouterr().out)
+    assert (
+        cli.main(
+            [
+                "reextract",
+                "--manifest",
+                saved["manifest_path"],
+                "--output-dir",
+                str(tmp_path / "replay"),
+            ]
+        )
+        == 0
+    )
+    replay = json.loads(capsys.readouterr().out)
+    index = json.loads(Path(replay["object_index_path"]).read_bytes())
+    [obj] = index["objects"]
+    rep = obj["representations"][0]
+    assert bool(index["media_files"]) == correct
+    if correct:
+        assert rep["source_locator"]["download_url"] == original
+        assert (
+            rep["binding_status"] == "verified" and rep["download_tier"] == "full_size"
+        )
+    else:
+        assert not rep["media_id"] and rep["binding_status"] != "verified"
+        assert not list((tmp_path / "replay").rglob("*.png"))

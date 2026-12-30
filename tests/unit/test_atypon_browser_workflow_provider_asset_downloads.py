@@ -627,8 +627,8 @@ class AtyponBrowserWorkflowProviderAssetDownloadTests(
 
     def test_pnas_provider_reuses_cached_figure_page_for_repeated_assets(self) -> None:
         figure_page_url = "https://www.pnas.org/figures/figure-1"
-        preview_url_one = "https://www.pnas.org/images/preview/figure1-a.png"
-        preview_url_two = "https://www.pnas.org/images/preview/figure1-b.png"
+        preview_url_one = "https://www.pnas.org/images/preview/figure1.png?source=a"
+        preview_url_two = "https://www.pnas.org/images/preview/figure1.png?source=b"
         full_size_url = "https://www.pnas.org/images/original/figure1.png"
         html = f"""
 <article>

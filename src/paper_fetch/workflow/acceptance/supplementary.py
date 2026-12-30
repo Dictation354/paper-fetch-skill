@@ -70,11 +70,14 @@ def _summarize_supplementary(
 
         rows, audit = audit_objects(envelope, context_from_envelope(envelope), "all")
         for row in rows:
-            if "material_order" not in row:
+            if "material_order" not in row or not row.get("path"):
                 continue
             d = audit[row["object_id"]]
-            if d.kind in {"figure", "table"} and (
-                d.status == "placeholder_suspected"
+            if (
+                d.kind in {"figure", "table"}
+                or (d.real_mime or "").startswith("image/")
+            ) and (
+                d.status in {"placeholder_suspected", "failed"}
                 or row.get("binding_status") in {"rejected", "ambiguous"}
             ):
                 suspected += 1

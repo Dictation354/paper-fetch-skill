@@ -289,6 +289,22 @@ def rewrite_markdown_asset_links(
         html_tables=envelope.source == "rsc_html",
         archive_root=archive_root,
     )
+    # Unnumbered summary figures have no bold label to index. Bind the
+    # adjacent source caption to the same image before rewriting its URL.
+    if indexed_assets and envelope.source in {"science", "pnas"}:
+        for image in images:
+            if (index := matches.get(image.start)) is None:
+                continue
+            source = indexed_assets[index]
+            caption = source.get("caption")
+            if source["kind"] == "figure" and source.get("heading") is None and caption:
+                start = image.end
+                while start < len(markdown) and markdown[start].isspace():
+                    start += 1
+                if markdown.startswith(caption, start):
+                    cursors.occurrences.append(
+                        (start, start + len(caption), index, "caption")
+                    )
     if article is None:
         for image in images:
             if (index := matches.get(image.start)) is not None:

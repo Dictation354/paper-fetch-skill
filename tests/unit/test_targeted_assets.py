@@ -505,7 +505,12 @@ def test_batch_matches_ids_and_only_unique_legacy_urls(monkeypatch, tmp_path):
                     "preview_url": shared,
                     "path": str(path),
                 },
-                {"asset_id": "first", "path": str(path), "body_positions": []},
+                {
+                    "asset_id": "first",
+                    "download_url": selected[0]["url"],
+                    "path": str(path),
+                    "body_positions": [],
+                },
             ],
             "asset_failures": [{"asset_id": "bad", "reason": "HTTP 404"}],
         }
@@ -719,8 +724,130 @@ def test_figure_viewer_requires_object_media_not_page_chrome():
         extract_full_size_figure_image_url(html, page[:-1] + "4", asset=asset) is None
     )
     for name in ("a", "b"):
-        panel = dict(asset, parent_role="panel", url=f"https://cdn.test/{name}.png")
+        panel = dict(asset, parent_role="panel", url=f"https://journal.test/{name}.png")
         assert (
             extract_full_size_figure_image_url(html, page, asset=panel)
             == f"https://journal.test/{name}.png"
         )
+
+
+def test_viewer_ignores_unrelated_unique_candidate_and_conflicting_owner():
+    from paper_fetch.extraction.html.assets.figures import (
+        extract_full_size_figure_image_url,
+    )
+
+    page = "https://journal.test/figures/3"
+    asset = dict(
+        figure_page_url=page, dom_id="fig3", url="https://journal.test/preview/fig3.jpg"
+    )
+    assert (
+        extract_full_size_figure_image_url(
+            '<figure id="fig3"><img src="/preview/fig3.jpg"></figure>',
+            page,
+            asset=dict(asset, preview_url=asset["url"]),
+        )
+        is None
+    )
+    for html in (
+        '<figure><img src="/wrong.jpg"></figure>',
+        '<figure><img src="/other-article/fig3.jpg"></figure>',
+        '<figure id="fig2"><img src="/fig3.jpg"></figure>',
+        '<figure data-id="fig4"><img src="/fig3.jpg"></figure>',
+        '<figure id="fig3"><img src="/a.jpg"><img src="/b.jpg"></figure>',
+    ):
+        assert extract_full_size_figure_image_url(html, page, asset=asset) is None
+
+
+@pytest.mark.parametrize(
+    "page,expected,other,dom",
+    [
+        (
+            "https://www.pnas.org/doi/figure/10.1073/pnas.123/fig01",
+            "https://www.pnas.org/cms/10.1073/pnas.123/asset/1/assets/images/large/pnas.123fig01.jpg",
+            "https://www.pnas.org/cms/10.1073/pnas.123/asset/2/assets/images/large/pnas.123fig02.jpg",
+            "fig01",
+        ),
+        (
+            "https://royalsocietypublishing.org/view-large/figure/42",
+            "https://royal.silverchair-cdn.com/abc/m_rsif2019f2.jpeg",
+            "https://royal.silverchair-cdn.com/abc/rsif2019f1.jpeg",
+            "f2",
+        ),
+    ],
+)
+def test_matching_container_cannot_override_wrong_media(page, expected, other, dom):
+    from paper_fetch.extraction.html.assets.figures import (
+        extract_full_size_figure_image_url,
+    )
+
+    html = f'<figure id="{dom}"><img src="{other}"></figure>'
+    for url in (expected, other):
+        assert (
+            extract_full_size_figure_image_url(
+                html, page, asset=dict(figure_page_url=page, dom_id=dom, url=url)
+            )
+            is None
+        )
+
+
+def test_signature_and_rendition_changes_keep_the_article_directory():
+    from paper_fetch.extraction.html.assets.media import (
+        image_binding,
+        image_tier,
+        same_media,
+    )
+
+    old = (
+        "https://oup.silverchair-cdn.com/oup/abc/m_paperf1.jpeg?Signature=old&Expires=1"
+    )
+    new = "https://oup.silverchair-cdn.com/oup/abc/paperf1.png?Expires=2&Signature=new"
+    assert same_media(old, new)
+    assert not same_media(old, new.replace("/abc/", "/xyz/"))
+    assert image_tier({}, new, new) == "unknown"
+    assert image_tier({"full_size_url": new}, new, old) == "preview"
+    assert image_binding(dict(url=new, path="file.png")) == "ambiguous"
+    assert image_binding(dict(url=old, download_url=new, source_url=new)) == "verified"
+
+
+@pytest.mark.parametrize("wrong", ["anchor", "url", "rejected"])
+def test_fetch_assets_does_not_publish_an_unbound_result(tmp_path, monkeypatch, wrong):
+    url = SOURCE + "/figure.png"
+    state = assets.AssetContext(
+        None,
+        "",
+        SOURCE,
+        assets=[dict(kind="figure", url=url, anchor_key="f1", asset_id="a")],
+        discovery_complete=True,
+    )
+
+    def download(_state, selected, directory, _runtime):
+        file = directory / "wrong.png"
+        file.write_bytes(b"wrong")
+        item = dict(selected[0], download_url=url, path=str(file))
+        item.update(
+            {
+                "anchor": dict(anchor_key="f2"),
+                "url": dict(download_url=SOURCE + "/header.svg"),
+                "rejected": dict(binding_status="rejected"),
+            }[wrong]
+        )
+        return {"assets": [item]}
+
+    monkeypatch.setattr(assets, "_download_selected", download)
+    with runtime(ImageTransport()) as context:
+        result = assets.fetch_selected_assets(
+            state, asset_ids=["a"], runtime=context, output_dir=tmp_path
+        )
+    assert result["results"][0]["reason"] == "object_binding_unverified"
+    assert not list(tmp_path.rglob("*.png"))
+
+
+def test_mdpi_cdn_preserves_media_when_timestamp_gets_an_empty_value():
+    from paper_fetch.extraction.html.assets.media import same_media
+
+    path = "/mathematics/mathematics-11-00657/article_deploy/html/images/mathematics-11-00657-g002.png"
+    cdn = f"https://pub.mdpi-res.com{path}?1675768948"
+    assert same_media(cdn, cdn + "=")
+    assert same_media("https://www.mdpi.com" + path, cdn + "=")
+    assert not same_media(cdn, cdn.replace("g002", "g003") + "=")
+    assert not same_media(cdn, cdn + "&id=other")

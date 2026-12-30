@@ -836,7 +836,7 @@ class PlosClient(ProviderClient):
         # but replacing info:doi/...e001 with that endpoint loses formula links
         # when extracted and downloaded assets are assembled.
         source_assets_by_url = {
-            url: item
+            (url, item.get("anchor_key")): item
             for item in body_image_assets
             for url in _plos_figure_candidates(
                 self.transport, asset=item, user_agent=self.user_agent
@@ -844,7 +844,10 @@ class PlosClient(ProviderClient):
         }
         for downloaded in body_result.get("assets") or []:
             original = source_assets_by_url.get(
-                str(downloaded.get("download_url") or "")
+                (
+                    str(downloaded.get("download_url") or ""),
+                    downloaded.get("anchor_key"),
+                )
             )
             if original is None:
                 continue

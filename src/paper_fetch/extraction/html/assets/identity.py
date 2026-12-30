@@ -127,8 +127,21 @@ def merge_extracted_and_downloaded_assets(
             )
         if len(matches) == 1:
             existing = matches[0]
-            if existing.get("source_href"):
-                asset["source_href"] = existing["source_href"]
+            for field in (
+                "source_href",
+                "anchor_key",
+                "heading",
+                "caption",
+                "title",
+                "parent_anchor",
+                "parent_role",
+                "source_order",
+                "section",
+                "dom_id",
+                "image_id",
+            ):
+                if field in existing:
+                    asset[field] = existing[field]
             existing.update(asset)
         elif not matches:
             merged.append(asset)

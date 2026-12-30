@@ -29,6 +29,13 @@ from ..delivery.manifest_io import (
 from ..delivery.output import deliver_output
 from ..delivery.receipts import run_receipt_directory, target_satisfied
 from ..delivery.source_snapshot import read_source_snapshot
+from ..extraction.html.assets.figures import extract_full_size_figure_image_url
+from ..extraction.html.assets.media import (
+    image_tier,
+    media_conflict,
+    same_locator,
+    same_media,
+)
 from ..formula.convert import formula_runtime_env
 from ..formula.paths import formula_env
 from ..formula.validation import formula_validation_session
@@ -173,6 +180,64 @@ def offline_context(directory: Path, options: FetchExecutionOptions):
         guard.close()
 
 
+def _replay_image(bundle, source, item):
+    """Prove the actual transfer against the newly extracted source object."""
+    requested = item.get("download_url") or item.get("source_url")
+    final = item.get("source_url") or requested
+    if (
+        not requested
+        or not same_media(requested, final)
+        or media_conflict(source, requested, bundle.info["doi"])
+        or item.get("binding_status") in {"ambiguous", "rejected"}
+    ):
+        return None
+    fresh = dict(source)
+    page = fresh.get("figure_page_url")
+    if page:
+        promote = None
+        if bundle.info["provider"] == "springer":
+            from ..providers._springer_dom import (
+                promote_springer_media_url_to_full_size,
+            )
+
+            promote = promote_springer_media_url_to_full_size
+        for viewer in bundle.info["parameters"].get("viewer_pages", ()):
+            if viewer.get("name") and same_locator(viewer["requested_url"], page):
+                original = extract_full_size_figure_image_url(
+                    bundle.resources[viewer["name"]].decode(),
+                    viewer["final_url"],
+                    asset=dict(fresh, doi=bundle.info["doi"]),
+                    promote=promote,
+                )
+                if original:
+                    fresh["full_size_url"] = original
+    if not any(same_locator(requested, ref) for ref in asset_urls(fresh)):
+        return None
+    tier = image_tier(fresh, requested, final)
+    fresh.update(
+        download_tier=tier,
+        download_url=requested,
+        source_url=final,
+        binding_status="verified",
+    )
+    for field in (
+        "width",
+        "height",
+        "content_type",
+        "conversion",
+        "capture_kind",
+        "recovery_attempts",
+        "final_fetcher",
+    ):
+        if field in item:
+            fresh[field] = item[field]
+    if tier == "preview":
+        from ..quality.assets import preview_asset_is_accepted
+
+        fresh["preview_accepted"] = preview_asset_is_accepted(fresh)
+    return fresh
+
+
 def _restore_assets(root, record, bundle, client, payload, context):
     files = {
         a.path: a
@@ -256,7 +321,9 @@ def _restore_assets(root, record, bundle, client, payload, context):
         stored = verified
     images = []
     if bundle.info["representation"] != "pdf" and any(
-        i.get("path") and not i.get("attached") for i in stored
+        (i.get("path") and not i.get("attached"))
+        or (i.get("attached") and i.get("kind") in {"figure", "table"})
+        for i in stored
     ):
         images = discover_content_images(
             payload.content,
@@ -267,9 +334,12 @@ def _restore_assets(root, record, bundle, client, payload, context):
         )
     for item in stored:
         attached = item.get("attached")
-        if not attached:
-            if not item.get("path") or bundle.info["representation"] == "pdf":
-                continue
+        matches = []
+        if not attached and (
+            not item.get("path") or bundle.info["representation"] == "pdf"
+        ):
+            continue
+        if not attached or item.get("kind") in {"figure", "table"}:
             matches = [
                 img
                 for img in images
@@ -279,15 +349,61 @@ def _restore_assets(root, record, bundle, client, payload, context):
                     if item.get("anchor_key")
                     else True
                 )
-                and asset_urls(img).intersection(item["urls"])
+                and (
+                    item.get("anchor_key")
+                    or any(
+                        same_locator(a, b)
+                        for a in asset_urls(img)
+                        for b in item["urls"]
+                    )
+                )
             ]
+            # Revision 49 indexed a whole-table bitmap as a child of its
+            # layout table. Require the same source figure and image locator.
+            if (
+                not matches
+                and client.name == "pnas"
+                and item.get("parent_role") == "table_cell"
+                and item.get("dom_id")
+            ):
+                matches = [
+                    img
+                    for img in images
+                    if img.get("kind") == "table"
+                    and not img.get("parent_role")
+                    and img.get("anchor_key") == item.get("parent_anchor")
+                    and img.get("dom_id") == item["dom_id"]
+                    and img.get("url") == item.get("url")
+                    and item.get("download_url") in asset_urls(img)
+                ]
             if len(matches) != 1 and item.get("source_kind") != "arxiv_source":
+                if attached and materials:
+                    materials.asset_failures.append(
+                        dict(
+                            kind=item.get("kind"),
+                            anchor_key=item.get("anchor_key"),
+                            reason="media_identity_mismatch",
+                        )
+                    )
                 continue
         asset = {
             k: v
             for k, v in item.items()
             if k not in {"path", "scope", "attached", "urls", "size", "sha256"}
         }
+        if len(matches) == 1:
+            asset = dict(matches[0])
+            if item.get("path"):
+                verified_image = _replay_image(bundle, asset, item)
+                if verified_image is None:
+                    failure = dict(asset, reason="media_identity_mismatch")
+                    if attached and materials:
+                        materials.assets.append(asset)
+                        materials.asset_failures.append(failure)
+                    else:
+                        failures.append(failure)
+                    continue
+                asset = verified_image
         if item.get("path"):
             proof = files.get(item["path"])
             target = None

@@ -623,7 +623,7 @@ def build_manifest_record(
         schema_version=MANIFEST_RECORD_SCHEMA_VERSION,
         acquired_at=effective_completed_at,
         extraction_revision=envelope.quality.extraction_revision
-        if envelope and envelope.article
+        if envelope and (envelope.article or envelope.supplementary)
         else None,
         delivery_binding=dict(delivery_binding or {}),
         tool_version=tool_version,

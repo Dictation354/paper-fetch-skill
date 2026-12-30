@@ -6,18 +6,18 @@ source: "wiley_browser"
 has_fulltext: true
 content_kind: "fulltext"
 has_abstract: true
-token_estimate: 13364
+token_estimate: 13376
 ---
 
 # Spring phenology rather than climate dominates the trends in peak of growing season in the Northern Hemisphere
 
-### Zhi Huang
+**Zhi Huang**
 
 [orcid.org/0000-0002-1665-4055](https://orcid.org/0000-0002-1665-4055)
 
 College of Geography and Environmental Sciences, Zhejiang Normal University, Jinhua, China
 
-### Lei Zhou
+**Lei Zhou**
 
 Corresponding Author
 
@@ -33,7 +33,7 @@ Lei Zhou and Yonggang Chi, College of Geography and Environmental Sciences, Zhej
 
 Email: [zhoulei@zjnu.cn](mailto:zhoulei@zjnu.cn); [chiyonggang@zjnu.cn](mailto:chiyonggang@zjnu.cn)
 
-### Yonggang Chi
+**Yonggang Chi**
 
 Corresponding Author
 

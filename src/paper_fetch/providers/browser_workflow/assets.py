@@ -314,7 +314,7 @@ def _discover_browser_workflow_figure_originals(
             figure_page_fetcher=figure_page_fetcher,
             direct_original_first=True,
         )
-        if discovered_url:
+        if discovered_url and discovered_url != asset.get("url"):
             asset["full_size_url"] = discovered_url
         resolved_assets.append(asset)
     return resolved_assets

@@ -384,3 +384,76 @@ def test_source_object_doi_stays_on_its_own_label(doi):
         for link in doc.select("a[href]")
         if link["href"] in targets
     ] == expected
+
+
+@pytest.mark.parametrize(
+    "doi", ["10.1371/journal.pbio.0040298", "10.3389/fmars.2023.1101972"]
+)
+@pytest.mark.parametrize("shared", [True, False])
+def test_jats_attachment_and_body_duplicate_diagnostics(doi, shared, tmp_path):
+    """Retain source identities, simulate identical payloads for the two links."""
+    import json
+
+    from paper_fetch.delivery.receipts import save_reading_artifacts
+    from paper_fetch.models.codec import envelope_from_payload
+    from paper_fetch.models.schema import Asset, SupplementaryResult
+    from paper_fetch.providers._article_markdown_jats import parse_jats_xml
+    from paper_fetch.workflow.acceptance import evaluate_fetch_acceptance
+    from tests.support._paper_fetch_support import build_envelope
+    from tests.support.wiley_page_assets import png_bytes
+
+    fixture = golden_corpus_fixture_for_doi(doi)
+    raw = fixture.raw_path.read_bytes()
+    original = BeautifulSoup(raw, "xml")
+    extraction = parse_jats_xml(raw, source_url=fixture.source_url)
+    figure = next(a for a in extraction.assets if a["kind"] == "figure")
+    supplement = next(a for a in extraction.assets if a["kind"] == "supplementary")
+    assert original.find("fig", id=figure["anchor_key"])
+    assert original.find("supplementary-material", id=supplement["anchor_key"])
+    article = build_article_from_fixture(fixture)
+    paths = [tmp_path / "body.png", tmp_path / "extra.png"]
+    for path in paths:
+        path.write_bytes(png_bytes())
+    url = "https://journal.test/body.png"
+    extra = url if shared else "https://journal.test/extra.png"
+    article.assets = [
+        Asset(
+            kind="figure",
+            heading=figure["heading"],
+            anchor_key=figure["anchor_key"],
+            url=url,
+            download_url=url,
+            path=str(paths[0]),
+        )
+    ]
+    env = build_envelope(article)
+    env.supplementary = SupplementaryResult(
+        operation="download",
+        discovery_complete=True,
+        identity_verified=True,
+        assets=[
+            dict(
+                supplement,
+                link=extra,
+                original_url=extra,
+                download_url=extra,
+                source_url=extra,
+                content_type="image/png",
+                path=str(paths[1]),
+            )
+        ],
+    )
+    env = envelope_from_payload(env.to_dict())
+    report = evaluate_fetch_acceptance(env, asset_profile="all")
+    assert report.supplementary_goal_satisfied("download") == shared
+    save_reading_artifacts(
+        tmp_path, envelope=env, asset_profile="all", output_dir=tmp_path
+    )
+    index = json.loads((tmp_path / "objects.json").read_bytes())
+    for row in index["objects"]:
+        rep = row["representations"][0]
+        assert ("duplicate_sha256" in rep["suspected_reasons"]) != shared
+    assert {o["source_anchor"] for o in index["objects"]} == {
+        figure["anchor_key"],
+        supplement["anchor_key"],
+    }

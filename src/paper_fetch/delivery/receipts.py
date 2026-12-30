@@ -373,7 +373,9 @@ def save_reading_artifacts(
             sections=list(getattr(envelope, "_render_sections", ())),
         )
         if not is_pdf_article(envelope.article or envelope):
-            cursors.mark_objects(envelope.markdown, state.assets)
+            cursors.mark_objects(
+                envelope.markdown, state.assets, source_url=state.source_url
+            )
         markdown = rewrite_markdown_asset_links(
             envelope.markdown,
             envelope,

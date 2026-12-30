@@ -30,6 +30,13 @@ from .dom import (
     _soup_attr_url,
     looks_like_full_size_asset_url,
 )
+from .media import (
+    limited_image,
+    media_article,
+    media_conflict,
+    same_locator,
+    same_media,
+)
 from .silverchair import silverchair_download_image_url
 
 FigurePageFetcher = Callable[[str], tuple[str, str] | None]
@@ -623,14 +630,17 @@ def extract_full_size_figure_image_url(
 ) -> str | None:
     """A viewer link identifies a page, not every image on that page."""
     asset = asset or {}
-    requested = urllib.parse.urlsplit(str(asset.get("figure_page_url") or source_url))
+    requested = str(asset.get("figure_page_url") or source_url)
+    if not same_locator(requested, source_url):
+        return None
     final = urllib.parse.urlsplit(source_url)
-    if (requested.hostname, requested.path.rstrip("/")) != (
-        final.hostname,
-        final.path.rstrip("/"),
+    soup = BeautifulSoup(html_text, choose_parser())
+    article = asset.get("doi") or media_article(requested)
+    if article and any(
+        str(meta["content"]).strip().lower() != article.lower()
+        for meta in soup.select('meta[name="citation_doi"][content]')
     ):
         return None
-    soup = BeautifulSoup(html_text, choose_parser())
     targets = soup.select(
         ".figure-wrapper .fig-section .graphic-wrap, .c-article-section__figure-picture, .c-article-table-image"
     )
@@ -638,15 +648,13 @@ def extract_full_size_figure_image_url(
         targets = soup.select(
             "figure, .fig-section .graphic-wrap, .figure-viewer, .fig-viewer"
         )
-    expected = {
-        urllib.parse.unquote(urllib.parse.urlsplit(str(asset[k])).path).rsplit("/", 1)[
-            -1
-        ]
-        for k in ("url", "preview_url", "original_url")
+    expected = [
+        str(asset[k])
+        for k in ("url", "preview_url", "full_size_url", "original_url")
         if asset.get(k)
-    }
+    ]
     dom_id = asset.get("dom_id")
-    candidates: dict[str, bool] = {}
+    candidates: set[str] = set()
     for target in targets:
         for tag in target.select("img") or target.select("source"):
             value = _soup_attr_url(
@@ -663,42 +671,50 @@ def extract_full_size_figure_image_url(
             url = urllib.parse.urljoin(source_url, value)
             path = urllib.parse.unquote(urllib.parse.urlsplit(url).path)
             name = path.rsplit("/", 1)[-1]
-            media = re.search(r"/art:(10\.[^/]+/.+?)/MediaObjects/", path, re.I)
-            if media:
-                number = re.search(r"/figures/(\d+)/?$", final.path)
-                figure = re.search(r"_Fig(\d+)_", name)
-                if number and figure and number[1] != figure[1]:
-                    continue
-                article = (
-                    urllib.parse.unquote(final.path)
-                    .split("/figures/")[0]
-                    .split("/tables/")[0]
-                )
-                if not article.lower().endswith(
-                    "/" + media[1].lower()
-                ) and not article.lower().endswith(
-                    "/" + media[1].split("/", 1)[1].lower()
-                ):
-                    continue
-                if (
-                    expected
-                    and any("_Fig" in n or "_Tab" in n for n in expected)
-                    and name not in expected
-                ):
-                    continue
-            owner = tag.find_parent(["figure", "div"], attrs={"data-id": True})
-            if dom_id and owner and owner.get("data-id") != dom_id:
+            if media_conflict(asset, url, article):
                 continue
-            candidates[url] = name in expected or bool(
-                dom_id and tag.find_parent(id=dom_id)
-            )
-    matched = [u for u, ok in candidates.items() if ok]
-    if asset.get("parent_role") == "panel" and not matched:
+            owner = tag.find_parent(["figure", "div"], attrs={"data-id": True})
+            figure_node = tag.find_parent("figure", id=True)
+            if dom_id and (
+                (owner and owner.get("data-id") != dom_id)
+                or (figure_node and figure_node.get("id") != dom_id)
+            ):
+                continue
+            if (
+                asset.get("image_id")
+                and tag.get("id")
+                and tag.get("id") != asset["image_id"]
+            ):
+                continue
+            silverchair = "/view-large/figure/" in final.path and (
+                urllib.parse.urlsplit(url).hostname or ""
+            ).endswith(".silverchair-cdn.com")
+            if silverchair:
+                viewer_name = final.path.rsplit("/", 1)[-1]
+                if (
+                    "." in viewer_name
+                    and viewer_name.rsplit(".", 1)[0] != name.rsplit(".", 1)[0]
+                ):
+                    continue
+            matched = any(same_media(url, ref) for ref in expected)
+            if not expected and silverchair:
+                matched = (
+                    target.css.match(".figure-wrapper .fig-section .graphic-wrap")
+                    and viewer_name == name
+                    and asset.get("parent_role") != "panel"
+                )
+            if matched:
+                candidates.add(url)
+    if len(candidates) != 1:
         return None
-    if len(matched or candidates) != 1:
+    selected = candidates.pop()
+    original = (promote(selected) if promote else None) or selected
+    if limited_image(original) or (
+        same_locator(original, asset.get("preview_url") or "")
+        and not looks_like_full_size_asset_url(original)
+    ):
         return None
-    selected = next(iter(matched or candidates))
-    return (promote(selected) if promote else None) or selected
+    return original
 
 
 def figure_download_candidates(

@@ -153,7 +153,7 @@ def test_only_failed_figure_requests_its_preview(tmp_path):
     second_preview = PREVIEW.replace("m_f1.png", "m_f2.png")
     html = figure_html() + figure_html().replace(ORIGINAL, second_original).replace(
         PREVIEW, second_preview
-    )
+    ).replace('id="f1"', 'id="f2"')
     html = html.replace("</article><article>", "")
     payload = build_oxford_html_payload(html, URL)
     body = png_header(1200, 900) + b"image"

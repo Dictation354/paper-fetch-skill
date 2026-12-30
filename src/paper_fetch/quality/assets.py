@@ -384,9 +384,16 @@ def _apply_duplicate_sha_suspicions(
         if (
             path_exists
             and diagnostic.sha256
-            and diagnostic.kind in _DUPLICATE_SHA_ASSET_KINDS
+            and (
+                diagnostic.kind in _DUPLICATE_SHA_ASSET_KINDS
+                or (
+                    diagnostic.kind == "supplement"
+                    and (diagnostic.real_mime or "").startswith("image/")
+                )
+            )
             and diagnostic.status not in {"failed", "not_requested"}
-            and _text_field(_asset, "parent_role") != "table_cell"
+            and _text_field(_asset, "parent_role") not in {"table_cell", "table_note"}
+            and _text_field(_asset, "kind") != "table_graphic"
             and diagnostic.region != "pdf"
         ):
             identity = (
@@ -396,7 +403,15 @@ def _apply_duplicate_sha_suspicions(
             )
             by_sha.setdefault(diagnostic.sha256, []).append((diagnostic, identity))
     for duplicates in by_sha.values():
-        if len({identity for _diagnostic, identity in duplicates}) <= 1:
+        from ..extraction.html.assets.media import same_media
+
+        first = duplicates[0][1]
+        if all(same_media(first, identity) for _, identity in duplicates):
+            continue
+        if (
+            duplicates[0][0].object_id
+            and len({d.object_id for d, _ in duplicates}) == 1
+        ):
             continue
         for diagnostic, _identity in duplicates:
             diagnostic.suspected_reasons = _dedupe_strings(

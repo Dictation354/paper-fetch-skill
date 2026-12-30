@@ -557,12 +557,13 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         discovered_url = "https://example.test/images/viewer-original.jpg"
         figure_page_fetcher = mock.Mock(
             return_value=(
-                f'<figure><img src="{discovered_url}"></figure>',
+                f'<figure id="fig1"><img src="{discovered_url}"></figure>',
                 figure_page_url,
             )
         )
         asset = {
             "kind": "figure",
+            "dom_id": "fig1",
             "download_url": download_url,
             "url": preview_url,
             "preview_url": preview_url,
@@ -588,7 +589,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             user_agent="test-agent",
             figure_page_fetcher=figure_page_fetcher,
         )
-        self.assertEqual(legacy, [download_url, discovered_url, preview_url])
+        self.assertEqual(legacy, [download_url, preview_url])
         figure_page_fetcher.assert_called_once_with(figure_page_url)
 
     def test_browser_image_payload_rejects_blank_placeholder_url(self) -> None:
@@ -1122,7 +1123,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
     def test_annualreviews_figure_page_resolution_stays_on_chromium_owner_thread(
         self,
     ) -> None:
-        discovered_url = "https://example.test/original.jpg"
+        discovered_url = "https://example.test/images/original/fig1.jpg"
 
         def direct_first_candidates(*args, **kwargs):
             return browser_workflow_assets._browser_workflow_image_download_candidates(
@@ -1138,6 +1139,8 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
             body_assets=[
                 {
                     "kind": "figure",
+                    "dom_id": "fig1",
+                    "preview_url": "https://example.test/images/preview/fig1.jpg",
                     "heading": "Figure 1",
                     "figure_page_url": "https://example.test/figure-page",
                     "section": "body",
@@ -1166,7 +1169,7 @@ class BrowserWorkflowAssetDownloadTests(TestCase):
         def figure_page_fetcher(_url, **options):
             self.assertEqual(threading.get_ident(), main_thread_id)
             return SimpleNamespace(
-                html=f'<figure><img src="{discovered_url}"></figure>',
+                html=f'<figure id="fig1"><img src="{discovered_url}"></figure>',
                 final_url="https://example.test/figure-page",
                 browser_context_seed={},
             )
@@ -1543,7 +1546,7 @@ def test_wiley_split_preview_preserves_fidelity_and_full_failure(tmp_path):
 
     full = "https://example.test/full.png"
     preview = "https://example.test/preview.png"
-    redirected = "https://example.test/preview-redirect.png"
+    redirected = "https://example.test/preview.png?Signature=fresh"
     figure = {
         "kind": "figure",
         "heading": "Figure 1",
@@ -1733,8 +1736,8 @@ def test_silverchair_later_figure_discovery_precedes_parallel_http(
     owner = threading.get_ident()
     browser_threads = []
     page_url = "https://example.test/view-large/figure/2"
-    original_url = "https://example.test/figure2.jpg"
-    preview_url = "https://example.test/preview2.jpg"
+    original_url = "https://example.test/images/original/figure2.jpg"
+    preview_url = "https://example.test/images/preview/figure2.jpg"
     direct_url = "https://example.test/figure1.jpg"
     assets = [
         {
@@ -2098,3 +2101,78 @@ def test_ieee_same_heading_only_failed_original_enters_preview_and_refresh(
     else:
         warm.assert_not_called()
         download.assert_not_called()
+
+
+def test_viewer_original_rejects_redirect_to_different_media(tmp_path):
+    url = "https://journal.test/images/original/figure1.png"
+    transport = mock.Mock()
+    configure_stream_transport(transport)
+    transport.request.return_value = {
+        "status_code": 200,
+        "headers": {"content-type": "image/png"},
+        "body": png_header(1200, 800),
+        "url": "https://journal.test/images/original/figure2.png",
+    }
+    result = download_assets(
+        FIGURE_KIND,
+        transport,
+        article_id="10.1109/example",
+        assets=[
+            dict(
+                kind="figure",
+                url=url,
+                full_size_url=url,
+                figure_page_url="https://journal.test/figures/1",
+            )
+        ],
+        output_dir=tmp_path,
+        user_agent="test-agent",
+        asset_profile="body",
+        options=AssetDownloadOptions(candidate_builder=lambda *_args, **_kwargs: [url]),
+    )
+    assert not result["assets"]
+    [failure] = result["asset_failures"]
+    assert failure["reason"] == "media_identity_mismatch"
+    assert not list(tmp_path.rglob("*.png"))
+
+
+def test_redirect_mismatch_discards_first_response_and_attempts_next_candidate(
+    tmp_path,
+):
+    url = "https://journal.test/articles/a/full/figure1.png"
+    preview = url.replace("/full/", "/lw640/")
+    transport = mock.Mock()
+    configure_stream_transport(transport)
+    transport.request.side_effect = [
+        dict(
+            status_code=200,
+            headers={"content-type": "image/png"},
+            body=png_header(width, 800),
+            url=final,
+        )
+        for width, final in [(1600, url.replace("/a/", "/b/")), (640, preview)]
+    ]
+    result = download_assets(
+        FIGURE_KIND,
+        transport,
+        article_id="10.1000/a",
+        assets=[
+            dict(
+                kind="figure",
+                url=preview,
+                preview_url=preview,
+                full_size_url=url,
+                dom_id="fig1",
+            )
+        ],
+        output_dir=tmp_path,
+        user_agent="test",
+        asset_profile="body",
+        options=AssetDownloadOptions(
+            candidate_builder=lambda *_args, **_kwargs: [url, preview]
+        ),
+    )
+    [image] = result["assets"]
+    assert image["download_tier"] == "preview"
+    assert image["download_url"] == preview
+    assert [p.read_bytes() for p in tmp_path.rglob("*.png")] == [png_header(640, 800)]

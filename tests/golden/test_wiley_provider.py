@@ -399,6 +399,13 @@ def test_wiley_paired_glossary_keeps_the_first_term_as_a_definition(tmp_path):
     assert source.select_one(section.source_selector) is title
     expected = [f"- **{term}** {definition}" for term, definition in rows]
     assert section.text.splitlines() == expected
+    assert not any(s.parent_id == section.section_id for s in article.sections)
+    cards = [
+        s
+        for s in article.sections
+        if s.kind == "front_matter" and s.text.startswith("**")
+    ]
+    assert len(cards) == 14 and all(not s.heading for s in cards)
     markdown = article.to_ai_markdown(max_tokens="full_text")
     assert markdown.count("\n".join(expected)) == 1
 

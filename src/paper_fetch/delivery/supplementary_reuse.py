@@ -151,6 +151,55 @@ def supplementary_inventory(envelope, files):
     }
 
 
+def supplementary_items(index, *, transfers=None):
+    """Match each inventory claim to its own representation and file."""
+    from ..models.objects import descriptors
+
+    images = {a["object_id"]: a for a in descriptors(index)}
+    files = {f["media_id"]: f for f in index["media_files"]}
+    for obj in index["objects"]:
+        item = obj.get("supplementary")
+        if not item:
+            continue
+        if item.get("status") == "verified":
+            rep = obj["representations"][0]
+            file = files.get(rep["media_id"])
+            image = images.get(obj["object_id"])
+            if (
+                obj["kind"] == "attachment"
+                and file
+                and (file.get("real_mime") or "").startswith("image/")
+            ):
+                from ..extraction.html.assets.media import verify_image_record
+
+                image = dict(
+                    rep["source_locator"], binding_status=rep["binding_status"]
+                )
+                verify_image_record(image, index.get("doi") or "")
+            if (
+                not file
+                or item.get("object_id") != obj["object_id"]
+                or rep["binding_status"] != "verified"
+                or rep["suspected_reasons"]
+                or (image and image["binding_status"] != "verified")
+                or file["verification_status"] != "verified"
+                or (file["path"], file["sha256"], file["byte_count"])
+                != (item.get("path"), item.get("sha256"), item.get("size"))
+            ):
+                item = dict(
+                    item, status="unverified", reason="object_binding_unverified"
+                )
+            elif transfers is not None and image:
+                transfers[obj["object_id"]] = {
+                    k: image[k]
+                    for k in ("source_url", "download_url", "download_tier")
+                    if image.get(k)
+                }
+                if file.get("real_mime"):
+                    transfers[obj["object_id"]]["content_type"] = file["real_mime"]
+        yield item
+
+
 @dataclass
 class SupplementaryArchive:
     root: Path
@@ -172,18 +221,19 @@ class SupplementaryArchive:
             )
         artifact = next(a for a in record.output_artifacts if a.kind == "object_index")
         index = verified_json(root, record, artifact)
+        # Keep actual transfer evidence separate from the new source node.
+        transfers: dict[str, dict] = {}
         files = [
             item
-            for obj in index["objects"]
-            if (item := obj.get("supplementary"))
-            and item["status"] == "verified"
-            and item.get("sha256")
-            and item.get("size")
+            for item in supplementary_items(index, transfers=transfers)
+            if item["status"] == "verified" and item.get("sha256") and item.get("size")
         ]
         proofs = asset_file_evidence(record, index)
         # A key associated with conflicting files is unsuitable for reuse.
         unique = {
-            (f["source_url_sha256"], f["path"], f["sha256"]): f
+            (f["source_url_sha256"], f["path"], f["sha256"]): dict(
+                f, transfer=transfers.get(f["object_id"], {})
+            )
             for f in files
             if f.get("scope") != "external"
             and f.get("source_url_sha256")
@@ -200,9 +250,18 @@ class SupplementaryArchive:
         for asset, key in zip(assets, keys, strict=True):
             detail = self.files.get(key) if counts[key] == 1 else None
             if detail:
+                candidate = {**asset, **detail.get("transfer", {})}
+                if asset.get("kind") in {"figure", "table"} or (
+                    candidate.get("content_type") or ""
+                ).startswith("image/"):
+                    from ..extraction.html.assets.media import image_binding
+
+                    if image_binding(candidate) != "verified":
+                        pending.append(asset)
+                        continue
                 target = self._publish(detail, output_dir, store)
                 if target is not None:
-                    reused.append({**asset, "path": str(target)})
+                    reused.append({**candidate, "path": str(target)})
                     continue
             pending.append(asset)
         return pending, reused

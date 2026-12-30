@@ -25,7 +25,7 @@ from .archive_reader import (
 )
 from .lookup import _asset_checks, _manifest_files
 from .receipts import reading_body_artifact, run_receipt_directory
-from .supplementary_reuse import SupplementaryArchive
+from .supplementary_reuse import SupplementaryArchive, supplementary_items
 
 
 @dataclass
@@ -178,11 +178,7 @@ def _inventory(root, record):
         try:
             data = verified_json(root, record, artifact)
             inv = data["supplementary"]
-            items = [
-                obj["supplementary"]
-                for obj in data["objects"]
-                if obj.get("supplementary")
-            ]
+            items = list(supplementary_items(data))
             if (
                 inv.get("identity_verified") is not True
                 or inv.get("operation") != facet.operation
@@ -279,7 +275,7 @@ def _supplements(record, root, roots, requested):
                     row["reason"] = item["reason"]
                 continue
             file = local.get(item.get("path"))
-            if file and (
+            if not file or (
                 file.sha256 != item.get("sha256") or file.size != item.get("size")
             ):
                 conflict = True
@@ -392,8 +388,57 @@ def audit_assets(
                 row.update(
                     path=image["path"], status=verified.get(image["path"], "unverified")
                 )
+            if (
+                requested
+                and image.get("path")
+                and (
+                    image.get("binding_status") != "verified"
+                    and image["kind"] != "pdf_extracted_image"
+                    or image.get("suspected_reasons")
+                )
+            ):
+                row.update(status="unverified", reason="object_binding_unverified")
+                groups.setdefault(
+                    {"figure_panel": "figure", "table_graphic": "table"}.get(
+                        image["kind"], image["kind"]
+                    ),
+                    [],
+                ).append(row)
+                continue
             evidence = image
             for directory, item in extra[key]:
+                if image["kind"] in {
+                    "figure",
+                    "figure_panel",
+                    "table",
+                    "table_graphic",
+                }:
+                    from ..extraction.html.assets.media import image_binding, image_tier
+
+                    transfer = dict(
+                        image,
+                        download_url=item.get("download_url"),
+                        source_url=item.get("source_url"),
+                        binding_status=item.get("binding_status"),
+                    )
+                    if (
+                        item.get("suspected_reasons")
+                        or (
+                            item.get("anchor_key")
+                            and item["anchor_key"] != image.get("anchor_key")
+                        )
+                        or image_binding(transfer, state.doi or "") != "verified"
+                    ):
+                        continue
+                    requested_url = transfer["download_url"] or transfer["source_url"]
+                    item = dict(
+                        item,
+                        download_tier=image_tier(
+                            transfer,
+                            requested_url,
+                            transfer["source_url"] or requested_url,
+                        ),
+                    )
                 if row["status"] == "verified" and (
                     not asset.require_full_size_body_assets
                     or is_full_size(
@@ -443,16 +488,6 @@ def audit_assets(
                 row.setdefault("reason", image["failures"][-1].get("reason"))
             if not requested and images:
                 row["status"] = "not_requested"
-            if (
-                requested
-                and evidence is image
-                and (
-                    image.get("binding_status") in {"ambiguous", "rejected"}
-                    or image.get("suspected_reasons")
-                )
-                and row["status"] == "verified"
-            ):
-                row.update(status="unverified", reason="object_binding_unverified")
             kind = {"figure_panel": "figure", "table_graphic": "table"}.get(
                 image["kind"], image["kind"]
             )

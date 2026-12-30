@@ -227,7 +227,7 @@ class SpringerHtmlTableTests(unittest.TestCase):
         )
         self.assertEqual(attempt.inline_table_assets[0].get("url"), table_image_url)
 
-    def test_generic_extended_data_table_html_image_fallback_renders_table_asset(
+    def test_generic_extended_data_table_rejects_social_image_alone(
         self,
     ) -> None:
         table_image_url = "https://media.springernature.com/full/table-1-from-html.png"
@@ -252,14 +252,9 @@ class SpringerHtmlTableTests(unittest.TestCase):
 
         attempt = self._prepare_generic_extended_table_attempt(responses)
 
-        self.assertIn(
-            f"![Extended Data Table 1]({table_image_url})", attempt.markdown_text
-        )
-        self.assertEqual(len(attempt.inline_table_assets), 1)
-        self.assertEqual(attempt.inline_table_assets[0].get("kind"), "table")
-        self.assertEqual(
-            attempt.inline_table_assets[0].get("caption"),
-            "Observed water yield at long-term lysimeter stations",
+        self.assertNotIn(table_image_url, attempt.markdown_text)
+        self.assertFalse(
+            any(a.get("url") == table_image_url for a in attempt.inline_table_assets)
         )
 
     def test_generic_extended_data_table_html_image_fallback_uses_body_esm_table_image(
@@ -406,9 +401,9 @@ class SpringerOriginalFirstTests(unittest.TestCase):
         from paper_fetch.asset_budget import AssetBudget
         from paper_fetch.providers import _springer_assets
 
-        direct = "https://media.springernature.com/full/original.png"
+        direct = "https://media.springernature.com/full/restored.png?Signature=old"
         restored = "https://media.springernature.com/full/restored.png"
-        preview = "https://media.springernature.com/preview.png"
+        preview = "https://media.springernature.com/preview/restored.png"
         figure_page = SPRINGER_NATURE_LANDING_URL + "/figures/1"
         for scenario in (
             "direct",
@@ -442,7 +437,7 @@ class SpringerOriginalFirstTests(unittest.TestCase):
                         target = direct if scenario == "duplicate" else restored
                         return {
                             "url": url,
-                            "body": f'<figure><img src="{target}"></figure>'.encode(),
+                            "body": f'<figure id="Fig1"><img src="{target}"></figure>'.encode(),
                             "headers": {"content-type": "text/html"},
                             "status_code": 200,
                         }
@@ -464,6 +459,7 @@ class SpringerOriginalFirstTests(unittest.TestCase):
                 transport.request = request
                 asset = {
                     "kind": "figure",
+                    "dom_id": "Fig1",
                     "heading": "Fig. 1",
                     "url": preview,
                     "preview_url": preview,
@@ -766,9 +762,12 @@ def test_article_fallback_replaces_only_inline_table_title():
     )
     client = springer_provider.SpringerClient(transport, {})
     with RuntimeContext(env={}, transport=client.transport) as context:
-        prepared, _, _ = client._prepare_html_with_inline_tables(
+        prepared, _, tables = client._prepare_html_with_inline_tables(
             html, url, context=context
         )
+        [table] = tables
+        assert table["no_binary_required"] and table["anchor_key"] == table_url
+        assert table["title"] == "Calibration" and "url" not in table
     for source in [html, prepared]:
         output = extract_html_payload(source, url)["markdown_text"]
         assert (
@@ -776,3 +775,44 @@ def test_article_fallback_replaces_only_inline_table_title():
         )
         assert output.index("Calibration") < output.index("Independent table note.")
     assert any(line.strip("| ").strip() == "12" for line in output.splitlines())
+
+
+def test_reference_targets_follow_unique_same_article_links_only():
+    from paper_fetch.models.render_map import RenderMap
+    from paper_fetch.providers._springer_attempt import _cached_springer_scoped_assets
+
+    url = "https://www.nature.com/articles/test"
+    source = """<figure id="one"><figcaption><b id="Fig1">Fig. 1: Rate.</b></figcaption>
+        <img src="/one.jpg"><div class="c-article-section__figure-description"><p>Rate in μm.</p><p>Second paragraph.</p></div></figure>
+        <figure id="two"><figcaption><b id="dup">Fig. 2</b></figcaption><img src="/two.jpg"></figure>
+        <figure id="three"><figcaption><b id="dup">Fig. 3</b></figcaption><img src="/three.jpg"></figure>"""
+    with RuntimeContext(env={}) as context:
+
+        def read():
+            return _cached_springer_scoped_assets(
+                context,
+                source,
+                url,
+                supplementary_html_text="",
+                source_data_html_text="",
+                asset_profile="body",
+            )
+
+        initial = read()
+        initial[0]["reference_targets"].clear()
+        figures = read()
+    assert figures[0]["anchor_key"] == "#one"
+    assert figures[0]["title"] == "Rate."
+    md = (
+        f"[1a](#Fig1) [1a]({url}#Fig1) [2](/articles/other#Fig1) "
+        "[1](#dup) [1](#unknown) [3](https://other.org/articles/test#Fig1)\n\n"
+        "**Figure 1.** **Rate.**\n\nRate in μm.\n\nSecond paragraph.\n\nIndependent paragraph."
+    )
+    cursors = RenderMap()
+    cursors.mark_objects(md, figures, source_url=url)
+    assert [(i, role, md[a:b]) for a, b, i, role in cursors.occurrences] == [
+        (0, "cross_reference", "[1a](#Fig1)"),
+        (0, "cross_reference", f"[1a]({url}#Fig1)"),
+        (0, "caption", "**Figure 1.** **Rate.**"),
+        (0, "caption", "Rate in μm.\n\nSecond paragraph."),
+    ]

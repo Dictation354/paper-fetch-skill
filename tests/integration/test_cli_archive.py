@@ -47,6 +47,7 @@ def archive_fetch(tmp_path, monkeypatch, capsys):
                     kind="figure",
                     heading="Figure 1",
                     url="https://example.test/figure.png",
+                    download_url="https://example.test/figure.png",
                     path=str(path),
                     downloaded_bytes=path.stat().st_size,
                 )
@@ -680,6 +681,7 @@ def test_body_requirement_reassessed_independently_of_attached_goal(
                 kind="figure",
                 heading="Figure",
                 url="https://example.test/figure.png",
+                download_url="https://example.test/figure.png",
                 path=str(image),
                 download_tier="preview",
                 preview_accepted=True,
@@ -867,7 +869,6 @@ def test_revision_selection_deduplicates_reuse_and_rejects_downgrade(
         record = json.loads(manifest.read_bytes())
         assert record["acceptance"]["overall"] == grade
         record.update(
-            acquired_at=origin["acquired_at"],
             extraction_revision=revision,
             reextracted_from=dict(
                 run_id=parent["run_id"],
@@ -1100,18 +1101,26 @@ def test_visual_material_checks_preserve_source_objects_and_file(
                     heading="Figure 1",
                     anchor_key="#main",
                     url=url,
+                    download_url=url,
                     path=str(image),
                 )
             )
         else:
             materials.assets.append(
-                dict(kind="figure", anchor_key="#main", url=url, path=str(image))
+                dict(
+                    kind="figure",
+                    anchor_key="#main",
+                    url=url,
+                    download_url=url,
+                    path=str(image),
+                )
             )
         materials.assets.append(
             dict(
                 kind="figure",
                 anchor_key="#extended",
                 url=url if shared else "https://example.test/two.png",
+                download_url=url if shared else "https://example.test/two.png",
                 path=str(image),
             )
         )
@@ -1137,3 +1146,19 @@ def test_visual_material_checks_preserve_source_objects_and_file(
         rep = obj["representations"][0]
         assert rep["media_id"] == media["media_id"]
         assert ("duplicate_sha256" in rep["suspected_reasons"]) is not shared
+
+
+def test_old_html_revision_is_not_an_automatic_reuse_candidate(archive_fetch):
+    results, calls, invoke = archive_fetch
+    results[DOI] = ("complete", "Previous", None)
+    [old] = invoke("fetch", DOI)
+    path = Path(old["manifest_path"])
+    data = json.loads(path.read_bytes())
+    assert data["extraction_revision"] == 52
+    data["extraction_revision"] = 51
+    path.write_text(json.dumps(data))
+    results[DOI] = ("complete", "Current", "New reading")
+    [current] = invoke("fetch", DOI, "--reuse-existing")
+    assert len(calls) == 2 and "resumed_from" not in current
+    [hit] = invoke("fetch", DOI, "--reuse-existing")
+    assert hit["body_path"] == current["body_path"] and len(calls) == 2

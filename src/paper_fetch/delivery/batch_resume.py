@@ -172,13 +172,28 @@ def verify_record_outputs(
             if artifact.scope == "archive" and artifact.kind in verify_kinds
         ):
             return None
+        from ..models.objects import descriptors
+        from .supplementary_reuse import supplementary_items
+
+        if any(
+            item.get("status") == "unverified"
+            for item in supplementary_items(inventory)
+        ):
+            return None
+        entries = list(descriptors(inventory))
+        if any(
+            i.get("path")
+            and i["kind"] != "pdf_extracted_image"
+            and (i["binding_status"] != "verified" or i["suspected_reasons"])
+            for i in entries
+        ):
+            return None
         if asset.require_full_size_body_assets:
             files = {a.path for a in local_assets}
-            from ..models.objects import descriptors
 
             images = [
                 i
-                for i in descriptors(inventory)
+                for i in entries
                 if i.get("path")
                 and i.get("section") != "supplementary"
                 and i["kind"] != "pdf_extracted_image"

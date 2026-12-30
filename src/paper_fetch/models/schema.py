@@ -112,7 +112,7 @@ QualityConfidence = Literal["high", "medium", "low"]
 
 TRUNCATION_WARNING = "Output truncated to satisfy token budget."
 # Identifies the extraction rules used for recorded quality evidence.
-EXTRACTION_REVISION = 49
+EXTRACTION_REVISION = 52
 
 
 @dataclass
@@ -193,6 +193,8 @@ class Asset:
     download_tier: str | None = None
     download_url: str | None = None
     original_url: str | None = None
+    preview_url: str | None = None
+    full_size_url: str | None = None
     source_url: str | None = None
     source_path: str | None = None
     source_href: str | None = None

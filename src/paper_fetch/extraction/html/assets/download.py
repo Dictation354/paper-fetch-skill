@@ -248,6 +248,7 @@ def _resolution_options(
         )
 
     request_context = AssetRequestContext(
+        article_id=article_id,
         headers=active_options.headers,
         candidate_headers_filter=active_options.candidate_headers_filter,
         sensitive_headers=active_options.sensitive_headers,
@@ -339,6 +340,10 @@ def _restore_group_results(
                 copy = dict(record)
                 for key in (
                     "asset_id",
+                    "parent_anchor",
+                    "parent_role",
+                    "title",
+                    "caption_bound",
                     "anchor_key",
                     "heading",
                     "caption",
